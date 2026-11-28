@@ -2905,8 +2905,9 @@ export type CreateWebhookPayload = {
 
 export type Brand = {
   id: BrandId;
+  namespaceId: NamespaceId | null;
   /**
-   * The brand's handle, unique in the organization; `samva:brand/<slug>` names it.
+   * The brand's handle, unique within its organization or namespace.
    */
   slug: string;
   name: string;
@@ -2958,6 +2959,7 @@ export type BrandAssets = {
 export type BrandId = string;
 
 export type UpdateBrand = {
+  namespaceId?: NamespaceId | null | undefined;
   newSlug?: string | null | undefined;
   name?: string | null | undefined;
   css?: string | null | undefined;
@@ -2966,6 +2968,7 @@ export type UpdateBrand = {
 };
 
 export type CreateBrand = {
+  namespaceId?: NamespaceId | null | undefined;
   slug: string;
   name: string;
   css?: string | null | undefined;
@@ -3266,6 +3269,10 @@ export type AddTemplateEntryPayload = {
   entryPath: string;
   name: string;
   slug: string;
+  /**
+   * Channel to register when the source is local, or to select from an entry that declares both.
+   */
+  channel?: "email" | "whatsapp" | undefined;
   description?: string | null | undefined;
   category?:
     | "transactional"
@@ -5267,6 +5274,11 @@ export type JourneySendEmailConfig = {
   template: TemplateId | string;
   publicationId?: TemplatePublicationId | undefined;
   senderId?: EmailSenderId | undefined;
+  tracking?: EmailTrackingOverrideV1 | undefined;
+  /**
+   * Topic name in the run's namespace. Omit to use the template topic or namespace default.
+   */
+  topicName?: string | undefined;
   templateData?: JsonObject | undefined;
   eventBindings?:
     | {
@@ -5279,6 +5291,11 @@ export type JourneySendEmailConfigWritable = {
   template: TemplateId | string;
   publicationId?: TemplatePublicationId | undefined;
   senderId?: EmailSenderId | undefined;
+  tracking?: EmailTrackingOverrideV1 | undefined;
+  /**
+   * Topic name in the run's namespace. Omit to use the template topic or namespace default.
+   */
+  topicName?: string | undefined;
   templateData?: JsonObjectWritable | undefined;
   eventBindings?:
     | {
@@ -6250,6 +6267,8 @@ export type DomainConnectApplyUrlResult = {
   url: string;
 };
 
+export type DomainConnectReturnUrl = string;
+
 export type DomainConnectEligibility =
   | {
       eligible: false;
@@ -6630,6 +6649,63 @@ export type RespondToOnboardingInformationRequestInput = {
 
 export type ReapplyOnboardingReviewInput = {
   expectedGeneration: number;
+};
+
+export type DeliverabilityInsights = {
+  domain: string;
+  start: string;
+  end: string;
+  providers: Array<{
+    mailboxProvider: string;
+    sent: number;
+    delivered: number;
+    permanentBounces: number;
+    transientBounces: number;
+    complaintEligibleDeliveries: number;
+    complaints: number;
+    /**
+     * A fraction (0.01 is 1%), or null when the denominator is zero.
+     */
+    deliveryRate: number | null;
+    /**
+     * A fraction (0.01 is 1%), or null when the denominator is zero.
+     */
+    permanentBounceRate: number | null;
+    /**
+     * A fraction (0.01 is 1%), or null when the denominator is zero.
+     */
+    transientBounceRate: number | null;
+    /**
+     * A fraction (0.01 is 1%), or null when the denominator is zero.
+     */
+    complaintRate: number | null;
+  }>;
+  /**
+   * Findings for this domain, or null if recommendations are temporarily unavailable.
+   */
+  recommendations: Array<DeliverabilityRecommendation> | null;
+  samvaTracking: {
+    openEligibleDeliveries: number;
+    clickEligibleDeliveries: number;
+    uniqueOpens: number;
+    uniqueClicks: number;
+    /**
+     * A fraction (0.01 is 1%), or null when the denominator is zero.
+     */
+    openRate: number | null;
+    /**
+     * A fraction (0.01 is 1%), or null when the denominator is zero.
+     */
+    clickRate: number | null;
+  };
+};
+
+export type DeliverabilityRecommendation = {
+  type: string;
+  status: "OPEN" | "FIXED" | null;
+  impact: "HIGH" | "LOW" | null;
+  description: string | null;
+  lastUpdated: string | null;
 };
 
 export type CampaignRecipientPage = {
@@ -7393,27 +7469,27 @@ export type WhatsAppTemplateSlugContent = {
   templateSlug: string;
   templateData?: WhatsAppTemplateData | undefined;
   flowToken?: string | undefined;
-  flowActionData?: JsonObject1 | undefined;
+  flowActionData?: WhatsAppFlowActionData | undefined;
 };
 
 export type WhatsAppTemplateSlugContentWritable = {
   templateSlug: string;
   templateData?: WhatsAppTemplateDataWritable | undefined;
   flowToken?: string | undefined;
-  flowActionData?: JsonObject1Writable | undefined;
+  flowActionData?: WhatsAppFlowActionDataWritable | undefined;
 };
 
 /**
  * Initial screen data for a navigate Flow button.
  */
-export type JsonObject1 = {
+export type WhatsAppFlowActionData = {
   [key: string]: JsonValue;
 };
 
 /**
  * Initial screen data for a navigate Flow button.
  */
-export type JsonObject1Writable = {
+export type WhatsAppFlowActionDataWritable = {
   [key: string]: JsonValueWritable | undefined;
 };
 
@@ -7429,14 +7505,14 @@ export type WhatsAppTemplateIdContent = {
   templateId: TemplateId;
   templateData?: WhatsAppTemplateData | undefined;
   flowToken?: string | undefined;
-  flowActionData?: JsonObject1 | undefined;
+  flowActionData?: WhatsAppFlowActionData | undefined;
 };
 
 export type WhatsAppTemplateIdContentWritable = {
   templateId: TemplateId;
   templateData?: WhatsAppTemplateDataWritable | undefined;
   flowToken?: string | undefined;
-  flowActionData?: JsonObject1Writable | undefined;
+  flowActionData?: WhatsAppFlowActionDataWritable | undefined;
 };
 
 export type WhatsAppTextContent = {
@@ -8459,6 +8535,7 @@ export type EstimatedProviderCost = {
   amount: string;
   currency: string;
   billingMode: "pass_through";
+  category?: "marketing" | "utility" | "authentication" | "service" | undefined;
 };
 
 export type MessageDeliveryError = {
@@ -11080,6 +11157,73 @@ export type CampaignsListRecipientsResponses = {
 export type CampaignsListRecipientsResponse =
   CampaignsListRecipientsResponses[keyof CampaignsListRecipientsResponses];
 
+export type EmailGetDeliverabilityInsightsData = {
+  body?: never;
+  path: {
+    id: EmailDomainId;
+  };
+  query?: {
+    days?: "7" | "30" | undefined;
+    /**
+     * Request one mailbox provider by its name in the delivery metrics.
+     */
+    mailboxProvider?: string | undefined;
+  };
+  url: "/v1/email/domains/{id}/deliverability";
+};
+
+export type EmailGetDeliverabilityInsightsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * PaymentRequiredError
+   */
+  402: PaymentRequiredError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type EmailGetDeliverabilityInsightsError =
+  EmailGetDeliverabilityInsightsErrors[keyof EmailGetDeliverabilityInsightsErrors];
+
+export type EmailGetDeliverabilityInsightsResponses = {
+  /**
+   * DeliverabilityInsights
+   */
+  200: DeliverabilityInsights;
+};
+
+export type EmailGetDeliverabilityInsightsResponse =
+  EmailGetDeliverabilityInsightsResponses[keyof EmailGetDeliverabilityInsightsResponses];
+
 export type EmailGetOnboardingReviewData = {
   body?: never;
   path?: never;
@@ -11982,6 +12126,7 @@ export type EmailGetDomainConnectResponse =
 export type EmailBuildDomainConnectApplyUrlData = {
   body: {
     mode: "send-only" | "send-and-receive";
+    returnUrl?: DomainConnectReturnUrl | undefined;
   };
   path: {
     id: EmailDomainId;
@@ -12648,7 +12793,9 @@ export type EmailBuildCustomTrackingDomainConnectApplyUrlData = {
   path: {
     id: EmailDomainId;
   };
-  query?: never;
+  query?: {
+    returnUrl?: DomainConnectReturnUrl | undefined;
+  };
   url: "/v1/email/domains/{id}/custom-tracking/domain-connect/apply-url";
 };
 
@@ -13076,6 +13223,61 @@ export type EmailGetSenderResponses = {
 };
 
 export type EmailGetSenderResponse = EmailGetSenderResponses[keyof EmailGetSenderResponses];
+
+export type EmailUpdateSenderData = {
+  body: {
+    name?: string | null | undefined;
+    replyToEmails?: Array<string> | null | undefined;
+  };
+  path: {
+    id: EmailSenderId;
+  };
+  query?: never;
+  url: "/v1/email/senders/{id}";
+};
+
+export type EmailUpdateSenderErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type EmailUpdateSenderError = EmailUpdateSenderErrors[keyof EmailUpdateSenderErrors];
+
+export type EmailUpdateSenderResponses = {
+  /**
+   * SuccessResult
+   */
+  200: SuccessResult;
+};
+
+export type EmailUpdateSenderResponse =
+  EmailUpdateSenderResponses[keyof EmailUpdateSenderResponses];
 
 export type EmailSetDefaultSenderData = {
   body: {
@@ -26297,6 +26499,10 @@ export type TemplatesAddEntryData = {
     entryPath: string;
     name: string;
     slug: string;
+    /**
+     * Channel to register when the source is local, or to select from an entry that declares both.
+     */
+    channel?: "email" | "whatsapp" | undefined;
     description?: string | null | undefined;
     category?:
       | "transactional"
@@ -26345,6 +26551,10 @@ export type TemplatesAddEntryErrors = {
    * InternalError
    */
   500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
   /**
    * GatewayTimeoutError
    */
@@ -28085,6 +28295,8 @@ export type TemplatesPublishResponses = {
       };
       brand?:
         | {
+            id?: BrandId | undefined;
+            binding?: "default" | "named" | "embedded" | undefined;
             slug: string;
             css: string;
             assets: BrandAssets;
@@ -28270,6 +28482,8 @@ export type TemplatesGetPublicationResponses = {
       };
       brand?:
         | {
+            id?: BrandId | undefined;
+            binding?: "default" | "named" | "embedded" | undefined;
             slug: string;
             css: string;
             assets: BrandAssets;
@@ -29354,7 +29568,9 @@ export type TemplateShareLinksUpdateResponse =
 export type BrandsListData = {
   body?: never;
   path?: never;
-  query?: never;
+  query?: {
+    namespaceId?: NamespaceId | undefined;
+  };
   url: "/v1/brands";
 };
 
@@ -29398,6 +29614,7 @@ export type BrandsListResponse = BrandsListResponses[keyof BrandsListResponses];
 
 export type BrandsCreateData = {
   body: {
+    namespaceId?: NamespaceId | null | undefined;
     slug: string;
     name: string;
     css?: string | null | undefined;
@@ -29423,6 +29640,10 @@ export type BrandsCreateErrors = {
    * ForbiddenError
    */
   403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
   /**
    * ConflictError
    */
@@ -29457,7 +29678,9 @@ export type BrandsRemoveData = {
   path: {
     slug: string;
   };
-  query?: never;
+  query?: {
+    namespaceId?: NamespaceId | undefined;
+  };
   url: "/v1/brands/{slug}";
 };
 
@@ -29512,7 +29735,9 @@ export type BrandsGetData = {
   path: {
     slug: string;
   };
-  query?: never;
+  query?: {
+    namespaceId?: NamespaceId | undefined;
+  };
   url: "/v1/brands/{slug}";
 };
 
@@ -29560,6 +29785,7 @@ export type BrandsGetResponse = BrandsGetResponses[keyof BrandsGetResponses];
 
 export type BrandsUpdateData = {
   body: {
+    namespaceId?: NamespaceId | null | undefined;
     newSlug?: string | null | undefined;
     name?: string | null | undefined;
     css?: string | null | undefined;
@@ -29624,7 +29850,9 @@ export type BrandsSetDefaultData = {
   path: {
     slug: string;
   };
-  query?: never;
+  query?: {
+    namespaceId?: NamespaceId | undefined;
+  };
   url: "/v1/brands/{slug}/default";
 };
 
@@ -31208,6 +31436,9 @@ export type ApiKeysListResponse = ApiKeysListResponses[keyof ApiKeysListResponse
 
 export type ApiKeysCreateData = {
   body: {
+    /**
+     * API key name, up to 32 characters.
+     */
     name: string;
     description?: string | null | undefined;
     expiresAt?: string | null | undefined;

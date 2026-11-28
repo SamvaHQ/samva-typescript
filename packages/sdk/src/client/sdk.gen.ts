@@ -278,6 +278,7 @@ import type {
   CustomFieldsUpdateErrors,
   CustomFieldsUpdateResponses,
   DispatchSendMessagePayload,
+  DomainConnectReturnUrl,
   EmailAddBlockErrors,
   EmailAddBlockResponses,
   EmailAddDomainErrors,
@@ -339,6 +340,8 @@ import type {
   EmailGetCustomTrackingDomainConnectResponses,
   EmailGetCustomTrackingErrors,
   EmailGetCustomTrackingResponses,
+  EmailGetDeliverabilityInsightsErrors,
+  EmailGetDeliverabilityInsightsResponses,
   EmailGetDomainByIdErrors,
   EmailGetDomainByIdResponses,
   EmailGetDomainConnectErrors,
@@ -411,6 +414,8 @@ import type {
   EmailUpdateForwardingRuleResponses,
   EmailUpdateRecipientTrackingPreferenceErrors,
   EmailUpdateRecipientTrackingPreferenceResponses,
+  EmailUpdateSenderErrors,
+  EmailUpdateSenderResponses,
   EmailUpdateTrackingDefaultsErrors,
   EmailUpdateTrackingDefaultsResponses,
   EventsBatchErrors,
@@ -2757,6 +2762,55 @@ export class Campaigns2 {
 
 export class Email {
   /**
+   * Get deliverability insights for a sending domain
+   *
+   * Requires the Deliverability Insights add-on. Returns delivery, permanent and transient bounce, and complaint rates by mailbox provider. Includes recommendations and Samva-tracked open and click rates for the sending domain. The report covers the last 7 days by default. Use days=30 for a 30-day report.
+   */
+  public static getDeliverabilityInsights<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: EmailDomainId;
+      days?: "7" | "30" | undefined;
+      mailboxProvider?: string | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    EmailGetDeliverabilityInsightsResponses,
+    EmailGetDeliverabilityInsightsErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "days" },
+            { in: "query", key: "mailboxProvider" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "emailGetDeliverabilityInsights",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          EmailGetDeliverabilityInsightsResponses,
+          EmailGetDeliverabilityInsightsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/email/domains/{id}/deliverability",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Get email review status
    *
    * Returns whether the organization's email can send and where Samva's review of it stands: the decision, stage, stable block reason, next action, and current sending-identity clearances. Samva reviews some new organizations before their first email; while it does, `canSend` is false and `nextAction` is `wait_for_review`. Mailbox sends wait as `queued` with wait reason `onboarding-review` and go out once the review approves the organization; other sends are refused with `OnboardingReviewRequiredError`.
@@ -3401,12 +3455,13 @@ export class Email {
   /**
    * Build a one-click DNS apply URL
    *
-   * Builds the signed Domain Connect apply URL for the selected sending-only or sending-and-receiving service. The sending-and-receiving service writes the apex inbound MX, so it is refused until the domain's receiving is enabled. Manual DNS remains available for either mode.
+   * Builds the signed Domain Connect apply URL for the selected sending-only or sending-and-receiving service. The sending-and-receiving service writes the apex inbound MX, so it is refused until the domain's receiving is enabled. Manual DNS remains available for either mode. With returnUrl, Samva handles the registrar return and redirects to your app with status and domainId. Omit it to return to the Samva dashboard.
    */
   public static buildDomainConnectApplyUrl<ThrowOnError extends boolean = false>(
     parameters: {
       id: EmailDomainId;
       mode: "send-only" | "send-and-receive";
+      returnUrl?: DomainConnectReturnUrl | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
@@ -3421,6 +3476,7 @@ export class Email {
           args: [
             { in: "path", key: "id" },
             { in: "body", key: "mode" },
+            { in: "body", key: "returnUrl" },
           ],
         },
       ],
@@ -3859,11 +3915,12 @@ export class Email {
   /**
    * Build an automatic Custom Tracking Domain apply URL
    *
-   * Builds the signed Domain Connect URL for the current customer-selected tracking host. Samva fills in the host and the certificate validation record; the manual CNAME records remain available.
+   * Builds the signed Domain Connect URL for the current customer-selected tracking host. Samva fills in the host and certificate validation record. With returnUrl, Samva handles the registrar return and redirects to your app with status, domainId, and customTrackingDomainId. Omit it to return to the Samva dashboard. The manual CNAME records remain available.
    */
   public static buildCustomTrackingDomainConnectApplyUrl<ThrowOnError extends boolean = false>(
     parameters: {
       id: EmailDomainId;
+      returnUrl?: DomainConnectReturnUrl | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
@@ -3871,7 +3928,17 @@ export class Email {
     EmailBuildCustomTrackingDomainConnectApplyUrlErrors,
     ThrowOnError
   > {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "returnUrl" },
+          ],
+        },
+      ],
+    );
     return requestWithPolicy(
       options?.client ?? client,
       "emailBuildCustomTrackingDomainConnectApplyUrl",
@@ -4140,6 +4207,52 @@ export class Email {
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Update a sender
+   *
+   * Updates a sender's display name and reply-to addresses without re-verification. Omit a field to leave it unchanged. Set it to null to clear it. Set replyToEmails to an empty array to suppress inherited reply-to addresses.
+   */
+  public static updateSender<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: EmailSenderId;
+      name?: string | null | undefined;
+      replyToEmails?: Array<string> | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<EmailUpdateSenderResponses, EmailUpdateSenderErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "name" },
+            { in: "body", key: "replyToEmails" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "emailUpdateSender",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).patch<
+          EmailUpdateSenderResponses,
+          EmailUpdateSenderErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/email/senders/{id}",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
           signal,
         }),
     );
@@ -13303,7 +13416,7 @@ export class Templates {
   /**
    * Add a template entry
    *
-   * Registers a `.tsx` file under `templates/` or `emails/` in an existing template project as its own template and returns it with status 201. The file does not need to exist yet; publishing fails until a commit contains it. Repeating the call with the same entry path, name, and slug returns the existing template.
+   * Registers a `.tsx` file under `templates/` or `emails/` in an existing project as an email or WhatsApp template and returns status 201. The source determines the channel when available. If the entry declares both channels, email is selected unless you pass a channel. For a local or unwritten file, pass its channel or omit it to register email. Publishing checks the channel against the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.
    */
   public static addEntry<ThrowOnError extends boolean = false>(
     parameters: {
@@ -13311,6 +13424,7 @@ export class Templates {
       entryPath: string;
       name: string;
       slug: string;
+      channel?: "email" | "whatsapp" | undefined;
       description?: string | null | undefined;
       category?:
         | "transactional"
@@ -13334,6 +13448,7 @@ export class Templates {
             { in: "body", key: "entryPath" },
             { in: "body", key: "name" },
             { in: "body", key: "slug" },
+            { in: "body", key: "channel" },
             { in: "body", key: "description" },
             { in: "body", key: "category" },
           ],
@@ -14528,17 +14643,25 @@ export class Brands {
   /**
    * List brands
    *
-   * Returns the organization's brands, the default brand first.
+   * Returns brands in the addressed scope, the default first. A namespace caller without brands sees the shared organization brands when no namespaceId is supplied.
    */
   public static list<ThrowOnError extends boolean = false>(
+    parameters?: {
+      namespaceId?: NamespaceId | undefined;
+    },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<BrandsListResponses, BrandsListErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [{ args: [{ in: "query", key: "namespaceId" }] }],
+    );
     return requestWithPolicy(options?.client ?? client, "brandsList", options, (headers, signal) =>
       (options?.client ?? client).get<BrandsListResponses, BrandsListErrors, ThrowOnError>({
         security: [{ name: "x-api-key", type: "apiKey" }],
         url: "/v1/brands",
         ...options,
-        headers: { ...headers },
+        ...params,
+        headers: { ...headers, ...params.headers },
         signal,
       }),
     );
@@ -14547,10 +14670,11 @@ export class Brands {
   /**
    * Create a brand
    *
-   * Creates a brand. The CSS must parse as a brand theme; a rejected theme answers 422 with located findings under `fields.css`. With `isDefault`, the new brand becomes the default. An organization holds at most 12 brands; creating one more answers 409 with a `ConflictError`.
+   * Creates a brand. The CSS must parse as a brand theme; a rejected theme answers 422 with located findings under `fields.css`. The first namespace brand is its default. With `isDefault`, the new brand becomes the default for its scope. Each organization or namespace independently holds at most 12 brands; creating one more answers 409 with a `ConflictError`.
    */
   public static create<ThrowOnError extends boolean = false>(
     parameters: {
+      namespaceId?: NamespaceId | null | undefined;
       slug: string;
       name: string;
       css?: string | null | undefined;
@@ -14565,6 +14689,7 @@ export class Brands {
       [
         {
           args: [
+            { in: "body", key: "namespaceId" },
             { in: "body", key: "slug" },
             { in: "body", key: "name" },
             { in: "body", key: "css" },
@@ -14600,10 +14725,21 @@ export class Brands {
   public static remove<ThrowOnError extends boolean = false>(
     parameters: {
       slug: string;
+      namespaceId?: NamespaceId | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<BrandsRemoveResponses, BrandsRemoveErrors, ThrowOnError> {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "slug" }] }]);
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "slug" },
+            { in: "query", key: "namespaceId" },
+          ],
+        },
+      ],
+    );
     return requestWithPolicy(
       options?.client ?? client,
       "brandsRemove",
@@ -14625,15 +14761,26 @@ export class Brands {
   /**
    * Get a brand
    *
-   * Returns one brand by its slug.
+   * Returns a brand by slug in the addressed scope. A namespace caller omitting namespaceId can also look up shared organization brands.
    */
   public static get<ThrowOnError extends boolean = false>(
     parameters: {
       slug: string;
+      namespaceId?: NamespaceId | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<BrandsGetResponses, BrandsGetErrors, ThrowOnError> {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "slug" }] }]);
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "slug" },
+            { in: "query", key: "namespaceId" },
+          ],
+        },
+      ],
+    );
     return requestWithPolicy(options?.client ?? client, "brandsGet", options, (headers, signal) =>
       (options?.client ?? client).get<BrandsGetResponses, BrandsGetErrors, ThrowOnError>({
         security: [{ name: "x-api-key", type: "apiKey" }],
@@ -14649,11 +14796,12 @@ export class Brands {
   /**
    * Update a brand
    *
-   * Updates a brand. Each section given replaces that section whole. Published templates keep the brand they were built against until they are republished.
+   * Updates a brand. Each section given replaces that section whole. Namespace sends using bare `samva:brand` use the current default.
    */
   public static update<ThrowOnError extends boolean = false>(
     parameters: {
       slug: string;
+      namespaceId?: NamespaceId | null | undefined;
       newSlug?: string | null | undefined;
       name?: string | null | undefined;
       css?: string | null | undefined;
@@ -14668,6 +14816,7 @@ export class Brands {
         {
           args: [
             { in: "path", key: "slug" },
+            { in: "body", key: "namespaceId" },
             { in: "body", key: "newSlug" },
             { in: "body", key: "name" },
             { in: "body", key: "css" },
@@ -14697,15 +14846,26 @@ export class Brands {
   /**
    * Make a brand the default
    *
-   * Makes this brand the organization's default: bare `samva:brand` and domains without a brand resolve to it at their next build or send.
+   * Makes this brand the default in the addressed organization or namespace.
    */
   public static setDefault<ThrowOnError extends boolean = false>(
     parameters: {
       slug: string;
+      namespaceId?: NamespaceId | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<BrandsSetDefaultResponses, BrandsSetDefaultErrors, ThrowOnError> {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "slug" }] }]);
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "slug" },
+            { in: "query", key: "namespaceId" },
+          ],
+        },
+      ],
+    );
     return requestWithPolicy(
       options?.client ?? client,
       "brandsSetDefault",
@@ -21806,6 +21966,8 @@ Object.assign(Campaigns.cancelRun, { operation: "campaignsCancelRun" });
 
 Object.assign(Campaigns.listRecipients, { operation: "campaignsListRecipients" });
 
+Object.assign(Email.getDeliverabilityInsights, { operation: "emailGetDeliverabilityInsights" });
+
 Object.assign(Email.getOnboardingReview, { operation: "emailGetOnboardingReview" });
 
 Object.assign(Email.reapplyOnboardingReview, { operation: "emailReapplyOnboardingReview" });
@@ -21885,6 +22047,8 @@ Object.assign(Email.checkSenderVerification, { operation: "emailCheckSenderVerif
 Object.assign(Email.removeSender, { operation: "emailRemoveSender" });
 
 Object.assign(Email.getSender, { operation: "emailGetSender" });
+
+Object.assign(Email.updateSender, { operation: "emailUpdateSender" });
 
 Object.assign(Email.setDefaultSender, { operation: "emailSetDefaultSender" });
 

@@ -26,6 +26,7 @@ import {
   RateLimitedError,
   ResourceNotFoundError,
   SendsSeries,
+  ServiceUnavailableError,
   TopicId,
   UnauthorizedError,
   ValidationError,
@@ -171,6 +172,16 @@ export const DomainConnectEligibility = /* @__PURE__ */ (() =>
       providerName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
     }),
   ]).annotate({ identifier: "DomainConnectEligibility" }))();
+export type DomainConnectReturnUrl = string;
+export const DomainConnectReturnUrl = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isMaxCodePoints(2048).annotate({
+      expected: "a string with at most 2048 code points",
+      identifier: "DomainConnectReturnUrl",
+    }),
+  ).check(
+    Schema.isMaxLength(2048).annotate({ expected: "a value with a length of at most 2048" }),
+  ))();
 export type DomainConnectApplyUrlResult = { readonly url: string };
 export const DomainConnectApplyUrlResult = /* @__PURE__ */ (() =>
   Schema.Struct({ url: Schema.String }).annotate({ identifier: "DomainConnectApplyUrlResult" }))();
@@ -187,6 +198,27 @@ export const CustomTrackingDomainConnectCompleteResult = /* @__PURE__ */ (() =>
       Schema.Literal("invalid"),
     ]),
   }).annotate({ identifier: "CustomTrackingDomainConnectCompleteResult" }))();
+export type DeliverabilityRecommendation = {
+  readonly type: string;
+  readonly status: "OPEN" | "FIXED" | null;
+  readonly impact: "HIGH" | "LOW" | null;
+  readonly description: string | null;
+  readonly lastUpdated: string | null;
+};
+export const DeliverabilityRecommendation = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    type: Schema.String,
+    status: Schema.Union([
+      Schema.Union([Schema.Literal("OPEN"), Schema.Literal("FIXED")]),
+      Schema.Null,
+    ]),
+    impact: Schema.Union([
+      Schema.Union([Schema.Literal("HIGH"), Schema.Literal("LOW")]),
+      Schema.Null,
+    ]),
+    description: Schema.Union([Schema.String, Schema.Null]),
+    lastUpdated: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "DeliverabilityRecommendation" }))();
 export type DomainConnectCompleteResult = {
   readonly status: "applied" | "cancelled" | "failed" | "invalid";
 };
@@ -933,6 +965,229 @@ export const CustomTrackingStatus = /* @__PURE__ */ (() =>
     ]),
     parentDomains: Schema.Array(Schema.String),
   }).annotate({ identifier: "CustomTrackingStatus" }))();
+export type DeliverabilityInsights = {
+  readonly domain: string;
+  readonly start: string;
+  readonly end: string;
+  readonly providers: ReadonlyArray<{
+    readonly mailboxProvider: string;
+    readonly sent: number;
+    readonly delivered: number;
+    readonly permanentBounces: number;
+    readonly transientBounces: number;
+    readonly complaintEligibleDeliveries: number;
+    readonly complaints: number;
+    readonly deliveryRate: number | null;
+    readonly permanentBounceRate: number | null;
+    readonly transientBounceRate: number | null;
+    readonly complaintRate: number | null;
+  }>;
+  readonly recommendations: ReadonlyArray<DeliverabilityRecommendation> | null;
+  readonly samvaTracking: {
+    readonly openEligibleDeliveries: number;
+    readonly clickEligibleDeliveries: number;
+    readonly uniqueOpens: number;
+    readonly uniqueClicks: number;
+    readonly openRate: number | null;
+    readonly clickRate: number | null;
+  };
+};
+export const DeliverabilityInsights = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    domain: Schema.String,
+    start: Schema.String,
+    end: Schema.String,
+    providers: Schema.Array(
+      Schema.Struct({
+        mailboxProvider: Schema.String,
+        sent: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        delivered: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        permanentBounces: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        transientBounces: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        complaintEligibleDeliveries: Schema.Finite.check(
+          Schema.isInt().annotate({ expected: "an integer" }),
+        )
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        complaints: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        deliveryRate: Schema.Union([
+          Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })).check(
+            Schema.isGreaterThanOrEqualTo(0).annotate({
+              expected: "a value greater than or equal to 0",
+            }),
+          ),
+          Schema.Null,
+        ]).annotate({
+          description: "A fraction (0.01 is 1%), or null when the denominator is zero.",
+        }),
+        permanentBounceRate: Schema.Union([
+          Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })).check(
+            Schema.isGreaterThanOrEqualTo(0).annotate({
+              expected: "a value greater than or equal to 0",
+            }),
+          ),
+          Schema.Null,
+        ]).annotate({
+          description: "A fraction (0.01 is 1%), or null when the denominator is zero.",
+        }),
+        transientBounceRate: Schema.Union([
+          Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })).check(
+            Schema.isGreaterThanOrEqualTo(0).annotate({
+              expected: "a value greater than or equal to 0",
+            }),
+          ),
+          Schema.Null,
+        ]).annotate({
+          description: "A fraction (0.01 is 1%), or null when the denominator is zero.",
+        }),
+        complaintRate: Schema.Union([
+          Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })).check(
+            Schema.isGreaterThanOrEqualTo(0).annotate({
+              expected: "a value greater than or equal to 0",
+            }),
+          ),
+          Schema.Null,
+        ]).annotate({
+          description: "A fraction (0.01 is 1%), or null when the denominator is zero.",
+        }),
+      }),
+    ),
+    recommendations: Schema.Union([
+      Schema.Array(DeliverabilityRecommendation),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "Findings for this domain, or null if recommendations are temporarily unavailable.",
+    }),
+    samvaTracking: Schema.Struct({
+      openEligibleDeliveries: Schema.Finite.check(
+        Schema.isInt().annotate({ expected: "an integer" }),
+      )
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      clickEligibleDeliveries: Schema.Finite.check(
+        Schema.isInt().annotate({ expected: "an integer" }),
+      )
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      uniqueOpens: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      uniqueClicks: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      openRate: Schema.Union([
+        Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })).check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        ),
+        Schema.Null,
+      ]).annotate({
+        description: "A fraction (0.01 is 1%), or null when the denominator is zero.",
+      }),
+      clickRate: Schema.Union([
+        Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })).check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        ),
+        Schema.Null,
+      ]).annotate({
+        description: "A fraction (0.01 is 1%), or null when the denominator is zero.",
+      }),
+    }),
+  }).annotate({ identifier: "DeliverabilityInsights" }))();
 export type DomainWarmingPlan = {
   readonly id: EmailDomainWarmingPlanId;
   readonly status: "active" | "paused" | "completed";
@@ -2586,6 +2841,11 @@ export type EmailBuildCustomTrackingDomainConnectApplyUrlPathParams = {
 };
 export const EmailBuildCustomTrackingDomainConnectApplyUrlPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: EmailDomainId }))();
+export type EmailBuildCustomTrackingDomainConnectApplyUrlQuery = {
+  readonly returnUrl?: DomainConnectReturnUrl;
+};
+export const EmailBuildCustomTrackingDomainConnectApplyUrlQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({ returnUrl: Schema.optionalKey(DomainConnectReturnUrl) }))();
 export type EmailBuildCustomTrackingDomainConnectApplyUrl200 = DomainConnectApplyUrlResult;
 export const EmailBuildCustomTrackingDomainConnectApplyUrl200 = DomainConnectApplyUrlResult;
 export type EmailBuildCustomTrackingDomainConnectApplyUrl400 = MalformedRequestError;
@@ -2679,6 +2939,51 @@ export type EmailSetDefaultDomain500 = InternalError;
 export const EmailSetDefaultDomain500 = InternalError;
 export type EmailSetDefaultDomain504 = GatewayTimeoutError;
 export const EmailSetDefaultDomain504 = GatewayTimeoutError;
+export type EmailGetDeliverabilityInsightsPathParams = { readonly id: EmailDomainId };
+export const EmailGetDeliverabilityInsightsPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: EmailDomainId }))();
+export type EmailGetDeliverabilityInsightsQuery = {
+  readonly days?: "7" | "30";
+  readonly mailboxProvider?: string;
+};
+export const EmailGetDeliverabilityInsightsQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    days: Schema.optionalKey(Schema.Union([Schema.Literal("7"), Schema.Literal("30")])),
+    mailboxProvider: Schema.optionalKey(
+      Schema.String.annotate({
+        description: "Request one mailbox provider by its name in the delivery metrics.",
+      })
+        .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+        .check(
+          Schema.isMaxCodePoints(128).annotate({
+            expected: "a string with at most 128 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(128).annotate({ expected: "a value with a length of at most 128" }),
+        ),
+    ),
+  }))();
+export type EmailGetDeliverabilityInsights200 = DeliverabilityInsights;
+export const EmailGetDeliverabilityInsights200 = DeliverabilityInsights;
+export type EmailGetDeliverabilityInsights400 = MalformedRequestError;
+export const EmailGetDeliverabilityInsights400 = MalformedRequestError;
+export type EmailGetDeliverabilityInsights401 = UnauthorizedError;
+export const EmailGetDeliverabilityInsights401 = UnauthorizedError;
+export type EmailGetDeliverabilityInsights402 = PaymentRequiredError;
+export const EmailGetDeliverabilityInsights402 = PaymentRequiredError;
+export type EmailGetDeliverabilityInsights403 = ForbiddenError;
+export const EmailGetDeliverabilityInsights403 = ForbiddenError;
+export type EmailGetDeliverabilityInsights404 = ResourceNotFoundError;
+export const EmailGetDeliverabilityInsights404 = ResourceNotFoundError;
+export type EmailGetDeliverabilityInsights422 = ValidationError;
+export const EmailGetDeliverabilityInsights422 = ValidationError;
+export type EmailGetDeliverabilityInsights500 = InternalError;
+export const EmailGetDeliverabilityInsights500 = InternalError;
+export type EmailGetDeliverabilityInsights503 = ServiceUnavailableError;
+export const EmailGetDeliverabilityInsights503 = ServiceUnavailableError;
+export type EmailGetDeliverabilityInsights504 = GatewayTimeoutError;
+export const EmailGetDeliverabilityInsights504 = GatewayTimeoutError;
 export type EmailDisableCatchAllPathParams = { readonly id: EmailDomainId };
 export const EmailDisableCatchAllPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: EmailDomainId }))();
@@ -2730,10 +3035,12 @@ export const EmailBuildDomainConnectApplyUrlPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: EmailDomainId }))();
 export type EmailBuildDomainConnectApplyUrlRequestJson = {
   readonly mode: "send-only" | "send-and-receive";
+  readonly returnUrl?: DomainConnectReturnUrl;
 };
 export const EmailBuildDomainConnectApplyUrlRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
     mode: Schema.Union([Schema.Literal("send-only"), Schema.Literal("send-and-receive")]),
+    returnUrl: Schema.optionalKey(DomainConnectReturnUrl),
   }))();
 export type EmailBuildDomainConnectApplyUrl200 = DomainConnectApplyUrlResult;
 export const EmailBuildDomainConnectApplyUrl200 = DomainConnectApplyUrlResult;
@@ -3835,6 +4142,45 @@ export type EmailRemoveSender500 = InternalError;
 export const EmailRemoveSender500 = InternalError;
 export type EmailRemoveSender504 = GatewayTimeoutError;
 export const EmailRemoveSender504 = GatewayTimeoutError;
+export type EmailUpdateSenderPathParams = { readonly id: EmailSenderId };
+export const EmailUpdateSenderPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: EmailSenderId }))();
+export type EmailUpdateSenderRequestJson = {
+  readonly name?: string | null;
+  readonly replyToEmails?: ReadonlyArray<string> | null;
+};
+export const EmailUpdateSenderRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    name: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMaxCodePoints(120).annotate({
+            expected: "a string with at most 120 code points",
+          }),
+        ).check(
+          Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+    replyToEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+  }))();
+export type EmailUpdateSender200 = SuccessResult;
+export const EmailUpdateSender200 = SuccessResult;
+export type EmailUpdateSender400 = MalformedRequestError;
+export const EmailUpdateSender400 = MalformedRequestError;
+export type EmailUpdateSender401 = UnauthorizedError;
+export const EmailUpdateSender401 = UnauthorizedError;
+export type EmailUpdateSender403 = ForbiddenError;
+export const EmailUpdateSender403 = ForbiddenError;
+export type EmailUpdateSender404 = ResourceNotFoundError;
+export const EmailUpdateSender404 = ResourceNotFoundError;
+export type EmailUpdateSender422 = ValidationError;
+export const EmailUpdateSender422 = ValidationError;
+export type EmailUpdateSender500 = InternalError;
+export const EmailUpdateSender500 = InternalError;
+export type EmailUpdateSender504 = GatewayTimeoutError;
+export const EmailUpdateSender504 = GatewayTimeoutError;
 export type EmailSetDefaultSenderPathParams = { readonly id: EmailSenderId };
 export const EmailSetDefaultSenderPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: EmailSenderId }))();
@@ -4535,6 +4881,7 @@ export class EmailGroup extends HttpApiGroup.make("Email")
       "/v1/email/domains/:id/custom-tracking/domain-connect/apply-url",
       {
         params: EmailBuildCustomTrackingDomainConnectApplyUrlPathParams,
+        query: EmailBuildCustomTrackingDomainConnectApplyUrlQuery,
         success: EmailBuildCustomTrackingDomainConnectApplyUrl200,
         error: [
           EmailBuildCustomTrackingDomainConnectApplyUrl400.pipe(HttpApiSchema.status(400)),
@@ -4554,7 +4901,7 @@ export class EmailGroup extends HttpApiGroup.make("Email")
       .annotate(OpenApi.Summary, "Build an automatic Custom Tracking Domain apply URL")
       .annotate(
         OpenApi.Description,
-        "Builds the signed Domain Connect URL for the current customer-selected tracking host. Samva fills in the host and the certificate validation record; the manual CNAME records remain available.",
+        "Builds the signed Domain Connect URL for the current customer-selected tracking host. Samva fills in the host and certificate validation record. With returnUrl, Samva handles the registrar return and redirects to your app with status, domainId, and customTrackingDomainId. Omit it to return to the Samva dashboard. The manual CNAME records remain available.",
       ),
     HttpApiEndpoint.post(
       "emailCompleteCustomTrackingDomainConnect",
@@ -4627,6 +4974,29 @@ export class EmailGroup extends HttpApiGroup.make("Email")
         OpenApi.Description,
         "Marks a verified domain as the organization's default sending domain, atomically clearing any previous default. Provisioning and inbound routing prefer the default domain when several apply. It does not choose the `from` of omitted-`from` sends; those use the organization default sender.",
       ),
+    HttpApiEndpoint.get("emailGetDeliverabilityInsights", "/v1/email/domains/:id/deliverability", {
+      params: EmailGetDeliverabilityInsightsPathParams,
+      query: EmailGetDeliverabilityInsightsQuery,
+      success: EmailGetDeliverabilityInsights200,
+      error: [
+        EmailGetDeliverabilityInsights400.pipe(HttpApiSchema.status(400)),
+        EmailGetDeliverabilityInsights401.pipe(HttpApiSchema.status(401)),
+        EmailGetDeliverabilityInsights402.pipe(HttpApiSchema.status(402)),
+        EmailGetDeliverabilityInsights403.pipe(HttpApiSchema.status(403)),
+        EmailGetDeliverabilityInsights404.pipe(HttpApiSchema.status(404)),
+        EmailGetDeliverabilityInsights422.pipe(HttpApiSchema.status(422)),
+        EmailGetDeliverabilityInsights500,
+        EmailGetDeliverabilityInsights503.pipe(HttpApiSchema.status(503)),
+        EmailGetDeliverabilityInsights504.pipe(HttpApiSchema.status(504)),
+      ],
+    })
+      .middleware(ApiKeySecurityMiddleware)
+      .annotate(OpenApi.Identifier, "email.getDeliverabilityInsights")
+      .annotate(OpenApi.Summary, "Get deliverability insights for a sending domain")
+      .annotate(
+        OpenApi.Description,
+        "Requires the Deliverability Insights add-on. Returns delivery, permanent and transient bounce, and complaint rates by mailbox provider. Includes recommendations and Samva-tracked open and click rates for the sending domain. The report covers the last 7 days by default. Use days=30 for a 30-day report.",
+      ),
     HttpApiEndpoint.post("emailDisableCatchAll", "/v1/email/domains/:id/disable-catch-all", {
       params: EmailDisableCatchAllPathParams,
       success: EmailDisableCatchAll200,
@@ -4691,7 +5061,7 @@ export class EmailGroup extends HttpApiGroup.make("Email")
       .annotate(OpenApi.Summary, "Build a one-click DNS apply URL")
       .annotate(
         OpenApi.Description,
-        "Builds the signed Domain Connect apply URL for the selected sending-only or sending-and-receiving service. The sending-and-receiving service writes the apex inbound MX, so it is refused until the domain's receiving is enabled. Manual DNS remains available for either mode.",
+        "Builds the signed Domain Connect apply URL for the selected sending-only or sending-and-receiving service. The sending-and-receiving service writes the apex inbound MX, so it is refused until the domain's receiving is enabled. Manual DNS remains available for either mode. With returnUrl, Samva handles the registrar return and redirects to your app with status and domainId. Omit it to return to the Samva dashboard.",
       ),
     HttpApiEndpoint.post(
       "emailCompleteDomainConnect",
@@ -5268,6 +5638,27 @@ export class EmailGroup extends HttpApiGroup.make("Email")
       .annotate(
         OpenApi.Description,
         "Accepts sender removal and marks the sender inactive. A default sender can be removed when no other active sender remains in the organization. It reports the `deleting` lifecycle until removal finishes.",
+      ),
+    HttpApiEndpoint.patch("emailUpdateSender", "/v1/email/senders/:id", {
+      params: EmailUpdateSenderPathParams,
+      payload: EmailUpdateSenderRequestJson,
+      success: EmailUpdateSender200,
+      error: [
+        EmailUpdateSender400.pipe(HttpApiSchema.status(400)),
+        EmailUpdateSender401.pipe(HttpApiSchema.status(401)),
+        EmailUpdateSender403.pipe(HttpApiSchema.status(403)),
+        EmailUpdateSender404.pipe(HttpApiSchema.status(404)),
+        EmailUpdateSender422.pipe(HttpApiSchema.status(422)),
+        EmailUpdateSender500,
+        EmailUpdateSender504.pipe(HttpApiSchema.status(504)),
+      ],
+    })
+      .middleware(ApiKeySecurityMiddleware)
+      .annotate(OpenApi.Identifier, "email.updateSender")
+      .annotate(OpenApi.Summary, "Update a sender")
+      .annotate(
+        OpenApi.Description,
+        "Updates a sender's display name and reply-to addresses without re-verification. Omit a field to leave it unchanged. Set it to null to clear it. Set replyToEmails to an empty array to suppress inherited reply-to addresses.",
       ),
     HttpApiEndpoint.post("emailSetDefaultSender", "/v1/email/senders/:id/default", {
       params: EmailSetDefaultSenderPathParams,

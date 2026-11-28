@@ -5,7 +5,7 @@ export const brandsOperations = {
     method: "GET",
     idempotent: false,
     paginated: false,
-    call: { kind: "none" },
+    call: { kind: "params" },
   },
   brandsCreate: {
     group: "Brands",
@@ -19,7 +19,7 @@ export const brandsOperations = {
     method: "GET",
     idempotent: false,
     paginated: false,
-    call: { kind: "path", paths: ["slug"] },
+    call: { kind: "pathParams", paths: ["slug"] },
   },
   brandsUpdate: {
     group: "Brands",
@@ -33,13 +33,13 @@ export const brandsOperations = {
     method: "DELETE",
     idempotent: false,
     paginated: false,
-    call: { kind: "path", paths: ["slug"] },
+    call: { kind: "pathParams", paths: ["slug"] },
   },
   brandsSetDefault: {
     group: "Brands",
     method: "POST",
     idempotent: false,
     paginated: false,
-    call: { kind: "path", paths: ["slug"] },
+    call: { kind: "pathParams", paths: ["slug"] },
   },
 } as const;

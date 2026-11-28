@@ -1,6 +1,5 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import type * as EffectBrand from "effect/Brand";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
@@ -8,27 +7,22 @@ import {
   ApiKeySecurityMiddleware,
   BrandAssets,
   BrandFooter,
+  BrandId,
   ConflictError,
   ForbiddenError,
   GatewayTimeoutError,
   InternalError,
   MalformedRequestError,
+  NamespaceId,
   ResourceNotFoundError,
   SuccessResponse,
   UnauthorizedError,
   ValidationError,
 } from "./shared";
 
-export type BrandId = string & EffectBrand.Brand<"BrandId">;
-export const BrandId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^brand_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^brand_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "BrandId",
-    }),
-  ).pipe(Schema.brand("BrandId")))();
 export type Brand = {
   readonly id: BrandId;
+  readonly namespaceId: NamespaceId | null;
   readonly slug: string;
   readonly name: string;
   readonly isDefault: boolean;
@@ -42,8 +36,9 @@ export type Brand = {
 export const Brand = /* @__PURE__ */ (() =>
   Schema.Struct({
     id: BrandId,
+    namespaceId: Schema.Union([NamespaceId, Schema.Null]),
     slug: Schema.String.annotate({
-      description: "The brand's handle, unique in the organization; `samva:brand/<slug>` names it.",
+      description: "The brand's handle, unique within its organization or namespace.",
     }).check(
       Schema.isPattern(
         new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
@@ -71,6 +66,9 @@ export const Brand = /* @__PURE__ */ (() =>
 export type BrandList = { readonly items: ReadonlyArray<Brand> };
 export const BrandList = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(Brand) }).annotate({ identifier: "BrandList" }))();
+export type BrandsListQuery = { readonly namespaceId?: NamespaceId };
+export const BrandsListQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({ namespaceId: Schema.optionalKey(NamespaceId) }))();
 export type BrandsList200 = BrandList;
 export const BrandsList200 = BrandList;
 export type BrandsList400 = MalformedRequestError;
@@ -86,6 +84,7 @@ export const BrandsList500 = InternalError;
 export type BrandsList504 = GatewayTimeoutError;
 export const BrandsList504 = GatewayTimeoutError;
 export type BrandsCreateRequestJson = {
+  readonly namespaceId?: NamespaceId | null;
   readonly slug: string;
   readonly name: string;
   readonly css?: string | null;
@@ -95,6 +94,7 @@ export type BrandsCreateRequestJson = {
 };
 export const BrandsCreateRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
+    namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
     slug: Schema.String.check(
       Schema.isPattern(
         new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
@@ -137,6 +137,8 @@ export type BrandsCreate401 = UnauthorizedError;
 export const BrandsCreate401 = UnauthorizedError;
 export type BrandsCreate403 = ForbiddenError;
 export const BrandsCreate403 = ForbiddenError;
+export type BrandsCreate404 = ResourceNotFoundError;
+export const BrandsCreate404 = ResourceNotFoundError;
 export type BrandsCreate409 = ConflictError;
 export const BrandsCreate409 = ConflictError;
 export type BrandsCreate422 = ValidationError;
@@ -156,6 +158,9 @@ export const BrandsGetPathParams = /* @__PURE__ */ (() =>
       }),
     ),
   }))();
+export type BrandsGetQuery = { readonly namespaceId?: NamespaceId };
+export const BrandsGetQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({ namespaceId: Schema.optionalKey(NamespaceId) }))();
 export type BrandsGet200 = Brand;
 export const BrandsGet200 = Brand;
 export type BrandsGet400 = MalformedRequestError;
@@ -183,6 +188,9 @@ export const BrandsRemovePathParams = /* @__PURE__ */ (() =>
       }),
     ),
   }))();
+export type BrandsRemoveQuery = { readonly namespaceId?: NamespaceId };
+export const BrandsRemoveQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({ namespaceId: Schema.optionalKey(NamespaceId) }))();
 export type BrandsRemove200 = SuccessResponse;
 export const BrandsRemove200 = SuccessResponse;
 export type BrandsRemove400 = MalformedRequestError;
@@ -213,6 +221,7 @@ export const BrandsUpdatePathParams = /* @__PURE__ */ (() =>
     ),
   }))();
 export type BrandsUpdateRequestJson = {
+  readonly namespaceId?: NamespaceId | null;
   readonly newSlug?: string | null;
   readonly name?: string | null;
   readonly css?: string | null;
@@ -221,6 +230,7 @@ export type BrandsUpdateRequestJson = {
 };
 export const BrandsUpdateRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
+    namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
     newSlug: Schema.optionalKey(
       Schema.Union([
         Schema.String.annotate({
@@ -298,6 +308,9 @@ export const BrandsSetDefaultPathParams = /* @__PURE__ */ (() =>
       }),
     ),
   }))();
+export type BrandsSetDefaultQuery = { readonly namespaceId?: NamespaceId };
+export const BrandsSetDefaultQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({ namespaceId: Schema.optionalKey(NamespaceId) }))();
 export type BrandsSetDefault200 = Brand;
 export const BrandsSetDefault200 = Brand;
 export type BrandsSetDefault400 = MalformedRequestError;
@@ -318,6 +331,7 @@ export const BrandsSetDefault504 = GatewayTimeoutError;
 export class BrandsGroup extends HttpApiGroup.make("Brands")
   .add(
     HttpApiEndpoint.get("brandsList", "/v1/brands", {
+      query: BrandsListQuery,
       success: BrandsList200,
       error: [
         BrandsList400.pipe(HttpApiSchema.status(400)),
@@ -331,7 +345,10 @@ export class BrandsGroup extends HttpApiGroup.make("Brands")
       .middleware(ApiKeySecurityMiddleware)
       .annotate(OpenApi.Identifier, "brands.list")
       .annotate(OpenApi.Summary, "List brands")
-      .annotate(OpenApi.Description, "Returns the organization's brands, the default brand first."),
+      .annotate(
+        OpenApi.Description,
+        "Returns brands in the addressed scope, the default first. A namespace caller without brands sees the shared organization brands when no namespaceId is supplied.",
+      ),
     HttpApiEndpoint.post("brandsCreate", "/v1/brands", {
       payload: BrandsCreateRequestJson,
       success: BrandsCreate201.pipe(HttpApiSchema.status(201)),
@@ -339,6 +356,7 @@ export class BrandsGroup extends HttpApiGroup.make("Brands")
         BrandsCreate400.pipe(HttpApiSchema.status(400)),
         BrandsCreate401.pipe(HttpApiSchema.status(401)),
         BrandsCreate403.pipe(HttpApiSchema.status(403)),
+        BrandsCreate404.pipe(HttpApiSchema.status(404)),
         BrandsCreate409.pipe(HttpApiSchema.status(409)),
         BrandsCreate422.pipe(HttpApiSchema.status(422)),
         BrandsCreate500,
@@ -350,10 +368,11 @@ export class BrandsGroup extends HttpApiGroup.make("Brands")
       .annotate(OpenApi.Summary, "Create a brand")
       .annotate(
         OpenApi.Description,
-        "Creates a brand. The CSS must parse as a brand theme; a rejected theme answers 422 with located findings under `fields.css`. With `isDefault`, the new brand becomes the default. An organization holds at most 12 brands; creating one more answers 409 with a `ConflictError`.",
+        "Creates a brand. The CSS must parse as a brand theme; a rejected theme answers 422 with located findings under `fields.css`. The first namespace brand is its default. With `isDefault`, the new brand becomes the default for its scope. Each organization or namespace independently holds at most 12 brands; creating one more answers 409 with a `ConflictError`.",
       ),
     HttpApiEndpoint.get("brandsGet", "/v1/brands/:slug", {
       params: BrandsGetPathParams,
+      query: BrandsGetQuery,
       success: BrandsGet200,
       error: [
         BrandsGet400.pipe(HttpApiSchema.status(400)),
@@ -368,9 +387,13 @@ export class BrandsGroup extends HttpApiGroup.make("Brands")
       .middleware(ApiKeySecurityMiddleware)
       .annotate(OpenApi.Identifier, "brands.get")
       .annotate(OpenApi.Summary, "Get a brand")
-      .annotate(OpenApi.Description, "Returns one brand by its slug."),
+      .annotate(
+        OpenApi.Description,
+        "Returns a brand by slug in the addressed scope. A namespace caller omitting namespaceId can also look up shared organization brands.",
+      ),
     HttpApiEndpoint.delete("brandsRemove", "/v1/brands/:slug", {
       params: BrandsRemovePathParams,
+      query: BrandsRemoveQuery,
       success: BrandsRemove200,
       error: [
         BrandsRemove400.pipe(HttpApiSchema.status(400)),
@@ -410,10 +433,11 @@ export class BrandsGroup extends HttpApiGroup.make("Brands")
       .annotate(OpenApi.Summary, "Update a brand")
       .annotate(
         OpenApi.Description,
-        "Updates a brand. Each section given replaces that section whole. Published templates keep the brand they were built against until they are republished.",
+        "Updates a brand. Each section given replaces that section whole. Namespace sends using bare `samva:brand` use the current default.",
       ),
     HttpApiEndpoint.post("brandsSetDefault", "/v1/brands/:slug/default", {
       params: BrandsSetDefaultPathParams,
+      query: BrandsSetDefaultQuery,
       success: BrandsSetDefault200,
       error: [
         BrandsSetDefault400.pipe(HttpApiSchema.status(400)),
@@ -430,7 +454,7 @@ export class BrandsGroup extends HttpApiGroup.make("Brands")
       .annotate(OpenApi.Summary, "Make a brand the default")
       .annotate(
         OpenApi.Description,
-        "Makes this brand the organization's default: bare `samva:brand` and domains without a brand resolve to it at their next build or send.",
+        "Makes this brand the default in the addressed organization or namespace.",
       ),
   )
   .annotate(

@@ -188,9 +188,8 @@ export type ApiKeysCreateRequestJson = {
 };
 export const ApiKeysCreateRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
-    name: Schema.String.check(
-      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-    )
+    name: Schema.String.annotate({ description: "API key name, up to 32 characters." })
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
       .check(
         Schema.isMaxCodePoints(32).annotate({ expected: "a string with at most 32 code points" }),
       )
@@ -254,9 +253,10 @@ export const ApiKeysUpdateRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
     name: Schema.optionalKey(
       Schema.Union([
-        Schema.String.check(
-          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-        )
+        Schema.String.annotate({ description: "API key name, up to 32 characters." })
+          .check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          )
           .check(
             Schema.isMaxCodePoints(32).annotate({
               expected: "a string with at most 32 code points",

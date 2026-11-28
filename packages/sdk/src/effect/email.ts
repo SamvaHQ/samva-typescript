@@ -11,6 +11,7 @@ export type { EmailAddSenderInput, EmailSendInput, SendOptions };
 const make = /* @__PURE__ */ forGroup(EmailGroup, emailOperations);
 
 export const send = sendEmail;
+export const getDeliverabilityInsights = /* @__PURE__ */ make("emailGetDeliverabilityInsights");
 export const getOnboardingReview = /* @__PURE__ */ make("emailGetOnboardingReview");
 export const reapplyOnboardingReview = /* @__PURE__ */ make("emailReapplyOnboardingReview");
 export const respondToOnboardingInformationRequest = /* @__PURE__ */ make(
@@ -56,6 +57,7 @@ export const addSender = addEmailSender;
 export const listSenders = /* @__PURE__ */ make("emailListSenders");
 export const checkSenderVerification = /* @__PURE__ */ make("emailCheckSenderVerification");
 export const getSender = /* @__PURE__ */ make("emailGetSender");
+export const updateSender = /* @__PURE__ */ make("emailUpdateSender");
 export const removeSender = /* @__PURE__ */ make("emailRemoveSender");
 export const setDefaultSender = /* @__PURE__ */ make("emailSetDefaultSender");
 export const getStats = /* @__PURE__ */ make("emailGetStats");

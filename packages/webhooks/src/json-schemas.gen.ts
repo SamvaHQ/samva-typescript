@@ -20,7 +20,28 @@ export const WebhookEventJsonSchemas: Readonly<
           channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
-          cost: { anyOf: [{ type: "number" }, { type: "null" }] },
+          cost: {
+            anyOf: [
+              {
+                type: "number",
+                description: "The cost reported by the SMS provider, when available.",
+              },
+              { type: "null" },
+            ],
+          },
+          estimatedProviderCost: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
+              currency: { type: "string" },
+              category: {
+                type: "string",
+                enum: ["marketing", "utility", "authentication", "service"],
+              },
+            },
+            required: ["amount", "currency", "category"],
+            additionalProperties: true,
+          },
           recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -77,7 +98,28 @@ export const WebhookEventJsonSchemas: Readonly<
           channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
-          cost: { anyOf: [{ type: "number" }, { type: "null" }] },
+          cost: {
+            anyOf: [
+              {
+                type: "number",
+                description: "The cost reported by the SMS provider, when available.",
+              },
+              { type: "null" },
+            ],
+          },
+          estimatedProviderCost: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
+              currency: { type: "string" },
+              category: {
+                type: "string",
+                enum: ["marketing", "utility", "authentication", "service"],
+              },
+            },
+            required: ["amount", "currency", "category"],
+            additionalProperties: true,
+          },
           recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -134,7 +176,28 @@ export const WebhookEventJsonSchemas: Readonly<
           channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
-          cost: { anyOf: [{ type: "number" }, { type: "null" }] },
+          cost: {
+            anyOf: [
+              {
+                type: "number",
+                description: "The cost reported by the SMS provider, when available.",
+              },
+              { type: "null" },
+            ],
+          },
+          estimatedProviderCost: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
+              currency: { type: "string" },
+              category: {
+                type: "string",
+                enum: ["marketing", "utility", "authentication", "service"],
+              },
+            },
+            required: ["amount", "currency", "category"],
+            additionalProperties: true,
+          },
           recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -191,7 +254,28 @@ export const WebhookEventJsonSchemas: Readonly<
           channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
-          cost: { anyOf: [{ type: "number" }, { type: "null" }] },
+          cost: {
+            anyOf: [
+              {
+                type: "number",
+                description: "The cost reported by the SMS provider, when available.",
+              },
+              { type: "null" },
+            ],
+          },
+          estimatedProviderCost: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
+              currency: { type: "string" },
+              category: {
+                type: "string",
+                enum: ["marketing", "utility", "authentication", "service"],
+              },
+            },
+            required: ["amount", "currency", "category"],
+            additionalProperties: true,
+          },
           recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -248,7 +332,28 @@ export const WebhookEventJsonSchemas: Readonly<
           channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
-          cost: { anyOf: [{ type: "number" }, { type: "null" }] },
+          cost: {
+            anyOf: [
+              {
+                type: "number",
+                description: "The cost reported by the SMS provider, when available.",
+              },
+              { type: "null" },
+            ],
+          },
+          estimatedProviderCost: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
+              currency: { type: "string" },
+              category: {
+                type: "string",
+                enum: ["marketing", "utility", "authentication", "service"],
+              },
+            },
+            required: ["amount", "currency", "category"],
+            additionalProperties: true,
+          },
           recipient: { type: "string" },
           occurredAt: { type: "string" },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -305,7 +410,28 @@ export const WebhookEventJsonSchemas: Readonly<
           channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
-          cost: { anyOf: [{ type: "number" }, { type: "null" }] },
+          cost: {
+            anyOf: [
+              {
+                type: "number",
+                description: "The cost reported by the SMS provider, when available.",
+              },
+              { type: "null" },
+            ],
+          },
+          estimatedProviderCost: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
+              currency: { type: "string" },
+              category: {
+                type: "string",
+                enum: ["marketing", "utility", "authentication", "service"],
+              },
+            },
+            required: ["amount", "currency", "category"],
+            additionalProperties: true,
+          },
           recipient: { type: "string" },
           occurredAt: { type: "string" },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -362,7 +488,28 @@ export const WebhookEventJsonSchemas: Readonly<
           channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
-          cost: { anyOf: [{ type: "number" }, { type: "null" }] },
+          cost: {
+            anyOf: [
+              {
+                type: "number",
+                description: "The cost reported by the SMS provider, when available.",
+              },
+              { type: "null" },
+            ],
+          },
+          estimatedProviderCost: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
+              currency: { type: "string" },
+              category: {
+                type: "string",
+                enum: ["marketing", "utility", "authentication", "service"],
+              },
+            },
+            required: ["amount", "currency", "category"],
+            additionalProperties: true,
+          },
           recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },

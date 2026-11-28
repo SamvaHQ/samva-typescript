@@ -7,6 +7,7 @@ import {
   ApiKeySecurityMiddleware,
   BrandAssets,
   BrandFooter,
+  BrandId,
   ConflictError,
   ForbiddenError,
   GatewayTimeoutError,
@@ -1234,6 +1235,8 @@ export type TemplatesPublish201 = {
       readonly treeDigest: string;
     };
     readonly brand?: {
+      readonly id?: BrandId;
+      readonly binding?: "default" | "named" | "embedded";
       readonly slug: string;
       readonly css: string;
       readonly assets: BrandAssets;
@@ -1495,6 +1498,14 @@ export const TemplatesPublish201 = /* @__PURE__ */ (() =>
       }),
       brand: Schema.optionalKey(
         Schema.Struct({
+          id: Schema.optionalKey(BrandId),
+          binding: Schema.optionalKey(
+            Schema.Union([
+              Schema.Literal("default"),
+              Schema.Literal("named"),
+              Schema.Literal("embedded"),
+            ]),
+          ),
           slug: Schema.String.check(
             Schema.isPattern(
               new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
@@ -1833,6 +1844,8 @@ export type TemplatesGetPublication200 = {
       readonly treeDigest: string;
     };
     readonly brand?: {
+      readonly id?: BrandId;
+      readonly binding?: "default" | "named" | "embedded";
       readonly slug: string;
       readonly css: string;
       readonly assets: BrandAssets;
@@ -2094,6 +2107,14 @@ export const TemplatesGetPublication200 = /* @__PURE__ */ (() =>
       }),
       brand: Schema.optionalKey(
         Schema.Struct({
+          id: Schema.optionalKey(BrandId),
+          binding: Schema.optionalKey(
+            Schema.Union([
+              Schema.Literal("default"),
+              Schema.Literal("named"),
+              Schema.Literal("embedded"),
+            ]),
+          ),
           slug: Schema.String.check(
             Schema.isPattern(
               new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
@@ -8068,6 +8089,7 @@ export type TemplatesAddEntryRequestJson = {
   readonly entryPath: string;
   readonly name: string;
   readonly slug: string;
+  readonly channel?: "email" | "whatsapp";
   readonly description?: string | null;
   readonly category?:
     | "transactional"
@@ -8107,6 +8129,12 @@ export const TemplatesAddEntryRequestJson = /* @__PURE__ */ (() =>
         expected: "a string matching the RegExp ^[a-z0-9]+(?:-[a-z0-9]+)*$",
       }),
     ),
+    channel: Schema.optionalKey(
+      Schema.Union([Schema.Literal("email"), Schema.Literal("whatsapp")]).annotate({
+        description:
+          "Channel to register when the source is local, or to select from an entry that declares both.",
+      }),
+    ),
     description: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
     category: Schema.optionalKey(
       Schema.Union([
@@ -8139,6 +8167,8 @@ export type TemplatesAddEntry422 = ValidationError;
 export const TemplatesAddEntry422 = ValidationError;
 export type TemplatesAddEntry500 = InternalError;
 export const TemplatesAddEntry500 = InternalError;
+export type TemplatesAddEntry503 = ServiceUnavailableError;
+export const TemplatesAddEntry503 = ServiceUnavailableError;
 export type TemplatesAddEntry504 = GatewayTimeoutError;
 export const TemplatesAddEntry504 = GatewayTimeoutError;
 export type TemplatesSuggestStartersRequestJson = {
@@ -9013,6 +9043,7 @@ export class TemplatesGroup extends HttpApiGroup.make("Templates")
         TemplatesAddEntry409.pipe(HttpApiSchema.status(409)),
         TemplatesAddEntry422.pipe(HttpApiSchema.status(422)),
         TemplatesAddEntry500,
+        TemplatesAddEntry503.pipe(HttpApiSchema.status(503)),
         TemplatesAddEntry504.pipe(HttpApiSchema.status(504)),
       ],
     })
@@ -9021,7 +9052,7 @@ export class TemplatesGroup extends HttpApiGroup.make("Templates")
       .annotate(OpenApi.Summary, "Add a template entry")
       .annotate(
         OpenApi.Description,
-        "Registers a `.tsx` file under `templates/` or `emails/` in an existing template project as its own template and returns it with status 201. The file does not need to exist yet; publishing fails until a commit contains it. Repeating the call with the same entry path, name, and slug returns the existing template.",
+        "Registers a `.tsx` file under `templates/` or `emails/` in an existing project as an email or WhatsApp template and returns status 201. The source determines the channel when available. If the entry declares both channels, email is selected unless you pass a channel. For a local or unwritten file, pass its channel or omit it to register email. Publishing checks the channel against the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.",
       ),
     HttpApiEndpoint.post("templatesSuggestStarters", "/v1/templates/suggestions", {
       payload: TemplatesSuggestStartersRequestJson,

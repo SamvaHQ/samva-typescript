@@ -31,7 +31,39 @@ export const MessageSentEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        cost: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+        cost: Schema.optionalKey(
+          Schema.Union([
+            Schema.Finite.annotate({
+              description: "The cost reported by the SMS provider, when available.",
+            }).check(
+              Schema.isFinite().annotate({
+                expected: "a finite number",
+              }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        estimatedProviderCost: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+                }),
+              ),
+              currency: Schema.String,
+              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ),
+        ),
         recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -111,7 +143,39 @@ export const MessageDeliveredEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        cost: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+        cost: Schema.optionalKey(
+          Schema.Union([
+            Schema.Finite.annotate({
+              description: "The cost reported by the SMS provider, when available.",
+            }).check(
+              Schema.isFinite().annotate({
+                expected: "a finite number",
+              }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        estimatedProviderCost: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+                }),
+              ),
+              currency: Schema.String,
+              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ),
+        ),
         recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -191,7 +255,39 @@ export const MessageReadEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        cost: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+        cost: Schema.optionalKey(
+          Schema.Union([
+            Schema.Finite.annotate({
+              description: "The cost reported by the SMS provider, when available.",
+            }).check(
+              Schema.isFinite().annotate({
+                expected: "a finite number",
+              }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        estimatedProviderCost: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+                }),
+              ),
+              currency: Schema.String,
+              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ),
+        ),
         recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -271,7 +367,39 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        cost: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+        cost: Schema.optionalKey(
+          Schema.Union([
+            Schema.Finite.annotate({
+              description: "The cost reported by the SMS provider, when available.",
+            }).check(
+              Schema.isFinite().annotate({
+                expected: "a finite number",
+              }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        estimatedProviderCost: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+                }),
+              ),
+              currency: Schema.String,
+              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ),
+        ),
         recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -351,7 +479,39 @@ export const MessageBouncedEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        cost: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+        cost: Schema.optionalKey(
+          Schema.Union([
+            Schema.Finite.annotate({
+              description: "The cost reported by the SMS provider, when available.",
+            }).check(
+              Schema.isFinite().annotate({
+                expected: "a finite number",
+              }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        estimatedProviderCost: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+                }),
+              ),
+              currency: Schema.String,
+              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ),
+        ),
         recipient: Schema.String,
         occurredAt: Schema.String,
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -431,7 +591,39 @@ export const MessageComplainedEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        cost: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+        cost: Schema.optionalKey(
+          Schema.Union([
+            Schema.Finite.annotate({
+              description: "The cost reported by the SMS provider, when available.",
+            }).check(
+              Schema.isFinite().annotate({
+                expected: "a finite number",
+              }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        estimatedProviderCost: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+                }),
+              ),
+              currency: Schema.String,
+              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ),
+        ),
         recipient: Schema.String,
         occurredAt: Schema.String,
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -511,7 +703,39 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        cost: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+        cost: Schema.optionalKey(
+          Schema.Union([
+            Schema.Finite.annotate({
+              description: "The cost reported by the SMS provider, when available.",
+            }).check(
+              Schema.isFinite().annotate({
+                expected: "a finite number",
+              }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        estimatedProviderCost: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+                }),
+              ),
+              currency: Schema.String,
+              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ),
+        ),
         recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),

@@ -7,6 +7,13 @@ export const emailOperations = {
     paginated: false,
     call: { kind: "payload" },
   },
+  emailGetDeliverabilityInsights: {
+    group: "Email",
+    method: "GET",
+    idempotent: false,
+    paginated: false,
+    call: { kind: "pathParams", paths: ["id"] },
+  },
   emailGetOnboardingReview: {
     group: "Email",
     method: "GET",
@@ -201,7 +208,7 @@ export const emailOperations = {
     method: "POST",
     idempotent: false,
     paginated: false,
-    call: { kind: "path", paths: ["id"] },
+    call: { kind: "pathParams", paths: ["id"] },
   },
   emailCompleteCustomTrackingDomainConnect: {
     group: "Email",
@@ -237,6 +244,13 @@ export const emailOperations = {
     idempotent: false,
     paginated: false,
     call: { kind: "path", paths: ["id"] },
+  },
+  emailUpdateSender: {
+    group: "Email",
+    method: "PATCH",
+    idempotent: false,
+    paginated: false,
+    call: { kind: "pathPayload", paths: ["id"] },
   },
   emailRemoveSender: {
     group: "Email",

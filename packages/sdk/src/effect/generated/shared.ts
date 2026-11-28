@@ -453,6 +453,14 @@ export const AttachmentId = /* @__PURE__ */ (() =>
       identifier: "AttachmentId",
     }),
   ).pipe(Schema.brand("AttachmentId")))();
+export type BrandId = string & EffectBrand.Brand<"BrandId">;
+export const BrandId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^brand_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^brand_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "BrandId",
+    }),
+  ).pipe(Schema.brand("BrandId")))();
 export type BrandAssets = {
   readonly logoUrl?: string | null;
   readonly logoDarkUrl?: string | null;
@@ -2015,11 +2023,11 @@ export const WhatsAppTextContent = /* @__PURE__ */ (() =>
 export type WhatsAppTemplateData = { readonly [x: string]: JsonValue };
 export const WhatsAppTemplateData = /* @__PURE__ */ (() =>
   Schema.Record(Schema.String, JsonValue).annotate({ identifier: "WhatsAppTemplateData" }))();
-export type JsonObject_1 = { readonly [x: string]: JsonValue };
-export const JsonObject_1 = /* @__PURE__ */ (() =>
+export type WhatsAppFlowActionData = { readonly [x: string]: JsonValue };
+export const WhatsAppFlowActionData = /* @__PURE__ */ (() =>
   Schema.Record(Schema.String, JsonValue).annotate({
     description: "Initial screen data for a navigate Flow button.",
-    identifier: "JsonObject_1",
+    identifier: "WhatsAppFlowActionData",
   }))();
 export type WhatsAppImageLink = {
   readonly type: "image";
@@ -2942,6 +2950,7 @@ export type AddTemplateEntryPayload = {
   readonly entryPath: string;
   readonly name: string;
   readonly slug: string;
+  readonly channel?: "email" | "whatsapp";
   readonly description?: string | null;
   readonly category?:
     | "transactional"
@@ -2979,6 +2988,12 @@ export const AddTemplateEntryPayload = /* @__PURE__ */ (() =>
     slug: Schema.String.check(
       Schema.isPattern(new globalThis.RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u")).annotate({
         expected: "a string matching the RegExp ^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      }),
+    ),
+    channel: Schema.optionalKey(
+      Schema.Union([Schema.Literal("email"), Schema.Literal("whatsapp")]).annotate({
+        description:
+          "Channel to register when the source is local, or to select from an entry that declares both.",
       }),
     ),
     description: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -5792,6 +5807,8 @@ export type JourneySendEmailConfig = {
   readonly template: TemplateId | string;
   readonly publicationId?: TemplatePublicationId;
   readonly senderId?: EmailSenderId;
+  readonly tracking?: EmailTrackingOverrideV1;
+  readonly topicName?: string;
   readonly templateData?: JsonObject;
   readonly eventBindings?: { readonly [x: string]: string };
 };
@@ -5807,6 +5824,22 @@ export const JourneySendEmailConfig = /* @__PURE__ */ (() =>
     ]),
     publicationId: Schema.optionalKey(TemplatePublicationId),
     senderId: Schema.optionalKey(EmailSenderId),
+    tracking: Schema.optionalKey(EmailTrackingOverrideV1),
+    topicName: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "Topic name in the run's namespace. Omit to use the template topic or namespace default.",
+      })
+        .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+        .check(
+          Schema.isMaxCodePoints(120).annotate({
+            expected: "a string with at most 120 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
+        ),
+    ),
     templateData: Schema.optionalKey(JsonObject),
     eventBindings: Schema.optionalKey(
       Schema.Record(
@@ -6727,7 +6760,7 @@ export type WhatsAppTemplateIdContent = {
   readonly templateId: TemplateId;
   readonly templateData?: WhatsAppTemplateData;
   readonly flowToken?: string;
-  readonly flowActionData?: JsonObject_1;
+  readonly flowActionData?: WhatsAppFlowActionData;
 };
 export const WhatsAppTemplateIdContent = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -6751,13 +6784,13 @@ export const WhatsAppTemplateIdContent = /* @__PURE__ */ (() =>
           }),
         ),
     ),
-    flowActionData: Schema.optionalKey(JsonObject_1),
+    flowActionData: Schema.optionalKey(WhatsAppFlowActionData),
   }).annotate({ identifier: "WhatsAppTemplateIdContent" }))();
 export type WhatsAppTemplateSlugContent = {
   readonly templateSlug: string;
   readonly templateData?: WhatsAppTemplateData;
   readonly flowToken?: string;
-  readonly flowActionData?: JsonObject_1;
+  readonly flowActionData?: WhatsAppFlowActionData;
 };
 export const WhatsAppTemplateSlugContent = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -6785,7 +6818,7 @@ export const WhatsAppTemplateSlugContent = /* @__PURE__ */ (() =>
           }),
         ),
     ),
-    flowActionData: Schema.optionalKey(JsonObject_1),
+    flowActionData: Schema.optionalKey(WhatsAppFlowActionData),
   }).annotate({ identifier: "WhatsAppTemplateSlugContent" }))();
 export type WhatsAppLocationContent = { readonly location: WhatsAppLocation };
 export const WhatsAppLocationContent = /* @__PURE__ */ (() =>
@@ -7360,6 +7393,7 @@ export const WhatsAppReactionContent = /* @__PURE__ */ (() =>
     identifier: "WhatsAppReactionContent",
   }))();
 export type CreateBrand = {
+  readonly namespaceId?: NamespaceId | null;
   readonly slug: string;
   readonly name: string;
   readonly css?: string | null;
@@ -7369,6 +7403,7 @@ export type CreateBrand = {
 };
 export const CreateBrand = /* @__PURE__ */ (() =>
   Schema.Struct({
+    namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
     slug: Schema.String.check(
       Schema.isPattern(
         new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
@@ -7404,6 +7439,7 @@ export const CreateBrand = /* @__PURE__ */ (() =>
     isDefault: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
   }).annotate({ identifier: "CreateBrand" }))();
 export type UpdateBrand = {
+  readonly namespaceId?: NamespaceId | null;
   readonly newSlug?: string | null;
   readonly name?: string | null;
   readonly css?: string | null;
@@ -7412,6 +7448,7 @@ export type UpdateBrand = {
 };
 export const UpdateBrand = /* @__PURE__ */ (() =>
   Schema.Struct({
+    namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
     newSlug: Schema.optionalKey(
       Schema.Union([
         Schema.String.annotate({

@@ -25,25 +25,26 @@ const validate3 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "status") || validate8(value["status"])) &&
   (!Object.hasOwn(value, "metadata") || validate11(value["metadata"])) &&
   (!Object.hasOwn(value, "cost") || validate14(value["cost"])) &&
+  (!Object.hasOwn(value, "estimatedProviderCost") || validate17(value["estimatedProviderCost"])) &&
   (!Object.hasOwn(value, "recipient") || validate8(value["recipient"])) &&
   (!Object.hasOwn(value, "occurredAt") || validate8(value["occurredAt"])) &&
   (!Object.hasOwn(value, "failureReason") || validate8(value["failureReason"])) &&
   (!Object.hasOwn(value, "errorCode") || validate8(value["errorCode"])) &&
   (!Object.hasOwn(value, "conversationId") || validate8(value["conversationId"])) &&
-  (!Object.hasOwn(value, "isBillable") || validate32(value["isBillable"])) &&
+  (!Object.hasOwn(value, "isBillable") || validate36(value["isBillable"])) &&
   (!Object.hasOwn(value, "messageType") || validate8(value["messageType"])) &&
-  (!Object.hasOwn(value, "templateCategory") || validate38(value["templateCategory"])) &&
+  (!Object.hasOwn(value, "templateCategory") || validate42(value["templateCategory"])) &&
   (!Object.hasOwn(value, "subject") || validate8(value["subject"])) &&
-  (!Object.hasOwn(value, "toEmails") || validate44(value["toEmails"])) &&
+  (!Object.hasOwn(value, "toEmails") || validate48(value["toEmails"])) &&
   (!Object.hasOwn(value, "providerMessageId") || validate8(value["providerMessageId"])) &&
   (!Object.hasOwn(value, "waId") || validate8(value["waId"])) &&
-  (!Object.hasOwn(value, "hasAttachments") || validate32(value["hasAttachments"])) &&
-  (!Object.hasOwn(value, "isAutoReply") || validate32(value["isAutoReply"])) &&
+  (!Object.hasOwn(value, "hasAttachments") || validate36(value["hasAttachments"])) &&
+  (!Object.hasOwn(value, "isAutoReply") || validate36(value["isAutoReply"])) &&
   (!Object.hasOwn(value, "segments") || validate14(value["segments"])) &&
   (!Object.hasOwn(value, "to") || validate8(value["to"])) &&
   (!Object.hasOwn(value, "from") || validate8(value["from"])) &&
   (!Object.hasOwn(value, "body") || validate8(value["body"])) &&
-  (!Object.hasOwn(value, "direction") || validate72(value["direction"])) &&
+  (!Object.hasOwn(value, "direction") || validate76(value["direction"])) &&
   (!Object.hasOwn(value, "errorMessage") || validate8(value["errorMessage"])) &&
   (!Object.hasOwn(value, "parts") || validate14(value["parts"])) &&
   (!Object.hasOwn(value, "carrier") || validate8(value["carrier"])) &&
@@ -62,63 +63,82 @@ const validate11 = (value: unknown): boolean => validate12(value) || validate6(v
 const validate12 = (value: unknown): boolean => isObject(value);
 const validate14 = (value: unknown): boolean => validate15(value) || validate6(value);
 const validate15 = (value: unknown): boolean => typeof value === "number" && Number.isFinite(value);
-const validate32 = (value: unknown): boolean => validate33(value) || validate6(value);
-const validate33 = (value: unknown): boolean => typeof value === "boolean";
-const validate38 = (value: unknown): boolean => validate39(value) || validate6(value);
-const validate39 = (value: unknown): boolean =>
+const validate17 = (value: unknown): boolean =>
+  isObject(value) &&
+  isObject(value) &&
+  Object.hasOwn(value, "amount") &&
+  Object.hasOwn(value, "currency") &&
+  Object.hasOwn(value, "category") &&
+  (!Object.hasOwn(value, "amount") || validate18(value["amount"])) &&
+  (!Object.hasOwn(value, "currency") || validate2(value["currency"])) &&
+  (!Object.hasOwn(value, "category") || validate20(value["category"]));
+const validate18 = (value: unknown): boolean =>
+  typeof value === "string" &&
+  typeof value === "string" &&
+  new RegExp("^\\d+\\.\\d+$", "u").test(value);
+const validate20 = (value: unknown): boolean =>
+  typeof value === "string" &&
+  (value === "marketing" ||
+    value === "utility" ||
+    value === "authentication" ||
+    value === "service");
+const validate36 = (value: unknown): boolean => validate37(value) || validate6(value);
+const validate37 = (value: unknown): boolean => typeof value === "boolean";
+const validate42 = (value: unknown): boolean => validate43(value) || validate6(value);
+const validate43 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "marketing" || value === "utility" || value === "authentication");
-const validate44 = (value: unknown): boolean => validate45(value) || validate6(value);
-const validate45 = (value: unknown): boolean =>
+const validate48 = (value: unknown): boolean => validate49(value) || validate6(value);
+const validate49 = (value: unknown): boolean =>
   Array.isArray(value) && Array.isArray(value) && value.every(validate2);
-const validate72 = (value: unknown): boolean => validate73(value) || validate6(value);
-const validate73 = (value: unknown): boolean =>
+const validate76 = (value: unknown): boolean => validate77(value) || validate6(value);
+const validate77 = (value: unknown): boolean =>
   typeof value === "string" && (value === "inbound" || value === "outbound");
-const validate86 = (value: unknown): boolean =>
+const validate90 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate87(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate91(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
   (!Object.hasOwn(value, "data") || validate3(value["data"]));
-const validate87 = (value: unknown): boolean =>
+const validate91 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.delivered";
-const validate172 = (value: unknown): boolean =>
+const validate180 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate173(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate181(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
   (!Object.hasOwn(value, "data") || validate3(value["data"]));
-const validate173 = (value: unknown): boolean =>
+const validate181 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.read";
-const validate258 = (value: unknown): boolean =>
+const validate270 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate259(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate271(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
   (!Object.hasOwn(value, "data") || validate3(value["data"]));
-const validate259 = (value: unknown): boolean =>
+const validate271 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.failed";
-const validate344 = (value: unknown): boolean =>
+const validate360 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate345(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate361(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate347(value["data"]));
-const validate345 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate363(value["data"]));
+const validate361 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.bounced";
-const validate347 = (value: unknown): boolean =>
+const validate363 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "channel") &&
@@ -131,53 +151,54 @@ const validate347 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "status") || validate8(value["status"])) &&
   (!Object.hasOwn(value, "metadata") || validate11(value["metadata"])) &&
   (!Object.hasOwn(value, "cost") || validate14(value["cost"])) &&
+  (!Object.hasOwn(value, "estimatedProviderCost") || validate17(value["estimatedProviderCost"])) &&
   (!Object.hasOwn(value, "recipient") || validate2(value["recipient"])) &&
   (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"])) &&
   (!Object.hasOwn(value, "failureReason") || validate8(value["failureReason"])) &&
   (!Object.hasOwn(value, "errorCode") || validate8(value["errorCode"])) &&
   (!Object.hasOwn(value, "conversationId") || validate8(value["conversationId"])) &&
-  (!Object.hasOwn(value, "isBillable") || validate32(value["isBillable"])) &&
+  (!Object.hasOwn(value, "isBillable") || validate36(value["isBillable"])) &&
   (!Object.hasOwn(value, "messageType") || validate8(value["messageType"])) &&
-  (!Object.hasOwn(value, "templateCategory") || validate38(value["templateCategory"])) &&
+  (!Object.hasOwn(value, "templateCategory") || validate42(value["templateCategory"])) &&
   (!Object.hasOwn(value, "subject") || validate8(value["subject"])) &&
-  (!Object.hasOwn(value, "toEmails") || validate44(value["toEmails"])) &&
+  (!Object.hasOwn(value, "toEmails") || validate48(value["toEmails"])) &&
   (!Object.hasOwn(value, "providerMessageId") || validate8(value["providerMessageId"])) &&
   (!Object.hasOwn(value, "waId") || validate8(value["waId"])) &&
-  (!Object.hasOwn(value, "hasAttachments") || validate32(value["hasAttachments"])) &&
-  (!Object.hasOwn(value, "isAutoReply") || validate32(value["isAutoReply"])) &&
+  (!Object.hasOwn(value, "hasAttachments") || validate36(value["hasAttachments"])) &&
+  (!Object.hasOwn(value, "isAutoReply") || validate36(value["isAutoReply"])) &&
   (!Object.hasOwn(value, "segments") || validate14(value["segments"])) &&
   (!Object.hasOwn(value, "to") || validate8(value["to"])) &&
   (!Object.hasOwn(value, "from") || validate8(value["from"])) &&
   (!Object.hasOwn(value, "body") || validate8(value["body"])) &&
-  (!Object.hasOwn(value, "direction") || validate72(value["direction"])) &&
+  (!Object.hasOwn(value, "direction") || validate76(value["direction"])) &&
   (!Object.hasOwn(value, "errorMessage") || validate8(value["errorMessage"])) &&
   (!Object.hasOwn(value, "parts") || validate14(value["parts"])) &&
   (!Object.hasOwn(value, "carrier") || validate8(value["carrier"])) &&
   (!Object.hasOwn(value, "messageId") || validate2(value["messageId"])) &&
   (!Object.hasOwn(value, "organizationId") || validate2(value["organizationId"]));
-const validate426 = (value: unknown): boolean =>
+const validate446 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate427(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate447(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate347(value["data"]));
-const validate427 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate363(value["data"]));
+const validate447 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.complained";
-const validate508 = (value: unknown): boolean =>
+const validate532 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate509(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate533(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate511(value["data"]));
-const validate509 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate535(value["data"]));
+const validate533 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.received";
-const validate511 = (value: unknown): boolean =>
+const validate535 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "channel") &&
@@ -190,40 +211,41 @@ const validate511 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "status") || validate8(value["status"])) &&
   (!Object.hasOwn(value, "metadata") || validate11(value["metadata"])) &&
   (!Object.hasOwn(value, "cost") || validate14(value["cost"])) &&
+  (!Object.hasOwn(value, "estimatedProviderCost") || validate17(value["estimatedProviderCost"])) &&
   (!Object.hasOwn(value, "recipient") || validate8(value["recipient"])) &&
   (!Object.hasOwn(value, "occurredAt") || validate8(value["occurredAt"])) &&
   (!Object.hasOwn(value, "failureReason") || validate8(value["failureReason"])) &&
   (!Object.hasOwn(value, "errorCode") || validate8(value["errorCode"])) &&
   (!Object.hasOwn(value, "conversationId") || validate8(value["conversationId"])) &&
-  (!Object.hasOwn(value, "isBillable") || validate32(value["isBillable"])) &&
+  (!Object.hasOwn(value, "isBillable") || validate36(value["isBillable"])) &&
   (!Object.hasOwn(value, "messageType") || validate8(value["messageType"])) &&
-  (!Object.hasOwn(value, "templateCategory") || validate38(value["templateCategory"])) &&
+  (!Object.hasOwn(value, "templateCategory") || validate42(value["templateCategory"])) &&
   (!Object.hasOwn(value, "subject") || validate8(value["subject"])) &&
-  (!Object.hasOwn(value, "toEmails") || validate44(value["toEmails"])) &&
+  (!Object.hasOwn(value, "toEmails") || validate48(value["toEmails"])) &&
   (!Object.hasOwn(value, "providerMessageId") || validate8(value["providerMessageId"])) &&
   (!Object.hasOwn(value, "waId") || validate8(value["waId"])) &&
-  (!Object.hasOwn(value, "hasAttachments") || validate32(value["hasAttachments"])) &&
-  (!Object.hasOwn(value, "isAutoReply") || validate32(value["isAutoReply"])) &&
+  (!Object.hasOwn(value, "hasAttachments") || validate36(value["hasAttachments"])) &&
+  (!Object.hasOwn(value, "isAutoReply") || validate36(value["isAutoReply"])) &&
   (!Object.hasOwn(value, "segments") || validate14(value["segments"])) &&
   (!Object.hasOwn(value, "to") || validate8(value["to"])) &&
   (!Object.hasOwn(value, "from") || validate8(value["from"])) &&
   (!Object.hasOwn(value, "body") || validate8(value["body"])) &&
-  (!Object.hasOwn(value, "direction") || validate72(value["direction"])) &&
+  (!Object.hasOwn(value, "direction") || validate76(value["direction"])) &&
   (!Object.hasOwn(value, "errorMessage") || validate8(value["errorMessage"])) &&
   (!Object.hasOwn(value, "parts") || validate14(value["parts"])) &&
   (!Object.hasOwn(value, "carrier") || validate8(value["carrier"])) &&
-  (!Object.hasOwn(value, "disposition") || validate592(value["disposition"])) &&
-  (!Object.hasOwn(value, "reason") || validate593(value["reason"])) &&
-  (!Object.hasOwn(value, "campaign") || validate596(value["campaign"])) &&
+  (!Object.hasOwn(value, "disposition") || validate620(value["disposition"])) &&
+  (!Object.hasOwn(value, "reason") || validate621(value["reason"])) &&
+  (!Object.hasOwn(value, "campaign") || validate624(value["campaign"])) &&
   (!Object.hasOwn(value, "replyToMetadata") || validate12(value["replyToMetadata"])) &&
-  (!Object.hasOwn(value, "whatsapp") || validate602(value["whatsapp"])) &&
+  (!Object.hasOwn(value, "whatsapp") || validate630(value["whatsapp"])) &&
   (!Object.hasOwn(value, "messageId") || validate2(value["messageId"])) &&
   (!Object.hasOwn(value, "organizationId") || validate2(value["organizationId"]));
-const validate592 = (value: unknown): boolean =>
+const validate620 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "delivered" || value === "quarantined" || value === "isolated");
-const validate593 = (value: unknown): boolean => validate594(value) || validate6(value);
-const validate594 = (value: unknown): boolean =>
+const validate621 = (value: unknown): boolean => validate622(value) || validate6(value);
+const validate622 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "spam" ||
     value === "dmarc" ||
@@ -233,41 +255,41 @@ const validate594 = (value: unknown): boolean =>
     value === "phishing" ||
     value === "fraud" ||
     value === "prompt_injection");
-const validate596 = (value: unknown): boolean => validate597(value) || validate6(value);
-const validate597 = (value: unknown): boolean =>
+const validate624 = (value: unknown): boolean => validate625(value) || validate6(value);
+const validate625 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "campaignId") &&
   Object.hasOwn(value, "runId") &&
-  (!Object.hasOwn(value, "campaignId") || validate598(value["campaignId"])) &&
-  (!Object.hasOwn(value, "runId") || validate599(value["runId"]));
-const validate598 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "campaignId") || validate626(value["campaignId"])) &&
+  (!Object.hasOwn(value, "runId") || validate627(value["runId"]));
+const validate626 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^camp_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate599 = (value: unknown): boolean =>
+const validate627 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^crun_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate602 = (value: unknown): boolean => validate603(value) || validate6(value);
-const validate603 = (value: unknown): boolean =>
+const validate630 = (value: unknown): boolean => validate631(value) || validate6(value);
+const validate631 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   (!Object.hasOwn(value, "appHandlesFlowSubmission") ||
-    validate604(value["appHandlesFlowSubmission"])) &&
+    validate632(value["appHandlesFlowSubmission"])) &&
   (!Object.hasOwn(value, "text") || validate8(value["text"])) &&
-  (!Object.hasOwn(value, "template") || validate608(value["template"])) &&
-  (!Object.hasOwn(value, "interactive") || validate661(value["interactive"])) &&
-  (!Object.hasOwn(value, "media") || validate761(value["media"])) &&
-  (!Object.hasOwn(value, "reaction") || validate784(value["reaction"])) &&
-  (!Object.hasOwn(value, "location") || validate792(value["location"])) &&
-  (!Object.hasOwn(value, "contacts") || validate798(value["contacts"])) &&
-  (!Object.hasOwn(value, "reply") || validate834(value["reply"])) &&
-  (!Object.hasOwn(value, "flowResponse") || validate839(value["flowResponse"])) &&
-  (!Object.hasOwn(value, "context") || validate846(value["context"]));
-const validate604 = (value: unknown): boolean => typeof value === "boolean" && value === true;
-const validate608 = (value: unknown): boolean => validate609(value) || validate6(value);
-const validate609 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "template") || validate636(value["template"])) &&
+  (!Object.hasOwn(value, "interactive") || validate689(value["interactive"])) &&
+  (!Object.hasOwn(value, "media") || validate789(value["media"])) &&
+  (!Object.hasOwn(value, "reaction") || validate812(value["reaction"])) &&
+  (!Object.hasOwn(value, "location") || validate820(value["location"])) &&
+  (!Object.hasOwn(value, "contacts") || validate826(value["contacts"])) &&
+  (!Object.hasOwn(value, "reply") || validate862(value["reply"])) &&
+  (!Object.hasOwn(value, "flowResponse") || validate867(value["flowResponse"])) &&
+  (!Object.hasOwn(value, "context") || validate874(value["context"]));
+const validate632 = (value: unknown): boolean => typeof value === "boolean" && value === true;
+const validate636 = (value: unknown): boolean => validate637(value) || validate6(value);
+const validate637 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "name") &&
@@ -275,41 +297,41 @@ const validate609 = (value: unknown): boolean =>
   Object.hasOwn(value, "components") &&
   (!Object.hasOwn(value, "name") || validate2(value["name"])) &&
   (!Object.hasOwn(value, "language") || validate2(value["language"])) &&
-  (!Object.hasOwn(value, "components") || validate612(value["components"]));
-const validate612 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate613);
-const validate613 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "components") || validate640(value["components"]));
+const validate640 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate641);
+const validate641 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "parameters") &&
-  (!Object.hasOwn(value, "type") || validate614(value["type"])) &&
-  (!Object.hasOwn(value, "sub_type") || validate615(value["sub_type"])) &&
+  (!Object.hasOwn(value, "type") || validate642(value["type"])) &&
+  (!Object.hasOwn(value, "sub_type") || validate643(value["sub_type"])) &&
   (!Object.hasOwn(value, "index") || validate8(value["index"])) &&
-  (!Object.hasOwn(value, "parameters") || validate621(value["parameters"]));
-const validate614 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "parameters") || validate649(value["parameters"]));
+const validate642 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "header" || value === "body" || value === "footer" || value === "button");
-const validate615 = (value: unknown): boolean => validate616(value) || validate6(value);
-const validate616 = (value: unknown): boolean =>
+const validate643 = (value: unknown): boolean => validate644(value) || validate6(value);
+const validate644 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "url" || value === "quick_reply" || value === "copy_code" || value === "flow");
-const validate621 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate622);
-const validate622 = (value: unknown): boolean =>
+const validate649 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate650);
+const validate650 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
-  (!Object.hasOwn(value, "type") || validate623(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate651(value["type"])) &&
   (!Object.hasOwn(value, "text") || validate8(value["text"])) &&
-  (!Object.hasOwn(value, "currency") || validate627(value["currency"])) &&
-  (!Object.hasOwn(value, "date_time") || validate633(value["date_time"])) &&
-  (!Object.hasOwn(value, "image") || validate637(value["image"])) &&
-  (!Object.hasOwn(value, "document") || validate641(value["document"])) &&
-  (!Object.hasOwn(value, "video") || validate637(value["video"])) &&
+  (!Object.hasOwn(value, "currency") || validate655(value["currency"])) &&
+  (!Object.hasOwn(value, "date_time") || validate661(value["date_time"])) &&
+  (!Object.hasOwn(value, "image") || validate665(value["image"])) &&
+  (!Object.hasOwn(value, "document") || validate669(value["document"])) &&
+  (!Object.hasOwn(value, "video") || validate665(value["video"])) &&
   (!Object.hasOwn(value, "coupon_code") || validate8(value["coupon_code"])) &&
-  (!Object.hasOwn(value, "action") || validate655(value["action"]));
-const validate623 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "action") || validate683(value["action"]));
+const validate651 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "text" ||
     value === "currency" ||
@@ -319,8 +341,8 @@ const validate623 = (value: unknown): boolean =>
     value === "video" ||
     value === "coupon_code" ||
     value === "action");
-const validate627 = (value: unknown): boolean => validate628(value) || validate6(value);
-const validate628 = (value: unknown): boolean =>
+const validate655 = (value: unknown): boolean => validate656(value) || validate6(value);
+const validate656 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "fallback_value") &&
@@ -329,236 +351,236 @@ const validate628 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "fallback_value") || validate2(value["fallback_value"])) &&
   (!Object.hasOwn(value, "code") || validate2(value["code"])) &&
   (!Object.hasOwn(value, "amount_1000") || validate15(value["amount_1000"]));
-const validate633 = (value: unknown): boolean => validate634(value) || validate6(value);
-const validate634 = (value: unknown): boolean =>
+const validate661 = (value: unknown): boolean => validate662(value) || validate6(value);
+const validate662 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "fallback_value") &&
   (!Object.hasOwn(value, "fallback_value") || validate2(value["fallback_value"]));
-const validate637 = (value: unknown): boolean => validate638(value) || validate6(value);
-const validate638 = (value: unknown): boolean =>
+const validate665 = (value: unknown): boolean => validate666(value) || validate6(value);
+const validate666 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "link") &&
   (!Object.hasOwn(value, "link") || validate2(value["link"]));
-const validate641 = (value: unknown): boolean => validate642(value) || validate6(value);
-const validate642 = (value: unknown): boolean =>
+const validate669 = (value: unknown): boolean => validate670(value) || validate6(value);
+const validate670 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "link") &&
   (!Object.hasOwn(value, "link") || validate2(value["link"])) &&
   (!Object.hasOwn(value, "filename") || validate8(value["filename"]));
-const validate655 = (value: unknown): boolean => validate656(value) || validate6(value);
-const validate656 = (value: unknown): boolean =>
+const validate683 = (value: unknown): boolean => validate684(value) || validate6(value);
+const validate684 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "flow_token") &&
   (!Object.hasOwn(value, "flow_token") || validate2(value["flow_token"])) &&
   (!Object.hasOwn(value, "flow_action_data") || validate12(value["flow_action_data"]));
-const validate661 = (value: unknown): boolean =>
-  validate662(value) || validate697(value) || validate713(value) || validate746(value);
-const validate662 = (value: unknown): boolean =>
+const validate689 = (value: unknown): boolean =>
+  validate690(value) || validate725(value) || validate741(value) || validate774(value);
+const validate690 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "body") &&
   Object.hasOwn(value, "buttons") &&
-  (!Object.hasOwn(value, "type") || validate663(value["type"])) &&
-  (!Object.hasOwn(value, "header") || validate664(value["header"])) &&
-  (!Object.hasOwn(value, "body") || validate691(value["body"])) &&
-  (!Object.hasOwn(value, "footer") || validate667(value["footer"])) &&
-  (!Object.hasOwn(value, "buttons") || validate693(value["buttons"]));
-const validate663 = (value: unknown): boolean => typeof value === "string" && value === "buttons";
-const validate664 = (value: unknown): boolean =>
-  validate665(value) || validate668(value) || validate675(value) || validate682(value);
-const validate665 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "type") || validate691(value["type"])) &&
+  (!Object.hasOwn(value, "header") || validate692(value["header"])) &&
+  (!Object.hasOwn(value, "body") || validate719(value["body"])) &&
+  (!Object.hasOwn(value, "footer") || validate695(value["footer"])) &&
+  (!Object.hasOwn(value, "buttons") || validate721(value["buttons"]));
+const validate691 = (value: unknown): boolean => typeof value === "string" && value === "buttons";
+const validate692 = (value: unknown): boolean =>
+  validate693(value) || validate696(value) || validate703(value) || validate710(value);
+const validate693 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "text") &&
-  (!Object.hasOwn(value, "type") || validate666(value["type"])) &&
-  (!Object.hasOwn(value, "text") || validate667(value["text"]));
-const validate666 = (value: unknown): boolean => typeof value === "string" && value === "text";
-const validate667 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "type") || validate694(value["type"])) &&
+  (!Object.hasOwn(value, "text") || validate695(value["text"]));
+const validate694 = (value: unknown): boolean => typeof value === "string" && value === "text";
+const validate695 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 60;
-const validate668 = (value: unknown): boolean => validate669(value) || validate672(value);
-const validate669 = (value: unknown): boolean =>
+const validate696 = (value: unknown): boolean => validate697(value) || validate700(value);
+const validate697 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "url") &&
-  (!Object.hasOwn(value, "type") || validate670(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate698(value["type"])) &&
   (!Object.hasOwn(value, "url") || validate2(value["url"]));
-const validate670 = (value: unknown): boolean => typeof value === "string" && value === "image";
-const validate672 = (value: unknown): boolean =>
+const validate698 = (value: unknown): boolean => typeof value === "string" && value === "image";
+const validate700 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "mediaId") &&
-  (!Object.hasOwn(value, "type") || validate670(value["type"])) &&
-  (!Object.hasOwn(value, "mediaId") || validate674(value["mediaId"]));
-const validate674 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "type") || validate698(value["type"])) &&
+  (!Object.hasOwn(value, "mediaId") || validate702(value["mediaId"]));
+const validate702 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^media_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate675 = (value: unknown): boolean => validate676(value) || validate679(value);
-const validate676 = (value: unknown): boolean =>
+const validate703 = (value: unknown): boolean => validate704(value) || validate707(value);
+const validate704 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "url") &&
-  (!Object.hasOwn(value, "type") || validate677(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate705(value["type"])) &&
   (!Object.hasOwn(value, "url") || validate2(value["url"]));
-const validate677 = (value: unknown): boolean => typeof value === "string" && value === "video";
-const validate679 = (value: unknown): boolean =>
+const validate705 = (value: unknown): boolean => typeof value === "string" && value === "video";
+const validate707 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "mediaId") &&
-  (!Object.hasOwn(value, "type") || validate677(value["type"])) &&
-  (!Object.hasOwn(value, "mediaId") || validate674(value["mediaId"]));
-const validate682 = (value: unknown): boolean => validate683(value) || validate687(value);
-const validate683 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "type") || validate705(value["type"])) &&
+  (!Object.hasOwn(value, "mediaId") || validate702(value["mediaId"]));
+const validate710 = (value: unknown): boolean => validate711(value) || validate715(value);
+const validate711 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "url") &&
-  (!Object.hasOwn(value, "type") || validate684(value["type"])) &&
-  (!Object.hasOwn(value, "filename") || validate685(value["filename"])) &&
+  (!Object.hasOwn(value, "type") || validate712(value["type"])) &&
+  (!Object.hasOwn(value, "filename") || validate713(value["filename"])) &&
   (!Object.hasOwn(value, "url") || validate2(value["url"]));
-const validate684 = (value: unknown): boolean => typeof value === "string" && value === "document";
-const validate685 = (value: unknown): boolean =>
+const validate712 = (value: unknown): boolean => typeof value === "string" && value === "document";
+const validate713 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 255;
-const validate687 = (value: unknown): boolean =>
+const validate715 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "mediaId") &&
-  (!Object.hasOwn(value, "type") || validate684(value["type"])) &&
-  (!Object.hasOwn(value, "filename") || validate685(value["filename"])) &&
-  (!Object.hasOwn(value, "mediaId") || validate674(value["mediaId"]));
-const validate691 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "type") || validate712(value["type"])) &&
+  (!Object.hasOwn(value, "filename") || validate713(value["filename"])) &&
+  (!Object.hasOwn(value, "mediaId") || validate702(value["mediaId"]));
+const validate719 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 1024;
-const validate693 = (value: unknown): boolean =>
+const validate721 = (value: unknown): boolean =>
   Array.isArray(value) &&
   Array.isArray(value) &&
   value.length >= 1 &&
   Array.isArray(value) &&
   value.length <= 3 &&
   Array.isArray(value) &&
-  value.every(validate694);
-const validate694 = (value: unknown): boolean =>
+  value.every(validate722);
+const validate722 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
   Object.hasOwn(value, "title") &&
-  (!Object.hasOwn(value, "id") || validate695(value["id"])) &&
-  (!Object.hasOwn(value, "title") || validate696(value["title"]));
-const validate695 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "id") || validate723(value["id"])) &&
+  (!Object.hasOwn(value, "title") || validate724(value["title"]));
+const validate723 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 256;
-const validate696 = (value: unknown): boolean =>
+const validate724 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 20;
-const validate697 = (value: unknown): boolean =>
+const validate725 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "body") &&
   Object.hasOwn(value, "button") &&
   Object.hasOwn(value, "sections") &&
-  (!Object.hasOwn(value, "type") || validate698(value["type"])) &&
-  (!Object.hasOwn(value, "header") || validate665(value["header"])) &&
-  (!Object.hasOwn(value, "body") || validate702(value["body"])) &&
-  (!Object.hasOwn(value, "footer") || validate667(value["footer"])) &&
-  (!Object.hasOwn(value, "button") || validate696(value["button"])) &&
-  (!Object.hasOwn(value, "sections") || validate705(value["sections"]));
-const validate698 = (value: unknown): boolean => typeof value === "string" && value === "list";
-const validate702 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "type") || validate726(value["type"])) &&
+  (!Object.hasOwn(value, "header") || validate693(value["header"])) &&
+  (!Object.hasOwn(value, "body") || validate730(value["body"])) &&
+  (!Object.hasOwn(value, "footer") || validate695(value["footer"])) &&
+  (!Object.hasOwn(value, "button") || validate724(value["button"])) &&
+  (!Object.hasOwn(value, "sections") || validate733(value["sections"]));
+const validate726 = (value: unknown): boolean => typeof value === "string" && value === "list";
+const validate730 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 4096;
-const validate705 = (value: unknown): boolean =>
+const validate733 = (value: unknown): boolean =>
   Array.isArray(value) &&
   Array.isArray(value) &&
   value.length >= 1 &&
   Array.isArray(value) &&
   value.length <= 10 &&
   Array.isArray(value) &&
-  value.every(validate706);
-const validate706 = (value: unknown): boolean =>
+  value.every(validate734);
+const validate734 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "rows") &&
-  (!Object.hasOwn(value, "title") || validate707(value["title"])) &&
-  (!Object.hasOwn(value, "rows") || validate708(value["rows"]));
-const validate707 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "title") || validate735(value["title"])) &&
+  (!Object.hasOwn(value, "rows") || validate736(value["rows"]));
+const validate735 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 24;
-const validate708 = (value: unknown): boolean =>
+const validate736 = (value: unknown): boolean =>
   Array.isArray(value) &&
   Array.isArray(value) &&
   value.length >= 1 &&
   Array.isArray(value) &&
-  value.every(validate709);
-const validate709 = (value: unknown): boolean =>
+  value.every(validate737);
+const validate737 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
   Object.hasOwn(value, "title") &&
-  (!Object.hasOwn(value, "id") || validate710(value["id"])) &&
-  (!Object.hasOwn(value, "title") || validate707(value["title"])) &&
-  (!Object.hasOwn(value, "description") || validate712(value["description"]));
-const validate710 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "id") || validate738(value["id"])) &&
+  (!Object.hasOwn(value, "title") || validate735(value["title"])) &&
+  (!Object.hasOwn(value, "description") || validate740(value["description"]));
+const validate738 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 200;
-const validate712 = (value: unknown): boolean =>
+const validate740 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 72;
-const validate713 = (value: unknown): boolean =>
+const validate741 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "body") &&
   Object.hasOwn(value, "displayText") &&
   Object.hasOwn(value, "url") &&
-  (!Object.hasOwn(value, "type") || validate714(value["type"])) &&
-  (!Object.hasOwn(value, "header") || validate664(value["header"])) &&
-  (!Object.hasOwn(value, "body") || validate691(value["body"])) &&
-  (!Object.hasOwn(value, "footer") || validate667(value["footer"])) &&
-  (!Object.hasOwn(value, "displayText") || validate696(value["displayText"])) &&
+  (!Object.hasOwn(value, "type") || validate742(value["type"])) &&
+  (!Object.hasOwn(value, "header") || validate692(value["header"])) &&
+  (!Object.hasOwn(value, "body") || validate719(value["body"])) &&
+  (!Object.hasOwn(value, "footer") || validate695(value["footer"])) &&
+  (!Object.hasOwn(value, "displayText") || validate724(value["displayText"])) &&
   (!Object.hasOwn(value, "url") || validate2(value["url"]));
-const validate714 = (value: unknown): boolean => typeof value === "string" && value === "cta_url";
-const validate746 = (value: unknown): boolean =>
+const validate742 = (value: unknown): boolean => typeof value === "string" && value === "cta_url";
+const validate774 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
@@ -567,92 +589,92 @@ const validate746 = (value: unknown): boolean =>
   Object.hasOwn(value, "cta") &&
   Object.hasOwn(value, "flowVersionId") &&
   Object.hasOwn(value, "providerFlowId") &&
-  (!Object.hasOwn(value, "type") || validate747(value["type"])) &&
-  (!Object.hasOwn(value, "header") || validate665(value["header"])) &&
-  (!Object.hasOwn(value, "body") || validate691(value["body"])) &&
-  (!Object.hasOwn(value, "footer") || validate667(value["footer"])) &&
-  (!Object.hasOwn(value, "flowId") || validate753(value["flowId"])) &&
-  (!Object.hasOwn(value, "cta") || validate754(value["cta"])) &&
-  (!Object.hasOwn(value, "token") || validate691(value["token"])) &&
-  (!Object.hasOwn(value, "action") || validate756(value["action"])) &&
-  (!Object.hasOwn(value, "screen") || validate757(value["screen"])) &&
+  (!Object.hasOwn(value, "type") || validate775(value["type"])) &&
+  (!Object.hasOwn(value, "header") || validate693(value["header"])) &&
+  (!Object.hasOwn(value, "body") || validate719(value["body"])) &&
+  (!Object.hasOwn(value, "footer") || validate695(value["footer"])) &&
+  (!Object.hasOwn(value, "flowId") || validate781(value["flowId"])) &&
+  (!Object.hasOwn(value, "cta") || validate782(value["cta"])) &&
+  (!Object.hasOwn(value, "token") || validate719(value["token"])) &&
+  (!Object.hasOwn(value, "action") || validate784(value["action"])) &&
+  (!Object.hasOwn(value, "screen") || validate785(value["screen"])) &&
   (!Object.hasOwn(value, "data") || validate12(value["data"])) &&
-  (!Object.hasOwn(value, "flowVersionId") || validate759(value["flowVersionId"])) &&
+  (!Object.hasOwn(value, "flowVersionId") || validate787(value["flowVersionId"])) &&
   (!Object.hasOwn(value, "providerFlowId") || validate2(value["providerFlowId"]));
-const validate747 = (value: unknown): boolean => typeof value === "string" && value === "flow";
-const validate753 = (value: unknown): boolean =>
+const validate775 = (value: unknown): boolean => typeof value === "string" && value === "flow";
+const validate781 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^waflow_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate754 = (value: unknown): boolean =>
+const validate782 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 30;
-const validate756 = (value: unknown): boolean =>
+const validate784 = (value: unknown): boolean =>
   typeof value === "string" && (value === "navigate" || value === "data_exchange");
-const validate757 = (value: unknown): boolean =>
+const validate785 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^[A-Za-z_]{1,100}$", "u").test(value);
-const validate759 = (value: unknown): boolean =>
+const validate787 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^wafver_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate761 = (value: unknown): boolean => validate762(value) || validate6(value);
-const validate762 = (value: unknown): boolean =>
-  validate763(value) || validate768(value) || validate773(value);
-const validate763 = (value: unknown): boolean =>
+const validate789 = (value: unknown): boolean => validate790(value) || validate6(value);
+const validate790 = (value: unknown): boolean =>
+  validate791(value) || validate796(value) || validate801(value);
+const validate791 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "url") &&
-  (!Object.hasOwn(value, "type") || validate764(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate792(value["type"])) &&
   (!Object.hasOwn(value, "url") || validate2(value["url"])) &&
   (!Object.hasOwn(value, "caption") || validate2(value["caption"])) &&
   (!Object.hasOwn(value, "filename") || validate2(value["filename"]));
-const validate764 = (value: unknown): boolean =>
+const validate792 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "image" ||
     value === "video" ||
     value === "audio" ||
     value === "document" ||
     value === "sticker");
-const validate768 = (value: unknown): boolean =>
+const validate796 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "mediaId") &&
-  (!Object.hasOwn(value, "type") || validate764(value["type"])) &&
-  (!Object.hasOwn(value, "mediaId") || validate674(value["mediaId"])) &&
+  (!Object.hasOwn(value, "type") || validate792(value["type"])) &&
+  (!Object.hasOwn(value, "mediaId") || validate702(value["mediaId"])) &&
   (!Object.hasOwn(value, "caption") || validate2(value["caption"])) &&
   (!Object.hasOwn(value, "filename") || validate2(value["filename"]));
-const validate773 = (value: unknown): boolean =>
+const validate801 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "providerMediaId") &&
-  (!Object.hasOwn(value, "type") || validate764(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate792(value["type"])) &&
   (!Object.hasOwn(value, "providerMediaId") || validate2(value["providerMediaId"])) &&
   (!Object.hasOwn(value, "mimeType") || validate8(value["mimeType"])) &&
   (!Object.hasOwn(value, "caption") || validate8(value["caption"])) &&
   (!Object.hasOwn(value, "filename") || validate2(value["filename"]));
-const validate784 = (value: unknown): boolean =>
+const validate812 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "messageId") &&
   Object.hasOwn(value, "providerMessageId") &&
   Object.hasOwn(value, "emoji") &&
-  (!Object.hasOwn(value, "messageId") || validate785(value["messageId"])) &&
+  (!Object.hasOwn(value, "messageId") || validate813(value["messageId"])) &&
   (!Object.hasOwn(value, "providerMessageId") || validate2(value["providerMessageId"])) &&
   (!Object.hasOwn(value, "emoji") || validate8(value["emoji"]));
-const validate785 = (value: unknown): boolean => validate786(value) || validate6(value);
-const validate786 = (value: unknown): boolean =>
+const validate813 = (value: unknown): boolean => validate814(value) || validate6(value);
+const validate814 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate792 = (value: unknown): boolean =>
+const validate820 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "latitude") &&
@@ -662,19 +684,19 @@ const validate792 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "name") || validate2(value["name"])) &&
   (!Object.hasOwn(value, "address") || validate2(value["address"])) &&
   (!Object.hasOwn(value, "url") || validate2(value["url"]));
-const validate798 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate799);
-const validate799 = (value: unknown): boolean =>
+const validate826 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate827);
+const validate827 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
-  (!Object.hasOwn(value, "name") || validate800(value["name"])) &&
-  (!Object.hasOwn(value, "phones") || validate807(value["phones"])) &&
-  (!Object.hasOwn(value, "emails") || validate812(value["emails"])) &&
-  (!Object.hasOwn(value, "urls") || validate816(value["urls"])) &&
-  (!Object.hasOwn(value, "org") || validate820(value["org"])) &&
-  (!Object.hasOwn(value, "addresses") || validate824(value["addresses"])) &&
+  (!Object.hasOwn(value, "name") || validate828(value["name"])) &&
+  (!Object.hasOwn(value, "phones") || validate835(value["phones"])) &&
+  (!Object.hasOwn(value, "emails") || validate840(value["emails"])) &&
+  (!Object.hasOwn(value, "urls") || validate844(value["urls"])) &&
+  (!Object.hasOwn(value, "org") || validate848(value["org"])) &&
+  (!Object.hasOwn(value, "addresses") || validate852(value["addresses"])) &&
   (!Object.hasOwn(value, "birthday") || validate2(value["birthday"]));
-const validate800 = (value: unknown): boolean =>
+const validate828 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   (!Object.hasOwn(value, "formattedName") || validate2(value["formattedName"])) &&
@@ -683,37 +705,37 @@ const validate800 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "middleName") || validate2(value["middleName"])) &&
   (!Object.hasOwn(value, "prefix") || validate2(value["prefix"])) &&
   (!Object.hasOwn(value, "suffix") || validate2(value["suffix"]));
-const validate807 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate808);
-const validate808 = (value: unknown): boolean =>
+const validate835 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate836);
+const validate836 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   (!Object.hasOwn(value, "phone") || validate2(value["phone"])) &&
   (!Object.hasOwn(value, "type") || validate2(value["type"])) &&
   (!Object.hasOwn(value, "waId") || validate2(value["waId"]));
-const validate812 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate813);
-const validate813 = (value: unknown): boolean =>
+const validate840 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate841);
+const validate841 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   (!Object.hasOwn(value, "email") || validate2(value["email"])) &&
   (!Object.hasOwn(value, "type") || validate2(value["type"]));
-const validate816 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate817);
-const validate817 = (value: unknown): boolean =>
+const validate844 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate845);
+const validate845 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   (!Object.hasOwn(value, "url") || validate2(value["url"])) &&
   (!Object.hasOwn(value, "type") || validate2(value["type"]));
-const validate820 = (value: unknown): boolean =>
+const validate848 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   (!Object.hasOwn(value, "company") || validate2(value["company"])) &&
   (!Object.hasOwn(value, "department") || validate2(value["department"])) &&
   (!Object.hasOwn(value, "title") || validate2(value["title"]));
-const validate824 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate825);
-const validate825 = (value: unknown): boolean =>
+const validate852 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate853);
+const validate853 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   (!Object.hasOwn(value, "street") || validate2(value["street"])) &&
@@ -723,48 +745,48 @@ const validate825 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "country") || validate2(value["country"])) &&
   (!Object.hasOwn(value, "countryCode") || validate2(value["countryCode"])) &&
   (!Object.hasOwn(value, "type") || validate2(value["type"]));
-const validate834 = (value: unknown): boolean =>
+const validate862 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "id") &&
   Object.hasOwn(value, "title") &&
-  (!Object.hasOwn(value, "type") || validate835(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate863(value["type"])) &&
   (!Object.hasOwn(value, "id") || validate2(value["id"])) &&
   (!Object.hasOwn(value, "title") || validate2(value["title"])) &&
   (!Object.hasOwn(value, "description") || validate2(value["description"]));
-const validate835 = (value: unknown): boolean =>
+const validate863 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "button" || value === "list" || value === "template_button");
-const validate839 = (value: unknown): boolean =>
+const validate867 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "flowToken") &&
   Object.hasOwn(value, "response") &&
   (!Object.hasOwn(value, "flowToken") || validate8(value["flowToken"])) &&
-  (!Object.hasOwn(value, "submissionHandler") || validate843(value["submissionHandler"])) &&
+  (!Object.hasOwn(value, "submissionHandler") || validate871(value["submissionHandler"])) &&
   (!Object.hasOwn(value, "response") || validate12(value["response"])) &&
   (!Object.hasOwn(value, "body") || validate2(value["body"]));
-const validate843 = (value: unknown): boolean => typeof value === "string" && value === "app";
-const validate846 = (value: unknown): boolean =>
+const validate871 = (value: unknown): boolean => typeof value === "string" && value === "app";
+const validate874 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "messageId") &&
   Object.hasOwn(value, "providerMessageId") &&
-  (!Object.hasOwn(value, "messageId") || validate785(value["messageId"])) &&
+  (!Object.hasOwn(value, "messageId") || validate813(value["messageId"])) &&
   (!Object.hasOwn(value, "providerMessageId") || validate2(value["providerMessageId"]));
-const validate854 = (value: unknown): boolean =>
+const validate882 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate855(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate883(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate857(value["data"]));
-const validate855 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate885(value["data"]));
+const validate883 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.opened";
-const validate857 = (value: unknown): boolean =>
+const validate885 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "messageId") &&
@@ -776,17 +798,17 @@ const validate857 = (value: unknown): boolean =>
   Object.hasOwn(value, "firstOpen") &&
   Object.hasOwn(value, "machine") &&
   Object.hasOwn(value, "machineReason") &&
-  (!Object.hasOwn(value, "messageId") || validate786(value["messageId"])) &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
-  (!Object.hasOwn(value, "channel") || validate860(value["channel"])) &&
-  (!Object.hasOwn(value, "deliveryId") || validate861(value["deliveryId"])) &&
+  (!Object.hasOwn(value, "messageId") || validate814(value["messageId"])) &&
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
+  (!Object.hasOwn(value, "channel") || validate888(value["channel"])) &&
+  (!Object.hasOwn(value, "deliveryId") || validate889(value["deliveryId"])) &&
   (!Object.hasOwn(value, "recipient") || validate2(value["recipient"])) &&
   (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"])) &&
   (!Object.hasOwn(value, "userAgent") || validate8(value["userAgent"])) &&
   (!Object.hasOwn(value, "ipAddress") || validate8(value["ipAddress"])) &&
-  (!Object.hasOwn(value, "firstOpen") || validate33(value["firstOpen"])) &&
-  (!Object.hasOwn(value, "machine") || validate33(value["machine"])) &&
-  (!Object.hasOwn(value, "machineReason") || validate872(value["machineReason"])) &&
+  (!Object.hasOwn(value, "firstOpen") || validate37(value["firstOpen"])) &&
+  (!Object.hasOwn(value, "machine") || validate37(value["machine"])) &&
+  (!Object.hasOwn(value, "machineReason") || validate900(value["machineReason"])) &&
   (!Object.hasOwn(value, "country") || validate8(value["country"])) &&
   (!Object.hasOwn(value, "city") || validate8(value["city"])) &&
   (!Object.hasOwn(value, "asn") || validate14(value["asn"])) &&
@@ -794,39 +816,39 @@ const validate857 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "linkIndex") || validate14(value["linkIndex"])) &&
   (!Object.hasOwn(value, "destinationUrl") || validate8(value["destinationUrl"])) &&
   (!Object.hasOwn(value, "metadata") || validate11(value["metadata"])) &&
-  (!Object.hasOwn(value, "campaignId") || validate896(value["campaignId"])) &&
-  (!Object.hasOwn(value, "campaignRunId") || validate899(value["campaignRunId"]));
-const validate859 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "campaignId") || validate924(value["campaignId"])) &&
+  (!Object.hasOwn(value, "campaignRunId") || validate927(value["campaignRunId"]));
+const validate887 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^org_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate860 = (value: unknown): boolean => typeof value === "string" && value === "email";
-const validate861 = (value: unknown): boolean =>
+const validate888 = (value: unknown): boolean => typeof value === "string" && value === "email";
+const validate889 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^mdel_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate872 = (value: unknown): boolean => validate873(value) || validate6(value);
-const validate873 = (value: unknown): boolean =>
+const validate900 = (value: unknown): boolean => validate901(value) || validate6(value);
+const validate901 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "google-image-proxy" ||
     value === "apple-mail-privacy" ||
     value === "scanner-user-agent" ||
     value === "scanner-asn" ||
     value === "too-fast");
-const validate896 = (value: unknown): boolean => validate598(value) || validate6(value);
-const validate899 = (value: unknown): boolean => validate599(value) || validate6(value);
-const validate902 = (value: unknown): boolean =>
+const validate924 = (value: unknown): boolean => validate626(value) || validate6(value);
+const validate927 = (value: unknown): boolean => validate627(value) || validate6(value);
+const validate930 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate903(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate931(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate905(value["data"]));
-const validate903 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate933(value["data"]));
+const validate931 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.clicked";
-const validate905 = (value: unknown): boolean =>
+const validate933 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "messageId") &&
@@ -840,19 +862,19 @@ const validate905 = (value: unknown): boolean =>
   Object.hasOwn(value, "firstClick") &&
   Object.hasOwn(value, "machine") &&
   Object.hasOwn(value, "machineReason") &&
-  (!Object.hasOwn(value, "messageId") || validate786(value["messageId"])) &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
-  (!Object.hasOwn(value, "channel") || validate860(value["channel"])) &&
-  (!Object.hasOwn(value, "deliveryId") || validate861(value["deliveryId"])) &&
+  (!Object.hasOwn(value, "messageId") || validate814(value["messageId"])) &&
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
+  (!Object.hasOwn(value, "channel") || validate888(value["channel"])) &&
+  (!Object.hasOwn(value, "deliveryId") || validate889(value["deliveryId"])) &&
   (!Object.hasOwn(value, "recipient") || validate2(value["recipient"])) &&
   (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"])) &&
   (!Object.hasOwn(value, "userAgent") || validate8(value["userAgent"])) &&
   (!Object.hasOwn(value, "ipAddress") || validate8(value["ipAddress"])) &&
   (!Object.hasOwn(value, "url") || validate2(value["url"])) &&
-  (!Object.hasOwn(value, "linkTags") || validate919(value["linkTags"])) &&
-  (!Object.hasOwn(value, "firstClick") || validate33(value["firstClick"])) &&
-  (!Object.hasOwn(value, "machine") || validate33(value["machine"])) &&
-  (!Object.hasOwn(value, "machineReason") || validate872(value["machineReason"])) &&
+  (!Object.hasOwn(value, "linkTags") || validate947(value["linkTags"])) &&
+  (!Object.hasOwn(value, "firstClick") || validate37(value["firstClick"])) &&
+  (!Object.hasOwn(value, "machine") || validate37(value["machine"])) &&
+  (!Object.hasOwn(value, "machineReason") || validate900(value["machineReason"])) &&
   (!Object.hasOwn(value, "country") || validate8(value["country"])) &&
   (!Object.hasOwn(value, "city") || validate8(value["city"])) &&
   (!Object.hasOwn(value, "asn") || validate14(value["asn"])) &&
@@ -860,24 +882,24 @@ const validate905 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "linkIndex") || validate14(value["linkIndex"])) &&
   (!Object.hasOwn(value, "destinationUrl") || validate8(value["destinationUrl"])) &&
   (!Object.hasOwn(value, "metadata") || validate11(value["metadata"])) &&
-  (!Object.hasOwn(value, "campaignId") || validate896(value["campaignId"])) &&
-  (!Object.hasOwn(value, "campaignRunId") || validate899(value["campaignRunId"]));
-const validate919 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "campaignId") || validate924(value["campaignId"])) &&
+  (!Object.hasOwn(value, "campaignRunId") || validate927(value["campaignRunId"]));
+const validate947 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
-  Object.entries(value).every(([key, item]) => false || validate45(item));
-const validate954 = (value: unknown): boolean =>
+  Object.entries(value).every(([key, item]) => false || validate49(item));
+const validate982 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate955(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate983(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate957(value["data"]));
-const validate955 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate985(value["data"]));
+const validate983 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.created";
-const validate957 = (value: unknown): boolean =>
+const validate985 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "contactId") &&
@@ -887,71 +909,71 @@ const validate957 = (value: unknown): boolean =>
   Object.hasOwn(value, "tags") &&
   Object.hasOwn(value, "createdAt") &&
   Object.hasOwn(value, "updatedAt") &&
-  (!Object.hasOwn(value, "contactId") || validate958(value["contactId"])) &&
-  (!Object.hasOwn(value, "status") || validate959(value["status"])) &&
+  (!Object.hasOwn(value, "contactId") || validate986(value["contactId"])) &&
+  (!Object.hasOwn(value, "status") || validate987(value["status"])) &&
   (!Object.hasOwn(value, "name") || validate2(value["name"])) &&
-  (!Object.hasOwn(value, "displayName") || validate961(value["displayName"])) &&
-  (!Object.hasOwn(value, "identities") || validate965(value["identities"])) &&
-  (!Object.hasOwn(value, "tags") || validate45(value["tags"])) &&
-  (!Object.hasOwn(value, "externalId") || validate961(value["externalId"])) &&
+  (!Object.hasOwn(value, "displayName") || validate989(value["displayName"])) &&
+  (!Object.hasOwn(value, "identities") || validate993(value["identities"])) &&
+  (!Object.hasOwn(value, "tags") || validate49(value["tags"])) &&
+  (!Object.hasOwn(value, "externalId") || validate989(value["externalId"])) &&
   (!Object.hasOwn(value, "createdAt") || validate2(value["createdAt"])) &&
   (!Object.hasOwn(value, "updatedAt") || validate2(value["updatedAt"]));
-const validate958 = (value: unknown): boolean =>
+const validate986 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^contact_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate959 = (value: unknown): boolean =>
+const validate987 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "active" || value === "paused" || value === "blocked" || value === "archived");
-const validate961 = (value: unknown): boolean =>
+const validate989 = (value: unknown): boolean =>
   validate2(value) || validate6(value) || validate6(value);
-const validate965 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate966);
-const validate966 = (value: unknown): boolean =>
+const validate993 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate994);
+const validate994 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "identifier") &&
   Object.hasOwn(value, "verified") &&
-  (!Object.hasOwn(value, "type") || validate967(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate995(value["type"])) &&
   (!Object.hasOwn(value, "identifier") || validate2(value["identifier"])) &&
-  (!Object.hasOwn(value, "verified") || validate33(value["verified"]));
-const validate967 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "verified") || validate37(value["verified"]));
+const validate995 = (value: unknown): boolean =>
   typeof value === "string" && (value === "email" || value === "phone");
-const validate978 = (value: unknown): boolean =>
+const validate1006 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate979(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1007(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate957(value["data"]));
-const validate979 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate985(value["data"]));
+const validate1007 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.updated";
-const validate1002 = (value: unknown): boolean =>
+const validate1030 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1003(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1031(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate957(value["data"]));
-const validate1003 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate985(value["data"]));
+const validate1031 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.deleted";
-const validate1026 = (value: unknown): boolean =>
+const validate1054 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1027(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1055(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1029(value["data"]));
-const validate1027 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1057(value["data"]));
+const validate1055 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.subscribed";
-const validate1029 = (value: unknown): boolean =>
+const validate1057 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "organizationId") &&
@@ -961,10 +983,10 @@ const validate1029 = (value: unknown): boolean =>
   Object.hasOwn(value, "channel") &&
   Object.hasOwn(value, "source") &&
   Object.hasOwn(value, "occurredAt") &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
-  (!Object.hasOwn(value, "contactId") || validate958(value["contactId"])) &&
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
+  (!Object.hasOwn(value, "contactId") || validate986(value["contactId"])) &&
   (!Object.hasOwn(value, "email") || validate8(value["email"])) &&
-  (!Object.hasOwn(value, "topicId") || validate1035(value["topicId"])) &&
+  (!Object.hasOwn(value, "topicId") || validate1063(value["topicId"])) &&
   (!Object.hasOwn(value, "topicName") || validate2(value["topicName"])) &&
   (!Object.hasOwn(value, "channel") || validate7(value["channel"])) &&
   (!Object.hasOwn(value, "consentIp") || validate8(value["consentIp"])) &&
@@ -973,48 +995,48 @@ const validate1029 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "formKey") || validate8(value["formKey"])) &&
   (!Object.hasOwn(value, "page") || validate8(value["page"])) &&
   (!Object.hasOwn(value, "referrer") || validate8(value["referrer"])) &&
-  (!Object.hasOwn(value, "messageId") || validate785(value["messageId"])) &&
-  (!Object.hasOwn(value, "campaignId") || validate896(value["campaignId"])) &&
-  (!Object.hasOwn(value, "campaignRunId") || validate899(value["campaignRunId"])) &&
+  (!Object.hasOwn(value, "messageId") || validate813(value["messageId"])) &&
+  (!Object.hasOwn(value, "campaignId") || validate924(value["campaignId"])) &&
+  (!Object.hasOwn(value, "campaignRunId") || validate927(value["campaignRunId"])) &&
   (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"]));
-const validate1035 = (value: unknown): boolean =>
+const validate1063 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^tpc_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1064 = (value: unknown): boolean =>
+const validate1092 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1065(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1093(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1029(value["data"]));
-const validate1065 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1057(value["data"]));
+const validate1093 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.unsubscribed";
-const validate1102 = (value: unknown): boolean =>
+const validate1130 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1103(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1131(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1029(value["data"]));
-const validate1103 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1057(value["data"]));
+const validate1131 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.resubscribed";
-const validate1140 = (value: unknown): boolean =>
+const validate1168 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1141(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1169(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1143(value["data"]));
-const validate1141 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1171(value["data"]));
+const validate1169 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.consent_changed";
-const validate1143 = (value: unknown): boolean =>
+const validate1171 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "organizationId") &&
@@ -1025,42 +1047,42 @@ const validate1143 = (value: unknown): boolean =>
   Object.hasOwn(value, "previousStatus") &&
   Object.hasOwn(value, "source") &&
   Object.hasOwn(value, "capturedAt") &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
-  (!Object.hasOwn(value, "contactId") || validate958(value["contactId"])) &&
-  (!Object.hasOwn(value, "identity") || validate1146(value["identity"])) &&
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
+  (!Object.hasOwn(value, "contactId") || validate986(value["contactId"])) &&
+  (!Object.hasOwn(value, "identity") || validate1174(value["identity"])) &&
   (!Object.hasOwn(value, "channel") || validate7(value["channel"])) &&
-  (!Object.hasOwn(value, "status") || validate1151(value["status"])) &&
-  (!Object.hasOwn(value, "previousStatus") || validate1152(value["previousStatus"])) &&
+  (!Object.hasOwn(value, "status") || validate1179(value["status"])) &&
+  (!Object.hasOwn(value, "previousStatus") || validate1180(value["previousStatus"])) &&
   (!Object.hasOwn(value, "source") || validate2(value["source"])) &&
   (!Object.hasOwn(value, "capturedAt") || validate2(value["capturedAt"]));
-const validate1146 = (value: unknown): boolean =>
+const validate1174 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "identifier") &&
-  (!Object.hasOwn(value, "id") || validate1147(value["id"])) &&
-  (!Object.hasOwn(value, "type") || validate967(value["type"])) &&
+  (!Object.hasOwn(value, "id") || validate1175(value["id"])) &&
+  (!Object.hasOwn(value, "type") || validate995(value["type"])) &&
   (!Object.hasOwn(value, "identifier") || validate2(value["identifier"]));
-const validate1147 = (value: unknown): boolean =>
+const validate1175 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^cident_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1151 = (value: unknown): boolean =>
+const validate1179 = (value: unknown): boolean =>
   typeof value === "string" && (value === "opted_in" || value === "opted_out");
-const validate1152 = (value: unknown): boolean => validate1151(value) || validate6(value);
-const validate1157 = (value: unknown): boolean =>
+const validate1180 = (value: unknown): boolean => validate1179(value) || validate6(value);
+const validate1185 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1158(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1186(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1160(value["data"]));
-const validate1158 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1188(value["data"]));
+const validate1186 = (value: unknown): boolean =>
   typeof value === "string" && value === "conversation.created";
-const validate1160 = (value: unknown): boolean =>
+const validate1188 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "conversationId") &&
@@ -1070,64 +1092,64 @@ const validate1160 = (value: unknown): boolean =>
   Object.hasOwn(value, "status") &&
   Object.hasOwn(value, "createdAt") &&
   Object.hasOwn(value, "updatedAt") &&
-  (!Object.hasOwn(value, "conversationId") || validate1161(value["conversationId"])) &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
-  (!Object.hasOwn(value, "title") || validate961(value["title"])) &&
-  (!Object.hasOwn(value, "channels") || validate1167(value["channels"])) &&
+  (!Object.hasOwn(value, "conversationId") || validate1189(value["conversationId"])) &&
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
+  (!Object.hasOwn(value, "title") || validate989(value["title"])) &&
+  (!Object.hasOwn(value, "channels") || validate1195(value["channels"])) &&
   (!Object.hasOwn(value, "primaryChannel") || validate7(value["primaryChannel"])) &&
-  (!Object.hasOwn(value, "status") || validate1170(value["status"])) &&
-  (!Object.hasOwn(value, "primaryContactId") || validate1171(value["primaryContactId"])) &&
+  (!Object.hasOwn(value, "status") || validate1198(value["status"])) &&
+  (!Object.hasOwn(value, "primaryContactId") || validate1199(value["primaryContactId"])) &&
   (!Object.hasOwn(value, "createdAt") || validate2(value["createdAt"])) &&
   (!Object.hasOwn(value, "updatedAt") || validate2(value["updatedAt"]));
-const validate1161 = (value: unknown): boolean =>
+const validate1189 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^conv_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1167 = (value: unknown): boolean =>
+const validate1195 = (value: unknown): boolean =>
   Array.isArray(value) && Array.isArray(value) && value.every(validate7);
-const validate1170 = (value: unknown): boolean =>
+const validate1198 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "active" ||
     value === "waiting" ||
     value === "resolved" ||
     value === "escalated" ||
     value === "archived");
-const validate1171 = (value: unknown): boolean =>
-  validate958(value) || validate6(value) || validate6(value);
-const validate1177 = (value: unknown): boolean =>
+const validate1199 = (value: unknown): boolean =>
+  validate986(value) || validate6(value) || validate6(value);
+const validate1205 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1178(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1206(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1160(value["data"]));
-const validate1178 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1188(value["data"]));
+const validate1206 = (value: unknown): boolean =>
   typeof value === "string" && value === "conversation.updated";
-const validate1197 = (value: unknown): boolean =>
+const validate1225 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1198(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1226(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1160(value["data"]));
-const validate1198 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1188(value["data"]));
+const validate1226 = (value: unknown): boolean =>
   typeof value === "string" && value === "conversation.archived";
-const validate1217 = (value: unknown): boolean =>
+const validate1245 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1218(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1246(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1220(value["data"]));
-const validate1218 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1248(value["data"]));
+const validate1246 = (value: unknown): boolean =>
   typeof value === "string" && value === "webhook.created";
-const validate1220 = (value: unknown): boolean =>
+const validate1248 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "webhookId") &&
@@ -1139,66 +1161,66 @@ const validate1220 = (value: unknown): boolean =>
   Object.hasOwn(value, "status") &&
   Object.hasOwn(value, "createdAt") &&
   Object.hasOwn(value, "updatedAt") &&
-  (!Object.hasOwn(value, "webhookId") || validate1221(value["webhookId"])) &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
+  (!Object.hasOwn(value, "webhookId") || validate1249(value["webhookId"])) &&
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
   (!Object.hasOwn(value, "name") || validate2(value["name"])) &&
   (!Object.hasOwn(value, "url") || validate2(value["url"])) &&
-  (!Object.hasOwn(value, "eventTypes") || validate45(value["eventTypes"])) &&
-  (!Object.hasOwn(value, "channels") || validate44(value["channels"])) &&
-  (!Object.hasOwn(value, "status") || validate1231(value["status"])) &&
+  (!Object.hasOwn(value, "eventTypes") || validate49(value["eventTypes"])) &&
+  (!Object.hasOwn(value, "channels") || validate48(value["channels"])) &&
+  (!Object.hasOwn(value, "status") || validate1259(value["status"])) &&
   (!Object.hasOwn(value, "createdAt") || validate2(value["createdAt"])) &&
   (!Object.hasOwn(value, "updatedAt") || validate2(value["updatedAt"]));
-const validate1221 = (value: unknown): boolean =>
+const validate1249 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^wep_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1231 = (value: unknown): boolean =>
+const validate1259 = (value: unknown): boolean =>
   typeof value === "string" && (value === "active" || value === "disabled");
-const validate1234 = (value: unknown): boolean =>
+const validate1262 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1235(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1263(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1220(value["data"]));
-const validate1235 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1248(value["data"]));
+const validate1263 = (value: unknown): boolean =>
   typeof value === "string" && value === "webhook.updated";
-const validate1251 = (value: unknown): boolean =>
+const validate1279 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1252(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1280(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1220(value["data"]));
-const validate1252 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1248(value["data"]));
+const validate1280 = (value: unknown): boolean =>
   typeof value === "string" && value === "webhook.deleted";
-const validate1268 = (value: unknown): boolean =>
+const validate1296 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1269(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1297(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
   (!Object.hasOwn(value, "data") || validate12(value["data"]));
-const validate1269 = (value: unknown): boolean =>
+const validate1297 = (value: unknown): boolean =>
   typeof value === "string" && value === "webhook.test";
-const validate1272 = (value: unknown): boolean =>
+const validate1300 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1273(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1301(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1275(value["data"]));
-const validate1273 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1303(value["data"]));
+const validate1301 = (value: unknown): boolean =>
   typeof value === "string" && value === "domain.updated";
-const validate1275 = (value: unknown): boolean =>
+const validate1303 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "domainId") &&
@@ -1213,23 +1235,23 @@ const validate1275 = (value: unknown): boolean =>
   Object.hasOwn(value, "nextCheckAt") &&
   Object.hasOwn(value, "failure") &&
   Object.hasOwn(value, "updatedAt") &&
-  (!Object.hasOwn(value, "domainId") || validate1276(value["domainId"])) &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
+  (!Object.hasOwn(value, "domainId") || validate1304(value["domainId"])) &&
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
   (!Object.hasOwn(value, "domain") || validate2(value["domain"])) &&
-  (!Object.hasOwn(value, "previousPhase") || validate1279(value["previousPhase"])) &&
-  (!Object.hasOwn(value, "phase") || validate1279(value["phase"])) &&
-  (!Object.hasOwn(value, "dns") || validate1281(value["dns"])) &&
-  (!Object.hasOwn(value, "provider") || validate1288(value["provider"])) &&
-  (!Object.hasOwn(value, "operationId") || validate1298(value["operationId"])) &&
+  (!Object.hasOwn(value, "previousPhase") || validate1307(value["previousPhase"])) &&
+  (!Object.hasOwn(value, "phase") || validate1307(value["phase"])) &&
+  (!Object.hasOwn(value, "dns") || validate1309(value["dns"])) &&
+  (!Object.hasOwn(value, "provider") || validate1316(value["provider"])) &&
+  (!Object.hasOwn(value, "operationId") || validate1326(value["operationId"])) &&
   (!Object.hasOwn(value, "checkedAt") || validate8(value["checkedAt"])) &&
   (!Object.hasOwn(value, "nextCheckAt") || validate8(value["nextCheckAt"])) &&
-  (!Object.hasOwn(value, "failure") || validate1307(value["failure"])) &&
+  (!Object.hasOwn(value, "failure") || validate1335(value["failure"])) &&
   (!Object.hasOwn(value, "updatedAt") || validate2(value["updatedAt"]));
-const validate1276 = (value: unknown): boolean =>
+const validate1304 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^dom_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1279 = (value: unknown): boolean =>
+const validate1307 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "dns-setup" ||
     value === "provisioning" ||
@@ -1237,7 +1259,7 @@ const validate1279 = (value: unknown): boolean =>
     value === "ready" ||
     value === "degraded" ||
     value === "failed");
-const validate1281 = (value: unknown): boolean =>
+const validate1309 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "observed") &&
@@ -1246,38 +1268,38 @@ const validate1281 = (value: unknown): boolean =>
   Object.hasOwn(value, "missing") &&
   Object.hasOwn(value, "mismatch") &&
   Object.hasOwn(value, "unknown") &&
-  (!Object.hasOwn(value, "observed") || validate33(value["observed"])) &&
-  (!Object.hasOwn(value, "total") || validate1283(value["total"])) &&
-  (!Object.hasOwn(value, "satisfied") || validate1283(value["satisfied"])) &&
-  (!Object.hasOwn(value, "missing") || validate1283(value["missing"])) &&
-  (!Object.hasOwn(value, "mismatch") || validate1283(value["mismatch"])) &&
-  (!Object.hasOwn(value, "unknown") || validate1283(value["unknown"]));
-const validate1283 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "observed") || validate37(value["observed"])) &&
+  (!Object.hasOwn(value, "total") || validate1311(value["total"])) &&
+  (!Object.hasOwn(value, "satisfied") || validate1311(value["satisfied"])) &&
+  (!Object.hasOwn(value, "missing") || validate1311(value["missing"])) &&
+  (!Object.hasOwn(value, "mismatch") || validate1311(value["mismatch"])) &&
+  (!Object.hasOwn(value, "unknown") || validate1311(value["unknown"]));
+const validate1311 = (value: unknown): boolean =>
   typeof value === "number" &&
   Number.isInteger(value) &&
   typeof value === "number" &&
   value >= -9007199254740991 &&
   typeof value === "number" &&
   value <= 9007199254740991;
-const validate1288 = (value: unknown): boolean => validate1289(value) || validate6(value);
-const validate1289 = (value: unknown): boolean =>
+const validate1316 = (value: unknown): boolean => validate1317(value) || validate6(value);
+const validate1317 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "identity") &&
-  (!Object.hasOwn(value, "identity") || validate1290(value["identity"])) &&
-  (!Object.hasOwn(value, "dkim") || validate1291(value["dkim"])) &&
-  (!Object.hasOwn(value, "mailFrom") || validate1291(value["mailFrom"]));
-const validate1290 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "identity") || validate1318(value["identity"])) &&
+  (!Object.hasOwn(value, "dkim") || validate1319(value["dkim"])) &&
+  (!Object.hasOwn(value, "mailFrom") || validate1319(value["mailFrom"]));
+const validate1318 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "pending" || value === "verified" || value === "failed" || value === "unknown");
-const validate1291 = (value: unknown): boolean => validate1290(value) || validate6(value);
-const validate1298 = (value: unknown): boolean => validate1299(value) || validate6(value);
-const validate1299 = (value: unknown): boolean =>
+const validate1319 = (value: unknown): boolean => validate1318(value) || validate6(value);
+const validate1326 = (value: unknown): boolean => validate1327(value) || validate6(value);
+const validate1327 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^op_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1307 = (value: unknown): boolean => validate1308(value) || validate6(value);
-const validate1308 = (value: unknown): boolean =>
+const validate1335 = (value: unknown): boolean => validate1336(value) || validate6(value);
+const validate1336 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "code") &&
@@ -1286,18 +1308,18 @@ const validate1308 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "code") || validate2(value["code"])) &&
   (!Object.hasOwn(value, "message") || validate2(value["message"])) &&
   (!Object.hasOwn(value, "failedAt") || validate2(value["failedAt"]));
-const validate1314 = (value: unknown): boolean =>
+const validate1342 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1315(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1343(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1317(value["data"]));
-const validate1315 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1345(value["data"]));
+const validate1343 = (value: unknown): boolean =>
   typeof value === "string" && value === "domain.warming.updated";
-const validate1317 = (value: unknown): boolean =>
+const validate1345 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "domainId") &&
@@ -1313,12 +1335,12 @@ const validate1317 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "organizationId") || validate2(value["organizationId"])) &&
   (!Object.hasOwn(value, "domain") || validate2(value["domain"])) &&
   (!Object.hasOwn(value, "planId") || validate2(value["planId"])) &&
-  (!Object.hasOwn(value, "reason") || validate1322(value["reason"])) &&
-  (!Object.hasOwn(value, "status") || validate1323(value["status"])) &&
+  (!Object.hasOwn(value, "reason") || validate1350(value["reason"])) &&
+  (!Object.hasOwn(value, "status") || validate1351(value["status"])) &&
   (!Object.hasOwn(value, "holdReason") || validate8(value["holdReason"])) &&
-  (!Object.hasOwn(value, "batch") || validate1327(value["batch"])) &&
+  (!Object.hasOwn(value, "batch") || validate1355(value["batch"])) &&
   (!Object.hasOwn(value, "updatedAt") || validate2(value["updatedAt"]));
-const validate1322 = (value: unknown): boolean =>
+const validate1350 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "plan-created" ||
     value === "policy-updated" ||
@@ -1328,10 +1350,10 @@ const validate1322 = (value: unknown): boolean =>
     value === "resumed" ||
     value === "held" ||
     value === "completed");
-const validate1323 = (value: unknown): boolean =>
+const validate1351 = (value: unknown): boolean =>
   typeof value === "string" && (value === "active" || value === "paused" || value === "completed");
-const validate1327 = (value: unknown): boolean => validate1328(value) || validate6(value);
-const validate1328 = (value: unknown): boolean =>
+const validate1355 = (value: unknown): boolean => validate1356(value) || validate6(value);
+const validate1356 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
@@ -1348,56 +1370,56 @@ const validate1328 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "allowanceRecipients") || validate15(value["allowanceRecipients"])) &&
   (!Object.hasOwn(value, "dailyGrowthPercent") || validate15(value["dailyGrowthPercent"])) &&
   (!Object.hasOwn(value, "targetDailyRecipients") || validate15(value["targetDailyRecipients"]));
-const validate1338 = (value: unknown): boolean =>
+const validate1366 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1339(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1367(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1341(value["data"]));
-const validate1339 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1369(value["data"]));
+const validate1367 = (value: unknown): boolean =>
   typeof value === "string" && value === "email.sending.paused";
-const validate1341 = (value: unknown): boolean =>
+const validate1369 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "organizationId") &&
   Object.hasOwn(value, "namespaceId") &&
   Object.hasOwn(value, "channel") &&
   Object.hasOwn(value, "occurredAt") &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "channel") || validate860(value["channel"])) &&
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "channel") || validate888(value["channel"])) &&
   (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"]));
-const validate1343 = (value: unknown): boolean => validate1344(value) || validate6(value);
-const validate1344 = (value: unknown): boolean =>
+const validate1371 = (value: unknown): boolean => validate1372(value) || validate6(value);
+const validate1372 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^ns_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1348 = (value: unknown): boolean =>
+const validate1376 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1349(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1377(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1341(value["data"]));
-const validate1349 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1369(value["data"]));
+const validate1377 = (value: unknown): boolean =>
   typeof value === "string" && value === "email.sending.resumed";
-const validate1358 = (value: unknown): boolean =>
+const validate1386 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1359(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1387(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1361(value["data"]));
-const validate1359 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1389(value["data"]));
+const validate1387 = (value: unknown): boolean =>
   typeof value === "string" && value === "template.registration.updated";
-const validate1361 = (value: unknown): boolean =>
+const validate1389 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
@@ -1419,63 +1441,63 @@ const validate1361 = (value: unknown): boolean =>
   Object.hasOwn(value, "updatedAt") &&
   Object.hasOwn(value, "organizationId") &&
   Object.hasOwn(value, "previousStatus") &&
-  (!Object.hasOwn(value, "id") || validate1362(value["id"])) &&
-  (!Object.hasOwn(value, "templateId") || validate1363(value["templateId"])) &&
-  (!Object.hasOwn(value, "publicationId") || validate1364(value["publicationId"])) &&
+  (!Object.hasOwn(value, "id") || validate1390(value["id"])) &&
+  (!Object.hasOwn(value, "templateId") || validate1391(value["templateId"])) &&
+  (!Object.hasOwn(value, "publicationId") || validate1392(value["publicationId"])) &&
   (!Object.hasOwn(value, "templateChannelVariantId") ||
-    validate1365(value["templateChannelVariantId"])) &&
-  (!Object.hasOwn(value, "target") || validate1366(value["target"])) &&
+    validate1393(value["templateChannelVariantId"])) &&
+  (!Object.hasOwn(value, "target") || validate1394(value["target"])) &&
   (!Object.hasOwn(value, "name") || validate2(value["name"])) &&
   (!Object.hasOwn(value, "language") || validate2(value["language"])) &&
-  (!Object.hasOwn(value, "status") || validate1376(value["status"])) &&
+  (!Object.hasOwn(value, "status") || validate1404(value["status"])) &&
   (!Object.hasOwn(value, "pendingTemplateChannelVariantId") ||
-    validate1377(value["pendingTemplateChannelVariantId"])) &&
-  (!Object.hasOwn(value, "category") || validate1380(value["category"])) &&
-  (!Object.hasOwn(value, "providerCategory") || validate1381(value["providerCategory"])) &&
+    validate1405(value["pendingTemplateChannelVariantId"])) &&
+  (!Object.hasOwn(value, "category") || validate1408(value["category"])) &&
+  (!Object.hasOwn(value, "providerCategory") || validate1409(value["providerCategory"])) &&
   (!Object.hasOwn(value, "providerTemplateId") || validate8(value["providerTemplateId"])) &&
   (!Object.hasOwn(value, "reason") || validate8(value["reason"])) &&
   (!Object.hasOwn(value, "submittedAt") || validate8(value["submittedAt"])) &&
   (!Object.hasOwn(value, "statusChangedAt") || validate2(value["statusChangedAt"])) &&
   (!Object.hasOwn(value, "createdAt") || validate2(value["createdAt"])) &&
   (!Object.hasOwn(value, "updatedAt") || validate2(value["updatedAt"])) &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
-  (!Object.hasOwn(value, "previousStatus") || validate1376(value["previousStatus"]));
-const validate1362 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
+  (!Object.hasOwn(value, "previousStatus") || validate1404(value["previousStatus"]));
+const validate1390 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^treg_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1363 = (value: unknown): boolean =>
+const validate1391 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^tmpl_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1364 = (value: unknown): boolean =>
+const validate1392 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^tpub_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1365 = (value: unknown): boolean =>
+const validate1393 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^tvar_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1366 = (value: unknown): boolean => validate1367(value) || validate1370(value);
-const validate1367 = (value: unknown): boolean =>
+const validate1394 = (value: unknown): boolean => validate1395(value) || validate1398(value);
+const validate1395 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "provider") &&
   Object.hasOwn(value, "wabaId") &&
-  (!Object.hasOwn(value, "provider") || validate1368(value["provider"])) &&
+  (!Object.hasOwn(value, "provider") || validate1396(value["provider"])) &&
   (!Object.hasOwn(value, "wabaId") || validate2(value["wabaId"]));
-const validate1368 = (value: unknown): boolean => typeof value === "string" && value === "whatsapp";
-const validate1370 = (value: unknown): boolean =>
+const validate1396 = (value: unknown): boolean => typeof value === "string" && value === "whatsapp";
+const validate1398 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "provider") &&
   Object.hasOwn(value, "entityId") &&
   Object.hasOwn(value, "headerId") &&
-  (!Object.hasOwn(value, "provider") || validate1371(value["provider"])) &&
+  (!Object.hasOwn(value, "provider") || validate1399(value["provider"])) &&
   (!Object.hasOwn(value, "entityId") || validate2(value["entityId"])) &&
   (!Object.hasOwn(value, "headerId") || validate2(value["headerId"]));
-const validate1371 = (value: unknown): boolean => typeof value === "string" && value === "dlt";
-const validate1376 = (value: unknown): boolean =>
+const validate1399 = (value: unknown): boolean => typeof value === "string" && value === "dlt";
+const validate1404 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "draft" ||
     value === "submitted" ||
@@ -1483,8 +1505,8 @@ const validate1376 = (value: unknown): boolean =>
     value === "rejected" ||
     value === "paused" ||
     value === "disabled");
-const validate1377 = (value: unknown): boolean => validate1365(value) || validate6(value);
-const validate1380 = (value: unknown): boolean =>
+const validate1405 = (value: unknown): boolean => validate1393(value) || validate6(value);
+const validate1408 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "marketing" ||
     value === "utility" ||
@@ -1493,19 +1515,19 @@ const validate1380 = (value: unknown): boolean =>
     value === "service_implicit" ||
     value === "service_explicit" ||
     value === "promotional");
-const validate1381 = (value: unknown): boolean => validate1380(value) || validate6(value);
-const validate1398 = (value: unknown): boolean =>
+const validate1409 = (value: unknown): boolean => validate1408(value) || validate6(value);
+const validate1426 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1399(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1427(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1401(value["data"]));
-const validate1399 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1429(value["data"]));
+const validate1427 = (value: unknown): boolean =>
   typeof value === "string" && value === "flow.registration.updated";
-const validate1401 = (value: unknown): boolean =>
+const validate1429 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
@@ -1524,36 +1546,36 @@ const validate1401 = (value: unknown): boolean =>
   Object.hasOwn(value, "updatedAt") &&
   Object.hasOwn(value, "organizationId") &&
   Object.hasOwn(value, "previousStatus") &&
-  (!Object.hasOwn(value, "id") || validate1402(value["id"])) &&
-  (!Object.hasOwn(value, "flowId") || validate753(value["flowId"])) &&
-  (!Object.hasOwn(value, "versionId") || validate759(value["versionId"])) &&
-  (!Object.hasOwn(value, "versionNumber") || validate1283(value["versionNumber"])) &&
+  (!Object.hasOwn(value, "id") || validate1430(value["id"])) &&
+  (!Object.hasOwn(value, "flowId") || validate781(value["flowId"])) &&
+  (!Object.hasOwn(value, "versionId") || validate787(value["versionId"])) &&
+  (!Object.hasOwn(value, "versionNumber") || validate1311(value["versionNumber"])) &&
   (!Object.hasOwn(value, "wabaId") || validate2(value["wabaId"])) &&
   (!Object.hasOwn(value, "providerFlowId") || validate8(value["providerFlowId"])) &&
   (!Object.hasOwn(value, "name") || validate2(value["name"])) &&
-  (!Object.hasOwn(value, "status") || validate1411(value["status"])) &&
-  (!Object.hasOwn(value, "validationErrors") || validate1412(value["validationErrors"])) &&
-  (!Object.hasOwn(value, "endpointAlerts") || validate1419(value["endpointAlerts"])) &&
+  (!Object.hasOwn(value, "status") || validate1439(value["status"])) &&
+  (!Object.hasOwn(value, "validationErrors") || validate1440(value["validationErrors"])) &&
+  (!Object.hasOwn(value, "endpointAlerts") || validate1447(value["endpointAlerts"])) &&
   (!Object.hasOwn(value, "publishedAt") || validate8(value["publishedAt"])) &&
   (!Object.hasOwn(value, "statusChangedAt") || validate2(value["statusChangedAt"])) &&
   (!Object.hasOwn(value, "createdAt") || validate2(value["createdAt"])) &&
   (!Object.hasOwn(value, "updatedAt") || validate2(value["updatedAt"])) &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
-  (!Object.hasOwn(value, "previousStatus") || validate1437(value["previousStatus"]));
-const validate1402 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
+  (!Object.hasOwn(value, "previousStatus") || validate1465(value["previousStatus"]));
+const validate1430 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^wafreg_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1411 = (value: unknown): boolean =>
+const validate1439 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "draft" ||
     value === "published" ||
     value === "throttled" ||
     value === "blocked" ||
     value === "deprecated");
-const validate1412 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate1413);
-const validate1413 = (value: unknown): boolean =>
+const validate1440 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate1441);
+const validate1441 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "error") &&
@@ -1561,11 +1583,11 @@ const validate1413 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "error") || validate2(value["error"])) &&
   (!Object.hasOwn(value, "message") || validate2(value["message"])) &&
   (!Object.hasOwn(value, "path") || validate2(value["path"])) &&
-  (!Object.hasOwn(value, "line") || validate1283(value["line"])) &&
-  (!Object.hasOwn(value, "column") || validate1283(value["column"]));
-const validate1419 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate1420);
-const validate1420 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "line") || validate1311(value["line"])) &&
+  (!Object.hasOwn(value, "column") || validate1311(value["column"]));
+const validate1447 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate1448);
+const validate1448 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "kind") &&
@@ -1578,19 +1600,19 @@ const validate1420 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "value") || validate14(value["value"])) &&
   (!Object.hasOwn(value, "threshold") || validate14(value["threshold"])) &&
   (!Object.hasOwn(value, "activatedAt") || validate2(value["activatedAt"]));
-const validate1437 = (value: unknown): boolean => validate1411(value) || validate6(value);
-const validate1440 = (value: unknown): boolean =>
+const validate1465 = (value: unknown): boolean => validate1439(value) || validate6(value);
+const validate1468 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1441(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1469(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1443(value["data"]));
-const validate1441 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1471(value["data"]));
+const validate1469 = (value: unknown): boolean =>
   typeof value === "string" && value === "whatsapp.number.connected";
-const validate1443 = (value: unknown): boolean =>
+const validate1471 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "organizationId") &&
@@ -1603,49 +1625,49 @@ const validate1443 = (value: unknown): boolean =>
   Object.hasOwn(value, "verificationStatus") &&
   Object.hasOwn(value, "reconnected") &&
   Object.hasOwn(value, "setupLink") &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "businessAccountId") || validate1448(value["businessAccountId"])) &&
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "businessAccountId") || validate1476(value["businessAccountId"])) &&
   (!Object.hasOwn(value, "phoneNumber") || validate2(value["phoneNumber"])) &&
   (!Object.hasOwn(value, "phoneNumberId") || validate2(value["phoneNumberId"])) &&
   (!Object.hasOwn(value, "whatsappBusinessAccountId") ||
     validate2(value["whatsappBusinessAccountId"])) &&
   (!Object.hasOwn(value, "displayName") || validate2(value["displayName"])) &&
-  (!Object.hasOwn(value, "verificationStatus") || validate1453(value["verificationStatus"])) &&
-  (!Object.hasOwn(value, "reconnected") || validate33(value["reconnected"])) &&
-  (!Object.hasOwn(value, "setupLink") || validate1455(value["setupLink"]));
-const validate1448 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "verificationStatus") || validate1481(value["verificationStatus"])) &&
+  (!Object.hasOwn(value, "reconnected") || validate37(value["reconnected"])) &&
+  (!Object.hasOwn(value, "setupLink") || validate1483(value["setupLink"]));
+const validate1476 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^waba_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1453 = (value: unknown): boolean =>
+const validate1481 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "pending" || value === "verified" || value === "failed" || value === "suspended");
-const validate1455 = (value: unknown): boolean => validate1456(value) || validate6(value);
-const validate1456 = (value: unknown): boolean =>
+const validate1483 = (value: unknown): boolean => validate1484(value) || validate6(value);
+const validate1484 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
   Object.hasOwn(value, "metadata") &&
-  (!Object.hasOwn(value, "id") || validate1457(value["id"])) &&
-  (!Object.hasOwn(value, "metadata") || validate1458(value["metadata"]));
-const validate1457 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "id") || validate1485(value["id"])) &&
+  (!Object.hasOwn(value, "metadata") || validate1486(value["metadata"]));
+const validate1485 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^wasl_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1458 = (value: unknown): boolean => isObject(value) && isObject(value);
-const validate1460 = (value: unknown): boolean =>
+const validate1486 = (value: unknown): boolean => isObject(value) && isObject(value);
+const validate1488 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1461(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1489(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1463(value["data"]));
-const validate1461 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1491(value["data"]));
+const validate1489 = (value: unknown): boolean =>
   typeof value === "string" && value === "mailbox.message.received";
-const validate1463 = (value: unknown): boolean =>
+const validate1491 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "mailboxId") &&
@@ -1653,10 +1675,10 @@ const validate1463 = (value: unknown): boolean =>
   Object.hasOwn(value, "message") &&
   Object.hasOwn(value, "thread") &&
   (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "message") || validate1468(value["message"])) &&
-  (!Object.hasOwn(value, "thread") || validate1503(value["thread"]));
-const validate1468 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "message") || validate1496(value["message"])) &&
+  (!Object.hasOwn(value, "thread") || validate1531(value["thread"]));
+const validate1496 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
@@ -1670,73 +1692,73 @@ const validate1468 = (value: unknown): boolean =>
   Object.hasOwn(value, "attachments") &&
   Object.hasOwn(value, "occurredAt") &&
   (!Object.hasOwn(value, "flowSubmissionHandledBy") ||
-    validate843(value["flowSubmissionHandledBy"])) &&
-  (!Object.hasOwn(value, "id") || validate786(value["id"])) &&
-  (!Object.hasOwn(value, "campaign") || validate596(value["campaign"])) &&
+    validate871(value["flowSubmissionHandledBy"])) &&
+  (!Object.hasOwn(value, "id") || validate814(value["id"])) &&
+  (!Object.hasOwn(value, "campaign") || validate624(value["campaign"])) &&
   (!Object.hasOwn(value, "channel") || validate7(value["channel"])) &&
-  (!Object.hasOwn(value, "threadId") || validate1477(value["threadId"])) &&
-  (!Object.hasOwn(value, "from") || validate1478(value["from"])) &&
-  (!Object.hasOwn(value, "to") || validate45(value["to"])) &&
-  (!Object.hasOwn(value, "cc") || validate45(value["cc"])) &&
+  (!Object.hasOwn(value, "threadId") || validate1505(value["threadId"])) &&
+  (!Object.hasOwn(value, "from") || validate1506(value["from"])) &&
+  (!Object.hasOwn(value, "to") || validate49(value["to"])) &&
+  (!Object.hasOwn(value, "cc") || validate49(value["cc"])) &&
   (!Object.hasOwn(value, "subject") || validate8(value["subject"])) &&
   (!Object.hasOwn(value, "text") || validate8(value["text"])) &&
   (!Object.hasOwn(value, "replyText") || validate8(value["replyText"])) &&
-  (!Object.hasOwn(value, "attachments") || validate1496(value["attachments"])) &&
+  (!Object.hasOwn(value, "attachments") || validate1524(value["attachments"])) &&
   (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"]));
-const validate1477 = (value: unknown): boolean =>
+const validate1505 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^thread_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1478 = (value: unknown): boolean =>
+const validate1506 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "address") &&
   (!Object.hasOwn(value, "address") || validate2(value["address"])) &&
   (!Object.hasOwn(value, "name") || validate8(value["name"]));
-const validate1496 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate1497);
-const validate1497 = (value: unknown): boolean =>
+const validate1524 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate1525);
+const validate1525 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
   Object.hasOwn(value, "filename") &&
   Object.hasOwn(value, "contentType") &&
   Object.hasOwn(value, "size") &&
-  (!Object.hasOwn(value, "id") || validate1498(value["id"])) &&
+  (!Object.hasOwn(value, "id") || validate1526(value["id"])) &&
   (!Object.hasOwn(value, "filename") || validate2(value["filename"])) &&
   (!Object.hasOwn(value, "contentType") || validate2(value["contentType"])) &&
   (!Object.hasOwn(value, "size") || validate15(value["size"]));
-const validate1498 = (value: unknown): boolean =>
+const validate1526 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^att_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1503 = (value: unknown): boolean =>
+const validate1531 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
   Object.hasOwn(value, "subject") &&
   Object.hasOwn(value, "preview") &&
-  (!Object.hasOwn(value, "id") || validate1477(value["id"])) &&
-  (!Object.hasOwn(value, "endpointId") || validate1505(value["endpointId"])) &&
+  (!Object.hasOwn(value, "id") || validate1505(value["id"])) &&
+  (!Object.hasOwn(value, "endpointId") || validate1533(value["endpointId"])) &&
   (!Object.hasOwn(value, "subject") || validate8(value["subject"])) &&
   (!Object.hasOwn(value, "preview") || validate8(value["preview"]));
-const validate1505 = (value: unknown): boolean => validate1506(value) || validate6(value);
-const validate1506 = (value: unknown): boolean =>
+const validate1533 = (value: unknown): boolean => validate1534(value) || validate6(value);
+const validate1534 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^mbxep_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1514 = (value: unknown): boolean =>
+const validate1542 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1515(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1543(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1517(value["data"]));
-const validate1515 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1545(value["data"]));
+const validate1543 = (value: unknown): boolean =>
   typeof value === "string" && value === "mailbox.message.sent";
-const validate1517 = (value: unknown): boolean =>
+const validate1545 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "mailboxId") &&
@@ -1745,29 +1767,29 @@ const validate1517 = (value: unknown): boolean =>
   Object.hasOwn(value, "actor") &&
   Object.hasOwn(value, "message") &&
   (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "actionId") || validate1522(value["actionId"])) &&
-  (!Object.hasOwn(value, "state") || validate1523(value["state"])) &&
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "actionId") || validate1550(value["actionId"])) &&
+  (!Object.hasOwn(value, "state") || validate1551(value["state"])) &&
   (!Object.hasOwn(value, "acceptedAt") || validate2(value["acceptedAt"])) &&
-  (!Object.hasOwn(value, "actor") || validate1525(value["actor"])) &&
-  (!Object.hasOwn(value, "message") || validate1468(value["message"]));
-const validate1522 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "actor") || validate1553(value["actor"])) &&
+  (!Object.hasOwn(value, "message") || validate1496(value["message"]));
+const validate1550 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1523 = (value: unknown): boolean =>
+const validate1551 = (value: unknown): boolean =>
   typeof value === "string" && value === "completed";
-const validate1525 = (value: unknown): boolean =>
+const validate1553 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "kind") &&
   Object.hasOwn(value, "id") &&
   Object.hasOwn(value, "source") &&
-  (!Object.hasOwn(value, "kind") || validate1526(value["kind"])) &&
+  (!Object.hasOwn(value, "kind") || validate1554(value["kind"])) &&
   (!Object.hasOwn(value, "id") || validate2(value["id"])) &&
   (!Object.hasOwn(value, "displayName") || validate8(value["displayName"])) &&
-  (!Object.hasOwn(value, "source") || validate1531(value["source"]));
-const validate1526 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "source") || validate1559(value["source"]));
+const validate1554 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "user" ||
     value === "apiKey" ||
@@ -1775,7 +1797,7 @@ const validate1526 = (value: unknown): boolean =>
     value === "externalAgent" ||
     value === "samvaAgent" ||
     value === "system");
-const validate1531 = (value: unknown): boolean =>
+const validate1559 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "humanUi" ||
     value === "externalApi" ||
@@ -1783,18 +1805,18 @@ const validate1531 = (value: unknown): boolean =>
     value === "extension" ||
     value === "samvaManagedAgent" ||
     value === "system");
-const validate1567 = (value: unknown): boolean =>
+const validate1595 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1568(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1596(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1570(value["data"]));
-const validate1568 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1598(value["data"]));
+const validate1596 = (value: unknown): boolean =>
   typeof value === "string" && value === "mailbox.action.pending_approval";
-const validate1570 = (value: unknown): boolean =>
+const validate1598 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "mailboxId") &&
@@ -1802,11 +1824,11 @@ const validate1570 = (value: unknown): boolean =>
   Object.hasOwn(value, "action") &&
   Object.hasOwn(value, "draft") &&
   (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "action") || validate1575(value["action"])) &&
-  (!Object.hasOwn(value, "draft") || validate1645(value["draft"])) &&
-  (!Object.hasOwn(value, "tool") || validate1655(value["tool"]));
-const validate1575 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "action") || validate1603(value["action"])) &&
+  (!Object.hasOwn(value, "draft") || validate1673(value["draft"])) &&
+  (!Object.hasOwn(value, "tool") || validate1683(value["tool"]));
+const validate1603 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
@@ -1817,16 +1839,16 @@ const validate1575 = (value: unknown): boolean =>
   Object.hasOwn(value, "reason") &&
   Object.hasOwn(value, "proposedBy") &&
   Object.hasOwn(value, "createdAt") &&
-  (!Object.hasOwn(value, "id") || validate1522(value["id"])) &&
-  (!Object.hasOwn(value, "type") || validate1577(value["type"])) &&
-  (!Object.hasOwn(value, "reviewRound") || validate1578(value["reviewRound"])) &&
-  (!Object.hasOwn(value, "state") || validate1579(value["state"])) &&
-  (!Object.hasOwn(value, "decision") || validate1580(value["decision"])) &&
-  (!Object.hasOwn(value, "threadId") || validate1631(value["threadId"])) &&
+  (!Object.hasOwn(value, "id") || validate1550(value["id"])) &&
+  (!Object.hasOwn(value, "type") || validate1605(value["type"])) &&
+  (!Object.hasOwn(value, "reviewRound") || validate1606(value["reviewRound"])) &&
+  (!Object.hasOwn(value, "state") || validate1607(value["state"])) &&
+  (!Object.hasOwn(value, "decision") || validate1608(value["decision"])) &&
+  (!Object.hasOwn(value, "threadId") || validate1659(value["threadId"])) &&
   (!Object.hasOwn(value, "reason") || validate8(value["reason"])) &&
-  (!Object.hasOwn(value, "proposedBy") || validate1525(value["proposedBy"])) &&
+  (!Object.hasOwn(value, "proposedBy") || validate1553(value["proposedBy"])) &&
   (!Object.hasOwn(value, "createdAt") || validate2(value["createdAt"]));
-const validate1577 = (value: unknown): boolean =>
+const validate1605 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "sendMessage" ||
     value === "reply" ||
@@ -1838,16 +1860,16 @@ const validate1577 = (value: unknown): boolean =>
     value === "extensionRequest" ||
     value === "toolCall" ||
     value === "handoff");
-const validate1578 = (value: unknown): boolean =>
+const validate1606 = (value: unknown): boolean =>
   typeof value === "number" &&
   Number.isInteger(value) &&
   typeof value === "number" &&
   value <= 9007199254740991 &&
   typeof value === "number" &&
   value > 0;
-const validate1579 = (value: unknown): boolean =>
+const validate1607 = (value: unknown): boolean =>
   typeof value === "string" && value === "approvalRequired";
-const validate1580 = (value: unknown): boolean =>
+const validate1608 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
@@ -1857,138 +1879,138 @@ const validate1580 = (value: unknown): boolean =>
   Object.hasOwn(value, "outcome") &&
   Object.hasOwn(value, "reason") &&
   Object.hasOwn(value, "scopes") &&
-  (!Object.hasOwn(value, "id") || validate1581(value["id"])) &&
-  (!Object.hasOwn(value, "reviewRound") || validate1578(value["reviewRound"])) &&
-  (!Object.hasOwn(value, "requirement") || validate1583(value["requirement"])) &&
-  (!Object.hasOwn(value, "decider") || validate1584(value["decider"])) &&
-  (!Object.hasOwn(value, "outcome") || validate1585(value["outcome"])) &&
-  (!Object.hasOwn(value, "reason") || validate1586(value["reason"])) &&
-  (!Object.hasOwn(value, "scopes") || validate1587(value["scopes"])) &&
-  (!Object.hasOwn(value, "rule") || validate1591(value["rule"])) &&
-  (!Object.hasOwn(value, "guard") || validate1598(value["guard"])) &&
-  (!Object.hasOwn(value, "guardReason") || validate1598(value["guardReason"])) &&
-  (!Object.hasOwn(value, "resolution") || validate1604(value["resolution"]));
-const validate1581 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "id") || validate1609(value["id"])) &&
+  (!Object.hasOwn(value, "reviewRound") || validate1606(value["reviewRound"])) &&
+  (!Object.hasOwn(value, "requirement") || validate1611(value["requirement"])) &&
+  (!Object.hasOwn(value, "decider") || validate1612(value["decider"])) &&
+  (!Object.hasOwn(value, "outcome") || validate1613(value["outcome"])) &&
+  (!Object.hasOwn(value, "reason") || validate1614(value["reason"])) &&
+  (!Object.hasOwn(value, "scopes") || validate1615(value["scopes"])) &&
+  (!Object.hasOwn(value, "rule") || validate1619(value["rule"])) &&
+  (!Object.hasOwn(value, "guard") || validate1626(value["guard"])) &&
+  (!Object.hasOwn(value, "guardReason") || validate1626(value["guardReason"])) &&
+  (!Object.hasOwn(value, "resolution") || validate1632(value["resolution"]));
+const validate1609 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^pdec_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1583 = (value: unknown): boolean =>
+const validate1611 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "run" || value === "model" || value === "person" || value === "never");
-const validate1584 = (value: unknown): boolean =>
+const validate1612 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "rule" || value === "model" || value === "person" || value === "agent");
-const validate1585 = (value: unknown): boolean =>
+const validate1613 = (value: unknown): boolean =>
   typeof value === "string" && (value === "allow" || value === "hold" || value === "refuse");
-const validate1586 = (value: unknown): boolean =>
+const validate1614 = (value: unknown): boolean =>
   typeof value === "string" && typeof value === "string" && Array.from(value).length >= 1;
-const validate1587 = (value: unknown): boolean =>
-  Array.isArray(value) && Array.isArray(value) && value.every(validate1588);
-const validate1588 = (value: unknown): boolean =>
+const validate1615 = (value: unknown): boolean =>
+  Array.isArray(value) && Array.isArray(value) && value.every(validate1616);
+const validate1616 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "kind") &&
   Object.hasOwn(value, "id") &&
-  (!Object.hasOwn(value, "kind") || validate1589(value["kind"])) &&
-  (!Object.hasOwn(value, "id") || validate1586(value["id"]));
-const validate1589 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "kind") || validate1617(value["kind"])) &&
+  (!Object.hasOwn(value, "id") || validate1614(value["id"]));
+const validate1617 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "organization" ||
     value === "integration" ||
     value === "mailbox" ||
     value === "agent" ||
     value === "apiKey");
-const validate1591 = (value: unknown): boolean => validate1592(value) || validate6(value);
-const validate1592 = (value: unknown): boolean =>
+const validate1619 = (value: unknown): boolean => validate1620(value) || validate6(value);
+const validate1620 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "scope") &&
   Object.hasOwn(value, "index") &&
-  (!Object.hasOwn(value, "scope") || validate1588(value["scope"])) &&
-  (!Object.hasOwn(value, "index") || validate1596(value["index"]));
-const validate1596 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "scope") || validate1616(value["scope"])) &&
+  (!Object.hasOwn(value, "index") || validate1624(value["index"]));
+const validate1624 = (value: unknown): boolean =>
   typeof value === "number" &&
   Number.isInteger(value) &&
   typeof value === "number" &&
   value >= 0 &&
   typeof value === "number" &&
   value <= 9007199254740991;
-const validate1598 = (value: unknown): boolean => validate1586(value) || validate6(value);
-const validate1604 = (value: unknown): boolean => validate1605(value) || validate6(value);
-const validate1605 = (value: unknown): boolean =>
+const validate1626 = (value: unknown): boolean => validate1614(value) || validate6(value);
+const validate1632 = (value: unknown): boolean => validate1633(value) || validate6(value);
+const validate1633 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "by") &&
   Object.hasOwn(value, "at") &&
   Object.hasOwn(value, "as") &&
-  (!Object.hasOwn(value, "by") || validate1606(value["by"])) &&
+  (!Object.hasOwn(value, "by") || validate1634(value["by"])) &&
   (!Object.hasOwn(value, "at") || validate2(value["at"])) &&
-  (!Object.hasOwn(value, "as") || validate1608(value["as"])) &&
-  (!Object.hasOwn(value, "diff") || validate1609(value["diff"]));
-const validate1606 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "as") || validate1636(value["as"])) &&
+  (!Object.hasOwn(value, "diff") || validate1637(value["diff"]));
+const validate1634 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^user_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1608 = (value: unknown): boolean =>
+const validate1636 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "approved" || value === "edited" || value === "denied" || value === "alwaysAllowed");
-const validate1609 = (value: unknown): boolean => validate1610(value) || validate6(value);
-const validate1610 = (value: unknown): boolean =>
+const validate1637 = (value: unknown): boolean => validate1638(value) || validate6(value);
+const validate1638 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
-  (!Object.hasOwn(value, "text") || validate1611(value["text"])) &&
-  (!Object.hasOwn(value, "html") || validate1611(value["html"]));
-const validate1611 = (value: unknown): boolean => validate1612(value) || validate6(value);
-const validate1612 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "text") || validate1639(value["text"])) &&
+  (!Object.hasOwn(value, "html") || validate1639(value["html"]));
+const validate1639 = (value: unknown): boolean => validate1640(value) || validate6(value);
+const validate1640 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "before") &&
   Object.hasOwn(value, "after") &&
   (!Object.hasOwn(value, "before") || validate8(value["before"])) &&
   (!Object.hasOwn(value, "after") || validate8(value["after"]));
-const validate1631 = (value: unknown): boolean => validate1477(value) || validate6(value);
-const validate1645 = (value: unknown): boolean => validate1646(value) || validate6(value);
-const validate1646 = (value: unknown): boolean =>
+const validate1659 = (value: unknown): boolean => validate1505(value) || validate6(value);
+const validate1673 = (value: unknown): boolean => validate1674(value) || validate6(value);
+const validate1674 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "to") &&
   Object.hasOwn(value, "cc") &&
   Object.hasOwn(value, "subject") &&
-  (!Object.hasOwn(value, "to") || validate45(value["to"])) &&
-  (!Object.hasOwn(value, "cc") || validate45(value["cc"])) &&
+  (!Object.hasOwn(value, "to") || validate49(value["to"])) &&
+  (!Object.hasOwn(value, "cc") || validate49(value["cc"])) &&
   (!Object.hasOwn(value, "subject") || validate8(value["subject"]));
-const validate1655 = (value: unknown): boolean => validate1656(value) || validate6(value);
-const validate1656 = (value: unknown): boolean =>
+const validate1683 = (value: unknown): boolean => validate1684(value) || validate6(value);
+const validate1684 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "name") &&
   Object.hasOwn(value, "argumentsHash") &&
   Object.hasOwn(value, "arguments") &&
-  (!Object.hasOwn(value, "name") || validate1657(value["name"])) &&
-  (!Object.hasOwn(value, "argumentsHash") || validate1658(value["argumentsHash"])) &&
+  (!Object.hasOwn(value, "name") || validate1685(value["name"])) &&
+  (!Object.hasOwn(value, "argumentsHash") || validate1686(value["argumentsHash"])) &&
   (!Object.hasOwn(value, "arguments") || validate12(value["arguments"]));
-const validate1657 = (value: unknown): boolean =>
+const validate1685 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   Array.from(value).length >= 1 &&
   typeof value === "string" &&
   Array.from(value).length <= 128;
-const validate1658 = (value: unknown): boolean =>
+const validate1686 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^[0-9a-f]{64}$", "u").test(value);
-const validate1661 = (value: unknown): boolean =>
+const validate1689 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1662(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1690(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1664(value["data"]));
-const validate1662 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1692(value["data"]));
+const validate1690 = (value: unknown): boolean =>
   typeof value === "string" && value === "mailbox.action.resolved";
-const validate1664 = (value: unknown): boolean =>
+const validate1692 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "mailboxId") &&
@@ -1996,10 +2018,10 @@ const validate1664 = (value: unknown): boolean =>
   Object.hasOwn(value, "action") &&
   Object.hasOwn(value, "resolution") &&
   (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "action") || validate1669(value["action"])) &&
-  (!Object.hasOwn(value, "resolution") || validate1684(value["resolution"]));
-const validate1669 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "action") || validate1697(value["action"])) &&
+  (!Object.hasOwn(value, "resolution") || validate1712(value["resolution"]));
+const validate1697 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
@@ -2008,38 +2030,38 @@ const validate1669 = (value: unknown): boolean =>
   Object.hasOwn(value, "threadId") &&
   Object.hasOwn(value, "proposedBy") &&
   Object.hasOwn(value, "createdAt") &&
-  (!Object.hasOwn(value, "id") || validate1522(value["id"])) &&
-  (!Object.hasOwn(value, "type") || validate1577(value["type"])) &&
-  (!Object.hasOwn(value, "reviewRound") || validate1578(value["reviewRound"])) &&
-  (!Object.hasOwn(value, "threadId") || validate1631(value["threadId"])) &&
-  (!Object.hasOwn(value, "proposedBy") || validate1525(value["proposedBy"])) &&
+  (!Object.hasOwn(value, "id") || validate1550(value["id"])) &&
+  (!Object.hasOwn(value, "type") || validate1605(value["type"])) &&
+  (!Object.hasOwn(value, "reviewRound") || validate1606(value["reviewRound"])) &&
+  (!Object.hasOwn(value, "threadId") || validate1659(value["threadId"])) &&
+  (!Object.hasOwn(value, "proposedBy") || validate1553(value["proposedBy"])) &&
   (!Object.hasOwn(value, "createdAt") || validate2(value["createdAt"]));
-const validate1684 = (value: unknown): boolean =>
+const validate1712 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "outcome") &&
   Object.hasOwn(value, "actor") &&
   Object.hasOwn(value, "resolvedAt") &&
   Object.hasOwn(value, "reason") &&
-  (!Object.hasOwn(value, "outcome") || validate1685(value["outcome"])) &&
-  (!Object.hasOwn(value, "actor") || validate1525(value["actor"])) &&
+  (!Object.hasOwn(value, "outcome") || validate1713(value["outcome"])) &&
+  (!Object.hasOwn(value, "actor") || validate1553(value["actor"])) &&
   (!Object.hasOwn(value, "resolvedAt") || validate2(value["resolvedAt"])) &&
   (!Object.hasOwn(value, "reason") || validate8(value["reason"]));
-const validate1685 = (value: unknown): boolean =>
+const validate1713 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "approved" || value === "denied" || value === "cancelled");
-const validate1697 = (value: unknown): boolean =>
+const validate1725 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1698(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1726(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1700(value["data"]));
-const validate1698 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1728(value["data"]));
+const validate1726 = (value: unknown): boolean =>
   typeof value === "string" && value === "mailbox.message.spam";
-const validate1700 = (value: unknown): boolean =>
+const validate1728 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "mailboxId") &&
@@ -2050,56 +2072,28 @@ const validate1700 = (value: unknown): boolean =>
   Object.hasOwn(value, "source") &&
   Object.hasOwn(value, "message") &&
   (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "disposition") || validate1705(value["disposition"])) &&
-  (!Object.hasOwn(value, "threadId") || validate1631(value["threadId"])) &&
-  (!Object.hasOwn(value, "reason") || validate593(value["reason"])) &&
-  (!Object.hasOwn(value, "source") || validate1712(value["source"])) &&
-  (!Object.hasOwn(value, "message") || validate1713(value["message"]));
-const validate1705 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "disposition") || validate1733(value["disposition"])) &&
+  (!Object.hasOwn(value, "threadId") || validate1659(value["threadId"])) &&
+  (!Object.hasOwn(value, "reason") || validate621(value["reason"])) &&
+  (!Object.hasOwn(value, "source") || validate1740(value["source"])) &&
+  (!Object.hasOwn(value, "message") || validate1741(value["message"]));
+const validate1733 = (value: unknown): boolean =>
   typeof value === "string" && (value === "spam" || value === "isolated");
-const validate1712 = (value: unknown): boolean =>
+const validate1740 = (value: unknown): boolean =>
   typeof value === "string" &&
   (value === "receipt" || value === "classifier" || value === "reader");
-const validate1713 = (value: unknown): boolean =>
+const validate1741 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
   Object.hasOwn(value, "from") &&
   Object.hasOwn(value, "subject") &&
   Object.hasOwn(value, "receivedAt") &&
-  (!Object.hasOwn(value, "id") || validate786(value["id"])) &&
-  (!Object.hasOwn(value, "from") || validate1478(value["from"])) &&
+  (!Object.hasOwn(value, "id") || validate814(value["id"])) &&
+  (!Object.hasOwn(value, "from") || validate1506(value["from"])) &&
   (!Object.hasOwn(value, "subject") || validate8(value["subject"])) &&
   (!Object.hasOwn(value, "receivedAt") || validate2(value["receivedAt"]));
-const validate1724 = (value: unknown): boolean =>
-  isObject(value) &&
-  isObject(value) &&
-  Object.hasOwn(value, "type") &&
-  Object.hasOwn(value, "timestamp") &&
-  Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1725(value["type"])) &&
-  (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1727(value["data"]));
-const validate1725 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.message.discarded";
-const validate1727 = (value: unknown): boolean =>
-  isObject(value) &&
-  isObject(value) &&
-  Object.hasOwn(value, "mailboxId") &&
-  Object.hasOwn(value, "namespaceId") &&
-  Object.hasOwn(value, "discardedBy") &&
-  Object.hasOwn(value, "disposition") &&
-  Object.hasOwn(value, "reason") &&
-  Object.hasOwn(value, "message") &&
-  (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "discardedBy") || validate1525(value["discardedBy"])) &&
-  (!Object.hasOwn(value, "disposition") || validate1739(value["disposition"])) &&
-  (!Object.hasOwn(value, "reason") || validate594(value["reason"])) &&
-  (!Object.hasOwn(value, "message") || validate1713(value["message"]));
-const validate1739 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "quarantined" || value === "isolated");
 const validate1752 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
@@ -2110,95 +2104,123 @@ const validate1752 = (value: unknown): boolean =>
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
   (!Object.hasOwn(value, "data") || validate1755(value["data"]));
 const validate1753 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.thread.deleted";
+  typeof value === "string" && value === "mailbox.message.discarded";
 const validate1755 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "mailboxId") &&
   Object.hasOwn(value, "namespaceId") &&
-  Object.hasOwn(value, "threadId") &&
+  Object.hasOwn(value, "discardedBy") &&
+  Object.hasOwn(value, "disposition") &&
+  Object.hasOwn(value, "reason") &&
+  Object.hasOwn(value, "message") &&
   (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "threadId") || validate1477(value["threadId"]));
-const validate1761 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "discardedBy") || validate1553(value["discardedBy"])) &&
+  (!Object.hasOwn(value, "disposition") || validate1767(value["disposition"])) &&
+  (!Object.hasOwn(value, "reason") || validate622(value["reason"])) &&
+  (!Object.hasOwn(value, "message") || validate1741(value["message"]));
+const validate1767 = (value: unknown): boolean =>
+  typeof value === "string" && (value === "quarantined" || value === "isolated");
+const validate1780 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1762(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1781(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1764(value["data"]));
-const validate1762 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1783(value["data"]));
+const validate1781 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.thread.deleted";
+const validate1783 = (value: unknown): boolean =>
+  isObject(value) &&
+  isObject(value) &&
+  Object.hasOwn(value, "mailboxId") &&
+  Object.hasOwn(value, "namespaceId") &&
+  Object.hasOwn(value, "threadId") &&
+  (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "threadId") || validate1505(value["threadId"]));
+const validate1789 = (value: unknown): boolean =>
+  isObject(value) &&
+  isObject(value) &&
+  Object.hasOwn(value, "type") &&
+  Object.hasOwn(value, "timestamp") &&
+  Object.hasOwn(value, "data") &&
+  (!Object.hasOwn(value, "type") || validate1790(value["type"])) &&
+  (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
+  (!Object.hasOwn(value, "data") || validate1792(value["data"]));
+const validate1790 = (value: unknown): boolean =>
   typeof value === "string" && value === "mailbox.message.delivered";
-const validate1764 = (value: unknown): boolean =>
-  isObject(value) &&
-  isObject(value) &&
-  Object.hasOwn(value, "mailboxId") &&
-  Object.hasOwn(value, "namespaceId") &&
-  Object.hasOwn(value, "threadId") &&
-  Object.hasOwn(value, "actionId") &&
-  Object.hasOwn(value, "messageId") &&
-  Object.hasOwn(value, "channel") &&
-  Object.hasOwn(value, "recipient") &&
-  Object.hasOwn(value, "occurredAt") &&
-  Object.hasOwn(value, "status") &&
-  (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "threadId") || validate1477(value["threadId"])) &&
-  (!Object.hasOwn(value, "actionId") || validate1522(value["actionId"])) &&
-  (!Object.hasOwn(value, "messageId") || validate786(value["messageId"])) &&
-  (!Object.hasOwn(value, "channel") || validate7(value["channel"])) &&
-  (!Object.hasOwn(value, "recipient") || validate2(value["recipient"])) &&
-  (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"])) &&
-  (!Object.hasOwn(value, "status") || validate1775(value["status"]));
-const validate1775 = (value: unknown): boolean =>
-  typeof value === "string" && value === "delivered";
-const validate1776 = (value: unknown): boolean =>
-  isObject(value) &&
-  isObject(value) &&
-  Object.hasOwn(value, "type") &&
-  Object.hasOwn(value, "timestamp") &&
-  Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1777(value["type"])) &&
-  (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1779(value["data"]));
-const validate1777 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.message.read";
-const validate1779 = (value: unknown): boolean =>
-  isObject(value) &&
-  isObject(value) &&
-  Object.hasOwn(value, "mailboxId") &&
-  Object.hasOwn(value, "namespaceId") &&
-  Object.hasOwn(value, "threadId") &&
-  Object.hasOwn(value, "actionId") &&
-  Object.hasOwn(value, "messageId") &&
-  Object.hasOwn(value, "channel") &&
-  Object.hasOwn(value, "recipient") &&
-  Object.hasOwn(value, "occurredAt") &&
-  Object.hasOwn(value, "status") &&
-  (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "threadId") || validate1477(value["threadId"])) &&
-  (!Object.hasOwn(value, "actionId") || validate1522(value["actionId"])) &&
-  (!Object.hasOwn(value, "messageId") || validate786(value["messageId"])) &&
-  (!Object.hasOwn(value, "channel") || validate7(value["channel"])) &&
-  (!Object.hasOwn(value, "recipient") || validate2(value["recipient"])) &&
-  (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"])) &&
-  (!Object.hasOwn(value, "status") || validate1790(value["status"]));
-const validate1790 = (value: unknown): boolean => typeof value === "string" && value === "read";
-const validate1791 = (value: unknown): boolean =>
-  isObject(value) &&
-  isObject(value) &&
-  Object.hasOwn(value, "type") &&
-  Object.hasOwn(value, "timestamp") &&
-  Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1792(value["type"])) &&
-  (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1794(value["data"]));
 const validate1792 = (value: unknown): boolean =>
+  isObject(value) &&
+  isObject(value) &&
+  Object.hasOwn(value, "mailboxId") &&
+  Object.hasOwn(value, "namespaceId") &&
+  Object.hasOwn(value, "threadId") &&
+  Object.hasOwn(value, "actionId") &&
+  Object.hasOwn(value, "messageId") &&
+  Object.hasOwn(value, "channel") &&
+  Object.hasOwn(value, "recipient") &&
+  Object.hasOwn(value, "occurredAt") &&
+  Object.hasOwn(value, "status") &&
+  (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "threadId") || validate1505(value["threadId"])) &&
+  (!Object.hasOwn(value, "actionId") || validate1550(value["actionId"])) &&
+  (!Object.hasOwn(value, "messageId") || validate814(value["messageId"])) &&
+  (!Object.hasOwn(value, "channel") || validate7(value["channel"])) &&
+  (!Object.hasOwn(value, "recipient") || validate2(value["recipient"])) &&
+  (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"])) &&
+  (!Object.hasOwn(value, "status") || validate1803(value["status"]));
+const validate1803 = (value: unknown): boolean =>
+  typeof value === "string" && value === "delivered";
+const validate1804 = (value: unknown): boolean =>
+  isObject(value) &&
+  isObject(value) &&
+  Object.hasOwn(value, "type") &&
+  Object.hasOwn(value, "timestamp") &&
+  Object.hasOwn(value, "data") &&
+  (!Object.hasOwn(value, "type") || validate1805(value["type"])) &&
+  (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
+  (!Object.hasOwn(value, "data") || validate1807(value["data"]));
+const validate1805 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.message.read";
+const validate1807 = (value: unknown): boolean =>
+  isObject(value) &&
+  isObject(value) &&
+  Object.hasOwn(value, "mailboxId") &&
+  Object.hasOwn(value, "namespaceId") &&
+  Object.hasOwn(value, "threadId") &&
+  Object.hasOwn(value, "actionId") &&
+  Object.hasOwn(value, "messageId") &&
+  Object.hasOwn(value, "channel") &&
+  Object.hasOwn(value, "recipient") &&
+  Object.hasOwn(value, "occurredAt") &&
+  Object.hasOwn(value, "status") &&
+  (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "threadId") || validate1505(value["threadId"])) &&
+  (!Object.hasOwn(value, "actionId") || validate1550(value["actionId"])) &&
+  (!Object.hasOwn(value, "messageId") || validate814(value["messageId"])) &&
+  (!Object.hasOwn(value, "channel") || validate7(value["channel"])) &&
+  (!Object.hasOwn(value, "recipient") || validate2(value["recipient"])) &&
+  (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"])) &&
+  (!Object.hasOwn(value, "status") || validate1818(value["status"]));
+const validate1818 = (value: unknown): boolean => typeof value === "string" && value === "read";
+const validate1819 = (value: unknown): boolean =>
+  isObject(value) &&
+  isObject(value) &&
+  Object.hasOwn(value, "type") &&
+  Object.hasOwn(value, "timestamp") &&
+  Object.hasOwn(value, "data") &&
+  (!Object.hasOwn(value, "type") || validate1820(value["type"])) &&
+  (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
+  (!Object.hasOwn(value, "data") || validate1822(value["data"]));
+const validate1820 = (value: unknown): boolean =>
   typeof value === "string" && value === "mailbox.message.failed";
-const validate1794 = (value: unknown): boolean =>
+const validate1822 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "mailboxId") &&
@@ -2212,35 +2234,35 @@ const validate1794 = (value: unknown): boolean =>
   Object.hasOwn(value, "status") &&
   Object.hasOwn(value, "error") &&
   (!Object.hasOwn(value, "mailboxId") || validate5(value["mailboxId"])) &&
-  (!Object.hasOwn(value, "namespaceId") || validate1343(value["namespaceId"])) &&
-  (!Object.hasOwn(value, "threadId") || validate1477(value["threadId"])) &&
-  (!Object.hasOwn(value, "actionId") || validate1522(value["actionId"])) &&
-  (!Object.hasOwn(value, "messageId") || validate786(value["messageId"])) &&
+  (!Object.hasOwn(value, "namespaceId") || validate1371(value["namespaceId"])) &&
+  (!Object.hasOwn(value, "threadId") || validate1505(value["threadId"])) &&
+  (!Object.hasOwn(value, "actionId") || validate1550(value["actionId"])) &&
+  (!Object.hasOwn(value, "messageId") || validate814(value["messageId"])) &&
   (!Object.hasOwn(value, "channel") || validate7(value["channel"])) &&
   (!Object.hasOwn(value, "recipient") || validate2(value["recipient"])) &&
   (!Object.hasOwn(value, "occurredAt") || validate2(value["occurredAt"])) &&
-  (!Object.hasOwn(value, "status") || validate1805(value["status"])) &&
-  (!Object.hasOwn(value, "error") || validate1806(value["error"]));
-const validate1805 = (value: unknown): boolean => typeof value === "string" && value === "failed";
-const validate1806 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "status") || validate1833(value["status"])) &&
+  (!Object.hasOwn(value, "error") || validate1834(value["error"]));
+const validate1833 = (value: unknown): boolean => typeof value === "string" && value === "failed";
+const validate1834 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "code") &&
   Object.hasOwn(value, "message") &&
   (!Object.hasOwn(value, "code") || validate8(value["code"])) &&
   (!Object.hasOwn(value, "message") || validate8(value["message"]));
-const validate1813 = (value: unknown): boolean =>
+const validate1841 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "type") &&
   Object.hasOwn(value, "timestamp") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "type") || validate1814(value["type"])) &&
+  (!Object.hasOwn(value, "type") || validate1842(value["type"])) &&
   (!Object.hasOwn(value, "timestamp") || validate2(value["timestamp"])) &&
-  (!Object.hasOwn(value, "data") || validate1816(value["data"]));
-const validate1814 = (value: unknown): boolean =>
+  (!Object.hasOwn(value, "data") || validate1844(value["data"]));
+const validate1842 = (value: unknown): boolean =>
   typeof value === "string" && value === "journey.webhook";
-const validate1816 = (value: unknown): boolean =>
+const validate1844 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "organizationId") &&
@@ -2250,28 +2272,28 @@ const validate1816 = (value: unknown): boolean =>
   Object.hasOwn(value, "nodeId") &&
   Object.hasOwn(value, "contact") &&
   Object.hasOwn(value, "data") &&
-  (!Object.hasOwn(value, "organizationId") || validate859(value["organizationId"])) &&
-  (!Object.hasOwn(value, "journeyId") || validate1818(value["journeyId"])) &&
-  (!Object.hasOwn(value, "journeyVersion") || validate1283(value["journeyVersion"])) &&
-  (!Object.hasOwn(value, "runId") || validate1820(value["runId"])) &&
+  (!Object.hasOwn(value, "organizationId") || validate887(value["organizationId"])) &&
+  (!Object.hasOwn(value, "journeyId") || validate1846(value["journeyId"])) &&
+  (!Object.hasOwn(value, "journeyVersion") || validate1311(value["journeyVersion"])) &&
+  (!Object.hasOwn(value, "runId") || validate1848(value["runId"])) &&
   (!Object.hasOwn(value, "nodeId") || validate2(value["nodeId"])) &&
-  (!Object.hasOwn(value, "contact") || validate1822(value["contact"])) &&
+  (!Object.hasOwn(value, "contact") || validate1850(value["contact"])) &&
   (!Object.hasOwn(value, "data") || validate12(value["data"]));
-const validate1818 = (value: unknown): boolean =>
+const validate1846 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^jrny_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1820 = (value: unknown): boolean =>
+const validate1848 = (value: unknown): boolean =>
   typeof value === "string" &&
   typeof value === "string" &&
   new RegExp("^jrun_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1822 = (value: unknown): boolean =>
+const validate1850 = (value: unknown): boolean =>
   isObject(value) &&
   isObject(value) &&
   Object.hasOwn(value, "id") &&
   Object.hasOwn(value, "externalId") &&
   Object.hasOwn(value, "email") &&
-  (!Object.hasOwn(value, "id") || validate958(value["id"])) &&
+  (!Object.hasOwn(value, "id") || validate986(value["id"])) &&
   (!Object.hasOwn(value, "externalId") || validate8(value["externalId"])) &&
   (!Object.hasOwn(value, "email") || validate8(value["email"]));
 /** Narrow an event to a structurally valid payload known to this package. */
@@ -2280,85 +2302,85 @@ export const isKnownEvent = (value: WebhookEvent): value is SamvaWebhookEvent =>
     case "message.sent":
       return validate0(value);
     case "message.delivered":
-      return validate86(value);
+      return validate90(value);
     case "message.read":
-      return validate172(value);
+      return validate180(value);
     case "message.failed":
-      return validate258(value);
+      return validate270(value);
     case "message.bounced":
-      return validate344(value);
+      return validate360(value);
     case "message.complained":
-      return validate426(value);
+      return validate446(value);
     case "message.received":
-      return validate508(value);
+      return validate532(value);
     case "message.opened":
-      return validate854(value);
+      return validate882(value);
     case "message.clicked":
-      return validate902(value);
+      return validate930(value);
     case "contact.created":
-      return validate954(value);
+      return validate982(value);
     case "contact.updated":
-      return validate978(value);
+      return validate1006(value);
     case "contact.deleted":
-      return validate1002(value);
+      return validate1030(value);
     case "contact.subscribed":
-      return validate1026(value);
+      return validate1054(value);
     case "contact.unsubscribed":
-      return validate1064(value);
+      return validate1092(value);
     case "contact.resubscribed":
-      return validate1102(value);
+      return validate1130(value);
     case "contact.consent_changed":
-      return validate1140(value);
+      return validate1168(value);
     case "conversation.created":
-      return validate1157(value);
+      return validate1185(value);
     case "conversation.updated":
-      return validate1177(value);
+      return validate1205(value);
     case "conversation.archived":
-      return validate1197(value);
+      return validate1225(value);
     case "webhook.created":
-      return validate1217(value);
+      return validate1245(value);
     case "webhook.updated":
-      return validate1234(value);
+      return validate1262(value);
     case "webhook.deleted":
-      return validate1251(value);
+      return validate1279(value);
     case "webhook.test":
-      return validate1268(value);
+      return validate1296(value);
     case "domain.updated":
-      return validate1272(value);
+      return validate1300(value);
     case "domain.warming.updated":
-      return validate1314(value);
+      return validate1342(value);
     case "email.sending.paused":
-      return validate1338(value);
+      return validate1366(value);
     case "email.sending.resumed":
-      return validate1348(value);
+      return validate1376(value);
     case "template.registration.updated":
-      return validate1358(value);
+      return validate1386(value);
     case "flow.registration.updated":
-      return validate1398(value);
+      return validate1426(value);
     case "whatsapp.number.connected":
-      return validate1440(value);
+      return validate1468(value);
     case "mailbox.message.received":
-      return validate1460(value);
+      return validate1488(value);
     case "mailbox.message.sent":
-      return validate1514(value);
+      return validate1542(value);
     case "mailbox.action.pending_approval":
-      return validate1567(value);
+      return validate1595(value);
     case "mailbox.action.resolved":
-      return validate1661(value);
+      return validate1689(value);
     case "mailbox.message.spam":
-      return validate1697(value);
+      return validate1725(value);
     case "mailbox.message.discarded":
-      return validate1724(value);
-    case "mailbox.thread.deleted":
       return validate1752(value);
+    case "mailbox.thread.deleted":
+      return validate1780(value);
     case "mailbox.message.delivered":
-      return validate1761(value);
+      return validate1789(value);
     case "mailbox.message.read":
-      return validate1776(value);
+      return validate1804(value);
     case "mailbox.message.failed":
-      return validate1791(value);
+      return validate1819(value);
     case "journey.webhook":
-      return validate1813(value);
+      return validate1841(value);
     default:
       return false;
   }
@@ -2375,85 +2397,85 @@ export const validateEvent = (value: unknown): value is WebhookEvent => {
     case "message.sent":
       return validate0(value);
     case "message.delivered":
-      return validate86(value);
+      return validate90(value);
     case "message.read":
-      return validate172(value);
+      return validate180(value);
     case "message.failed":
-      return validate258(value);
+      return validate270(value);
     case "message.bounced":
-      return validate344(value);
+      return validate360(value);
     case "message.complained":
-      return validate426(value);
+      return validate446(value);
     case "message.received":
-      return validate508(value);
+      return validate532(value);
     case "message.opened":
-      return validate854(value);
+      return validate882(value);
     case "message.clicked":
-      return validate902(value);
+      return validate930(value);
     case "contact.created":
-      return validate954(value);
+      return validate982(value);
     case "contact.updated":
-      return validate978(value);
+      return validate1006(value);
     case "contact.deleted":
-      return validate1002(value);
+      return validate1030(value);
     case "contact.subscribed":
-      return validate1026(value);
+      return validate1054(value);
     case "contact.unsubscribed":
-      return validate1064(value);
+      return validate1092(value);
     case "contact.resubscribed":
-      return validate1102(value);
+      return validate1130(value);
     case "contact.consent_changed":
-      return validate1140(value);
+      return validate1168(value);
     case "conversation.created":
-      return validate1157(value);
+      return validate1185(value);
     case "conversation.updated":
-      return validate1177(value);
+      return validate1205(value);
     case "conversation.archived":
-      return validate1197(value);
+      return validate1225(value);
     case "webhook.created":
-      return validate1217(value);
+      return validate1245(value);
     case "webhook.updated":
-      return validate1234(value);
+      return validate1262(value);
     case "webhook.deleted":
-      return validate1251(value);
+      return validate1279(value);
     case "webhook.test":
-      return validate1268(value);
+      return validate1296(value);
     case "domain.updated":
-      return validate1272(value);
+      return validate1300(value);
     case "domain.warming.updated":
-      return validate1314(value);
+      return validate1342(value);
     case "email.sending.paused":
-      return validate1338(value);
+      return validate1366(value);
     case "email.sending.resumed":
-      return validate1348(value);
+      return validate1376(value);
     case "template.registration.updated":
-      return validate1358(value);
+      return validate1386(value);
     case "flow.registration.updated":
-      return validate1398(value);
+      return validate1426(value);
     case "whatsapp.number.connected":
-      return validate1440(value);
+      return validate1468(value);
     case "mailbox.message.received":
-      return validate1460(value);
+      return validate1488(value);
     case "mailbox.message.sent":
-      return validate1514(value);
+      return validate1542(value);
     case "mailbox.action.pending_approval":
-      return validate1567(value);
+      return validate1595(value);
     case "mailbox.action.resolved":
-      return validate1661(value);
+      return validate1689(value);
     case "mailbox.message.spam":
-      return validate1697(value);
+      return validate1725(value);
     case "mailbox.message.discarded":
-      return validate1724(value);
-    case "mailbox.thread.deleted":
       return validate1752(value);
+    case "mailbox.thread.deleted":
+      return validate1780(value);
     case "mailbox.message.delivered":
-      return validate1761(value);
+      return validate1789(value);
     case "mailbox.message.read":
-      return validate1776(value);
+      return validate1804(value);
     case "mailbox.message.failed":
-      return validate1791(value);
+      return validate1819(value);
     case "journey.webhook":
-      return validate1813(value);
+      return validate1841(value);
     default:
       return true;
   }

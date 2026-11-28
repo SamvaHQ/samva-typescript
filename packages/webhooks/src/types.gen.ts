@@ -15,6 +15,11 @@ export type MessageSentEvent = {
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
+    readonly estimatedProviderCost?: {
+      readonly amount: string;
+      readonly currency: string;
+      readonly category: "marketing" | "utility" | "authentication" | "service";
+    } & { readonly [x: string]: JsonValue };
     readonly recipient?: string | null;
     readonly occurredAt?: string | null;
     readonly failureReason?: string | null;
@@ -51,6 +56,11 @@ export type MessageDeliveredEvent = {
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
+    readonly estimatedProviderCost?: {
+      readonly amount: string;
+      readonly currency: string;
+      readonly category: "marketing" | "utility" | "authentication" | "service";
+    } & { readonly [x: string]: JsonValue };
     readonly recipient?: string | null;
     readonly occurredAt?: string | null;
     readonly failureReason?: string | null;
@@ -87,6 +97,11 @@ export type MessageReadEvent = {
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
+    readonly estimatedProviderCost?: {
+      readonly amount: string;
+      readonly currency: string;
+      readonly category: "marketing" | "utility" | "authentication" | "service";
+    } & { readonly [x: string]: JsonValue };
     readonly recipient?: string | null;
     readonly occurredAt?: string | null;
     readonly failureReason?: string | null;
@@ -123,6 +138,11 @@ export type MessageFailedEvent = {
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
+    readonly estimatedProviderCost?: {
+      readonly amount: string;
+      readonly currency: string;
+      readonly category: "marketing" | "utility" | "authentication" | "service";
+    } & { readonly [x: string]: JsonValue };
     readonly recipient?: string | null;
     readonly occurredAt?: string | null;
     readonly failureReason?: string | null;
@@ -159,6 +179,11 @@ export type MessageBouncedEvent = {
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
+    readonly estimatedProviderCost?: {
+      readonly amount: string;
+      readonly currency: string;
+      readonly category: "marketing" | "utility" | "authentication" | "service";
+    } & { readonly [x: string]: JsonValue };
     readonly recipient: string;
     readonly occurredAt: string;
     readonly failureReason?: string | null;
@@ -195,6 +220,11 @@ export type MessageComplainedEvent = {
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
+    readonly estimatedProviderCost?: {
+      readonly amount: string;
+      readonly currency: string;
+      readonly category: "marketing" | "utility" | "authentication" | "service";
+    } & { readonly [x: string]: JsonValue };
     readonly recipient: string;
     readonly occurredAt: string;
     readonly failureReason?: string | null;
@@ -231,6 +261,11 @@ export type MessageReceivedEvent = {
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
+    readonly estimatedProviderCost?: {
+      readonly amount: string;
+      readonly currency: string;
+      readonly category: "marketing" | "utility" | "authentication" | "service";
+    } & { readonly [x: string]: JsonValue };
     readonly recipient?: string | null;
     readonly occurredAt?: string | null;
     readonly failureReason?: string | null;

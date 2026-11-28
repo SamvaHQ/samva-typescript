@@ -74,6 +74,7 @@ export type EstimatedProviderCost = {
   readonly amount: string;
   readonly currency: string;
   readonly billingMode: "pass_through";
+  readonly category?: "marketing" | "utility" | "authentication" | "service";
 };
 export const EstimatedProviderCost = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -84,6 +85,14 @@ export const EstimatedProviderCost = /* @__PURE__ */ (() =>
     ),
     currency: Schema.String,
     billingMode: Schema.Literal("pass_through"),
+    category: Schema.optionalKey(
+      Schema.Union([
+        Schema.Literal("marketing"),
+        Schema.Literal("utility"),
+        Schema.Literal("authentication"),
+        Schema.Literal("service"),
+      ]),
+    ),
   }).annotate({ identifier: "EstimatedProviderCost" }))();
 export type EmailAddress = { readonly email: string; readonly name: string | null };
 export const EmailAddress = /* @__PURE__ */ (() =>
