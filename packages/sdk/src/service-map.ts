@@ -22,6 +22,13 @@ export const SDK_SERVICE_OPERATIONS = {
     getStatus: "messagesGetStatus",
     getEvents: "messagesGetEvents",
   },
+  phoneNumbers: {
+    searchAvailableNumbers: "phoneNumbersSearchAvailableNumbers",
+    purchaseNumber: "phoneNumbersPurchaseNumber",
+    listPhoneNumbers: "phoneNumbersListPhoneNumbers",
+    getPhoneNumber: "phoneNumbersGetPhoneNumber",
+    releasePhoneNumber: "phoneNumbersReleasePhoneNumber",
+  },
   logs: {
     list: "logsList",
     get: "logsGet",
@@ -574,6 +581,11 @@ export const SDK_OPERATION_CALLS = {
   messagesValidateEmail: { kind: "payload" },
   messagesGetStatus: idPath,
   messagesGetEvents: idPathParams,
+  phoneNumbersSearchAvailableNumbers: { kind: "params" },
+  phoneNumbersPurchaseNumber: { kind: "payload" },
+  phoneNumbersListPhoneNumbers: { kind: "params" },
+  phoneNumbersGetPhoneNumber: idPath,
+  phoneNumbersReleasePhoneNumber: idPath,
   logsList: { kind: "params" },
   logsGet: idPath,
   operationsList: { kind: "params" },
@@ -1034,6 +1046,7 @@ export const SDK_OPERATION_CALLS = {
 export const SDK_EFFECT_MODULES = {
   "approval-requests": "approvalRequests",
   messages: "messages",
+  "phone-numbers": "phoneNumbers",
   logs: "logs",
   operations: "operations",
   "scheduled-messages": "scheduledMessages",

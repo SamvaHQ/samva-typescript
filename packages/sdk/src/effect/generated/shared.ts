@@ -1724,6 +1724,14 @@ export const MailboxMetadata = /* @__PURE__ */ (() =>
       identifier: "MailboxMetadata",
     }),
   ))();
+export type SmsPhoneNumberId = string & EffectBrand.Brand<"SmsPhoneNumberId">;
+export const SmsPhoneNumberId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^phone_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^phone_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "SmsPhoneNumberId",
+    }),
+  ).pipe(Schema.brand("SmsPhoneNumberId")))();
 export type MailboxMetadataPatch = { readonly [x: string]: string | null };
 export const MailboxMetadataPatch = /* @__PURE__ */ (() =>
   Schema.Record(
@@ -2772,6 +2780,7 @@ export type NamespaceResourceType =
   | "domain"
   | "sender"
   | "whatsappNumber"
+  | "phoneNumber"
   | "smsNumber"
   | "contact"
   | "template";
@@ -2780,6 +2789,7 @@ export const NamespaceResourceType = /* @__PURE__ */ (() =>
     Schema.Literal("domain"),
     Schema.Literal("sender"),
     Schema.Literal("whatsappNumber"),
+    Schema.Literal("phoneNumber"),
     Schema.Literal("smsNumber"),
     Schema.Literal("contact"),
     Schema.Literal("template"),
@@ -2820,6 +2830,29 @@ export const OperationResource = /* @__PURE__ */ (() =>
         Schema.isMaxLength(255).annotate({ expected: "a value with a length of at most 255" }),
       ),
   }).annotate({ identifier: "OperationResource" }))();
+export class CredentialsError extends Schema.TaggedError<CredentialsError>()(
+  "CredentialsError",
+  Schema.Struct({ message: Schema.String, retryable: Schema.Boolean }),
+) {}
+export class PhoneNumberProvisioningError extends Schema.TaggedError<PhoneNumberProvisioningError>()(
+  "PhoneNumberProvisioningError",
+  Schema.Struct({
+    reason: Schema.Union([
+      Schema.Literal("transport"),
+      Schema.Literal("rejected"),
+      Schema.Literal("rate_limited"),
+      Schema.Literal("auth"),
+    ]),
+    message: Schema.String,
+    providerCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    statusCode: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+        Schema.Null,
+      ]),
+    ),
+  }),
+) {}
 export type PolicyVersion = number;
 export const PolicyVersion = /* @__PURE__ */ (() =>
   Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
@@ -2885,10 +2918,6 @@ export const TemplateFromDefaultInput = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "TemplateFromDefaultInput" }))();
-export class CredentialsError extends Schema.TaggedError<CredentialsError>()(
-  "CredentialsError",
-  Schema.Struct({ message: Schema.String, retryable: Schema.Boolean }),
-) {}
 export class WhatsAppChannelError extends Schema.TaggedError<WhatsAppChannelError>()(
   "WhatsAppChannelError",
   Schema.Struct({
@@ -4087,6 +4116,17 @@ export const ConnectAccountPayload = /* @__PURE__ */ (() =>
     expectedHosts: Schema.optionalKey(Schema.Array(Schema.String)),
     returnTo: IntegrationReturnTo,
   }).annotate({ identifier: "ConnectAccountPayload" }))();
+export type ContactReferenceSummary = {
+  readonly id: ContactId;
+  readonly name: string;
+  readonly displayName: string | null;
+};
+export const ContactReferenceSummary = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: ContactId,
+    name: Schema.String,
+    displayName: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "ContactReferenceSummary" }))();
 export type ContactEvent = {
   readonly id: string;
   readonly contactId: ContactId;

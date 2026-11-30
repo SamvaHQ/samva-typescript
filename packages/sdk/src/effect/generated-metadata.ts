@@ -109,6 +109,10 @@ export const SamvaErrorMetadata = {
     categories: ["billing"],
     retryable: false,
   },
+  PhoneNumberProvisioningError: {
+    categories: [],
+    retryable: false,
+  },
   RateLimitedError: {
     categories: ["throttling", "transient"],
     retryable: true,
@@ -1009,307 +1013,328 @@ const operationMetadata116 = {
 } as const;
 
 const operationMetadata117 = {
-  group: "Policies",
+  group: "Phone numbers",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata118 = {
-  group: "Policies",
-  method: "PUT",
+  group: "Phone numbers",
+  method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata119 = {
-  group: "Policies",
+  group: "Phone numbers",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata120 = {
+  group: "Policies",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata121 = {
+  group: "Policies",
+  method: "PUT",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata122 = {
+  group: "Policies",
+  method: "DELETE",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata123 = {
   group: "Subscriptions",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata121 = {
+const operationMetadata124 = {
   group: "Template share links",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata122 = {
+const operationMetadata125 = {
   group: "Template share links",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata123 = {
+const operationMetadata126 = {
   group: "Template share links",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata124 = {
+const operationMetadata127 = {
   group: "Template share links",
   method: "PATCH",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata125 = {
-  group: "Templates",
-  method: "GET",
-  idempotent: false,
-  paginated: true,
-} as const;
-
-const operationMetadata126 = {
-  group: "Templates",
-  method: "POST",
-  idempotent: true,
-  paginated: false,
-} as const;
-
-const operationMetadata127 = {
-  group: "Templates",
-  method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata128 = {
   group: "Templates",
-  method: "DELETE",
+  method: "GET",
   idempotent: false,
-  paginated: false,
+  paginated: true,
 } as const;
 
 const operationMetadata129 = {
   group: "Templates",
-  method: "PATCH",
-  idempotent: false,
+  method: "POST",
+  idempotent: true,
   paginated: false,
 } as const;
 
 const operationMetadata130 = {
   group: "Templates",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata131 = {
-  group: "Template registrations",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
+const operationMetadata131 = {
+  group: "Templates",
+  method: "DELETE",
+  idempotent: false,
+  paginated: false,
+} as const;
+
 const operationMetadata132 = {
-  group: "Template registrations",
-  method: "POST",
+  group: "Templates",
+  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata133 = {
   group: "Templates",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata134 = {
+  group: "Template registrations",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata135 = {
+  group: "Template registrations",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata136 = {
+  group: "Templates",
   method: "PATCH",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata134 = {
+const operationMetadata137 = {
   group: "Templates",
   method: "PUT",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata135 = {
+const operationMetadata138 = {
   group: "Topics",
   method: "GET",
   idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata136 = {
-  group: "Topics",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata137 = {
-  group: "Topics",
-  method: "DELETE",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata138 = {
-  group: "Topics",
-  method: "PATCH",
-  idempotent: false,
-  paginated: false,
+  paginated: true,
 } as const;
 
 const operationMetadata139 = {
-  group: "Topic forms",
-  method: "GET",
+  group: "Topics",
+  method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata140 = {
-  group: "Topic forms",
-  method: "POST",
+  group: "Topics",
+  method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata141 = {
-  group: "Topic forms",
+  group: "Topics",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata142 = {
-  group: "Topic forms",
+  group: "Topics",
   method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata143 = {
-  group: "Topics",
+  group: "Topic forms",
   method: "GET",
   idempotent: false,
-  paginated: true,
+  paginated: false,
 } as const;
 
 const operationMetadata144 = {
-  group: "Webhooks",
-  method: "GET",
-  idempotent: false,
-  paginated: true,
-} as const;
-
-const operationMetadata145 = {
-  group: "Webhooks",
+  group: "Topic forms",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
+const operationMetadata145 = {
+  group: "Topic forms",
+  method: "DELETE",
+  idempotent: false,
+  paginated: false,
+} as const;
+
 const operationMetadata146 = {
-  group: "Webhooks",
-  method: "GET",
+  group: "Topic forms",
+  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata147 = {
   group: "Webhooks",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+} as const;
+
+const operationMetadata148 = {
+  group: "Webhooks",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata149 = {
+  group: "Webhooks",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata150 = {
+  group: "Webhooks",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata148 = {
+const operationMetadata151 = {
   group: "Webhooks",
   method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata149 = {
+const operationMetadata152 = {
   group: "WhatsApp",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata150 = {
+const operationMetadata153 = {
   group: "WhatsApp",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata151 = {
-  group: "WhatsApp",
-  method: "GET",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata152 = {
-  group: "WhatsApp",
-  method: "DELETE",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata153 = {
-  group: "WhatsApp",
-  method: "PATCH",
-  idempotent: false,
-  paginated: false,
-} as const;
-
 const operationMetadata154 = {
-  group: "WhatsApp flows",
+  group: "WhatsApp",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata155 = {
-  group: "WhatsApp flows",
-  method: "POST",
+  group: "WhatsApp",
+  method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata156 = {
-  group: "WhatsApp flows",
-  method: "PUT",
+  group: "WhatsApp",
+  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata157 = {
-  group: "WhatsApp setup links",
+  group: "WhatsApp flows",
   method: "GET",
   idempotent: false,
-  paginated: true,
+  paginated: false,
 } as const;
 
 const operationMetadata158 = {
-  group: "WhatsApp setup links",
+  group: "WhatsApp flows",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata159 = {
+  group: "WhatsApp flows",
+  method: "PUT",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata160 = {
+  group: "WhatsApp setup links",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+} as const;
+
+const operationMetadata161 = {
+  group: "WhatsApp setup links",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata162 = {
   group: "WhatsApp setup links",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata160 = {
+const operationMetadata163 = {
   group: "Whoami",
   method: "GET",
   idempotent: false,
@@ -1683,105 +1708,110 @@ export const SamvaOperations = {
   organizationsListPersonalMailboxAssignments: operationMetadata114,
   organizationsGetTrustTier: operationMetadata114,
   organizationsGetUsage: operationMetadata114,
-  policiesGetPolicy: operationMetadata117,
-  policiesSetPolicy: operationMetadata118,
-  policiesDeletePolicy: operationMetadata119,
-  subscriptionsSubscribe: operationMetadata120,
-  templateShareLinksGet: operationMetadata121,
-  templateShareLinksCreate: operationMetadata122,
-  templateShareLinksDelete: operationMetadata123,
-  templateShareLinksRename: operationMetadata124,
-  templateShareLinksUpdate: operationMetadata122,
-  templatesList: operationMetadata125,
-  templatesCreate: operationMetadata126,
-  templatesGetById: operationMetadata127,
-  templatesDelete: operationMetadata128,
-  templatesUpdate: operationMetadata129,
-  templatesListInputContracts: operationMetadata125,
-  templatesGetInputContract: operationMetadata127,
-  templatesPublish: operationMetadata130,
-  templatesGetPublication: operationMetadata127,
-  templatesRenderPublication: operationMetadata130,
-  templateRegistrationsList: operationMetadata131,
-  templateRegistrationsSubmit: operationMetadata132,
-  templateRegistrationsGet: operationMetadata131,
-  templatesGetGitRepository: operationMetadata127,
-  templatesIssueGitCredential: operationMetadata130,
-  templatesOpenWorkspace: operationMetadata130,
-  templatesPatchWorkspace: operationMetadata133,
-  templatesPutWorkspaceAsset: operationMetadata134,
-  templatesCheckWorkspace: operationMetadata130,
-  templatesResolveWorkspaceConflict: operationMetadata126,
-  templatesDiffWorkspace: operationMetadata130,
-  templatesRenderWorkspaceFixture: operationMetadata130,
-  templatesWorkspaceHistory: operationMetadata127,
-  templatesAttachWorkspaceResource: operationMetadata126,
-  templatesRemoveWorkspaceResource: operationMetadata126,
-  templatesRestoreWorkspace: operationMetadata126,
-  templatesSaveWorkspace: operationMetadata126,
-  templatesListFamilies: operationMetadata125,
-  templatesCreateFamily: operationMetadata130,
-  templatesGetFamily: operationMetadata127,
-  templatesDeleteFamily: operationMetadata128,
-  templatesRenameFamily: operationMetadata129,
-  templatesAttachFamilyMember: operationMetadata130,
-  templatesDetachFamilyMember: operationMetadata128,
-  templatesCreateFamilyFromTemplate: operationMetadata130,
-  templatesCreateFromBrief: operationMetadata126,
-  templatesCreateFromWebsite: operationMetadata126,
-  templatesDeleteProject: operationMetadata128,
-  templatesAddEntry: operationMetadata130,
-  templatesSuggestStarters: operationMetadata130,
-  topicsList: operationMetadata135,
-  topicsCreate: operationMetadata136,
-  topicsGet: operationMetadata135,
-  topicsRemove: operationMetadata137,
-  topicsUpdate: operationMetadata138,
-  topicsSetDefault: operationMetadata136,
-  topicFormsList: operationMetadata139,
-  topicFormsCreate: operationMetadata140,
-  topicFormsGet: operationMetadata139,
-  topicFormsRemove: operationMetadata141,
-  topicFormsUpdate: operationMetadata142,
-  topicsListSubscriptions: operationMetadata143,
-  topicsSetSubscriptions: operationMetadata136,
-  topicsCheckSubscription: operationMetadata135,
-  webhooksList: operationMetadata144,
-  webhooksCreate: operationMetadata145,
-  webhooksGet: operationMetadata146,
-  webhooksRemove: operationMetadata147,
-  webhooksUpdate: operationMetadata148,
-  webhooksRetryDelivery: operationMetadata145,
-  webhooksGetLogs: operationMetadata144,
-  webhooksRegenerateSecret: operationMetadata145,
-  webhooksGetSecret: operationMetadata146,
-  webhooksGetStats: operationMetadata146,
-  webhooksTest: operationMetadata145,
-  whatsappListBusinessAccounts: operationMetadata149,
-  whatsappConnectBusinessAccount: operationMetadata150,
-  whatsappGetBusinessAccount: operationMetadata151,
-  whatsappDisconnectBusinessAccount: operationMetadata152,
-  whatsappUpdateBusinessAccount: operationMetadata153,
-  whatsappSetDefaultBusinessAccount: operationMetadata150,
-  whatsappSyncAccountStatus: operationMetadata150,
-  whatsappFlowsList: operationMetadata154,
-  whatsappFlowsCreate: operationMetadata155,
-  whatsappFlowsGet: operationMetadata154,
-  whatsappFlowsSetEndpoint: operationMetadata156,
-  whatsappFlowsRotateEndpointSecret: operationMetadata155,
-  whatsappFlowsListRegistrations: operationMetadata154,
-  whatsappFlowsRegister: operationMetadata155,
-  whatsappFlowsListVersions: operationMetadata154,
-  whatsappFlowsRecordVersion: operationMetadata155,
-  whatsappFlowsRotateEncryptionKey: operationMetadata155,
-  whatsappGetMediaDownloadUrl: operationMetadata151,
-  whatsappGetServiceWindowBilling: operationMetadata151,
-  whatsappGetServiceWindowStatus: operationMetadata151,
-  whatsappSetupLinksList: operationMetadata157,
-  whatsappSetupLinksCreate: operationMetadata158,
-  whatsappSetupLinksGet: operationMetadata159,
-  whatsappSetupLinksRevoke: operationMetadata158,
-  whatsappGetStats: operationMetadata151,
-  whatsappGetTemplateStats: operationMetadata151,
-  whoamiGet: operationMetadata160,
+  phoneNumbersListPhoneNumbers: operationMetadata117,
+  phoneNumbersPurchaseNumber: operationMetadata118,
+  phoneNumbersGetPhoneNumber: operationMetadata117,
+  phoneNumbersReleasePhoneNumber: operationMetadata119,
+  phoneNumbersSearchAvailableNumbers: operationMetadata117,
+  policiesGetPolicy: operationMetadata120,
+  policiesSetPolicy: operationMetadata121,
+  policiesDeletePolicy: operationMetadata122,
+  subscriptionsSubscribe: operationMetadata123,
+  templateShareLinksGet: operationMetadata124,
+  templateShareLinksCreate: operationMetadata125,
+  templateShareLinksDelete: operationMetadata126,
+  templateShareLinksRename: operationMetadata127,
+  templateShareLinksUpdate: operationMetadata125,
+  templatesList: operationMetadata128,
+  templatesCreate: operationMetadata129,
+  templatesGetById: operationMetadata130,
+  templatesDelete: operationMetadata131,
+  templatesUpdate: operationMetadata132,
+  templatesListInputContracts: operationMetadata128,
+  templatesGetInputContract: operationMetadata130,
+  templatesPublish: operationMetadata133,
+  templatesGetPublication: operationMetadata130,
+  templatesRenderPublication: operationMetadata133,
+  templateRegistrationsList: operationMetadata134,
+  templateRegistrationsSubmit: operationMetadata135,
+  templateRegistrationsGet: operationMetadata134,
+  templatesGetGitRepository: operationMetadata130,
+  templatesIssueGitCredential: operationMetadata133,
+  templatesOpenWorkspace: operationMetadata133,
+  templatesPatchWorkspace: operationMetadata136,
+  templatesPutWorkspaceAsset: operationMetadata137,
+  templatesCheckWorkspace: operationMetadata133,
+  templatesResolveWorkspaceConflict: operationMetadata129,
+  templatesDiffWorkspace: operationMetadata133,
+  templatesRenderWorkspaceFixture: operationMetadata133,
+  templatesWorkspaceHistory: operationMetadata130,
+  templatesAttachWorkspaceResource: operationMetadata129,
+  templatesRemoveWorkspaceResource: operationMetadata129,
+  templatesRestoreWorkspace: operationMetadata129,
+  templatesSaveWorkspace: operationMetadata129,
+  templatesListFamilies: operationMetadata128,
+  templatesCreateFamily: operationMetadata133,
+  templatesGetFamily: operationMetadata130,
+  templatesDeleteFamily: operationMetadata131,
+  templatesRenameFamily: operationMetadata132,
+  templatesAttachFamilyMember: operationMetadata133,
+  templatesDetachFamilyMember: operationMetadata131,
+  templatesCreateFamilyFromTemplate: operationMetadata133,
+  templatesCreateFromBrief: operationMetadata129,
+  templatesCreateFromWebsite: operationMetadata129,
+  templatesDeleteProject: operationMetadata131,
+  templatesAddEntry: operationMetadata133,
+  templatesSuggestStarters: operationMetadata133,
+  topicsList: operationMetadata138,
+  topicsCreate: operationMetadata139,
+  topicsGet: operationMetadata140,
+  topicsRemove: operationMetadata141,
+  topicsUpdate: operationMetadata142,
+  topicsSetDefault: operationMetadata139,
+  topicFormsList: operationMetadata143,
+  topicFormsCreate: operationMetadata144,
+  topicFormsGet: operationMetadata143,
+  topicFormsRemove: operationMetadata145,
+  topicFormsUpdate: operationMetadata146,
+  topicsListSubscriptions: operationMetadata138,
+  topicsSetSubscriptions: operationMetadata139,
+  topicsCheckSubscription: operationMetadata140,
+  webhooksList: operationMetadata147,
+  webhooksCreate: operationMetadata148,
+  webhooksGet: operationMetadata149,
+  webhooksRemove: operationMetadata150,
+  webhooksUpdate: operationMetadata151,
+  webhooksRetryDelivery: operationMetadata148,
+  webhooksGetLogs: operationMetadata147,
+  webhooksRegenerateSecret: operationMetadata148,
+  webhooksGetSecret: operationMetadata149,
+  webhooksGetStats: operationMetadata149,
+  webhooksTest: operationMetadata148,
+  whatsappListBusinessAccounts: operationMetadata152,
+  whatsappConnectBusinessAccount: operationMetadata153,
+  whatsappGetBusinessAccount: operationMetadata154,
+  whatsappDisconnectBusinessAccount: operationMetadata155,
+  whatsappUpdateBusinessAccount: operationMetadata156,
+  whatsappSetDefaultBusinessAccount: operationMetadata153,
+  whatsappSyncAccountStatus: operationMetadata153,
+  whatsappFlowsList: operationMetadata157,
+  whatsappFlowsCreate: operationMetadata158,
+  whatsappFlowsGet: operationMetadata157,
+  whatsappFlowsSetEndpoint: operationMetadata159,
+  whatsappFlowsRotateEndpointSecret: operationMetadata158,
+  whatsappFlowsListRegistrations: operationMetadata157,
+  whatsappFlowsRegister: operationMetadata158,
+  whatsappFlowsListVersions: operationMetadata157,
+  whatsappFlowsRecordVersion: operationMetadata158,
+  whatsappFlowsRotateEncryptionKey: operationMetadata158,
+  whatsappGetMediaDownloadUrl: operationMetadata154,
+  whatsappGetServiceWindowBilling: operationMetadata154,
+  whatsappGetServiceWindowStatus: operationMetadata154,
+  whatsappSetupLinksList: operationMetadata160,
+  whatsappSetupLinksCreate: operationMetadata161,
+  whatsappSetupLinksGet: operationMetadata162,
+  whatsappSetupLinksRevoke: operationMetadata161,
+  whatsappGetStats: operationMetadata154,
+  whatsappGetTemplateStats: operationMetadata154,
+  whoamiGet: operationMetadata163,
 } as const;

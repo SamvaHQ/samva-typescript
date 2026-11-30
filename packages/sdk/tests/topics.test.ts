@@ -38,13 +38,16 @@ describe("topic subscription counts", () => {
     };
     const fake = fakeSamvaApi(SamvaApi)({
       Topics: {
-        topicsList: () => Effect.succeed({ items: [response] }),
+        topicsList: () => Effect.succeed({ items: [response], nextCursor: null }),
         topicsGet: () => Effect.succeed(response),
       },
     });
     const { fetch } = fake;
     const promise = createClient({ apiKey: "samva_sk_test", fetch });
-    expect((await promise.topics.list()).items[0]?.subscriptions.email).toEqual(counts);
+    expect(await promise.topics.list()).toMatchObject({
+      items: [{ subscriptions: { email: counts } }],
+      nextCursor: null,
+    });
     expect((await promise.topics.get({ id })).subscriptions.email).toEqual(counts);
 
     const effect = await Effect.runPromise(
@@ -59,7 +62,10 @@ describe("topic subscription counts", () => {
         ),
       ),
     );
-    expect(effect.listed.items[0]?.subscriptions.email).toEqual(counts);
+    expect(effect.listed).toMatchObject({
+      items: [{ subscriptions: { email: counts } }],
+      nextCursor: null,
+    });
     expect(effect.read.subscriptions.email).toEqual(counts);
     fake.assertComplete();
     expect(fake.requests.map((request) => request.path)).toEqual([

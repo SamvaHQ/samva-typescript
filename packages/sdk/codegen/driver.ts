@@ -1249,6 +1249,7 @@ export interface GeneratedEffectModules {
   readonly sources: ReadonlyMap<string, string>;
   readonly schemaCounts: ReadonlyMap<string, number>;
   readonly reachableSchemaCount: number;
+  readonly apiErrorNames: ReadonlyArray<string>;
 }
 
 /** Partition the schema graph by endpoint reachability; rendering does not determine ownership. */
@@ -1428,6 +1429,7 @@ export const generateEffectSources = (input: SamvaOpenApiDocument): GeneratedEff
     sources,
     schemaCounts,
     reachableSchemaCount: declarations.filter(({ name }) => owners.has(name)).length,
+    apiErrorNames: [...prepared.extensions.errors.keys()].sort(),
   };
 };
 

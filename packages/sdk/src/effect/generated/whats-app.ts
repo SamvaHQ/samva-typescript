@@ -175,11 +175,13 @@ export type WhatsappListBusinessAccounts200 = {
     readonly organizationId: string;
     readonly namespaceId: NamespaceId | null;
     readonly phoneNumber: string;
+    readonly phoneNumberDisplay: string;
     readonly phoneNumberId: string;
     readonly displayName: string;
     readonly whatsappBusinessAccountId: string;
     readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
     readonly credentialStatus: "active" | "reconnect_required";
+    readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
     readonly tokenExpiresAt: string | null;
     readonly isDefault: boolean;
     readonly webhookUrl: string | null;
@@ -216,6 +218,9 @@ export const WhatsappListBusinessAccounts200 = /* @__PURE__ */ (() =>
         organizationId: Schema.String,
         namespaceId: Schema.Union([NamespaceId, Schema.Null]),
         phoneNumber: Schema.String,
+        phoneNumberDisplay: Schema.String.annotate({
+          description: "The phone number formatted for display in international form.",
+        }),
         phoneNumberId: Schema.String,
         displayName: Schema.String,
         whatsappBusinessAccountId: Schema.String,
@@ -229,6 +234,13 @@ export const WhatsappListBusinessAccounts200 = /* @__PURE__ */ (() =>
           Schema.Literal("active"),
           Schema.Literal("reconnect_required"),
         ]),
+        sendingLock: Schema.Union([
+          Schema.Struct({ lockedAt: Schema.String, reason: Schema.String }),
+          Schema.Null,
+        ]).annotate({
+          description:
+            "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
+        }),
         tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
         isDefault: Schema.Boolean,
         webhookUrl: Schema.Union([Schema.String, Schema.Null]),
@@ -331,11 +343,13 @@ export type WhatsappConnectBusinessAccount201 = {
   readonly organizationId: string;
   readonly namespaceId: NamespaceId | null;
   readonly phoneNumber: string;
+  readonly phoneNumberDisplay: string;
   readonly phoneNumberId: string;
   readonly displayName: string;
   readonly whatsappBusinessAccountId: string;
   readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
   readonly credentialStatus: "active" | "reconnect_required";
+  readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
   readonly tokenExpiresAt: string | null;
   readonly isDefault: boolean;
   readonly webhookUrl: string | null;
@@ -368,6 +382,9 @@ export const WhatsappConnectBusinessAccount201 = /* @__PURE__ */ (() =>
     organizationId: Schema.String,
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
     phoneNumber: Schema.String,
+    phoneNumberDisplay: Schema.String.annotate({
+      description: "The phone number formatted for display in international form.",
+    }),
     phoneNumberId: Schema.String,
     displayName: Schema.String,
     whatsappBusinessAccountId: Schema.String,
@@ -381,6 +398,13 @@ export const WhatsappConnectBusinessAccount201 = /* @__PURE__ */ (() =>
       Schema.Literal("active"),
       Schema.Literal("reconnect_required"),
     ]),
+    sendingLock: Schema.Union([
+      Schema.Struct({ lockedAt: Schema.String, reason: Schema.String }),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
+    }),
     tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
     isDefault: Schema.Boolean,
     webhookUrl: Schema.Union([Schema.String, Schema.Null]),
@@ -478,11 +502,13 @@ export type WhatsappGetBusinessAccount200 = {
   readonly organizationId: string;
   readonly namespaceId: NamespaceId | null;
   readonly phoneNumber: string;
+  readonly phoneNumberDisplay: string;
   readonly phoneNumberId: string;
   readonly displayName: string;
   readonly whatsappBusinessAccountId: string;
   readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
   readonly credentialStatus: "active" | "reconnect_required";
+  readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
   readonly tokenExpiresAt: string | null;
   readonly isDefault: boolean;
   readonly webhookUrl: string | null;
@@ -515,6 +541,9 @@ export const WhatsappGetBusinessAccount200 = /* @__PURE__ */ (() =>
     organizationId: Schema.String,
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
     phoneNumber: Schema.String,
+    phoneNumberDisplay: Schema.String.annotate({
+      description: "The phone number formatted for display in international form.",
+    }),
     phoneNumberId: Schema.String,
     displayName: Schema.String,
     whatsappBusinessAccountId: Schema.String,
@@ -528,6 +557,13 @@ export const WhatsappGetBusinessAccount200 = /* @__PURE__ */ (() =>
       Schema.Literal("active"),
       Schema.Literal("reconnect_required"),
     ]),
+    sendingLock: Schema.Union([
+      Schema.Struct({ lockedAt: Schema.String, reason: Schema.String }),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
+    }),
     tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
     isDefault: Schema.Boolean,
     webhookUrl: Schema.Union([Schema.String, Schema.Null]),
@@ -655,11 +691,13 @@ export type WhatsappUpdateBusinessAccount200 = {
   readonly organizationId: string;
   readonly namespaceId: NamespaceId | null;
   readonly phoneNumber: string;
+  readonly phoneNumberDisplay: string;
   readonly phoneNumberId: string;
   readonly displayName: string;
   readonly whatsappBusinessAccountId: string;
   readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
   readonly credentialStatus: "active" | "reconnect_required";
+  readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
   readonly tokenExpiresAt: string | null;
   readonly isDefault: boolean;
   readonly webhookUrl: string | null;
@@ -692,6 +730,9 @@ export const WhatsappUpdateBusinessAccount200 = /* @__PURE__ */ (() =>
     organizationId: Schema.String,
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
     phoneNumber: Schema.String,
+    phoneNumberDisplay: Schema.String.annotate({
+      description: "The phone number formatted for display in international form.",
+    }),
     phoneNumberId: Schema.String,
     displayName: Schema.String,
     whatsappBusinessAccountId: Schema.String,
@@ -705,6 +746,13 @@ export const WhatsappUpdateBusinessAccount200 = /* @__PURE__ */ (() =>
       Schema.Literal("active"),
       Schema.Literal("reconnect_required"),
     ]),
+    sendingLock: Schema.Union([
+      Schema.Struct({ lockedAt: Schema.String, reason: Schema.String }),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
+    }),
     tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
     isDefault: Schema.Boolean,
     webhookUrl: Schema.Union([Schema.String, Schema.Null]),
@@ -794,11 +842,13 @@ export type WhatsappSetDefaultBusinessAccount200 = {
   readonly organizationId: string;
   readonly namespaceId: NamespaceId | null;
   readonly phoneNumber: string;
+  readonly phoneNumberDisplay: string;
   readonly phoneNumberId: string;
   readonly displayName: string;
   readonly whatsappBusinessAccountId: string;
   readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
   readonly credentialStatus: "active" | "reconnect_required";
+  readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
   readonly tokenExpiresAt: string | null;
   readonly isDefault: boolean;
   readonly webhookUrl: string | null;
@@ -831,6 +881,9 @@ export const WhatsappSetDefaultBusinessAccount200 = /* @__PURE__ */ (() =>
     organizationId: Schema.String,
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
     phoneNumber: Schema.String,
+    phoneNumberDisplay: Schema.String.annotate({
+      description: "The phone number formatted for display in international form.",
+    }),
     phoneNumberId: Schema.String,
     displayName: Schema.String,
     whatsappBusinessAccountId: Schema.String,
@@ -844,6 +897,13 @@ export const WhatsappSetDefaultBusinessAccount200 = /* @__PURE__ */ (() =>
       Schema.Literal("active"),
       Schema.Literal("reconnect_required"),
     ]),
+    sendingLock: Schema.Union([
+      Schema.Struct({ lockedAt: Schema.String, reason: Schema.String }),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
+    }),
     tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
     isDefault: Schema.Boolean,
     webhookUrl: Schema.Union([Schema.String, Schema.Null]),

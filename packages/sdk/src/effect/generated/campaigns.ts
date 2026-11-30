@@ -19,6 +19,7 @@ import {
   CampaignRunId,
   ConflictError,
   ContactId,
+  ContactReferenceSummary,
   DeliveryUnavailableError,
   EmailCustomHeaders,
   EmailDomainId,
@@ -281,6 +282,7 @@ export type CampaignRecipientPage = {
     readonly id: CampaignRecipientId;
     readonly runId: CampaignRunId;
     readonly contactId: ContactId;
+    readonly contact: ContactReferenceSummary | null;
     readonly status: "pending" | "dispatching" | "dispatched" | "failed" | "skipped";
     readonly messageId: string | null;
     readonly failureReason: string | null;
@@ -310,6 +312,7 @@ export const CampaignRecipientPage = /* @__PURE__ */ (() =>
         id: CampaignRecipientId,
         runId: CampaignRunId,
         contactId: ContactId,
+        contact: Schema.Union([ContactReferenceSummary, Schema.Null]),
         status: Schema.Union([
           Schema.Literal("pending"),
           Schema.Literal("dispatching"),

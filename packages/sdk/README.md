@@ -412,6 +412,7 @@ The Promise client exposes:
 - `namespaces`
 - `operations`
 - `organizations`
+- `phoneNumbers`
 - `policies`
 - `raw`
 - `scheduledMessages`

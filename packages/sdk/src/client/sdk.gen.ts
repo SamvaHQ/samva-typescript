@@ -827,6 +827,16 @@ import type {
   OrganizationsListPersonalMailboxAssignmentsResponses,
   OrganizationsUpdateErrors,
   OrganizationsUpdateResponses,
+  PhoneNumbersGetPhoneNumberErrors,
+  PhoneNumbersGetPhoneNumberResponses,
+  PhoneNumbersListPhoneNumbersErrors,
+  PhoneNumbersListPhoneNumbersResponses,
+  PhoneNumbersPurchaseNumberErrors,
+  PhoneNumbersPurchaseNumberResponses,
+  PhoneNumbersReleasePhoneNumberErrors,
+  PhoneNumbersReleasePhoneNumberResponses,
+  PhoneNumbersSearchAvailableNumbersErrors,
+  PhoneNumbersSearchAvailableNumbersResponses,
   PhoneRegion,
   PoliciesDeletePolicyErrors,
   PoliciesDeletePolicyResponses,
@@ -855,6 +865,7 @@ import type {
   ScheduledMessagesResumeResponses,
   SendMailboxChatPayload,
   SendMailboxEmailPayload,
+  SmsPhoneNumberId,
   SmsSendMessagePayload,
   SubscriptionsSubscribeErrors,
   SubscriptionsSubscribeResponses,
@@ -1656,6 +1667,228 @@ export class Messages {
 
 export class Messages2 {
   static messages = Messages;
+}
+
+export class PhoneNumbers {
+  /**
+   * Search available phone numbers
+   *
+   * Find US phone numbers by type and location. Each result identifies the channels the number supports.
+   */
+  public static searchAvailableNumbers<ThrowOnError extends boolean = false>(
+    parameters: {
+      country: "US";
+      type?: "local" | "tollfree" | "mobile" | undefined;
+      areaCode?: string | undefined;
+      locality?: string | undefined;
+      limit?: number | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    PhoneNumbersSearchAvailableNumbersResponses,
+    PhoneNumbersSearchAvailableNumbersErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "country" },
+            { in: "query", key: "type" },
+            { in: "query", key: "areaCode" },
+            { in: "query", key: "locality" },
+            { in: "query", key: "limit" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "phoneNumbersSearchAvailableNumbers",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          PhoneNumbersSearchAvailableNumbersResponses,
+          PhoneNumbersSearchAvailableNumbersErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/phone-numbers/available",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List phone numbers
+   *
+   * List provisioned phone numbers in the namespaces your credential can reach.
+   */
+  public static listPhoneNumbers<ThrowOnError extends boolean = false>(
+    parameters?: {
+      namespaceId?: NamespaceId | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    PhoneNumbersListPhoneNumbersResponses,
+    PhoneNumbersListPhoneNumbersErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [{ args: [{ in: "query", key: "namespaceId" }] }],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "phoneNumbersListPhoneNumbers",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          PhoneNumbersListPhoneNumbersResponses,
+          PhoneNumbersListPhoneNumbersErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/phone-numbers",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Purchase a phone number
+   *
+   * Order an available US phone number. A payment method is required. Poll until the number becomes active or failed. Monthly billing begins once the number is active.
+   */
+  public static purchaseNumber<ThrowOnError extends boolean = false>(
+    parameters: {
+      phoneNumber: string;
+      friendlyName?: string | null | undefined;
+      uses?: Array<"sms" | "whatsapp"> | null | undefined;
+      namespaceId?: NamespaceId | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    PhoneNumbersPurchaseNumberResponses,
+    PhoneNumbersPurchaseNumberErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "phoneNumber" },
+            { in: "body", key: "friendlyName" },
+            { in: "body", key: "uses" },
+            { in: "body", key: "namespaceId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "phoneNumbersPurchaseNumber",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          PhoneNumbersPurchaseNumberResponses,
+          PhoneNumbersPurchaseNumberErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/phone-numbers",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Release a phone number
+   *
+   * Return a number to the provider. Pending orders must settle before the number can be released.
+   */
+  public static releasePhoneNumber<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: SmsPhoneNumberId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    PhoneNumbersReleasePhoneNumberResponses,
+    PhoneNumbersReleasePhoneNumberErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "phoneNumbersReleasePhoneNumber",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).delete<
+          PhoneNumbersReleasePhoneNumberResponses,
+          PhoneNumbersReleasePhoneNumberErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/phone-numbers/{id}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get a phone number
+   *
+   * Read a provisioned phone number and its current order status.
+   */
+  public static getPhoneNumber<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: SmsPhoneNumberId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    PhoneNumbersGetPhoneNumberResponses,
+    PhoneNumbersGetPhoneNumberErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "phoneNumbersGetPhoneNumber",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          PhoneNumbersGetPhoneNumberResponses,
+          PhoneNumbersGetPhoneNumberErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/phone-numbers/{id}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+}
+
+export class PhoneNumbers2 {
+  static phoneNumbers = PhoneNumbers;
 }
 
 export class Logs {
@@ -10904,17 +11137,27 @@ export class Topics {
   /**
    * List topics
    *
-   * Lists visible topics, default first then by name. The organization holds at most 200 topics, so the list is bounded and unpaged.
+   * Lists one page of visible topics, default topics first, then by name and ID. Optionally filter by namespaceId. Pass nextCursor as cursor with the same filters to continue.
    */
   public static list<ThrowOnError extends boolean = false>(
     parameters?: {
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
       namespaceId?: NamespaceId | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<TopicsListResponses, TopicsListErrors, ThrowOnError> {
     const params = buildClientParams(
       [parameters],
-      [{ args: [{ in: "query", key: "namespaceId" }] }],
+      [
+        {
+          args: [
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+            { in: "query", key: "namespaceId" },
+          ],
+        },
+      ],
     );
     return requestWithPolicy(options?.client ?? client, "topicsList", options, (headers, signal) =>
       (options?.client ?? client).get<TopicsListResponses, TopicsListErrors, ThrowOnError>({
@@ -10931,7 +11174,7 @@ export class Topics {
   /**
    * Create a topic
    *
-   * Creates a topic in the caller's or requested namespace. The subscription default is opt_out when omitted. Sending defaults must be compatible with that namespace. An organization holds at most 200 topics.
+   * Creates a topic in the caller's or requested namespace. The subscription default is opt_out when omitted. Sending defaults must be compatible with that namespace. Each namespace and the organization level can each hold up to 200 topics. An organization can hold up to 20,000 topics in total.
    */
   public static create<ThrowOnError extends boolean = false>(
     parameters: {
@@ -21915,6 +22158,18 @@ Object.assign(Messages.validateEmail, { operation: "messagesValidateEmail" });
 Object.assign(Messages.getStatus, { operation: "messagesGetStatus" });
 
 Object.assign(Messages.getEvents, { operation: "messagesGetEvents" });
+
+Object.assign(PhoneNumbers.searchAvailableNumbers, {
+  operation: "phoneNumbersSearchAvailableNumbers",
+});
+
+Object.assign(PhoneNumbers.listPhoneNumbers, { operation: "phoneNumbersListPhoneNumbers" });
+
+Object.assign(PhoneNumbers.purchaseNumber, { operation: "phoneNumbersPurchaseNumber" });
+
+Object.assign(PhoneNumbers.releasePhoneNumber, { operation: "phoneNumbersReleasePhoneNumber" });
+
+Object.assign(PhoneNumbers.getPhoneNumber, { operation: "phoneNumbersGetPhoneNumber" });
 
 Object.assign(Logs.list, { operation: "logsList" });
 

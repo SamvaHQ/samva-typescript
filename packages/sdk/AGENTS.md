@@ -54,7 +54,7 @@ A mailbox email endpoint's `sendingStatus` (`mailboxes.get`) reports the address
 
 Each SDK method is named for its API operation, so a REST `DELETE` is `remove` (`mailboxes.remove`,
 `namespaces.remove`, `webhooks.remove`, `email.removeDomain`, `newsletters.domains.remove`). The
-exceptions are `apiKeys.revoke`, `whatsappSetupLinks.revoke`, `campaigns.archive`,
+exceptions include `phoneNumbers.releasePhoneNumber`, `apiKeys.revoke`, `whatsappSetupLinks.revoke`, `campaigns.archive`,
 `templates.delete`, `templates.deleteProject`, and `templateShareLinks.delete`. The identity call is
 `whoami.get()`. `apiKeys.create` and `apiKeys.rotate` return the secret in `key`; destructure it and
 keep the response out of logs.

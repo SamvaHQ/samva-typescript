@@ -7,6 +7,7 @@ import {
   AccountStatus,
   ApiKeySecurityMiddleware,
   ContactId,
+  ContactReferenceSummary,
   ForbiddenError,
   GatewayTimeoutError,
   IntegrationAccountId,
@@ -289,6 +290,7 @@ export type AccountsListContactConnections200 = {
     readonly organizationId: OrganizationId;
     readonly integrationId: IntegrationId;
     readonly contactId: ContactId;
+    readonly contact: ContactReferenceSummary | null;
     readonly accountId: IntegrationAccountId;
     readonly provider?: IntegrationKey;
     readonly info: AccountInfo;
@@ -304,6 +306,7 @@ export const AccountsListContactConnections200 = /* @__PURE__ */ (() =>
         organizationId: OrganizationId,
         integrationId: IntegrationId,
         contactId: ContactId,
+        contact: Schema.Union([ContactReferenceSummary, Schema.Null]),
         accountId: IntegrationAccountId,
         provider: Schema.optionalKey(IntegrationKey),
         info: AccountInfo,

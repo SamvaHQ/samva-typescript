@@ -222,16 +222,38 @@ export const TopicSubscriptionPage = /* @__PURE__ */ (() =>
     items: Schema.Array(TopicSubscription),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "TopicSubscriptionPage" }))();
-export type TopicList = { readonly items: ReadonlyArray<Topic> };
+export type TopicList = {
+  readonly items: ReadonlyArray<Topic>;
+  readonly nextCursor: string | null;
+};
 export const TopicList = /* @__PURE__ */ (() =>
   Schema.Struct({
-    items: Schema.Array(Topic).check(
-      Schema.isMaxLength(200).annotate({ expected: "a value with a length of at most 200" }),
-    ),
+    items: Schema.Array(Topic),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "TopicList" }))();
-export type TopicsListQuery = { readonly namespaceId?: NamespaceId };
+export type TopicsListQuery = {
+  readonly limit?: number | null;
+  readonly cursor?: string;
+  readonly namespaceId?: NamespaceId;
+};
 export const TopicsListQuery = /* @__PURE__ */ (() =>
-  Schema.Struct({ namespaceId: Schema.optionalKey(NamespaceId) }))();
+  Schema.Struct({
+    limit: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isLessThanOrEqualTo(100).annotate({
+              expected: "a value less than or equal to 100",
+            }),
+          )
+          .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        Schema.Null,
+      ]),
+    ),
+    cursor: Schema.optionalKey(Schema.String),
+    namespaceId: Schema.optionalKey(NamespaceId),
+  }))();
 export type TopicsList200 = TopicList;
 export const TopicsList200 = TopicList;
 export type TopicsList400 = MalformedRequestError;
@@ -573,7 +595,7 @@ export class TopicsGroup extends HttpApiGroup.make("Topics")
       .annotate(OpenApi.Summary, "List topics")
       .annotate(
         OpenApi.Description,
-        "Lists visible topics, default first then by name. The organization holds at most 200 topics, so the list is bounded and unpaged.",
+        "Lists one page of visible topics, default topics first, then by name and ID. Optionally filter by namespaceId. Pass nextCursor as cursor with the same filters to continue.",
       ),
     HttpApiEndpoint.post("topicsCreate", "/v1/topics", {
       payload: TopicsCreateRequestJson,
@@ -594,7 +616,7 @@ export class TopicsGroup extends HttpApiGroup.make("Topics")
       .annotate(OpenApi.Summary, "Create a topic")
       .annotate(
         OpenApi.Description,
-        "Creates a topic in the caller's or requested namespace. The subscription default is opt_out when omitted. Sending defaults must be compatible with that namespace. An organization holds at most 200 topics.",
+        "Creates a topic in the caller's or requested namespace. The subscription default is opt_out when omitted. Sending defaults must be compatible with that namespace. Each namespace and the organization level can each hold up to 200 topics. An organization can hold up to 20,000 topics in total.",
       ),
     HttpApiEndpoint.get("topicsGet", "/v1/topics/:id", {
       params: TopicsGetPathParams,

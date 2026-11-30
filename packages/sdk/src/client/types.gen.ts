@@ -521,6 +521,7 @@ export type NamespaceResourceType =
   | "domain"
   | "sender"
   | "whatsappNumber"
+  | "phoneNumber"
   | "smsNumber"
   | "contact"
   | "template";
@@ -2213,6 +2214,10 @@ export type MailboxSmsEndpoint = {
   displayName: string | null;
   default: boolean;
   channel: "sms";
+  /**
+   * The phone number formatted for display in international form.
+   */
+  addressDisplay: string;
   phoneNumberId: SmsPhoneNumberId;
 };
 
@@ -2222,6 +2227,10 @@ export type MailboxWhatsAppEndpoint = {
   displayName: string | null;
   default: boolean;
   channel: "whatsapp";
+  /**
+   * The phone number formatted for display in international form.
+   */
+  addressDisplay: string;
   businessAccountId: WhatsAppBusinessAccountId;
 };
 
@@ -3842,6 +3851,7 @@ export type TopicSubscriptionCheck = {
 
 export type TopicList = {
   items: Array<Topic>;
+  nextCursor: string | null;
 };
 
 export type CustomFieldDefinitionId = string;
@@ -4197,6 +4207,13 @@ export type RecipeReadinessResponse = {
     accountId: WhatsAppBusinessAccountId;
     address: string;
     status: "ready" | "reconnect" | "unverified" | "inactive";
+    /**
+     * The account lock reported by Meta when sending, or null. A later successful message status clears it.
+     */
+    sendingLock: {
+      lockedAt: string;
+      reason: string;
+    } | null;
     registration: {
       id: TemplateRegistrationId;
       status: "draft" | "submitted" | "approved" | "rejected" | "paused" | "disabled";
@@ -4509,6 +4526,12 @@ export type AccountInfo = {
 
 export type IntegrationAccountList = {
   items: Array<IntegrationAccount>;
+};
+
+export type ContactReferenceSummary = {
+  id: ContactId;
+  name: string;
+  displayName: string | null;
 };
 
 export type AgentVersion = {
@@ -4844,6 +4867,7 @@ export type JourneyRunDetail = {
   journeyId: JourneyId;
   version: number;
   contactId: ContactId;
+  contact: ContactReferenceSummary | null;
   status: JourneyRunStatus;
   exitReason: JourneyRunExitReason | null;
   failureReason: string | null;
@@ -4901,6 +4925,7 @@ export type JourneyRun = {
   journeyId: JourneyId;
   version: number;
   contactId: ContactId;
+  contact: ContactReferenceSummary | null;
   status: JourneyRunStatus;
   exitReason: JourneyRunExitReason | null;
   failureReason: string | null;
@@ -6713,6 +6738,7 @@ export type CampaignRecipientPage = {
     id: CampaignRecipientId;
     runId: CampaignRunId;
     contactId: ContactId;
+    contact: ContactReferenceSummary | null;
     status: "pending" | "dispatching" | "dispatched" | "failed" | "skipped";
     messageId: string | null;
     failureReason: string | null;
@@ -8326,6 +8352,14 @@ export type MessageLogPage = {
   nextCursor: string | null;
 };
 
+export type PhoneNumberProvisioningError = {
+  _tag: "PhoneNumberProvisioningError";
+  reason: "transport" | "rejected" | "rate_limited" | "auth";
+  message: string;
+  providerCode?: string | null | undefined;
+  statusCode?: number | null | undefined;
+};
+
 export type MessageEventPage = {
   items: Array<{
     id: MessageEventId;
@@ -9654,6 +9688,373 @@ export type MessagesGetEventsResponses = {
 
 export type MessagesGetEventsResponse =
   MessagesGetEventsResponses[keyof MessagesGetEventsResponses];
+
+export type PhoneNumbersSearchAvailableNumbersData = {
+  body?: never;
+  path?: never;
+  query: {
+    country: "US";
+    type?: "local" | "tollfree" | "mobile" | undefined;
+    areaCode?: string | undefined;
+    locality?: string | undefined;
+    limit?: number | null | undefined;
+  };
+  url: "/v1/phone-numbers/available";
+};
+
+export type PhoneNumbersSearchAvailableNumbersErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * PhoneNumberProvisioningError
+   */
+  502: PhoneNumberProvisioningError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type PhoneNumbersSearchAvailableNumbersError =
+  PhoneNumbersSearchAvailableNumbersErrors[keyof PhoneNumbersSearchAvailableNumbersErrors];
+
+export type PhoneNumbersSearchAvailableNumbersResponses = {
+  /**
+   * Success
+   */
+  200: Array<{
+    phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
+    friendlyName: string;
+    capabilities: {
+      voice: boolean;
+      sms: boolean;
+      mms: boolean;
+    };
+    region?: string | null | undefined;
+    locality?: string | null | undefined;
+    monthlyPrice?:
+      | {
+          /**
+           * Samva’s monthly charge for this number
+           */
+          amount: number;
+          currency: string;
+        }
+      | null
+      | undefined;
+  }>;
+};
+
+export type PhoneNumbersSearchAvailableNumbersResponse =
+  PhoneNumbersSearchAvailableNumbersResponses[keyof PhoneNumbersSearchAvailableNumbersResponses];
+
+export type PhoneNumbersListPhoneNumbersData = {
+  body?: never;
+  path?: never;
+  query?: {
+    namespaceId?: NamespaceId | undefined;
+  };
+  url: "/v1/phone-numbers";
+};
+
+export type PhoneNumbersListPhoneNumbersErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type PhoneNumbersListPhoneNumbersError =
+  PhoneNumbersListPhoneNumbersErrors[keyof PhoneNumbersListPhoneNumbersErrors];
+
+export type PhoneNumbersListPhoneNumbersResponses = {
+  /**
+   * Success
+   */
+  200: Array<{
+    id: SmsPhoneNumberId;
+    namespaceId: NamespaceId | null;
+    phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
+    friendlyName: string | null;
+    capabilities: {
+      voice: boolean;
+      sms: boolean;
+      mms: boolean;
+    };
+    uses: Array<"sms" | "whatsapp">;
+    numberType: "local" | "tollfree" | "mobile" | "shortcode";
+    country: string;
+    status: "pending" | "active" | "failed" | "suspended" | "released";
+    createdAt: string;
+  }>;
+};
+
+export type PhoneNumbersListPhoneNumbersResponse =
+  PhoneNumbersListPhoneNumbersResponses[keyof PhoneNumbersListPhoneNumbersResponses];
+
+export type PhoneNumbersPurchaseNumberData = {
+  body: {
+    phoneNumber: string;
+    friendlyName?: string | null | undefined;
+    uses?: Array<"sms" | "whatsapp"> | null | undefined;
+    namespaceId?: NamespaceId | null | undefined;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/phone-numbers";
+};
+
+export type PhoneNumbersPurchaseNumberErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * PaymentRequiredError
+   */
+  402: PaymentRequiredError;
+  /**
+   * ForbiddenError | FlagDisabledError
+   */
+  403: ForbiddenError | FlagDisabledError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * CredentialsError | InternalError
+   */
+  500: CredentialsError | InternalError;
+  /**
+   * PhoneNumberProvisioningError | BillingProviderError
+   */
+  502: PhoneNumberProvisioningError | BillingProviderError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type PhoneNumbersPurchaseNumberError =
+  PhoneNumbersPurchaseNumberErrors[keyof PhoneNumbersPurchaseNumberErrors];
+
+export type PhoneNumbersPurchaseNumberResponses = {
+  /**
+   * Success
+   */
+  201: {
+    id: SmsPhoneNumberId;
+    namespaceId: NamespaceId | null;
+    phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
+    friendlyName: string | null;
+    capabilities: {
+      voice: boolean;
+      sms: boolean;
+      mms: boolean;
+    };
+    uses: Array<"sms" | "whatsapp">;
+    numberType: "local" | "tollfree" | "mobile" | "shortcode";
+    country: string;
+    status: "pending" | "active" | "failed" | "suspended" | "released";
+    createdAt: string;
+  };
+};
+
+export type PhoneNumbersPurchaseNumberResponse =
+  PhoneNumbersPurchaseNumberResponses[keyof PhoneNumbersPurchaseNumberResponses];
+
+export type PhoneNumbersReleasePhoneNumberData = {
+  body?: never;
+  path: {
+    id: SmsPhoneNumberId;
+  };
+  query?: never;
+  url: "/v1/phone-numbers/{id}";
+};
+
+export type PhoneNumbersReleasePhoneNumberErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * CredentialsError | InternalError
+   */
+  500: CredentialsError | InternalError;
+  /**
+   * PhoneNumberProvisioningError | BillingProviderError
+   */
+  502: PhoneNumberProvisioningError | BillingProviderError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type PhoneNumbersReleasePhoneNumberError =
+  PhoneNumbersReleasePhoneNumberErrors[keyof PhoneNumbersReleasePhoneNumberErrors];
+
+export type PhoneNumbersReleasePhoneNumberResponses = {
+  /**
+   * Success
+   */
+  200: {
+    success: boolean;
+  };
+};
+
+export type PhoneNumbersReleasePhoneNumberResponse =
+  PhoneNumbersReleasePhoneNumberResponses[keyof PhoneNumbersReleasePhoneNumberResponses];
+
+export type PhoneNumbersGetPhoneNumberData = {
+  body?: never;
+  path: {
+    id: SmsPhoneNumberId;
+  };
+  query?: never;
+  url: "/v1/phone-numbers/{id}";
+};
+
+export type PhoneNumbersGetPhoneNumberErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type PhoneNumbersGetPhoneNumberError =
+  PhoneNumbersGetPhoneNumberErrors[keyof PhoneNumbersGetPhoneNumberErrors];
+
+export type PhoneNumbersGetPhoneNumberResponses = {
+  /**
+   * Success
+   */
+  200: {
+    id: SmsPhoneNumberId;
+    namespaceId: NamespaceId | null;
+    phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
+    friendlyName: string | null;
+    capabilities: {
+      voice: boolean;
+      sms: boolean;
+      mms: boolean;
+    };
+    uses: Array<"sms" | "whatsapp">;
+    numberType: "local" | "tollfree" | "mobile" | "shortcode";
+    country: string;
+    status: "pending" | "active" | "failed" | "suspended" | "released";
+    createdAt: string;
+  };
+};
+
+export type PhoneNumbersGetPhoneNumberResponse =
+  PhoneNumbersGetPhoneNumberResponses[keyof PhoneNumbersGetPhoneNumberResponses];
 
 export type LogsListData = {
   body?: never;
@@ -19524,6 +19925,7 @@ export type AccountsListContactConnectionsResponses = {
       organizationId: OrganizationId;
       integrationId: IntegrationId;
       contactId: ContactId;
+      contact: ContactReferenceSummary | null;
       accountId: IntegrationAccountId;
       provider?: IntegrationKey | undefined;
       info: AccountInfo;
@@ -22229,6 +22631,8 @@ export type TopicsListData = {
   body?: never;
   path?: never;
   query?: {
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
     namespaceId?: NamespaceId | undefined;
   };
   url: "/v1/topics";
@@ -31314,6 +31718,7 @@ export type OrganizationsGetUsageResponses = {
       usedCredits: number | null;
       overageCredits: number | null;
       overageCost: number | null;
+      heldPhoneNumbers: number | null;
       includedAiCredits: number | null;
       usedAiCredits: number | null;
       overageAiCredits: number | null;
@@ -37929,11 +38334,22 @@ export type WhatsappListBusinessAccountsResponses = {
       organizationId: string;
       namespaceId: NamespaceId | null;
       phoneNumber: string;
+      /**
+       * The phone number formatted for display in international form.
+       */
+      phoneNumberDisplay: string;
       phoneNumberId: string;
       displayName: string;
       whatsappBusinessAccountId: string;
       verificationStatus: "pending" | "verified" | "failed" | "suspended";
       credentialStatus: "active" | "reconnect_required";
+      /**
+       * The account lock reported by Meta when sending, or null. A later successful message status clears it.
+       */
+      sendingLock: {
+        lockedAt: string;
+        reason: string;
+      } | null;
       tokenExpiresAt: string | null;
       isDefault: boolean;
       webhookUrl: string | null;
@@ -38034,11 +38450,22 @@ export type WhatsappConnectBusinessAccountResponses = {
     organizationId: string;
     namespaceId: NamespaceId | null;
     phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
     phoneNumberId: string;
     displayName: string;
     whatsappBusinessAccountId: string;
     verificationStatus: "pending" | "verified" | "failed" | "suspended";
     credentialStatus: "active" | "reconnect_required";
+    /**
+     * The account lock reported by Meta when sending, or null. A later successful message status clears it.
+     */
+    sendingLock: {
+      lockedAt: string;
+      reason: string;
+    } | null;
     tokenExpiresAt: string | null;
     isDefault: boolean;
     webhookUrl: string | null;
@@ -38177,11 +38604,22 @@ export type WhatsappGetBusinessAccountResponses = {
     organizationId: string;
     namespaceId: NamespaceId | null;
     phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
     phoneNumberId: string;
     displayName: string;
     whatsappBusinessAccountId: string;
     verificationStatus: "pending" | "verified" | "failed" | "suspended";
     credentialStatus: "active" | "reconnect_required";
+    /**
+     * The account lock reported by Meta when sending, or null. A later successful message status clears it.
+     */
+    sendingLock: {
+      lockedAt: string;
+      reason: string;
+    } | null;
     tokenExpiresAt: string | null;
     isDefault: boolean;
     webhookUrl: string | null;
@@ -38268,11 +38706,22 @@ export type WhatsappUpdateBusinessAccountResponses = {
     organizationId: string;
     namespaceId: NamespaceId | null;
     phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
     phoneNumberId: string;
     displayName: string;
     whatsappBusinessAccountId: string;
     verificationStatus: "pending" | "verified" | "failed" | "suspended";
     credentialStatus: "active" | "reconnect_required";
+    /**
+     * The account lock reported by Meta when sending, or null. A later successful message status clears it.
+     */
+    sendingLock: {
+      lockedAt: string;
+      reason: string;
+    } | null;
     tokenExpiresAt: string | null;
     isDefault: boolean;
     webhookUrl: string | null;
@@ -38356,11 +38805,22 @@ export type WhatsappSetDefaultBusinessAccountResponses = {
     organizationId: string;
     namespaceId: NamespaceId | null;
     phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
     phoneNumberId: string;
     displayName: string;
     whatsappBusinessAccountId: string;
     verificationStatus: "pending" | "verified" | "failed" | "suspended";
     credentialStatus: "active" | "reconnect_required";
+    /**
+     * The account lock reported by Meta when sending, or null. A later successful message status clears it.
+     */
+    sendingLock: {
+      lockedAt: string;
+      reason: string;
+    } | null;
     tokenExpiresAt: string | null;
     isDefault: boolean;
     webhookUrl: string | null;

@@ -60,6 +60,7 @@ import {
   SendMailboxEmailPayload,
   SenderNotReadyError,
   SkippedRecipient,
+  SmsPhoneNumberId,
   SuccessResponse,
   TemplateChannelVariantId,
   TemplateId,
@@ -82,14 +83,6 @@ export const MailboxStatus = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Literal("active"), Schema.Literal("paused")]).annotate({
     identifier: "MailboxStatus",
   }))();
-export type SmsPhoneNumberId = string & EffectBrand.Brand<"SmsPhoneNumberId">;
-export const SmsPhoneNumberId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^phone_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^phone_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "SmsPhoneNumberId",
-    }),
-  ).pipe(Schema.brand("SmsPhoneNumberId")))();
 export type MailboxActionResolution = {
   readonly outcome: "approved" | "denied" | "cancelled";
   readonly actor: {
@@ -899,6 +892,7 @@ export type MailboxWhatsAppEndpoint = {
   readonly displayName: string | null;
   readonly default: boolean;
   readonly channel: "whatsapp";
+  readonly addressDisplay: string;
   readonly businessAccountId: WhatsAppBusinessAccountId;
 };
 export const MailboxWhatsAppEndpoint = /* @__PURE__ */ (() =>
@@ -908,6 +902,9 @@ export const MailboxWhatsAppEndpoint = /* @__PURE__ */ (() =>
     displayName: Schema.Union([Schema.String, Schema.Null]),
     default: Schema.Boolean,
     channel: Schema.Literal("whatsapp"),
+    addressDisplay: Schema.String.annotate({
+      description: "The phone number formatted for display in international form.",
+    }),
     businessAccountId: WhatsAppBusinessAccountId,
   }).annotate({ identifier: "MailboxWhatsAppEndpoint" }))();
 export type MailboxWhatsAppEndpointBinding = {
@@ -964,6 +961,7 @@ export type MailboxSmsEndpoint = {
   readonly displayName: string | null;
   readonly default: boolean;
   readonly channel: "sms";
+  readonly addressDisplay: string;
   readonly phoneNumberId: SmsPhoneNumberId;
 };
 export const MailboxSmsEndpoint = /* @__PURE__ */ (() =>
@@ -973,6 +971,9 @@ export const MailboxSmsEndpoint = /* @__PURE__ */ (() =>
     displayName: Schema.Union([Schema.String, Schema.Null]),
     default: Schema.Boolean,
     channel: Schema.Literal("sms"),
+    addressDisplay: Schema.String.annotate({
+      description: "The phone number formatted for display in international form.",
+    }),
     phoneNumberId: SmsPhoneNumberId,
   }).annotate({ identifier: "MailboxSmsEndpoint" }))();
 export type MailboxSmsEndpointBinding = {

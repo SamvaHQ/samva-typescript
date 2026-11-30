@@ -4,7 +4,7 @@ export const topicsOperations = {
     group: "Topics",
     method: "GET",
     idempotent: false,
-    paginated: false,
+    paginated: true,
     call: { kind: "params" },
   },
   topicsCreate: {

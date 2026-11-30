@@ -64,6 +64,7 @@ import {
   Media as media,
   Messages as messages,
   Namespaces as namespaces,
+  PhoneNumbers as phoneNumbers,
   Operations as operations,
   Organizations as organizations,
   Policies as policies,
@@ -546,6 +547,7 @@ export interface SamvaRawClient {
   readonly messages: typeof messages;
   readonly scheduledMessages: typeof scheduledMessages;
   readonly brands: typeof brands;
+  readonly phoneNumbers: typeof phoneNumbers;
   readonly whatsapp: typeof whatsapp;
   readonly whatsappFlows: typeof whatsappFlows;
   readonly whatsappSetupLinks: typeof whatsappSetupLinks;
@@ -601,6 +603,7 @@ export interface SamvaClient {
   readonly messages: DirectService<PromiseMessagesTransport>;
   readonly scheduledMessages: DirectService<typeof scheduledMessages>;
   readonly brands: DirectService<typeof brands>;
+  readonly phoneNumbers: DirectService<typeof phoneNumbers>;
   readonly whatsapp: DirectService<typeof whatsapp>;
   readonly whatsappFlows: DirectService<typeof whatsappFlows>;
   readonly whatsappSetupLinks: DirectService<typeof whatsappSetupLinks>;
@@ -693,6 +696,7 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     messages: createBoundService(messages, clientInstance),
     scheduledMessages: createBoundService(scheduledMessages, clientInstance),
     brands: createBoundService(brands, clientInstance),
+    phoneNumbers: createBoundService(phoneNumbers, clientInstance),
     whatsapp: createBoundService(whatsapp, clientInstance),
     whatsappFlows: createBoundService(whatsappFlows, clientInstance),
     whatsappSetupLinks: createBoundService(whatsappSetupLinks, clientInstance),
@@ -754,6 +758,7 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     messages: createDirectService(promiseMessages),
     scheduledMessages: createDirectService(raw.scheduledMessages),
     brands: createDirectService(raw.brands),
+    phoneNumbers: createDirectService(raw.phoneNumbers),
     whatsapp: createDirectService(raw.whatsapp),
     whatsappFlows: createDirectService(raw.whatsappFlows),
     whatsappSetupLinks: createDirectService(raw.whatsappSetupLinks),

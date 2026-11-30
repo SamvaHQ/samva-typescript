@@ -24,6 +24,7 @@ export type SamvaApiErrorTag =
   | "MalformedRequestError"
   | "OnboardingReviewRequiredError"
   | "PaymentRequiredError"
+  | "PhoneNumberProvisioningError"
   | "RateLimitedError"
   | "ResourceNotFoundError"
   | "SenderNotReadyError"
@@ -506,6 +507,29 @@ export class PaymentRequiredError extends SamvaApiError<"PaymentRequiredError"> 
   }
 }
 
+type PhoneNumberProvisioningErrorPayload = {
+  readonly _tag: "PhoneNumberProvisioningError";
+  readonly message: string;
+  readonly providerCode?: string | null;
+  readonly reason: "transport" | "rejected" | "rate_limited" | "auth";
+  readonly statusCode?: number | null;
+};
+
+export class PhoneNumberProvisioningError extends SamvaApiError<"PhoneNumberProvisioningError"> {
+  readonly _tag = "PhoneNumberProvisioningError" as const;
+  declare readonly "providerCode"?: string | null;
+  declare readonly "reason": "transport" | "rejected" | "rate_limited" | "auth";
+  declare readonly "statusCode"?: number | null;
+
+  constructor(
+    payload: Omit<PhoneNumberProvisioningErrorPayload, "_tag">,
+    context: SamvaApiErrorContext = {},
+  ) {
+    super(messageOf("PhoneNumberProvisioningError", payload), context);
+    Object.assign(this, payload, { message: this.message, requestId: this.requestId });
+  }
+}
+
 type RateLimitedErrorPayload = {
   readonly _tag: "RateLimitedError";
   readonly message: string;
@@ -819,6 +843,7 @@ export type AnySamvaApiError =
   | MalformedRequestError
   | OnboardingReviewRequiredError
   | PaymentRequiredError
+  | PhoneNumberProvisioningError
   | RateLimitedError
   | ResourceNotFoundError
   | SenderNotReadyError
@@ -855,6 +880,7 @@ const constructors = {
   MalformedRequestError: MalformedRequestError,
   OnboardingReviewRequiredError: OnboardingReviewRequiredError,
   PaymentRequiredError: PaymentRequiredError,
+  PhoneNumberProvisioningError: PhoneNumberProvisioningError,
   RateLimitedError: RateLimitedError,
   ResourceNotFoundError: ResourceNotFoundError,
   SenderNotReadyError: SenderNotReadyError,
@@ -1943,6 +1969,18 @@ const payloadSchemas = {
     additionalProperties: false,
     "x-category": ["billing"],
     "x-retryable": false,
+  },
+  PhoneNumberProvisioningError: {
+    type: "object",
+    properties: {
+      _tag: { type: "string", enum: ["PhoneNumberProvisioningError"] },
+      reason: { type: "string", enum: ["transport", "rejected", "rate_limited", "auth"] },
+      message: { type: "string" },
+      providerCode: { anyOf: [{ type: "string" }, { type: "null" }] },
+      statusCode: { anyOf: [{ type: "number" }, { type: "null" }] },
+    },
+    required: ["_tag", "reason", "message"],
+    additionalProperties: false,
   },
   RateLimitedError: {
     type: "object",

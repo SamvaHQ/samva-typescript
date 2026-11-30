@@ -521,6 +521,7 @@ export type RecipeReadinessResponse = {
     readonly accountId: WhatsAppBusinessAccountId;
     readonly address: string;
     readonly status: "ready" | "reconnect" | "unverified" | "inactive";
+    readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
     readonly registration: {
       readonly id: TemplateRegistrationId;
       readonly status: "draft" | "submitted" | "approved" | "rejected" | "paused" | "disabled";
@@ -593,6 +594,13 @@ export const RecipeReadinessResponse = /* @__PURE__ */ (() =>
           Schema.Literal("unverified"),
           Schema.Literal("inactive"),
         ]),
+        sendingLock: Schema.Union([
+          Schema.Struct({ lockedAt: Schema.String, reason: Schema.String }),
+          Schema.Null,
+        ]).annotate({
+          description:
+            "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
+        }),
         registration: Schema.Union([
           Schema.Struct({
             id: TemplateRegistrationId,

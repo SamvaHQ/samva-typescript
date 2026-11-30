@@ -13,6 +13,7 @@ export default defineConfig({
     "src/effect/accounts.ts",
     "src/effect/integrations-catalog.ts",
     "src/effect/integrations.ts",
+    "src/effect/phone-numbers.ts",
     "src/effect/whatsapp.ts",
     "src/effect/whatsapp-flows.ts",
     "src/effect/whatsapp-setup-links.ts",

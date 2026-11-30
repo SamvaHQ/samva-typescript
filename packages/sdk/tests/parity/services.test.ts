@@ -33,6 +33,7 @@ import {
   Namespaces,
   Operations,
   Organizations,
+  PhoneNumbers,
   Policies,
   ScheduledMessages,
   Subscriptions,
@@ -73,6 +74,7 @@ import { newsletterIssuesOperations } from "../../src/effect/descriptors/newslet
 import { newslettersOperations } from "../../src/effect/descriptors/newsletters";
 import { operationsOperations } from "../../src/effect/descriptors/operations";
 import { organizationsOperations } from "../../src/effect/descriptors/organizations";
+import { phoneNumbersOperations } from "../../src/effect/descriptors/phone-numbers";
 import { policiesOperations } from "../../src/effect/descriptors/policies";
 import { scheduledMessagesOperations } from "../../src/effect/descriptors/scheduled-messages";
 import { subscriptionsOperations } from "../../src/effect/descriptors/subscriptions";
@@ -130,6 +132,7 @@ const effectModules = {
   namespaces: Namespaces,
   operations: Operations,
   organizations: Organizations,
+  phoneNumbers: PhoneNumbers,
   policies: Policies,
   scheduledMessages: ScheduledMessages,
   subscriptions: Subscriptions,
@@ -175,6 +178,7 @@ const descriptorTables = {
   namespaces: namespacesOperations,
   operations: operationsOperations,
   organizations: organizationsOperations,
+  phoneNumbers: phoneNumbersOperations,
   policies: policiesOperations,
   scheduledMessages: scheduledMessagesOperations,
   subscriptions: subscriptionsOperations,

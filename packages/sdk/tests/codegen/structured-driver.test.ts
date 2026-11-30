@@ -217,7 +217,7 @@ describe("structured Effect codegen driver", () => {
   });
 
   it("keeps exclusive schemas with their group and promotes shared and error dependencies", () => {
-    const modules = generateEffectSources({
+    const { sources: modules, apiErrorNames } = generateEffectSources({
       ...fixture,
       paths: {
         ...fixture.paths,
@@ -254,13 +254,14 @@ describe("structured Effect codegen driver", () => {
           ErrorContext: { type: "object", properties: { detail: { type: "string" } } },
         },
       },
-    }).sources;
+    });
     const shared = modules.get("shared.ts");
     const messages = modules.get("messages.ts");
     const other = modules.get("other-things.ts");
     expect(shared).toContain("export const MessageId");
     expect(shared).toContain("export const ErrorContext");
     expect(shared).toContain("export class RateLimitedError");
+    expect(apiErrorNames).toEqual(["RateLimitedError"]);
     expect(shared).not.toContain("export const OtherOnly");
     expect(shared).not.toContain("export const MessagesGet200");
     expect(other).toContain("export const OtherOnly");

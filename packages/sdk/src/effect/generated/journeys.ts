@@ -9,6 +9,7 @@ import {
   BillingProviderError,
   ConflictError,
   ContactId,
+  ContactReferenceSummary,
   ForbiddenError,
   GatewayTimeoutError,
   InternalError,
@@ -230,6 +231,7 @@ export type JourneyRun = {
   readonly journeyId: JourneyId;
   readonly version: number;
   readonly contactId: ContactId;
+  readonly contact: ContactReferenceSummary | null;
   readonly status: JourneyRunStatus;
   readonly exitReason: JourneyRunExitReason | null;
   readonly failureReason: string | null;
@@ -257,6 +259,7 @@ export const JourneyRun = /* @__PURE__ */ (() =>
         }),
       ),
     contactId: ContactId,
+    contact: Schema.Union([ContactReferenceSummary, Schema.Null]),
     status: JourneyRunStatus,
     exitReason: Schema.Union([JourneyRunExitReason, Schema.Null]),
     failureReason: Schema.Union([Schema.String, Schema.Null]),
@@ -305,6 +308,7 @@ export type JourneyRunDetail = {
   readonly journeyId: JourneyId;
   readonly version: number;
   readonly contactId: ContactId;
+  readonly contact: ContactReferenceSummary | null;
   readonly status: JourneyRunStatus;
   readonly exitReason: JourneyRunExitReason | null;
   readonly failureReason: string | null;
@@ -333,6 +337,7 @@ export const JourneyRunDetail = /* @__PURE__ */ (() =>
         }),
       ),
     contactId: ContactId,
+    contact: Schema.Union([ContactReferenceSummary, Schema.Null]),
     status: JourneyRunStatus,
     exitReason: Schema.Union([JourneyRunExitReason, Schema.Null]),
     failureReason: Schema.Union([Schema.String, Schema.Null]),

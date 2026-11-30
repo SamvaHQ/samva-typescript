@@ -570,6 +570,7 @@ export type OrganizationsGetUsage200 = {
     readonly usedCredits: number | null;
     readonly overageCredits: number | null;
     readonly overageCost: number | null;
+    readonly heldPhoneNumbers: number | null;
     readonly includedAiCredits: number | null;
     readonly usedAiCredits: number | null;
     readonly overageAiCredits: number | null;
@@ -610,6 +611,20 @@ export const OrganizationsGetUsage200 = /* @__PURE__ */ (() =>
       ]),
       overageCost: Schema.Union([
         Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+        Schema.Null,
+      ]),
+      heldPhoneNumbers: Schema.Union([
+        Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(0).annotate({
+              expected: "a value greater than or equal to 0",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
         Schema.Null,
       ]),
       includedAiCredits: Schema.Union([

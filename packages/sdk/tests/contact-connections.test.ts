@@ -14,6 +14,7 @@ const connection = {
   organizationId: "org_1234567890abcdef",
   integrationId: "intg_1234567890abcdef",
   contactId: "contact_1234567890abcdef",
+  contact: { id: "contact_1234567890abcdef", name: "Ada", displayName: null },
   accountId,
   provider: "samva",
   info: {},
