@@ -265,11 +265,17 @@ describe("structured Effect codegen driver", () => {
     expect(shared).not.toContain("export const OtherOnly");
     expect(shared).not.toContain("export const MessagesGet200");
     expect(other).toContain("export const OtherOnly");
-    expect(other).toContain("export class OtherThingsGroup");
-    expect(messages).toContain("export class MessagesGroup");
+    expect(other).toContain("export const OtherGetEndpoint = /* @__PURE__ */");
+    expect(messages).toContain("export const MessagesGetEndpoint = /* @__PURE__ */");
     expect(messages).toContain("export type MessagesGet429 = RateLimitedError");
     expect(messages).not.toContain("export const OtherOnly");
-    expect(modules.get("index.ts")).toContain(".add(MessagesGroup, OtherThingsGroup)");
+    // A focused import reaches a group module, so no binding there may reference every endpoint.
+    for (const source of [messages, other]) expect(source).not.toContain("HttpApiGroup");
+    const index = modules.get("index.ts");
+    expect(index).toContain("export class MessagesGroup extends MessagesGroupBase");
+    expect(index).toContain("export class OtherThingsGroup extends OtherThingsGroupBase");
+    expect(index).toContain("typeof OtherGetEndpoint");
+    expect(index).toContain(".add(MessagesGroup, OtherThingsGroup)");
   });
 
   it("deduplicates identical union alternatives before rendering", () => {

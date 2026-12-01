@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -822,205 +822,208 @@ export const ContactGroupsPreview500 = InternalError;
 export type ContactGroupsPreview504 = GatewayTimeoutError;
 export const ContactGroupsPreview504 = GatewayTimeoutError;
 
-export class ContactGroupsGroup extends HttpApiGroup.make("Contact Groups")
-  .add(
-    HttpApiEndpoint.get("contactGroupsList", "/v1/contact-groups", {
-      query: ContactGroupsListQuery,
-      success: ContactGroupsList200,
-      error: [
-        ContactGroupsList400.pipe(HttpApiSchema.status(400)),
-        ContactGroupsList401.pipe(HttpApiSchema.status(401)),
-        ContactGroupsList403.pipe(HttpApiSchema.status(403)),
-        ContactGroupsList422.pipe(HttpApiSchema.status(422)),
-        ContactGroupsList500,
-        ContactGroupsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactGroups.list")
-      .annotate(OpenApi.Summary, "List contact groups")
-      .annotate(
-        OpenApi.Description,
-        "Returns the organization's contact groups, newest first, filterable by type and active state. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("contactGroupsCreate", "/v1/contact-groups", {
-      payload: ContactGroupsCreateRequestJson,
-      success: ContactGroupsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        ContactGroupsCreate400.pipe(HttpApiSchema.status(400)),
-        ContactGroupsCreate401.pipe(HttpApiSchema.status(401)),
-        ContactGroupsCreate403.pipe(HttpApiSchema.status(403)),
-        ContactGroupsCreate422.pipe(HttpApiSchema.status(422)),
-        ContactGroupsCreate500,
-        ContactGroupsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactGroups.create")
-      .annotate(OpenApi.Summary, "Create a contact group")
-      .annotate(
-        OpenApi.Description,
-        "Creates a new contact group and returns it with a 201 status.",
-      ),
-    HttpApiEndpoint.get("contactGroupsGetById", "/v1/contact-groups/:id", {
-      params: ContactGroupsGetByIdPathParams,
-      success: ContactGroupsGetById200,
-      error: [
-        ContactGroupsGetById400.pipe(HttpApiSchema.status(400)),
-        ContactGroupsGetById401.pipe(HttpApiSchema.status(401)),
-        ContactGroupsGetById403.pipe(HttpApiSchema.status(403)),
-        ContactGroupsGetById404.pipe(HttpApiSchema.status(404)),
-        ContactGroupsGetById422.pipe(HttpApiSchema.status(422)),
-        ContactGroupsGetById500,
-        ContactGroupsGetById504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactGroups.getById")
-      .annotate(OpenApi.Summary, "Get a contact group")
-      .annotate(OpenApi.Description, "Returns a single contact group by its ID."),
-    HttpApiEndpoint.delete("contactGroupsRemove", "/v1/contact-groups/:id", {
-      params: ContactGroupsRemovePathParams,
-      success: ContactGroupsRemove200,
-      error: [
-        ContactGroupsRemove400.pipe(HttpApiSchema.status(400)),
-        ContactGroupsRemove401.pipe(HttpApiSchema.status(401)),
-        ContactGroupsRemove403.pipe(HttpApiSchema.status(403)),
-        ContactGroupsRemove404.pipe(HttpApiSchema.status(404)),
-        ContactGroupsRemove422.pipe(HttpApiSchema.status(422)),
-        ContactGroupsRemove500,
-        ContactGroupsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactGroups.remove")
-      .annotate(OpenApi.Summary, "Delete a contact group")
-      .annotate(OpenApi.Description, "Permanently deletes a contact group by its ID."),
-    HttpApiEndpoint.patch("contactGroupsUpdate", "/v1/contact-groups/:id", {
-      params: ContactGroupsUpdatePathParams,
-      payload: ContactGroupsUpdateRequestJson,
-      success: ContactGroupsUpdate200,
-      error: [
-        ContactGroupsUpdate400.pipe(HttpApiSchema.status(400)),
-        ContactGroupsUpdate401.pipe(HttpApiSchema.status(401)),
-        ContactGroupsUpdate403.pipe(HttpApiSchema.status(403)),
-        ContactGroupsUpdate404.pipe(HttpApiSchema.status(404)),
-        ContactGroupsUpdate422.pipe(HttpApiSchema.status(422)),
-        ContactGroupsUpdate500,
-        ContactGroupsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactGroups.update")
-      .annotate(OpenApi.Summary, "Update a contact group")
-      .annotate(
-        OpenApi.Description,
-        "Updates an existing contact group's fields and returns the updated group.",
-      ),
-    HttpApiEndpoint.post("contactGroupsEvaluateDynamic", "/v1/contact-groups/:id/evaluate", {
-      params: ContactGroupsEvaluateDynamicPathParams,
-      success: ContactGroupsEvaluateDynamic200,
-      error: [
-        ContactGroupsEvaluateDynamic400.pipe(HttpApiSchema.status(400)),
-        ContactGroupsEvaluateDynamic401.pipe(HttpApiSchema.status(401)),
-        ContactGroupsEvaluateDynamic403.pipe(HttpApiSchema.status(403)),
-        ContactGroupsEvaluateDynamic404.pipe(HttpApiSchema.status(404)),
-        ContactGroupsEvaluateDynamic422.pipe(HttpApiSchema.status(422)),
-        ContactGroupsEvaluateDynamic500,
-        ContactGroupsEvaluateDynamic504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactGroups.evaluateDynamic")
-      .annotate(OpenApi.Summary, "Evaluate a dynamic contact group")
-      .annotate(
-        OpenApi.Description,
-        "Recomputes a dynamic contact group's membership from its criteria, returning counts of added, removed, and total members.",
-      ),
-    HttpApiEndpoint.get("contactGroupsGetMembers", "/v1/contact-groups/:id/members", {
-      params: ContactGroupsGetMembersPathParams,
-      query: ContactGroupsGetMembersQuery,
-      success: ContactGroupsGetMembers200,
-      error: [
-        ContactGroupsGetMembers400.pipe(HttpApiSchema.status(400)),
-        ContactGroupsGetMembers401.pipe(HttpApiSchema.status(401)),
-        ContactGroupsGetMembers403.pipe(HttpApiSchema.status(403)),
-        ContactGroupsGetMembers404.pipe(HttpApiSchema.status(404)),
-        ContactGroupsGetMembers422.pipe(HttpApiSchema.status(422)),
-        ContactGroupsGetMembers500,
-        ContactGroupsGetMembers504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactGroups.getMembers")
-      .annotate(OpenApi.Summary, "List members of a contact group")
-      .annotate(
-        OpenApi.Description,
-        "Returns a contact group's members, most recently joined first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("contactGroupsAddMembers", "/v1/contact-groups/:id/members", {
-      params: ContactGroupsAddMembersPathParams,
-      payload: ContactGroupsAddMembersRequestJson,
-      success: ContactGroupsAddMembers200,
-      error: [
-        ContactGroupsAddMembers400.pipe(HttpApiSchema.status(400)),
-        ContactGroupsAddMembers401.pipe(HttpApiSchema.status(401)),
-        ContactGroupsAddMembers403.pipe(HttpApiSchema.status(403)),
-        ContactGroupsAddMembers404.pipe(HttpApiSchema.status(404)),
-        ContactGroupsAddMembers422.pipe(HttpApiSchema.status(422)),
-        ContactGroupsAddMembers500,
-        ContactGroupsAddMembers504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactGroups.addMembers")
-      .annotate(OpenApi.Summary, "Add members to a contact group")
-      .annotate(
-        OpenApi.Description,
-        "Adds one or more contacts to a contact group, returning counts of added and skipped members. One request carries at most 1000 ids.",
-      ),
-    HttpApiEndpoint.delete("contactGroupsRemoveMembers", "/v1/contact-groups/:id/members", {
-      params: ContactGroupsRemoveMembersPathParams,
-      payload: ContactGroupsRemoveMembersRequestJson,
-      success: ContactGroupsRemoveMembers200,
-      error: [
-        ContactGroupsRemoveMembers400.pipe(HttpApiSchema.status(400)),
-        ContactGroupsRemoveMembers401.pipe(HttpApiSchema.status(401)),
-        ContactGroupsRemoveMembers403.pipe(HttpApiSchema.status(403)),
-        ContactGroupsRemoveMembers404.pipe(HttpApiSchema.status(404)),
-        ContactGroupsRemoveMembers422.pipe(HttpApiSchema.status(422)),
-        ContactGroupsRemoveMembers500,
-        ContactGroupsRemoveMembers504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactGroups.removeMembers")
-      .annotate(OpenApi.Summary, "Remove members from a contact group")
-      .annotate(
-        OpenApi.Description,
-        "Removes one or more contacts from a contact group, returning the count of removed members. One request carries at most 1000 ids.",
-      ),
-    HttpApiEndpoint.post("contactGroupsPreview", "/v1/contact-groups/preview", {
-      payload: ContactGroupsPreviewRequestJson,
-      success: ContactGroupsPreview200,
-      error: [
-        ContactGroupsPreview400.pipe(HttpApiSchema.status(400)),
-        ContactGroupsPreview401.pipe(HttpApiSchema.status(401)),
-        ContactGroupsPreview403.pipe(HttpApiSchema.status(403)),
-        ContactGroupsPreview422.pipe(HttpApiSchema.status(422)),
-        ContactGroupsPreview500,
-        ContactGroupsPreview504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactGroups.preview")
-      .annotate(OpenApi.Summary, "Preview contact group criteria")
-      .annotate(
-        OpenApi.Description,
-        "Evaluates group criteria without persisting, returning the matching contact count and a sample of matches.",
-      ),
-  )
-  .annotate(
-    OpenApi.Description,
-    "Segment management — static and dynamic groups with membership operations",
-  ) {}
+export const ContactGroupsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("contactGroupsList", "/v1/contact-groups", {
+    query: ContactGroupsListQuery,
+    success: ContactGroupsList200,
+    error: [
+      ContactGroupsList400.pipe(HttpApiSchema.status(400)),
+      ContactGroupsList401.pipe(HttpApiSchema.status(401)),
+      ContactGroupsList403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsList422.pipe(HttpApiSchema.status(422)),
+      ContactGroupsList500,
+      ContactGroupsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactGroups.list")
+    .annotate(OpenApi.Summary, "List contact groups")
+    .annotate(
+      OpenApi.Description,
+      "Returns the organization's contact groups, newest first, filterable by type and active state. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const ContactGroupsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactGroupsCreate", "/v1/contact-groups", {
+    payload: ContactGroupsCreateRequestJson,
+    success: ContactGroupsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      ContactGroupsCreate400.pipe(HttpApiSchema.status(400)),
+      ContactGroupsCreate401.pipe(HttpApiSchema.status(401)),
+      ContactGroupsCreate403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsCreate422.pipe(HttpApiSchema.status(422)),
+      ContactGroupsCreate500,
+      ContactGroupsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactGroups.create")
+    .annotate(OpenApi.Summary, "Create a contact group")
+    .annotate(
+      OpenApi.Description,
+      "Creates a new contact group and returns it with a 201 status.",
+    ))();
+export const ContactGroupsGetByIdEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("contactGroupsGetById", "/v1/contact-groups/:id", {
+    params: ContactGroupsGetByIdPathParams,
+    success: ContactGroupsGetById200,
+    error: [
+      ContactGroupsGetById400.pipe(HttpApiSchema.status(400)),
+      ContactGroupsGetById401.pipe(HttpApiSchema.status(401)),
+      ContactGroupsGetById403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsGetById404.pipe(HttpApiSchema.status(404)),
+      ContactGroupsGetById422.pipe(HttpApiSchema.status(422)),
+      ContactGroupsGetById500,
+      ContactGroupsGetById504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactGroups.getById")
+    .annotate(OpenApi.Summary, "Get a contact group")
+    .annotate(OpenApi.Description, "Returns a single contact group by its ID."))();
+export const ContactGroupsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("contactGroupsRemove", "/v1/contact-groups/:id", {
+    params: ContactGroupsRemovePathParams,
+    success: ContactGroupsRemove200,
+    error: [
+      ContactGroupsRemove400.pipe(HttpApiSchema.status(400)),
+      ContactGroupsRemove401.pipe(HttpApiSchema.status(401)),
+      ContactGroupsRemove403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsRemove404.pipe(HttpApiSchema.status(404)),
+      ContactGroupsRemove422.pipe(HttpApiSchema.status(422)),
+      ContactGroupsRemove500,
+      ContactGroupsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactGroups.remove")
+    .annotate(OpenApi.Summary, "Delete a contact group")
+    .annotate(OpenApi.Description, "Permanently deletes a contact group by its ID."))();
+export const ContactGroupsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("contactGroupsUpdate", "/v1/contact-groups/:id", {
+    params: ContactGroupsUpdatePathParams,
+    payload: ContactGroupsUpdateRequestJson,
+    success: ContactGroupsUpdate200,
+    error: [
+      ContactGroupsUpdate400.pipe(HttpApiSchema.status(400)),
+      ContactGroupsUpdate401.pipe(HttpApiSchema.status(401)),
+      ContactGroupsUpdate403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsUpdate404.pipe(HttpApiSchema.status(404)),
+      ContactGroupsUpdate422.pipe(HttpApiSchema.status(422)),
+      ContactGroupsUpdate500,
+      ContactGroupsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactGroups.update")
+    .annotate(OpenApi.Summary, "Update a contact group")
+    .annotate(
+      OpenApi.Description,
+      "Updates an existing contact group's fields and returns the updated group.",
+    ))();
+export const ContactGroupsEvaluateDynamicEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactGroupsEvaluateDynamic", "/v1/contact-groups/:id/evaluate", {
+    params: ContactGroupsEvaluateDynamicPathParams,
+    success: ContactGroupsEvaluateDynamic200,
+    error: [
+      ContactGroupsEvaluateDynamic400.pipe(HttpApiSchema.status(400)),
+      ContactGroupsEvaluateDynamic401.pipe(HttpApiSchema.status(401)),
+      ContactGroupsEvaluateDynamic403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsEvaluateDynamic404.pipe(HttpApiSchema.status(404)),
+      ContactGroupsEvaluateDynamic422.pipe(HttpApiSchema.status(422)),
+      ContactGroupsEvaluateDynamic500,
+      ContactGroupsEvaluateDynamic504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactGroups.evaluateDynamic")
+    .annotate(OpenApi.Summary, "Evaluate a dynamic contact group")
+    .annotate(
+      OpenApi.Description,
+      "Recomputes a dynamic contact group's membership from its criteria, returning counts of added, removed, and total members.",
+    ))();
+export const ContactGroupsGetMembersEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("contactGroupsGetMembers", "/v1/contact-groups/:id/members", {
+    params: ContactGroupsGetMembersPathParams,
+    query: ContactGroupsGetMembersQuery,
+    success: ContactGroupsGetMembers200,
+    error: [
+      ContactGroupsGetMembers400.pipe(HttpApiSchema.status(400)),
+      ContactGroupsGetMembers401.pipe(HttpApiSchema.status(401)),
+      ContactGroupsGetMembers403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsGetMembers404.pipe(HttpApiSchema.status(404)),
+      ContactGroupsGetMembers422.pipe(HttpApiSchema.status(422)),
+      ContactGroupsGetMembers500,
+      ContactGroupsGetMembers504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactGroups.getMembers")
+    .annotate(OpenApi.Summary, "List members of a contact group")
+    .annotate(
+      OpenApi.Description,
+      "Returns a contact group's members, most recently joined first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const ContactGroupsAddMembersEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactGroupsAddMembers", "/v1/contact-groups/:id/members", {
+    params: ContactGroupsAddMembersPathParams,
+    payload: ContactGroupsAddMembersRequestJson,
+    success: ContactGroupsAddMembers200,
+    error: [
+      ContactGroupsAddMembers400.pipe(HttpApiSchema.status(400)),
+      ContactGroupsAddMembers401.pipe(HttpApiSchema.status(401)),
+      ContactGroupsAddMembers403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsAddMembers404.pipe(HttpApiSchema.status(404)),
+      ContactGroupsAddMembers422.pipe(HttpApiSchema.status(422)),
+      ContactGroupsAddMembers500,
+      ContactGroupsAddMembers504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactGroups.addMembers")
+    .annotate(OpenApi.Summary, "Add members to a contact group")
+    .annotate(
+      OpenApi.Description,
+      "Adds one or more contacts to a contact group, returning counts of added and skipped members. One request carries at most 1000 ids.",
+    ))();
+export const ContactGroupsRemoveMembersEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("contactGroupsRemoveMembers", "/v1/contact-groups/:id/members", {
+    params: ContactGroupsRemoveMembersPathParams,
+    payload: ContactGroupsRemoveMembersRequestJson,
+    success: ContactGroupsRemoveMembers200,
+    error: [
+      ContactGroupsRemoveMembers400.pipe(HttpApiSchema.status(400)),
+      ContactGroupsRemoveMembers401.pipe(HttpApiSchema.status(401)),
+      ContactGroupsRemoveMembers403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsRemoveMembers404.pipe(HttpApiSchema.status(404)),
+      ContactGroupsRemoveMembers422.pipe(HttpApiSchema.status(422)),
+      ContactGroupsRemoveMembers500,
+      ContactGroupsRemoveMembers504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactGroups.removeMembers")
+    .annotate(OpenApi.Summary, "Remove members from a contact group")
+    .annotate(
+      OpenApi.Description,
+      "Removes one or more contacts from a contact group, returning the count of removed members. One request carries at most 1000 ids.",
+    ))();
+export const ContactGroupsPreviewEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactGroupsPreview", "/v1/contact-groups/preview", {
+    payload: ContactGroupsPreviewRequestJson,
+    success: ContactGroupsPreview200,
+    error: [
+      ContactGroupsPreview400.pipe(HttpApiSchema.status(400)),
+      ContactGroupsPreview401.pipe(HttpApiSchema.status(401)),
+      ContactGroupsPreview403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsPreview422.pipe(HttpApiSchema.status(422)),
+      ContactGroupsPreview500,
+      ContactGroupsPreview504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactGroups.preview")
+    .annotate(OpenApi.Summary, "Preview contact group criteria")
+    .annotate(
+      OpenApi.Description,
+      "Evaluates group criteria without persisting, returning the matching contact count and a sample of matches.",
+    ))();

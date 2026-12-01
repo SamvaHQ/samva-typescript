@@ -17,15 +17,12 @@ const facadePreambles: Readonly<Record<string, string>> = {
   logs: 'export { events, streamCursor, type LogEvent, type LogEventStreamOptions } from "./internal/log-events";',
   feedback: 'export { SendFeedback as SendPayload } from "./generated/shared";',
   events: 'export { CreateEventPayload } from "./generated/shared";',
-  contacts: 'import { ContactEventsGroup } from "./generated/contact-events";',
 };
 
 const facadeExpressions: Readonly<Record<string, string>> = {
   emailSend: "sendEmail",
   messagesSend: "sendMessage",
   emailAddSender: "addEmailSender",
-  contactEventsListEvents:
-    '/* @__PURE__ */ forGroup(ContactEventsGroup, contactsOperations)("contactEventsListEvents")',
 };
 
 const callKindOverrides: Readonly<Record<string, string>> = {
@@ -46,14 +43,6 @@ const reservedOperationNames: Readonly<Record<string, string>> = {
   contactsExport: "exportContacts",
   organizationsDelete: "deleteOrganization",
   templatesDelete: "deleteTemplate",
-};
-
-const facadeGroupNames: Readonly<Record<string, string>> = {
-  integrationCatalog: "IntegrationsCatalog",
-  apiKeys: "APIKeys",
-  whatsapp: "WhatsApp",
-  whatsappFlows: "WhatsAppFlows",
-  whatsappSetupLinks: "WhatsAppSetupLinks",
 };
 
 const facadeServiceOverrides: Readonly<Record<string, string>> = {
@@ -80,7 +69,6 @@ export const registryOverrides = {
   facadeExpressions,
   callKindOverrides,
   reservedOperationNames,
-  facadeGroupNames,
   facadeServiceOverrides,
   facadeAliases,
   facadeModuleNames,

@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -442,173 +442,177 @@ export const ApiKeysGetStats500 = InternalError;
 export type ApiKeysGetStats504 = GatewayTimeoutError;
 export const ApiKeysGetStats504 = GatewayTimeoutError;
 
-export class APIKeysGroup extends HttpApiGroup.make("API Keys")
-  .add(
-    HttpApiEndpoint.get("apiKeysList", "/v1/api-keys", {
-      query: ApiKeysListQuery,
-      success: ApiKeysList200,
-      error: [
-        ApiKeysList400.pipe(HttpApiSchema.status(400)),
-        ApiKeysList401.pipe(HttpApiSchema.status(401)),
-        ApiKeysList403.pipe(HttpApiSchema.status(403)),
-        ApiKeysList422.pipe(HttpApiSchema.status(422)),
-        ApiKeysList500,
-        ApiKeysList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "apiKeys.list")
-      .annotate(OpenApi.Summary, "List API keys")
-      .annotate(
-        OpenApi.Description,
-        "Returns the organization's API keys, newest first, filterable by namespace (`namespaceId`), status and a search term matched against name and description. Restricted members receive only keys stored in their namespace. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("apiKeysCreate", "/v1/api-keys", {
-      payload: ApiKeysCreateRequestJson,
-      success: ApiKeysCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        ApiKeysCreate400.pipe(HttpApiSchema.status(400)),
-        ApiKeysCreate401.pipe(HttpApiSchema.status(401)),
-        ApiKeysCreate402.pipe(HttpApiSchema.status(402)),
-        ApiKeysCreate403.pipe(HttpApiSchema.status(403)),
-        ApiKeysCreate404.pipe(HttpApiSchema.status(404)),
-        ApiKeysCreate422.pipe(HttpApiSchema.status(422)),
-        ApiKeysCreate429.pipe(HttpApiSchema.status(429)),
-        ApiKeysCreate500,
-        ApiKeysCreate502.pipe(HttpApiSchema.status(502)),
-        ApiKeysCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "apiKeys.create")
-      .annotate(OpenApi.Summary, "Create an API key")
-      .annotate(
-        OpenApi.Description,
-        "Creates a new API key for the organization and returns the created key, including the plaintext secret, with a 201 response. A restricted member can issue keys only in their namespace, capped by its available resources.",
-      ),
-    HttpApiEndpoint.get("apiKeysGet", "/v1/api-keys/:id", {
-      params: ApiKeysGetPathParams,
-      success: ApiKeysGet200,
-      error: [
-        ApiKeysGet400.pipe(HttpApiSchema.status(400)),
-        ApiKeysGet401.pipe(HttpApiSchema.status(401)),
-        ApiKeysGet403.pipe(HttpApiSchema.status(403)),
-        ApiKeysGet404.pipe(HttpApiSchema.status(404)),
-        ApiKeysGet422.pipe(HttpApiSchema.status(422)),
-        ApiKeysGet500,
-        ApiKeysGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "apiKeys.get")
-      .annotate(OpenApi.Summary, "Get an API key")
-      .annotate(
-        OpenApi.Description,
-        "Returns the API key with the given ID, including its metadata and access. Restricted members can read only keys stored in their namespace.",
-      ),
-    HttpApiEndpoint.patch("apiKeysUpdate", "/v1/api-keys/:id", {
-      params: ApiKeysUpdatePathParams,
-      payload: ApiKeysUpdateRequestJson,
-      success: ApiKeysUpdate200,
-      error: [
-        ApiKeysUpdate400.pipe(HttpApiSchema.status(400)),
-        ApiKeysUpdate401.pipe(HttpApiSchema.status(401)),
-        ApiKeysUpdate403.pipe(HttpApiSchema.status(403)),
-        ApiKeysUpdate404.pipe(HttpApiSchema.status(404)),
-        ApiKeysUpdate422.pipe(HttpApiSchema.status(422)),
-        ApiKeysUpdate500,
-        ApiKeysUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "apiKeys.update")
-      .annotate(OpenApi.Summary, "Update an API key")
-      .annotate(
-        OpenApi.Description,
-        "Updates an API key's settings and returns the updated key. A field left out keeps its value.",
-      ),
-    HttpApiEndpoint.get("apiKeysGetActivity", "/v1/api-keys/:id/activity", {
-      params: ApiKeysGetActivityPathParams,
-      query: ApiKeysGetActivityQuery,
-      success: ApiKeysGetActivity200,
-      error: [
-        ApiKeysGetActivity400.pipe(HttpApiSchema.status(400)),
-        ApiKeysGetActivity401.pipe(HttpApiSchema.status(401)),
-        ApiKeysGetActivity403.pipe(HttpApiSchema.status(403)),
-        ApiKeysGetActivity404.pipe(HttpApiSchema.status(404)),
-        ApiKeysGetActivity422.pipe(HttpApiSchema.status(422)),
-        ApiKeysGetActivity500,
-        ApiKeysGetActivity504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "apiKeys.getActivity")
-      .annotate(OpenApi.Summary, "List API key activity")
-      .annotate(
-        OpenApi.Description,
-        "Returns the sends attributed to an API key, newest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("apiKeysRevoke", "/v1/api-keys/:id/revoke", {
-      params: ApiKeysRevokePathParams,
-      success: ApiKeysRevoke200,
-      error: [
-        ApiKeysRevoke400.pipe(HttpApiSchema.status(400)),
-        ApiKeysRevoke401.pipe(HttpApiSchema.status(401)),
-        ApiKeysRevoke403.pipe(HttpApiSchema.status(403)),
-        ApiKeysRevoke404.pipe(HttpApiSchema.status(404)),
-        ApiKeysRevoke422.pipe(HttpApiSchema.status(422)),
-        ApiKeysRevoke500,
-        ApiKeysRevoke502.pipe(HttpApiSchema.status(502)),
-        ApiKeysRevoke504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "apiKeys.revoke")
-      .annotate(OpenApi.Summary, "Revoke an API key")
-      .annotate(
-        OpenApi.Description,
-        "Deactivates an API key so it can no longer authenticate requests. Restricted members can revoke only keys stored in their namespace. Revocation is final: a revoked key never authenticates again. Its record stays listable, so the messages it sent stay attributed to it.",
-      ),
-    HttpApiEndpoint.post("apiKeysRotate", "/v1/api-keys/:id/rotate", {
-      params: ApiKeysRotatePathParams,
-      success: ApiKeysRotate200,
-      error: [
-        ApiKeysRotate400.pipe(HttpApiSchema.status(400)),
-        ApiKeysRotate401.pipe(HttpApiSchema.status(401)),
-        ApiKeysRotate403.pipe(HttpApiSchema.status(403)),
-        ApiKeysRotate404.pipe(HttpApiSchema.status(404)),
-        ApiKeysRotate422.pipe(HttpApiSchema.status(422)),
-        ApiKeysRotate500,
-        ApiKeysRotate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "apiKeys.rotate")
-      .annotate(OpenApi.Summary, "Rotate an API key")
-      .annotate(
-        OpenApi.Description,
-        "Issues a replacement with the same owner, name, and access, then deactivates the existing key. Returns the new key, including the plaintext secret.",
-      ),
-    HttpApiEndpoint.get("apiKeysGetStats", "/v1/api-keys/:id/stats", {
-      params: ApiKeysGetStatsPathParams,
-      query: ApiKeysGetStatsQuery,
-      success: ApiKeysGetStats200,
-      error: [
-        ApiKeysGetStats400.pipe(HttpApiSchema.status(400)),
-        ApiKeysGetStats401.pipe(HttpApiSchema.status(401)),
-        ApiKeysGetStats403.pipe(HttpApiSchema.status(403)),
-        ApiKeysGetStats404.pipe(HttpApiSchema.status(404)),
-        ApiKeysGetStats422.pipe(HttpApiSchema.status(422)),
-        ApiKeysGetStats500,
-        ApiKeysGetStats504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "apiKeys.getStats")
-      .annotate(OpenApi.Summary, "Get API key send statistics")
-      .annotate(
-        OpenApi.Description,
-        "Returns aggregate send counts and daily volume attributed to an API key between `after` and `before`, a window of at most 90 days that defaults to the last 30 days.",
-      ),
-  )
-  .annotate(OpenApi.Description, "API key management, rotation, and usage statistics") {}
+export const ApiKeysListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("apiKeysList", "/v1/api-keys", {
+    query: ApiKeysListQuery,
+    success: ApiKeysList200,
+    error: [
+      ApiKeysList400.pipe(HttpApiSchema.status(400)),
+      ApiKeysList401.pipe(HttpApiSchema.status(401)),
+      ApiKeysList403.pipe(HttpApiSchema.status(403)),
+      ApiKeysList422.pipe(HttpApiSchema.status(422)),
+      ApiKeysList500,
+      ApiKeysList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "apiKeys.list")
+    .annotate(OpenApi.Summary, "List API keys")
+    .annotate(
+      OpenApi.Description,
+      "Returns the organization's API keys, newest first, filterable by namespace (`namespaceId`), status and a search term matched against name and description. Restricted members receive only keys stored in their namespace. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const ApiKeysCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("apiKeysCreate", "/v1/api-keys", {
+    payload: ApiKeysCreateRequestJson,
+    success: ApiKeysCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      ApiKeysCreate400.pipe(HttpApiSchema.status(400)),
+      ApiKeysCreate401.pipe(HttpApiSchema.status(401)),
+      ApiKeysCreate402.pipe(HttpApiSchema.status(402)),
+      ApiKeysCreate403.pipe(HttpApiSchema.status(403)),
+      ApiKeysCreate404.pipe(HttpApiSchema.status(404)),
+      ApiKeysCreate422.pipe(HttpApiSchema.status(422)),
+      ApiKeysCreate429.pipe(HttpApiSchema.status(429)),
+      ApiKeysCreate500,
+      ApiKeysCreate502.pipe(HttpApiSchema.status(502)),
+      ApiKeysCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "apiKeys.create")
+    .annotate(OpenApi.Summary, "Create an API key")
+    .annotate(
+      OpenApi.Description,
+      "Creates a new API key for the organization and returns the created key, including the plaintext secret, with a 201 response. A restricted member can issue keys only in their namespace, capped by its available resources.",
+    ))();
+export const ApiKeysGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("apiKeysGet", "/v1/api-keys/:id", {
+    params: ApiKeysGetPathParams,
+    success: ApiKeysGet200,
+    error: [
+      ApiKeysGet400.pipe(HttpApiSchema.status(400)),
+      ApiKeysGet401.pipe(HttpApiSchema.status(401)),
+      ApiKeysGet403.pipe(HttpApiSchema.status(403)),
+      ApiKeysGet404.pipe(HttpApiSchema.status(404)),
+      ApiKeysGet422.pipe(HttpApiSchema.status(422)),
+      ApiKeysGet500,
+      ApiKeysGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "apiKeys.get")
+    .annotate(OpenApi.Summary, "Get an API key")
+    .annotate(
+      OpenApi.Description,
+      "Returns the API key with the given ID, including its metadata and access. Restricted members can read only keys stored in their namespace.",
+    ))();
+export const ApiKeysUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("apiKeysUpdate", "/v1/api-keys/:id", {
+    params: ApiKeysUpdatePathParams,
+    payload: ApiKeysUpdateRequestJson,
+    success: ApiKeysUpdate200,
+    error: [
+      ApiKeysUpdate400.pipe(HttpApiSchema.status(400)),
+      ApiKeysUpdate401.pipe(HttpApiSchema.status(401)),
+      ApiKeysUpdate403.pipe(HttpApiSchema.status(403)),
+      ApiKeysUpdate404.pipe(HttpApiSchema.status(404)),
+      ApiKeysUpdate422.pipe(HttpApiSchema.status(422)),
+      ApiKeysUpdate500,
+      ApiKeysUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "apiKeys.update")
+    .annotate(OpenApi.Summary, "Update an API key")
+    .annotate(
+      OpenApi.Description,
+      "Updates an API key's settings and returns the updated key. A field left out keeps its value.",
+    ))();
+export const ApiKeysGetActivityEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("apiKeysGetActivity", "/v1/api-keys/:id/activity", {
+    params: ApiKeysGetActivityPathParams,
+    query: ApiKeysGetActivityQuery,
+    success: ApiKeysGetActivity200,
+    error: [
+      ApiKeysGetActivity400.pipe(HttpApiSchema.status(400)),
+      ApiKeysGetActivity401.pipe(HttpApiSchema.status(401)),
+      ApiKeysGetActivity403.pipe(HttpApiSchema.status(403)),
+      ApiKeysGetActivity404.pipe(HttpApiSchema.status(404)),
+      ApiKeysGetActivity422.pipe(HttpApiSchema.status(422)),
+      ApiKeysGetActivity500,
+      ApiKeysGetActivity504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "apiKeys.getActivity")
+    .annotate(OpenApi.Summary, "List API key activity")
+    .annotate(
+      OpenApi.Description,
+      "Returns the sends attributed to an API key, newest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const ApiKeysRevokeEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("apiKeysRevoke", "/v1/api-keys/:id/revoke", {
+    params: ApiKeysRevokePathParams,
+    success: ApiKeysRevoke200,
+    error: [
+      ApiKeysRevoke400.pipe(HttpApiSchema.status(400)),
+      ApiKeysRevoke401.pipe(HttpApiSchema.status(401)),
+      ApiKeysRevoke403.pipe(HttpApiSchema.status(403)),
+      ApiKeysRevoke404.pipe(HttpApiSchema.status(404)),
+      ApiKeysRevoke422.pipe(HttpApiSchema.status(422)),
+      ApiKeysRevoke500,
+      ApiKeysRevoke502.pipe(HttpApiSchema.status(502)),
+      ApiKeysRevoke504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "apiKeys.revoke")
+    .annotate(OpenApi.Summary, "Revoke an API key")
+    .annotate(
+      OpenApi.Description,
+      "Deactivates an API key so it can no longer authenticate requests. Restricted members can revoke only keys stored in their namespace. Revocation is final: a revoked key never authenticates again. Its record stays listable, so the messages it sent stay attributed to it.",
+    ))();
+export const ApiKeysRotateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("apiKeysRotate", "/v1/api-keys/:id/rotate", {
+    params: ApiKeysRotatePathParams,
+    success: ApiKeysRotate200,
+    error: [
+      ApiKeysRotate400.pipe(HttpApiSchema.status(400)),
+      ApiKeysRotate401.pipe(HttpApiSchema.status(401)),
+      ApiKeysRotate403.pipe(HttpApiSchema.status(403)),
+      ApiKeysRotate404.pipe(HttpApiSchema.status(404)),
+      ApiKeysRotate422.pipe(HttpApiSchema.status(422)),
+      ApiKeysRotate500,
+      ApiKeysRotate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "apiKeys.rotate")
+    .annotate(OpenApi.Summary, "Rotate an API key")
+    .annotate(
+      OpenApi.Description,
+      "Issues a replacement with the same owner, name, and access, then deactivates the existing key. Returns the new key, including the plaintext secret.",
+    ))();
+export const ApiKeysGetStatsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("apiKeysGetStats", "/v1/api-keys/:id/stats", {
+    params: ApiKeysGetStatsPathParams,
+    query: ApiKeysGetStatsQuery,
+    success: ApiKeysGetStats200,
+    error: [
+      ApiKeysGetStats400.pipe(HttpApiSchema.status(400)),
+      ApiKeysGetStats401.pipe(HttpApiSchema.status(401)),
+      ApiKeysGetStats403.pipe(HttpApiSchema.status(403)),
+      ApiKeysGetStats404.pipe(HttpApiSchema.status(404)),
+      ApiKeysGetStats422.pipe(HttpApiSchema.status(422)),
+      ApiKeysGetStats500,
+      ApiKeysGetStats504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "apiKeys.getStats")
+    .annotate(OpenApi.Summary, "Get API key send statistics")
+    .annotate(
+      OpenApi.Description,
+      "Returns aggregate send counts and daily volume attributed to an API key between `after` and `before`, a window of at most 90 days that defaults to the last 30 days.",
+    ))();

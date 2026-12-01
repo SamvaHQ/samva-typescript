@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -798,303 +798,310 @@ export const JourneysGetVersion500 = InternalError;
 export type JourneysGetVersion504 = GatewayTimeoutError;
 export const JourneysGetVersion504 = GatewayTimeoutError;
 
-export class JourneysGroup extends HttpApiGroup.make("Journeys")
-  .add(
-    HttpApiEndpoint.get("journeysList", "/v1/journeys", {
-      query: JourneysListQuery,
-      success: JourneysList200,
-      error: [
-        JourneysList400.pipe(HttpApiSchema.status(400)),
-        JourneysList401.pipe(HttpApiSchema.status(401)),
-        JourneysList403.pipe(HttpApiSchema.status(403)),
-        JourneysList422.pipe(HttpApiSchema.status(422)),
-        JourneysList500,
-        JourneysList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.list")
-      .annotate(OpenApi.Summary, "List journeys")
-      .annotate(
-        OpenApi.Description,
-        "Returns the journeys the caller can access, newest first. Filter by namespaceId or status. Pass nextCursor back as cursor for the next page.",
-      ),
-    HttpApiEndpoint.post("journeysCreate", "/v1/journeys", {
-      payload: JourneysCreateRequestJson,
-      success: JourneysCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        JourneysCreate400.pipe(HttpApiSchema.status(400)),
-        JourneysCreate401.pipe(HttpApiSchema.status(401)),
-        JourneysCreate402.pipe(HttpApiSchema.status(402)),
-        JourneysCreate403.pipe(HttpApiSchema.status(403)),
-        JourneysCreate404.pipe(HttpApiSchema.status(404)),
-        JourneysCreate409.pipe(HttpApiSchema.status(409)),
-        JourneysCreate422.pipe(HttpApiSchema.status(422)),
-        JourneysCreate500,
-        JourneysCreate502.pipe(HttpApiSchema.status(502)),
-        JourneysCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.create")
-      .annotate(OpenApi.Summary, "Create a journey")
-      .annotate(
-        OpenApi.Description,
-        "Creates a draft journey from a definition: a trigger, a root node, and a graph of at most 200 nodes that is acyclic and fully reachable. A namespace key creates in its own namespace. An organization key can pass namespaceId to place the journey in a namespace. The journey can use resources available in its scope. Requires a plan that includes journeys.",
-      ),
-    HttpApiEndpoint.get("journeysGet", "/v1/journeys/:id", {
-      params: JourneysGetPathParams,
-      success: JourneysGet200,
-      error: [
-        JourneysGet400.pipe(HttpApiSchema.status(400)),
-        JourneysGet401.pipe(HttpApiSchema.status(401)),
-        JourneysGet403.pipe(HttpApiSchema.status(403)),
-        JourneysGet404.pipe(HttpApiSchema.status(404)),
-        JourneysGet422.pipe(HttpApiSchema.status(422)),
-        JourneysGet500,
-        JourneysGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.get")
-      .annotate(OpenApi.Summary, "Get a journey")
-      .annotate(
-        OpenApi.Description,
-        "Returns a journey with its draft definition, its current revision, and its newest published version number.",
-      ),
-    HttpApiEndpoint.delete("journeysRemove", "/v1/journeys/:id", {
-      params: JourneysRemovePathParams,
-      success: JourneysRemove200,
-      error: [
-        JourneysRemove400.pipe(HttpApiSchema.status(400)),
-        JourneysRemove401.pipe(HttpApiSchema.status(401)),
-        JourneysRemove403.pipe(HttpApiSchema.status(403)),
-        JourneysRemove404.pipe(HttpApiSchema.status(404)),
-        JourneysRemove409.pipe(HttpApiSchema.status(409)),
-        JourneysRemove422.pipe(HttpApiSchema.status(422)),
-        JourneysRemove500,
-        JourneysRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.remove")
-      .annotate(OpenApi.Summary, "Delete a journey")
-      .annotate(
-        OpenApi.Description,
-        "Deletes a journey that was never published or is archived, with its versions and runs. An active or paused journey returns 409; archive it first.",
-      ),
-    HttpApiEndpoint.patch("journeysUpdate", "/v1/journeys/:id", {
-      params: JourneysUpdatePathParams,
-      payload: JourneysUpdateRequestJson,
-      success: JourneysUpdate200,
-      error: [
-        JourneysUpdate400.pipe(HttpApiSchema.status(400)),
-        JourneysUpdate401.pipe(HttpApiSchema.status(401)),
-        JourneysUpdate403.pipe(HttpApiSchema.status(403)),
-        JourneysUpdate404.pipe(HttpApiSchema.status(404)),
-        JourneysUpdate422.pipe(HttpApiSchema.status(422)),
-        JourneysUpdate500,
-        JourneysUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.update")
-      .annotate(OpenApi.Summary, "Rename a journey")
-      .annotate(OpenApi.Description, "Renames a journey."),
-    HttpApiEndpoint.post("journeysArchive", "/v1/journeys/:id/archive", {
-      params: JourneysArchivePathParams,
-      success: JourneysArchive200,
-      error: [
-        JourneysArchive400.pipe(HttpApiSchema.status(400)),
-        JourneysArchive401.pipe(HttpApiSchema.status(401)),
-        JourneysArchive403.pipe(HttpApiSchema.status(403)),
-        JourneysArchive404.pipe(HttpApiSchema.status(404)),
-        JourneysArchive409.pipe(HttpApiSchema.status(409)),
-        JourneysArchive422.pipe(HttpApiSchema.status(422)),
-        JourneysArchive500,
-        JourneysArchive504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.archive")
-      .annotate(OpenApi.Summary, "Archive a journey")
-      .annotate(
-        OpenApi.Description,
-        "Stops new enrollment for good and exits every live run with exit reason archived. An archived journey cannot be edited, published, or resumed.",
-      ),
-    HttpApiEndpoint.put("journeysReplaceDraft", "/v1/journeys/:id/draft", {
-      params: JourneysReplaceDraftPathParams,
-      payload: JourneysReplaceDraftRequestJson,
-      success: JourneysReplaceDraft200,
-      error: [
-        JourneysReplaceDraft400.pipe(HttpApiSchema.status(400)),
-        JourneysReplaceDraft401.pipe(HttpApiSchema.status(401)),
-        JourneysReplaceDraft402.pipe(HttpApiSchema.status(402)),
-        JourneysReplaceDraft403.pipe(HttpApiSchema.status(403)),
-        JourneysReplaceDraft404.pipe(HttpApiSchema.status(404)),
-        JourneysReplaceDraft409.pipe(HttpApiSchema.status(409)),
-        JourneysReplaceDraft422.pipe(HttpApiSchema.status(422)),
-        JourneysReplaceDraft500,
-        JourneysReplaceDraft502.pipe(HttpApiSchema.status(502)),
-        JourneysReplaceDraft504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.replaceDraft")
-      .annotate(OpenApi.Summary, "Replace a journey draft")
-      .annotate(
-        OpenApi.Description,
-        "Replaces the draft definition and returns the journey with a new revision. The request names the revision it read; a stale revision returns 409. Published versions and the runs on them do not change.",
-      ),
-    HttpApiEndpoint.post("journeysPause", "/v1/journeys/:id/pause", {
-      params: JourneysPausePathParams,
-      success: JourneysPause200,
-      error: [
-        JourneysPause400.pipe(HttpApiSchema.status(400)),
-        JourneysPause401.pipe(HttpApiSchema.status(401)),
-        JourneysPause403.pipe(HttpApiSchema.status(403)),
-        JourneysPause404.pipe(HttpApiSchema.status(404)),
-        JourneysPause409.pipe(HttpApiSchema.status(409)),
-        JourneysPause422.pipe(HttpApiSchema.status(422)),
-        JourneysPause500,
-        JourneysPause504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.pause")
-      .annotate(OpenApi.Summary, "Pause a journey")
-      .annotate(
-        OpenApi.Description,
-        "Stops new enrollment and holds every live run before its next node, including a run whose wait ends while the journey is paused. Held runs report status paused.",
-      ),
-    HttpApiEndpoint.post("journeysPublish", "/v1/journeys/:id/publish", {
-      params: JourneysPublishPathParams,
-      payload: JourneysPublishRequestJson,
-      success: JourneysPublish200,
-      error: [
-        JourneysPublish400.pipe(HttpApiSchema.status(400)),
-        JourneysPublish401.pipe(HttpApiSchema.status(401)),
-        JourneysPublish402.pipe(HttpApiSchema.status(402)),
-        JourneysPublish403.pipe(HttpApiSchema.status(403)),
-        JourneysPublish404.pipe(HttpApiSchema.status(404)),
-        JourneysPublish409.pipe(HttpApiSchema.status(409)),
-        JourneysPublish422.pipe(HttpApiSchema.status(422)),
-        JourneysPublish500,
-        JourneysPublish502.pipe(HttpApiSchema.status(502)),
-        JourneysPublish504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.publish")
-      .annotate(OpenApi.Summary, "Publish a journey")
-      .annotate(
-        OpenApi.Description,
-        "Publishes the draft as the next immutable version; new runs start on it and existing runs stay on the version they entered. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing. A draft journey becomes active; a paused journey stays paused. A published version sends and updates tags as its publisher, so a draft with a send_email node requires a key that can send email and one with an update_tags node requires contacts:update; without them the request returns 403.",
-      ),
-    HttpApiEndpoint.post("journeysResume", "/v1/journeys/:id/resume", {
-      params: JourneysResumePathParams,
-      success: JourneysResume200,
-      error: [
-        JourneysResume400.pipe(HttpApiSchema.status(400)),
-        JourneysResume401.pipe(HttpApiSchema.status(401)),
-        JourneysResume402.pipe(HttpApiSchema.status(402)),
-        JourneysResume403.pipe(HttpApiSchema.status(403)),
-        JourneysResume404.pipe(HttpApiSchema.status(404)),
-        JourneysResume409.pipe(HttpApiSchema.status(409)),
-        JourneysResume422.pipe(HttpApiSchema.status(422)),
-        JourneysResume500,
-        JourneysResume502.pipe(HttpApiSchema.status(502)),
-        JourneysResume504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.resume")
-      .annotate(OpenApi.Summary, "Resume a journey")
-      .annotate(
-        OpenApi.Description,
-        "Resumes enrollment and continues the runs the pause held. Requires a plan that includes journeys.",
-      ),
-    HttpApiEndpoint.get("journeysListRuns", "/v1/journeys/:id/runs", {
-      params: JourneysListRunsPathParams,
-      query: JourneysListRunsQuery,
-      success: JourneysListRuns200,
-      error: [
-        JourneysListRuns400.pipe(HttpApiSchema.status(400)),
-        JourneysListRuns401.pipe(HttpApiSchema.status(401)),
-        JourneysListRuns403.pipe(HttpApiSchema.status(403)),
-        JourneysListRuns404.pipe(HttpApiSchema.status(404)),
-        JourneysListRuns422.pipe(HttpApiSchema.status(422)),
-        JourneysListRuns500,
-        JourneysListRuns504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.listRuns")
-      .annotate(OpenApi.Summary, "List journey runs")
-      .annotate(
-        OpenApi.Description,
-        "Returns a journey's runs, newest first, optionally filtered by status or contact. Pass nextCursor back as cursor for the next page.",
-      ),
-    HttpApiEndpoint.get("journeysGetRun", "/v1/journeys/:id/runs/:runId", {
-      params: JourneysGetRunPathParams,
-      success: JourneysGetRun200,
-      error: [
-        JourneysGetRun400.pipe(HttpApiSchema.status(400)),
-        JourneysGetRun401.pipe(HttpApiSchema.status(401)),
-        JourneysGetRun403.pipe(HttpApiSchema.status(403)),
-        JourneysGetRun404.pipe(HttpApiSchema.status(404)),
-        JourneysGetRun422.pipe(HttpApiSchema.status(422)),
-        JourneysGetRun500,
-        JourneysGetRun504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.getRun")
-      .annotate(OpenApi.Summary, "Get a journey run")
-      .annotate(
-        OpenApi.Description,
-        "Returns one run with every node it entered, in order: when it entered and left, how it left, and the message a send node created.",
-      ),
-    HttpApiEndpoint.get("journeysStats", "/v1/journeys/:id/stats", {
-      params: JourneysStatsPathParams,
-      query: JourneysStatsQuery,
-      success: JourneysStats200,
-      error: [
-        JourneysStats400.pipe(HttpApiSchema.status(400)),
-        JourneysStats401.pipe(HttpApiSchema.status(401)),
-        JourneysStats403.pipe(HttpApiSchema.status(403)),
-        JourneysStats404.pipe(HttpApiSchema.status(404)),
-        JourneysStats422.pipe(HttpApiSchema.status(422)),
-        JourneysStats500,
-        JourneysStats504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.stats")
-      .annotate(OpenApi.Summary, "Get journey run counts")
-      .annotate(
-        OpenApi.Description,
-        "Counts one published version's runs by status, and per node the live runs there now and the runs that have entered it. Defaults to the newest published version.",
-      ),
-    HttpApiEndpoint.get("journeysGetVersion", "/v1/journeys/:id/versions/:version", {
-      params: JourneysGetVersionPathParams,
-      success: JourneysGetVersion200,
-      error: [
-        JourneysGetVersion400.pipe(HttpApiSchema.status(400)),
-        JourneysGetVersion401.pipe(HttpApiSchema.status(401)),
-        JourneysGetVersion403.pipe(HttpApiSchema.status(403)),
-        JourneysGetVersion404.pipe(HttpApiSchema.status(404)),
-        JourneysGetVersion422.pipe(HttpApiSchema.status(422)),
-        JourneysGetVersion500,
-        JourneysGetVersion504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "journeys.getVersion")
-      .annotate(OpenApi.Summary, "Get a published journey version")
-      .annotate(OpenApi.Description, "Returns the immutable definition of one published version."),
-  )
-  .annotate(
-    OpenApi.Description,
-    "Versioned event-triggered automations that send email and WhatsApp, wait for events, and publish webhooks",
-  ) {}
+export const JourneysListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("journeysList", "/v1/journeys", {
+    query: JourneysListQuery,
+    success: JourneysList200,
+    error: [
+      JourneysList400.pipe(HttpApiSchema.status(400)),
+      JourneysList401.pipe(HttpApiSchema.status(401)),
+      JourneysList403.pipe(HttpApiSchema.status(403)),
+      JourneysList422.pipe(HttpApiSchema.status(422)),
+      JourneysList500,
+      JourneysList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.list")
+    .annotate(OpenApi.Summary, "List journeys")
+    .annotate(
+      OpenApi.Description,
+      "Returns the journeys the caller can access, newest first. Filter by namespaceId or status. Pass nextCursor back as cursor for the next page.",
+    ))();
+export const JourneysCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("journeysCreate", "/v1/journeys", {
+    payload: JourneysCreateRequestJson,
+    success: JourneysCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      JourneysCreate400.pipe(HttpApiSchema.status(400)),
+      JourneysCreate401.pipe(HttpApiSchema.status(401)),
+      JourneysCreate402.pipe(HttpApiSchema.status(402)),
+      JourneysCreate403.pipe(HttpApiSchema.status(403)),
+      JourneysCreate404.pipe(HttpApiSchema.status(404)),
+      JourneysCreate409.pipe(HttpApiSchema.status(409)),
+      JourneysCreate422.pipe(HttpApiSchema.status(422)),
+      JourneysCreate500,
+      JourneysCreate502.pipe(HttpApiSchema.status(502)),
+      JourneysCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.create")
+    .annotate(OpenApi.Summary, "Create a journey")
+    .annotate(
+      OpenApi.Description,
+      "Creates a draft journey from a definition: a trigger, a root node, and a graph of at most 200 nodes that is acyclic and fully reachable. A namespace key creates in its own namespace. An organization key can pass namespaceId to place the journey in a namespace. The journey can use resources available in its scope. Requires a plan that includes journeys.",
+    ))();
+export const JourneysGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("journeysGet", "/v1/journeys/:id", {
+    params: JourneysGetPathParams,
+    success: JourneysGet200,
+    error: [
+      JourneysGet400.pipe(HttpApiSchema.status(400)),
+      JourneysGet401.pipe(HttpApiSchema.status(401)),
+      JourneysGet403.pipe(HttpApiSchema.status(403)),
+      JourneysGet404.pipe(HttpApiSchema.status(404)),
+      JourneysGet422.pipe(HttpApiSchema.status(422)),
+      JourneysGet500,
+      JourneysGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.get")
+    .annotate(OpenApi.Summary, "Get a journey")
+    .annotate(
+      OpenApi.Description,
+      "Returns a journey with its draft definition, its current revision, and its newest published version number.",
+    ))();
+export const JourneysRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("journeysRemove", "/v1/journeys/:id", {
+    params: JourneysRemovePathParams,
+    success: JourneysRemove200,
+    error: [
+      JourneysRemove400.pipe(HttpApiSchema.status(400)),
+      JourneysRemove401.pipe(HttpApiSchema.status(401)),
+      JourneysRemove403.pipe(HttpApiSchema.status(403)),
+      JourneysRemove404.pipe(HttpApiSchema.status(404)),
+      JourneysRemove409.pipe(HttpApiSchema.status(409)),
+      JourneysRemove422.pipe(HttpApiSchema.status(422)),
+      JourneysRemove500,
+      JourneysRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.remove")
+    .annotate(OpenApi.Summary, "Delete a journey")
+    .annotate(
+      OpenApi.Description,
+      "Deletes a journey that was never published or is archived, with its versions and runs. An active or paused journey returns 409; archive it first.",
+    ))();
+export const JourneysUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("journeysUpdate", "/v1/journeys/:id", {
+    params: JourneysUpdatePathParams,
+    payload: JourneysUpdateRequestJson,
+    success: JourneysUpdate200,
+    error: [
+      JourneysUpdate400.pipe(HttpApiSchema.status(400)),
+      JourneysUpdate401.pipe(HttpApiSchema.status(401)),
+      JourneysUpdate403.pipe(HttpApiSchema.status(403)),
+      JourneysUpdate404.pipe(HttpApiSchema.status(404)),
+      JourneysUpdate422.pipe(HttpApiSchema.status(422)),
+      JourneysUpdate500,
+      JourneysUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.update")
+    .annotate(OpenApi.Summary, "Rename a journey")
+    .annotate(OpenApi.Description, "Renames a journey."))();
+export const JourneysArchiveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("journeysArchive", "/v1/journeys/:id/archive", {
+    params: JourneysArchivePathParams,
+    success: JourneysArchive200,
+    error: [
+      JourneysArchive400.pipe(HttpApiSchema.status(400)),
+      JourneysArchive401.pipe(HttpApiSchema.status(401)),
+      JourneysArchive403.pipe(HttpApiSchema.status(403)),
+      JourneysArchive404.pipe(HttpApiSchema.status(404)),
+      JourneysArchive409.pipe(HttpApiSchema.status(409)),
+      JourneysArchive422.pipe(HttpApiSchema.status(422)),
+      JourneysArchive500,
+      JourneysArchive504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.archive")
+    .annotate(OpenApi.Summary, "Archive a journey")
+    .annotate(
+      OpenApi.Description,
+      "Stops new enrollment for good and exits every live run with exit reason archived. An archived journey cannot be edited, published, or resumed.",
+    ))();
+export const JourneysReplaceDraftEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.put("journeysReplaceDraft", "/v1/journeys/:id/draft", {
+    params: JourneysReplaceDraftPathParams,
+    payload: JourneysReplaceDraftRequestJson,
+    success: JourneysReplaceDraft200,
+    error: [
+      JourneysReplaceDraft400.pipe(HttpApiSchema.status(400)),
+      JourneysReplaceDraft401.pipe(HttpApiSchema.status(401)),
+      JourneysReplaceDraft402.pipe(HttpApiSchema.status(402)),
+      JourneysReplaceDraft403.pipe(HttpApiSchema.status(403)),
+      JourneysReplaceDraft404.pipe(HttpApiSchema.status(404)),
+      JourneysReplaceDraft409.pipe(HttpApiSchema.status(409)),
+      JourneysReplaceDraft422.pipe(HttpApiSchema.status(422)),
+      JourneysReplaceDraft500,
+      JourneysReplaceDraft502.pipe(HttpApiSchema.status(502)),
+      JourneysReplaceDraft504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.replaceDraft")
+    .annotate(OpenApi.Summary, "Replace a journey draft")
+    .annotate(
+      OpenApi.Description,
+      "Replaces the draft definition and returns the journey with a new revision. The request names the revision it read; a stale revision returns 409. Published versions and the runs on them do not change.",
+    ))();
+export const JourneysPauseEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("journeysPause", "/v1/journeys/:id/pause", {
+    params: JourneysPausePathParams,
+    success: JourneysPause200,
+    error: [
+      JourneysPause400.pipe(HttpApiSchema.status(400)),
+      JourneysPause401.pipe(HttpApiSchema.status(401)),
+      JourneysPause403.pipe(HttpApiSchema.status(403)),
+      JourneysPause404.pipe(HttpApiSchema.status(404)),
+      JourneysPause409.pipe(HttpApiSchema.status(409)),
+      JourneysPause422.pipe(HttpApiSchema.status(422)),
+      JourneysPause500,
+      JourneysPause504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.pause")
+    .annotate(OpenApi.Summary, "Pause a journey")
+    .annotate(
+      OpenApi.Description,
+      "Stops new enrollment and holds every live run before its next node, including a run whose wait ends while the journey is paused. Held runs report status paused.",
+    ))();
+export const JourneysPublishEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("journeysPublish", "/v1/journeys/:id/publish", {
+    params: JourneysPublishPathParams,
+    payload: JourneysPublishRequestJson,
+    success: JourneysPublish200,
+    error: [
+      JourneysPublish400.pipe(HttpApiSchema.status(400)),
+      JourneysPublish401.pipe(HttpApiSchema.status(401)),
+      JourneysPublish402.pipe(HttpApiSchema.status(402)),
+      JourneysPublish403.pipe(HttpApiSchema.status(403)),
+      JourneysPublish404.pipe(HttpApiSchema.status(404)),
+      JourneysPublish409.pipe(HttpApiSchema.status(409)),
+      JourneysPublish422.pipe(HttpApiSchema.status(422)),
+      JourneysPublish500,
+      JourneysPublish502.pipe(HttpApiSchema.status(502)),
+      JourneysPublish504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.publish")
+    .annotate(OpenApi.Summary, "Publish a journey")
+    .annotate(
+      OpenApi.Description,
+      "Publishes the draft as the next immutable version; new runs start on it and existing runs stay on the version they entered. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing. A draft journey becomes active; a paused journey stays paused. A published version sends and updates tags as its publisher, so a draft with a send_email node requires a key that can send email and one with an update_tags node requires contacts:update; without them the request returns 403.",
+    ))();
+export const JourneysResumeEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("journeysResume", "/v1/journeys/:id/resume", {
+    params: JourneysResumePathParams,
+    success: JourneysResume200,
+    error: [
+      JourneysResume400.pipe(HttpApiSchema.status(400)),
+      JourneysResume401.pipe(HttpApiSchema.status(401)),
+      JourneysResume402.pipe(HttpApiSchema.status(402)),
+      JourneysResume403.pipe(HttpApiSchema.status(403)),
+      JourneysResume404.pipe(HttpApiSchema.status(404)),
+      JourneysResume409.pipe(HttpApiSchema.status(409)),
+      JourneysResume422.pipe(HttpApiSchema.status(422)),
+      JourneysResume500,
+      JourneysResume502.pipe(HttpApiSchema.status(502)),
+      JourneysResume504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.resume")
+    .annotate(OpenApi.Summary, "Resume a journey")
+    .annotate(
+      OpenApi.Description,
+      "Resumes enrollment and continues the runs the pause held. Requires a plan that includes journeys.",
+    ))();
+export const JourneysListRunsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("journeysListRuns", "/v1/journeys/:id/runs", {
+    params: JourneysListRunsPathParams,
+    query: JourneysListRunsQuery,
+    success: JourneysListRuns200,
+    error: [
+      JourneysListRuns400.pipe(HttpApiSchema.status(400)),
+      JourneysListRuns401.pipe(HttpApiSchema.status(401)),
+      JourneysListRuns403.pipe(HttpApiSchema.status(403)),
+      JourneysListRuns404.pipe(HttpApiSchema.status(404)),
+      JourneysListRuns422.pipe(HttpApiSchema.status(422)),
+      JourneysListRuns500,
+      JourneysListRuns504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.listRuns")
+    .annotate(OpenApi.Summary, "List journey runs")
+    .annotate(
+      OpenApi.Description,
+      "Returns a journey's runs, newest first, optionally filtered by status or contact. Pass nextCursor back as cursor for the next page.",
+    ))();
+export const JourneysGetRunEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("journeysGetRun", "/v1/journeys/:id/runs/:runId", {
+    params: JourneysGetRunPathParams,
+    success: JourneysGetRun200,
+    error: [
+      JourneysGetRun400.pipe(HttpApiSchema.status(400)),
+      JourneysGetRun401.pipe(HttpApiSchema.status(401)),
+      JourneysGetRun403.pipe(HttpApiSchema.status(403)),
+      JourneysGetRun404.pipe(HttpApiSchema.status(404)),
+      JourneysGetRun422.pipe(HttpApiSchema.status(422)),
+      JourneysGetRun500,
+      JourneysGetRun504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.getRun")
+    .annotate(OpenApi.Summary, "Get a journey run")
+    .annotate(
+      OpenApi.Description,
+      "Returns one run with every node it entered, in order: when it entered and left, how it left, and the message a send node created.",
+    ))();
+export const JourneysStatsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("journeysStats", "/v1/journeys/:id/stats", {
+    params: JourneysStatsPathParams,
+    query: JourneysStatsQuery,
+    success: JourneysStats200,
+    error: [
+      JourneysStats400.pipe(HttpApiSchema.status(400)),
+      JourneysStats401.pipe(HttpApiSchema.status(401)),
+      JourneysStats403.pipe(HttpApiSchema.status(403)),
+      JourneysStats404.pipe(HttpApiSchema.status(404)),
+      JourneysStats422.pipe(HttpApiSchema.status(422)),
+      JourneysStats500,
+      JourneysStats504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.stats")
+    .annotate(OpenApi.Summary, "Get journey run counts")
+    .annotate(
+      OpenApi.Description,
+      "Counts one published version's runs by status, and per node the live runs there now and the runs that have entered it. Defaults to the newest published version.",
+    ))();
+export const JourneysGetVersionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("journeysGetVersion", "/v1/journeys/:id/versions/:version", {
+    params: JourneysGetVersionPathParams,
+    success: JourneysGetVersion200,
+    error: [
+      JourneysGetVersion400.pipe(HttpApiSchema.status(400)),
+      JourneysGetVersion401.pipe(HttpApiSchema.status(401)),
+      JourneysGetVersion403.pipe(HttpApiSchema.status(403)),
+      JourneysGetVersion404.pipe(HttpApiSchema.status(404)),
+      JourneysGetVersion422.pipe(HttpApiSchema.status(422)),
+      JourneysGetVersion500,
+      JourneysGetVersion504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.getVersion")
+    .annotate(OpenApi.Summary, "Get a published journey version")
+    .annotate(OpenApi.Description, "Returns the immutable definition of one published version."))();

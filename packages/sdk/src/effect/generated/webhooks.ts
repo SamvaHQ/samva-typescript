@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -1241,240 +1241,247 @@ export const WebhooksTest500 = InternalError;
 export type WebhooksTest504 = GatewayTimeoutError;
 export const WebhooksTest504 = GatewayTimeoutError;
 
-export class WebhooksGroup extends HttpApiGroup.make("Webhooks")
-  .add(
-    HttpApiEndpoint.get("webhooksList", "/v1/webhooks", {
-      query: WebhooksListQuery,
-      success: WebhooksList200,
+export const WebhooksListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("webhooksList", "/v1/webhooks", {
+    query: WebhooksListQuery,
+    success: WebhooksList200,
+    error: [
+      WebhooksList400.pipe(HttpApiSchema.status(400)),
+      WebhooksList401.pipe(HttpApiSchema.status(401)),
+      WebhooksList403.pipe(HttpApiSchema.status(403)),
+      WebhooksList422.pipe(HttpApiSchema.status(422)),
+      WebhooksList500,
+      WebhooksList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.list")
+    .annotate(OpenApi.Summary, "List webhooks")
+    .annotate(
+      OpenApi.Description,
+      "Returns the organization's webhook endpoints, oldest first, with each endpoint's delivery counts, optionally filtered by namespace (`namespaceId`), a search term matched against name and URL, and by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const WebhooksCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("webhooksCreate", "/v1/webhooks", {
+    payload: WebhooksCreateRequestJson,
+    success: WebhooksCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      WebhooksCreate400.pipe(HttpApiSchema.status(400)),
+      WebhooksCreate401.pipe(HttpApiSchema.status(401)),
+      WebhooksCreate402.pipe(HttpApiSchema.status(402)),
+      WebhooksCreate403.pipe(HttpApiSchema.status(403)),
+      WebhooksCreate404.pipe(HttpApiSchema.status(404)),
+      WebhooksCreate409.pipe(HttpApiSchema.status(409)),
+      WebhooksCreate422.pipe(HttpApiSchema.status(422)),
+      WebhooksCreate500,
+      WebhooksCreate502.pipe(HttpApiSchema.status(502)),
+      WebhooksCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.create")
+    .annotate(OpenApi.Summary, "Create a webhook")
+    .annotate(
+      OpenApi.Description,
+      "Creates a signed webhook endpoint for Samva delivery and inbound events, stores subscriptions, and returns the endpoint and signing secret with a 201 response. `namespaceId` confines the endpoint to one namespace's events and `mailboxIds` to those mailboxes' events; when both are set, every mailbox must belong to the namespace.",
+    ))();
+export const WebhooksGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("webhooksGet", "/v1/webhooks/:id", {
+    params: WebhooksGetPathParams,
+    success: WebhooksGet200,
+    error: [
+      WebhooksGet400.pipe(HttpApiSchema.status(400)),
+      WebhooksGet401.pipe(HttpApiSchema.status(401)),
+      WebhooksGet403.pipe(HttpApiSchema.status(403)),
+      WebhooksGet404.pipe(HttpApiSchema.status(404)),
+      WebhooksGet422.pipe(HttpApiSchema.status(422)),
+      WebhooksGet500,
+      WebhooksGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.get")
+    .annotate(OpenApi.Summary, "Get a webhook")
+    .annotate(
+      OpenApi.Description,
+      "Returns the configuration of the webhook endpoint with the given ID.",
+    ))();
+export const WebhooksRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("webhooksRemove", "/v1/webhooks/:id", {
+    params: WebhooksRemovePathParams,
+    success: WebhooksRemove200,
+    error: [
+      WebhooksRemove400.pipe(HttpApiSchema.status(400)),
+      WebhooksRemove401.pipe(HttpApiSchema.status(401)),
+      WebhooksRemove403.pipe(HttpApiSchema.status(403)),
+      WebhooksRemove404.pipe(HttpApiSchema.status(404)),
+      WebhooksRemove422.pipe(HttpApiSchema.status(422)),
+      WebhooksRemove500,
+      WebhooksRemove502.pipe(HttpApiSchema.status(502)),
+      WebhooksRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.remove")
+    .annotate(OpenApi.Summary, "Delete a webhook")
+    .annotate(
+      OpenApi.Description,
+      "Deletes a webhook endpoint so it no longer receives event deliveries.",
+    ))();
+export const WebhooksUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("webhooksUpdate", "/v1/webhooks/:id", {
+    params: WebhooksUpdatePathParams,
+    payload: WebhooksUpdateRequestJson,
+    success: WebhooksUpdate200,
+    error: [
+      WebhooksUpdate400.pipe(HttpApiSchema.status(400)),
+      WebhooksUpdate401.pipe(HttpApiSchema.status(401)),
+      WebhooksUpdate403.pipe(HttpApiSchema.status(403)),
+      WebhooksUpdate404.pipe(HttpApiSchema.status(404)),
+      WebhooksUpdate409.pipe(HttpApiSchema.status(409)),
+      WebhooksUpdate422.pipe(HttpApiSchema.status(422)),
+      WebhooksUpdate500,
+      WebhooksUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.update")
+    .annotate(OpenApi.Summary, "Update a webhook")
+    .annotate(
+      OpenApi.Description,
+      "Updates a webhook's name, URL, subscribed events, channels, custom headers, mailbox scope, or status and returns the updated endpoint. A change to `mailboxIds` or `namespaceId` is checked as the endpoint will stand afterward: every mailbox must belong to the namespace when both are set.",
+    ))();
+export const WebhooksRetryDeliveryEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "webhooksRetryDelivery",
+    "/v1/webhooks/:id/deliveries/:deliveryId/redeliver",
+    {
+      params: WebhooksRetryDeliveryPathParams,
+      success: WebhooksRetryDelivery200,
       error: [
-        WebhooksList400.pipe(HttpApiSchema.status(400)),
-        WebhooksList401.pipe(HttpApiSchema.status(401)),
-        WebhooksList403.pipe(HttpApiSchema.status(403)),
-        WebhooksList422.pipe(HttpApiSchema.status(422)),
-        WebhooksList500,
-        WebhooksList504.pipe(HttpApiSchema.status(504)),
+        WebhooksRetryDelivery400.pipe(HttpApiSchema.status(400)),
+        WebhooksRetryDelivery401.pipe(HttpApiSchema.status(401)),
+        WebhooksRetryDelivery403.pipe(HttpApiSchema.status(403)),
+        WebhooksRetryDelivery404.pipe(HttpApiSchema.status(404)),
+        WebhooksRetryDelivery422.pipe(HttpApiSchema.status(422)),
+        WebhooksRetryDelivery429.pipe(HttpApiSchema.status(429)),
+        WebhooksRetryDelivery500,
+        WebhooksRetryDelivery504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.list")
-      .annotate(OpenApi.Summary, "List webhooks")
-      .annotate(
-        OpenApi.Description,
-        "Returns the organization's webhook endpoints, oldest first, with each endpoint's delivery counts, optionally filtered by namespace (`namespaceId`), a search term matched against name and URL, and by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("webhooksCreate", "/v1/webhooks", {
-      payload: WebhooksCreateRequestJson,
-      success: WebhooksCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        WebhooksCreate400.pipe(HttpApiSchema.status(400)),
-        WebhooksCreate401.pipe(HttpApiSchema.status(401)),
-        WebhooksCreate402.pipe(HttpApiSchema.status(402)),
-        WebhooksCreate403.pipe(HttpApiSchema.status(403)),
-        WebhooksCreate404.pipe(HttpApiSchema.status(404)),
-        WebhooksCreate409.pipe(HttpApiSchema.status(409)),
-        WebhooksCreate422.pipe(HttpApiSchema.status(422)),
-        WebhooksCreate500,
-        WebhooksCreate502.pipe(HttpApiSchema.status(502)),
-        WebhooksCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.create")
-      .annotate(OpenApi.Summary, "Create a webhook")
-      .annotate(
-        OpenApi.Description,
-        "Creates a signed webhook endpoint for Samva delivery and inbound events, stores subscriptions, and returns the endpoint and signing secret with a 201 response. `namespaceId` confines the endpoint to one namespace's events and `mailboxIds` to those mailboxes' events; when both are set, every mailbox must belong to the namespace.",
-      ),
-    HttpApiEndpoint.get("webhooksGet", "/v1/webhooks/:id", {
-      params: WebhooksGetPathParams,
-      success: WebhooksGet200,
-      error: [
-        WebhooksGet400.pipe(HttpApiSchema.status(400)),
-        WebhooksGet401.pipe(HttpApiSchema.status(401)),
-        WebhooksGet403.pipe(HttpApiSchema.status(403)),
-        WebhooksGet404.pipe(HttpApiSchema.status(404)),
-        WebhooksGet422.pipe(HttpApiSchema.status(422)),
-        WebhooksGet500,
-        WebhooksGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.get")
-      .annotate(OpenApi.Summary, "Get a webhook")
-      .annotate(
-        OpenApi.Description,
-        "Returns the configuration of the webhook endpoint with the given ID.",
-      ),
-    HttpApiEndpoint.delete("webhooksRemove", "/v1/webhooks/:id", {
-      params: WebhooksRemovePathParams,
-      success: WebhooksRemove200,
-      error: [
-        WebhooksRemove400.pipe(HttpApiSchema.status(400)),
-        WebhooksRemove401.pipe(HttpApiSchema.status(401)),
-        WebhooksRemove403.pipe(HttpApiSchema.status(403)),
-        WebhooksRemove404.pipe(HttpApiSchema.status(404)),
-        WebhooksRemove422.pipe(HttpApiSchema.status(422)),
-        WebhooksRemove500,
-        WebhooksRemove502.pipe(HttpApiSchema.status(502)),
-        WebhooksRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.remove")
-      .annotate(OpenApi.Summary, "Delete a webhook")
-      .annotate(
-        OpenApi.Description,
-        "Deletes a webhook endpoint so it no longer receives event deliveries.",
-      ),
-    HttpApiEndpoint.patch("webhooksUpdate", "/v1/webhooks/:id", {
-      params: WebhooksUpdatePathParams,
-      payload: WebhooksUpdateRequestJson,
-      success: WebhooksUpdate200,
-      error: [
-        WebhooksUpdate400.pipe(HttpApiSchema.status(400)),
-        WebhooksUpdate401.pipe(HttpApiSchema.status(401)),
-        WebhooksUpdate403.pipe(HttpApiSchema.status(403)),
-        WebhooksUpdate404.pipe(HttpApiSchema.status(404)),
-        WebhooksUpdate409.pipe(HttpApiSchema.status(409)),
-        WebhooksUpdate422.pipe(HttpApiSchema.status(422)),
-        WebhooksUpdate500,
-        WebhooksUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.update")
-      .annotate(OpenApi.Summary, "Update a webhook")
-      .annotate(
-        OpenApi.Description,
-        "Updates a webhook's name, URL, subscribed events, channels, custom headers, mailbox scope, or status and returns the updated endpoint. A change to `mailboxIds` or `namespaceId` is checked as the endpoint will stand afterward: every mailbox must belong to the namespace when both are set.",
-      ),
-    HttpApiEndpoint.post(
-      "webhooksRetryDelivery",
-      "/v1/webhooks/:id/deliveries/:deliveryId/redeliver",
-      {
-        params: WebhooksRetryDeliveryPathParams,
-        success: WebhooksRetryDelivery200,
-        error: [
-          WebhooksRetryDelivery400.pipe(HttpApiSchema.status(400)),
-          WebhooksRetryDelivery401.pipe(HttpApiSchema.status(401)),
-          WebhooksRetryDelivery403.pipe(HttpApiSchema.status(403)),
-          WebhooksRetryDelivery404.pipe(HttpApiSchema.status(404)),
-          WebhooksRetryDelivery422.pipe(HttpApiSchema.status(422)),
-          WebhooksRetryDelivery429.pipe(HttpApiSchema.status(429)),
-          WebhooksRetryDelivery500,
-          WebhooksRetryDelivery504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.retryDelivery")
-      .annotate(OpenApi.Summary, "Retry a webhook delivery")
-      .annotate(
-        OpenApi.Description,
-        "Performs one immediate manual redelivery attempt and returns that attempt's identity and outcome without changing the automatic retry lifecycle.",
-      ),
-    HttpApiEndpoint.get("webhooksGetLogs", "/v1/webhooks/:id/logs", {
-      params: WebhooksGetLogsPathParams,
-      query: WebhooksGetLogsQuery,
-      success: WebhooksGetLogs200,
-      error: [
-        WebhooksGetLogs400.pipe(HttpApiSchema.status(400)),
-        WebhooksGetLogs401.pipe(HttpApiSchema.status(401)),
-        WebhooksGetLogs403.pipe(HttpApiSchema.status(403)),
-        WebhooksGetLogs404.pipe(HttpApiSchema.status(404)),
-        WebhooksGetLogs422.pipe(HttpApiSchema.status(422)),
-        WebhooksGetLogs500,
-        WebhooksGetLogs504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.getLogs")
-      .annotate(OpenApi.Summary, "List webhook delivery logs")
-      .annotate(
-        OpenApi.Description,
-        "Returns a webhook endpoint's deliveries, newest first, each naming the event type and time it was made for, with its nested attempt diagnostics. A replay of a terminal delivery records a skipped replay receipt without another HTTP request or a change to its automatic retry lifecycle. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("webhooksRegenerateSecret", "/v1/webhooks/:id/rotate-secret", {
-      params: WebhooksRegenerateSecretPathParams,
-      success: WebhooksRegenerateSecret200,
-      error: [
-        WebhooksRegenerateSecret400.pipe(HttpApiSchema.status(400)),
-        WebhooksRegenerateSecret401.pipe(HttpApiSchema.status(401)),
-        WebhooksRegenerateSecret403.pipe(HttpApiSchema.status(403)),
-        WebhooksRegenerateSecret404.pipe(HttpApiSchema.status(404)),
-        WebhooksRegenerateSecret422.pipe(HttpApiSchema.status(422)),
-        WebhooksRegenerateSecret500,
-        WebhooksRegenerateSecret504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.regenerateSecret")
-      .annotate(OpenApi.Summary, "Rotate a webhook signing secret")
-      .annotate(
-        OpenApi.Description,
-        "Generates and returns a new signing secret. The previous secret remains valid for a 24-hour rotation overlap.",
-      ),
-    HttpApiEndpoint.get("webhooksGetSecret", "/v1/webhooks/:id/secret", {
-      params: WebhooksGetSecretPathParams,
-      success: WebhooksGetSecret200,
-      error: [
-        WebhooksGetSecret400.pipe(HttpApiSchema.status(400)),
-        WebhooksGetSecret401.pipe(HttpApiSchema.status(401)),
-        WebhooksGetSecret403.pipe(HttpApiSchema.status(403)),
-        WebhooksGetSecret404.pipe(HttpApiSchema.status(404)),
-        WebhooksGetSecret422.pipe(HttpApiSchema.status(422)),
-        WebhooksGetSecret500,
-        WebhooksGetSecret504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.getSecret")
-      .annotate(OpenApi.Summary, "Get a webhook signing secret")
-      .annotate(
-        OpenApi.Description,
-        "Returns the endpoint's current signing secret and when a rotated-out secret stops verifying. It needs the same permission as rotating the secret.",
-      ),
-    HttpApiEndpoint.get("webhooksGetStats", "/v1/webhooks/:id/stats", {
-      params: WebhooksGetStatsPathParams,
-      query: WebhooksGetStatsQuery,
-      success: WebhooksGetStats200,
-      error: [
-        WebhooksGetStats400.pipe(HttpApiSchema.status(400)),
-        WebhooksGetStats401.pipe(HttpApiSchema.status(401)),
-        WebhooksGetStats403.pipe(HttpApiSchema.status(403)),
-        WebhooksGetStats404.pipe(HttpApiSchema.status(404)),
-        WebhooksGetStats422.pipe(HttpApiSchema.status(422)),
-        WebhooksGetStats500,
-        WebhooksGetStats504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.getStats")
-      .annotate(OpenApi.Summary, "Get webhook delivery statistics")
-      .annotate(
-        OpenApi.Description,
-        "Returns aggregate pending, delivered, exhausted, and cancelled delivery counts for a webhook endpoint over its whole retained history, plus the same counts per organization-local calendar day between `after` and `before`, a window of at most 90 days that defaults to the last 30 days. Deliveries are retained for 90 days, so the longest window is the whole history.",
-      ),
-    HttpApiEndpoint.post("webhooksTest", "/v1/webhooks/:id/test", {
-      params: WebhooksTestPathParams,
-      payload: WebhooksTestRequestJson,
-      success: WebhooksTest202.pipe(HttpApiSchema.status(202)),
-      error: [
-        WebhooksTest400.pipe(HttpApiSchema.status(400)),
-        WebhooksTest401.pipe(HttpApiSchema.status(401)),
-        WebhooksTest403.pipe(HttpApiSchema.status(403)),
-        WebhooksTest404.pipe(HttpApiSchema.status(404)),
-        WebhooksTest422.pipe(HttpApiSchema.status(422)),
-        WebhooksTest500,
-        WebhooksTest504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "webhooks.test")
-      .annotate(OpenApi.Summary, "Send a test webhook delivery")
-      .annotate(
-        OpenApi.Description,
-        "Queues a signed webhook.test event through the normal delivery and retry lifecycle.",
-      ),
+    },
   )
-  .annotate(OpenApi.Description, "Customer event webhook management, testing, and delivery logs") {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.retryDelivery")
+    .annotate(OpenApi.Summary, "Retry a webhook delivery")
+    .annotate(
+      OpenApi.Description,
+      "Performs one immediate manual redelivery attempt and returns that attempt's identity and outcome without changing the automatic retry lifecycle.",
+    ))();
+export const WebhooksGetLogsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("webhooksGetLogs", "/v1/webhooks/:id/logs", {
+    params: WebhooksGetLogsPathParams,
+    query: WebhooksGetLogsQuery,
+    success: WebhooksGetLogs200,
+    error: [
+      WebhooksGetLogs400.pipe(HttpApiSchema.status(400)),
+      WebhooksGetLogs401.pipe(HttpApiSchema.status(401)),
+      WebhooksGetLogs403.pipe(HttpApiSchema.status(403)),
+      WebhooksGetLogs404.pipe(HttpApiSchema.status(404)),
+      WebhooksGetLogs422.pipe(HttpApiSchema.status(422)),
+      WebhooksGetLogs500,
+      WebhooksGetLogs504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.getLogs")
+    .annotate(OpenApi.Summary, "List webhook delivery logs")
+    .annotate(
+      OpenApi.Description,
+      "Returns a webhook endpoint's deliveries, newest first, each naming the event type and time it was made for, with its nested attempt diagnostics. A replay of a terminal delivery records a skipped replay receipt without another HTTP request or a change to its automatic retry lifecycle. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const WebhooksRegenerateSecretEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("webhooksRegenerateSecret", "/v1/webhooks/:id/rotate-secret", {
+    params: WebhooksRegenerateSecretPathParams,
+    success: WebhooksRegenerateSecret200,
+    error: [
+      WebhooksRegenerateSecret400.pipe(HttpApiSchema.status(400)),
+      WebhooksRegenerateSecret401.pipe(HttpApiSchema.status(401)),
+      WebhooksRegenerateSecret403.pipe(HttpApiSchema.status(403)),
+      WebhooksRegenerateSecret404.pipe(HttpApiSchema.status(404)),
+      WebhooksRegenerateSecret422.pipe(HttpApiSchema.status(422)),
+      WebhooksRegenerateSecret500,
+      WebhooksRegenerateSecret504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.regenerateSecret")
+    .annotate(OpenApi.Summary, "Rotate a webhook signing secret")
+    .annotate(
+      OpenApi.Description,
+      "Generates and returns a new signing secret. The previous secret remains valid for a 24-hour rotation overlap.",
+    ))();
+export const WebhooksGetSecretEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("webhooksGetSecret", "/v1/webhooks/:id/secret", {
+    params: WebhooksGetSecretPathParams,
+    success: WebhooksGetSecret200,
+    error: [
+      WebhooksGetSecret400.pipe(HttpApiSchema.status(400)),
+      WebhooksGetSecret401.pipe(HttpApiSchema.status(401)),
+      WebhooksGetSecret403.pipe(HttpApiSchema.status(403)),
+      WebhooksGetSecret404.pipe(HttpApiSchema.status(404)),
+      WebhooksGetSecret422.pipe(HttpApiSchema.status(422)),
+      WebhooksGetSecret500,
+      WebhooksGetSecret504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.getSecret")
+    .annotate(OpenApi.Summary, "Get a webhook signing secret")
+    .annotate(
+      OpenApi.Description,
+      "Returns the endpoint's current signing secret and when a rotated-out secret stops verifying. It needs the same permission as rotating the secret.",
+    ))();
+export const WebhooksGetStatsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("webhooksGetStats", "/v1/webhooks/:id/stats", {
+    params: WebhooksGetStatsPathParams,
+    query: WebhooksGetStatsQuery,
+    success: WebhooksGetStats200,
+    error: [
+      WebhooksGetStats400.pipe(HttpApiSchema.status(400)),
+      WebhooksGetStats401.pipe(HttpApiSchema.status(401)),
+      WebhooksGetStats403.pipe(HttpApiSchema.status(403)),
+      WebhooksGetStats404.pipe(HttpApiSchema.status(404)),
+      WebhooksGetStats422.pipe(HttpApiSchema.status(422)),
+      WebhooksGetStats500,
+      WebhooksGetStats504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.getStats")
+    .annotate(OpenApi.Summary, "Get webhook delivery statistics")
+    .annotate(
+      OpenApi.Description,
+      "Returns aggregate pending, delivered, exhausted, and cancelled delivery counts for a webhook endpoint over its whole retained history, plus the same counts per organization-local calendar day between `after` and `before`, a window of at most 90 days that defaults to the last 30 days. Deliveries are retained for 90 days, so the longest window is the whole history.",
+    ))();
+export const WebhooksTestEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("webhooksTest", "/v1/webhooks/:id/test", {
+    params: WebhooksTestPathParams,
+    payload: WebhooksTestRequestJson,
+    success: WebhooksTest202.pipe(HttpApiSchema.status(202)),
+    error: [
+      WebhooksTest400.pipe(HttpApiSchema.status(400)),
+      WebhooksTest401.pipe(HttpApiSchema.status(401)),
+      WebhooksTest403.pipe(HttpApiSchema.status(403)),
+      WebhooksTest404.pipe(HttpApiSchema.status(404)),
+      WebhooksTest422.pipe(HttpApiSchema.status(422)),
+      WebhooksTest500,
+      WebhooksTest504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "webhooks.test")
+    .annotate(OpenApi.Summary, "Send a test webhook delivery")
+    .annotate(
+      OpenApi.Description,
+      "Queues a signed webhook.test event through the normal delivery and retry lifecycle.",
+    ))();

@@ -1,3 +1,14 @@
+## samva@0.56.1
+
+### Smaller focused Effect imports
+
+Importing one operation from a focused Effect entrypoint such as `samva/effect/mailboxes` now
+bundles only that operation, with its endpoint and the schemas it reaches, instead of every
+operation in the domain. A Cloudflare Worker that imports `Mailboxes.list` bundles about 11 KB of
+SDK code instead of 176 KB, and `Email.send` about 59 KB instead of 102 KB (minified, Effect
+excluded), so the Worker parses and evaluates less at startup. The first call to an operation
+prepares only that operation's client. Imports and types are unchanged.
+
 ## samva@0.56.0
 
 ### International phone number display

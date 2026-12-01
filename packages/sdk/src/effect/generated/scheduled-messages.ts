@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -566,111 +566,112 @@ export const ScheduledMessagesResume503 = SenderNotReadyError;
 export type ScheduledMessagesResume504 = GatewayTimeoutError;
 export const ScheduledMessagesResume504 = GatewayTimeoutError;
 
-export class ScheduledMessagesGroup extends HttpApiGroup.make("Scheduled Messages")
-  .add(
-    HttpApiEndpoint.get("scheduledMessagesList", "/v1/messages/scheduled", {
-      query: ScheduledMessagesListQuery,
-      success: ScheduledMessagesList200,
-      error: [
-        ScheduledMessagesList400.pipe(HttpApiSchema.status(400)),
-        ScheduledMessagesList401.pipe(HttpApiSchema.status(401)),
-        ScheduledMessagesList403.pipe(HttpApiSchema.status(403)),
-        ScheduledMessagesList422.pipe(HttpApiSchema.status(422)),
-        ScheduledMessagesList500,
-        ScheduledMessagesList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "scheduledMessages.list")
-      .annotate(OpenApi.Summary, "List scheduled messages")
-      .annotate(
-        OpenApi.Description,
-        "Returns scheduled messages, soonest send first, optionally filtered by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("scheduledMessagesCreate", "/v1/messages/scheduled", {
-      headers: ScheduledMessagesCreateHeaders,
-      payload: ScheduledMessagesCreateRequestJson,
-      success: ScheduledMessagesCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        ScheduledMessagesCreate400.pipe(HttpApiSchema.status(400)),
-        ScheduledMessagesCreate401.pipe(HttpApiSchema.status(401)),
-        ScheduledMessagesCreate403.pipe(HttpApiSchema.status(403)),
-        ScheduledMessagesCreate404.pipe(HttpApiSchema.status(404)),
-        ScheduledMessagesCreate409.pipe(HttpApiSchema.status(409)),
-        ScheduledMessagesCreate422.pipe(HttpApiSchema.status(422)),
-        ScheduledMessagesCreate500,
-        ScheduledMessagesCreate502.pipe(HttpApiSchema.status(502)),
-        ScheduledMessagesCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "scheduledMessages.create")
-      .annotate(OpenApi.Summary, "Schedule a message")
-      .annotate(
-        OpenApi.Description,
-        "Schedules a message for dispatch at the absolute ISO-8601 timestamp supplied in scheduledFor. Requires `messages:create` or the send permission of the channel it sends on, such as `email:send`. The send payload is the same channel union the immediate send accepts, with each channel's content checked at schedule time so a send that could never render fails now rather than hours later: email and WhatsApp schedules are available. Email schedules placed explicitly in a namespace require its sending setup to be ready: ValidationError means share the sender domain with namespaces or use a sender owned by that namespace. Setup that has stopped after failure also returns ValidationError and requires restarting or reconciling the domain's sending setup. ConflictError means setup is still in progress. Optional timezone is validated IANA display metadata only and never changes the execution instant.",
-      ),
-    HttpApiEndpoint.get("scheduledMessagesGet", "/v1/messages/scheduled/:id", {
-      params: ScheduledMessagesGetPathParams,
-      success: ScheduledMessagesGet200,
-      error: [
-        ScheduledMessagesGet400.pipe(HttpApiSchema.status(400)),
-        ScheduledMessagesGet401.pipe(HttpApiSchema.status(401)),
-        ScheduledMessagesGet403.pipe(HttpApiSchema.status(403)),
-        ScheduledMessagesGet404.pipe(HttpApiSchema.status(404)),
-        ScheduledMessagesGet422.pipe(HttpApiSchema.status(422)),
-        ScheduledMessagesGet500,
-        ScheduledMessagesGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "scheduledMessages.get")
-      .annotate(OpenApi.Summary, "Get a scheduled message")
-      .annotate(OpenApi.Description, "Returns a single scheduled message by its ID."),
-    HttpApiEndpoint.post("scheduledMessagesCancel", "/v1/messages/scheduled/:id/cancel", {
-      params: ScheduledMessagesCancelPathParams,
-      success: ScheduledMessagesCancel200,
-      error: [
-        ScheduledMessagesCancel400.pipe(HttpApiSchema.status(400)),
-        ScheduledMessagesCancel401.pipe(HttpApiSchema.status(401)),
-        ScheduledMessagesCancel403.pipe(HttpApiSchema.status(403)),
-        ScheduledMessagesCancel404.pipe(HttpApiSchema.status(404)),
-        ScheduledMessagesCancel409.pipe(HttpApiSchema.status(409)),
-        ScheduledMessagesCancel422.pipe(HttpApiSchema.status(422)),
-        ScheduledMessagesCancel500,
-        ScheduledMessagesCancel504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "scheduledMessages.cancel")
-      .annotate(OpenApi.Summary, "Cancel a scheduled message")
-      .annotate(
-        OpenApi.Description,
-        "Cancels a pending scheduled message so it will not be sent, and returns the updated scheduled message.",
-      ),
-    HttpApiEndpoint.post("scheduledMessagesResume", "/v1/messages/scheduled/:id/resume", {
-      params: ScheduledMessagesResumePathParams,
-      payload: ScheduledMessagesResumeRequestJson,
-      success: ScheduledMessagesResume200,
-      error: [
-        ScheduledMessagesResume400.pipe(HttpApiSchema.status(400)),
-        ScheduledMessagesResume401.pipe(HttpApiSchema.status(401)),
-        ScheduledMessagesResume403.pipe(HttpApiSchema.status(403)),
-        ScheduledMessagesResume404.pipe(HttpApiSchema.status(404)),
-        ScheduledMessagesResume409.pipe(HttpApiSchema.status(409)),
-        ScheduledMessagesResume422.pipe(HttpApiSchema.status(422)),
-        ScheduledMessagesResume500,
-        ScheduledMessagesResume502.pipe(HttpApiSchema.status(502)),
-        ScheduledMessagesResume503.pipe(HttpApiSchema.status(503)),
-        ScheduledMessagesResume504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "scheduledMessages.resume")
-      .annotate(OpenApi.Summary, "Resume a review-paused scheduled message")
-      .annotate(
-        OpenApi.Description,
-        "Explicitly resumes a scheduled message once Samva's email review approves the organization. An overdue message requires either send_now or a new future scheduledFor value.",
-      ),
-  )
-  .annotate(OpenApi.Description, "One-off scheduled message timers") {}
+export const ScheduledMessagesListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("scheduledMessagesList", "/v1/messages/scheduled", {
+    query: ScheduledMessagesListQuery,
+    success: ScheduledMessagesList200,
+    error: [
+      ScheduledMessagesList400.pipe(HttpApiSchema.status(400)),
+      ScheduledMessagesList401.pipe(HttpApiSchema.status(401)),
+      ScheduledMessagesList403.pipe(HttpApiSchema.status(403)),
+      ScheduledMessagesList422.pipe(HttpApiSchema.status(422)),
+      ScheduledMessagesList500,
+      ScheduledMessagesList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "scheduledMessages.list")
+    .annotate(OpenApi.Summary, "List scheduled messages")
+    .annotate(
+      OpenApi.Description,
+      "Returns scheduled messages, soonest send first, optionally filtered by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const ScheduledMessagesCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("scheduledMessagesCreate", "/v1/messages/scheduled", {
+    headers: ScheduledMessagesCreateHeaders,
+    payload: ScheduledMessagesCreateRequestJson,
+    success: ScheduledMessagesCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      ScheduledMessagesCreate400.pipe(HttpApiSchema.status(400)),
+      ScheduledMessagesCreate401.pipe(HttpApiSchema.status(401)),
+      ScheduledMessagesCreate403.pipe(HttpApiSchema.status(403)),
+      ScheduledMessagesCreate404.pipe(HttpApiSchema.status(404)),
+      ScheduledMessagesCreate409.pipe(HttpApiSchema.status(409)),
+      ScheduledMessagesCreate422.pipe(HttpApiSchema.status(422)),
+      ScheduledMessagesCreate500,
+      ScheduledMessagesCreate502.pipe(HttpApiSchema.status(502)),
+      ScheduledMessagesCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "scheduledMessages.create")
+    .annotate(OpenApi.Summary, "Schedule a message")
+    .annotate(
+      OpenApi.Description,
+      "Schedules a message for dispatch at the absolute ISO-8601 timestamp supplied in scheduledFor. Requires `messages:create` or the send permission of the channel it sends on, such as `email:send`. The send payload is the same channel union the immediate send accepts, with each channel's content checked at schedule time so a send that could never render fails now rather than hours later: email and WhatsApp schedules are available. Email schedules placed explicitly in a namespace require its sending setup to be ready: ValidationError means share the sender domain with namespaces or use a sender owned by that namespace. Setup that has stopped after failure also returns ValidationError and requires restarting or reconciling the domain's sending setup. ConflictError means setup is still in progress. Optional timezone is validated IANA display metadata only and never changes the execution instant.",
+    ))();
+export const ScheduledMessagesGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("scheduledMessagesGet", "/v1/messages/scheduled/:id", {
+    params: ScheduledMessagesGetPathParams,
+    success: ScheduledMessagesGet200,
+    error: [
+      ScheduledMessagesGet400.pipe(HttpApiSchema.status(400)),
+      ScheduledMessagesGet401.pipe(HttpApiSchema.status(401)),
+      ScheduledMessagesGet403.pipe(HttpApiSchema.status(403)),
+      ScheduledMessagesGet404.pipe(HttpApiSchema.status(404)),
+      ScheduledMessagesGet422.pipe(HttpApiSchema.status(422)),
+      ScheduledMessagesGet500,
+      ScheduledMessagesGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "scheduledMessages.get")
+    .annotate(OpenApi.Summary, "Get a scheduled message")
+    .annotate(OpenApi.Description, "Returns a single scheduled message by its ID."))();
+export const ScheduledMessagesCancelEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("scheduledMessagesCancel", "/v1/messages/scheduled/:id/cancel", {
+    params: ScheduledMessagesCancelPathParams,
+    success: ScheduledMessagesCancel200,
+    error: [
+      ScheduledMessagesCancel400.pipe(HttpApiSchema.status(400)),
+      ScheduledMessagesCancel401.pipe(HttpApiSchema.status(401)),
+      ScheduledMessagesCancel403.pipe(HttpApiSchema.status(403)),
+      ScheduledMessagesCancel404.pipe(HttpApiSchema.status(404)),
+      ScheduledMessagesCancel409.pipe(HttpApiSchema.status(409)),
+      ScheduledMessagesCancel422.pipe(HttpApiSchema.status(422)),
+      ScheduledMessagesCancel500,
+      ScheduledMessagesCancel504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "scheduledMessages.cancel")
+    .annotate(OpenApi.Summary, "Cancel a scheduled message")
+    .annotate(
+      OpenApi.Description,
+      "Cancels a pending scheduled message so it will not be sent, and returns the updated scheduled message.",
+    ))();
+export const ScheduledMessagesResumeEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("scheduledMessagesResume", "/v1/messages/scheduled/:id/resume", {
+    params: ScheduledMessagesResumePathParams,
+    payload: ScheduledMessagesResumeRequestJson,
+    success: ScheduledMessagesResume200,
+    error: [
+      ScheduledMessagesResume400.pipe(HttpApiSchema.status(400)),
+      ScheduledMessagesResume401.pipe(HttpApiSchema.status(401)),
+      ScheduledMessagesResume403.pipe(HttpApiSchema.status(403)),
+      ScheduledMessagesResume404.pipe(HttpApiSchema.status(404)),
+      ScheduledMessagesResume409.pipe(HttpApiSchema.status(409)),
+      ScheduledMessagesResume422.pipe(HttpApiSchema.status(422)),
+      ScheduledMessagesResume500,
+      ScheduledMessagesResume502.pipe(HttpApiSchema.status(502)),
+      ScheduledMessagesResume503.pipe(HttpApiSchema.status(503)),
+      ScheduledMessagesResume504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "scheduledMessages.resume")
+    .annotate(OpenApi.Summary, "Resume a review-paused scheduled message")
+    .annotate(
+      OpenApi.Description,
+      "Explicitly resumes a scheduled message once Samva's email review approves the organization. An overdue message requires either send_now or a new future scheduledFor value.",
+    ))();

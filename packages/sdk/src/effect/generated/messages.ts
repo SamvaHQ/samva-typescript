@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -1301,207 +1301,216 @@ export const MessagesValidateEmail503 = SenderNotReadyError;
 export type MessagesValidateEmail504 = GatewayTimeoutError;
 export const MessagesValidateEmail504 = GatewayTimeoutError;
 
-export class MessagesGroup extends HttpApiGroup.make("Messages")
-  .add(
-    HttpApiEndpoint.get("messagesList", "/v1/messages", {
-      query: MessagesListQuery,
-      success: MessagesList200,
-      error: [
-        MessagesList400.pipe(HttpApiSchema.status(400)),
-        MessagesList401.pipe(HttpApiSchema.status(401)),
-        MessagesList403.pipe(HttpApiSchema.status(403)),
-        MessagesList422.pipe(HttpApiSchema.status(422)),
-        MessagesList500,
-        MessagesList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "messages.list")
-      .annotate(OpenApi.Summary, "List messages")
-      .annotate(
-        OpenApi.Description,
-        "Returns message summaries, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("messagesSend", "/v1/messages", {
-      headers: MessagesSendHeaders,
-      payload: MessagesSendRequestJson,
-      success: MessagesSend201.pipe(HttpApiSchema.status(201)),
-      error: [
-        MessagesSend400.pipe(HttpApiSchema.status(400)),
-        MessagesSend401.pipe(HttpApiSchema.status(401)),
-        MessagesSend402.pipe(HttpApiSchema.status(402)),
-        MessagesSend403.pipe(HttpApiSchema.status(403)),
-        MessagesSend404.pipe(HttpApiSchema.status(404)),
-        MessagesSend409.pipe(HttpApiSchema.status(409)),
-        MessagesSend422.pipe(HttpApiSchema.status(422)),
-        MessagesSend429.pipe(HttpApiSchema.status(429)),
-        MessagesSend500,
-        MessagesSend502.pipe(HttpApiSchema.status(502)),
-        MessagesSend503.pipe(HttpApiSchema.status(503)),
-        MessagesSend504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "messages.send")
-      .annotate(OpenApi.Summary, "Send a message")
-      .annotate(
-        OpenApi.Description,
-        "An email send whose namespace has no sending setup returns ValidationError: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError. Sends a message on the requested channel and returns its receipt (id, status, and why it waits when it does) with a 201 Created status. Requires `messages:create` or the send permission of the channel it sends on, such as `email:send`. `channel` selects the payload variant. Email and WhatsApp sends are available. Once a send succeeds, repeating the request with the same `Idempotency-Key` and body returns the original receipt. While it is still in progress, a 409 includes a `Retry-After` header. Reusing the key for different content returns a 409 without a retry hint.",
-      ),
-    HttpApiEndpoint.get("messagesGet", "/v1/messages/:id", {
-      params: MessagesGetPathParams,
-      success: MessagesGet200,
-      error: [
-        MessagesGet400.pipe(HttpApiSchema.status(400)),
-        MessagesGet401.pipe(HttpApiSchema.status(401)),
-        MessagesGet403.pipe(HttpApiSchema.status(403)),
-        MessagesGet404.pipe(HttpApiSchema.status(404)),
-        MessagesGet422.pipe(HttpApiSchema.status(422)),
-        MessagesGet500,
-        MessagesGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "messages.get")
-      .annotate(OpenApi.Summary, "Get a message")
-      .annotate(
-        OpenApi.Description,
-        "Returns a message by its ID: addresses, subject, status, and why it is waiting when it is. Per-recipient delivery state and the body are their own reads.",
-      ),
-    HttpApiEndpoint.delete("messagesRemove", "/v1/messages/:id", {
-      params: MessagesRemovePathParams,
-      success: MessagesRemove200,
-      error: [
-        MessagesRemove400.pipe(HttpApiSchema.status(400)),
-        MessagesRemove401.pipe(HttpApiSchema.status(401)),
-        MessagesRemove403.pipe(HttpApiSchema.status(403)),
-        MessagesRemove404.pipe(HttpApiSchema.status(404)),
-        MessagesRemove422.pipe(HttpApiSchema.status(422)),
-        MessagesRemove500,
-        MessagesRemove502.pipe(HttpApiSchema.status(502)),
-        MessagesRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "messages.remove")
-      .annotate(OpenApi.Summary, "Delete a message")
-      .annotate(OpenApi.Description, "Permanently deletes a message by its ID."),
-    HttpApiEndpoint.get("messagesGetContent", "/v1/messages/:id/content", {
-      params: MessagesGetContentPathParams,
-      success: MessagesGetContent200,
-      error: [
-        MessagesGetContent400.pipe(HttpApiSchema.status(400)),
-        MessagesGetContent401.pipe(HttpApiSchema.status(401)),
-        MessagesGetContent403.pipe(HttpApiSchema.status(403)),
-        MessagesGetContent404.pipe(HttpApiSchema.status(404)),
-        MessagesGetContent422.pipe(HttpApiSchema.status(422)),
-        MessagesGetContent500,
-        MessagesGetContent504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "messages.getContent")
-      .annotate(OpenApi.Summary, "Get message content")
-      .annotate(OpenApi.Description, "Returns the content the message was sent or received with."),
-    HttpApiEndpoint.get("messagesListDeliveries", "/v1/messages/:id/deliveries", {
-      params: MessagesListDeliveriesPathParams,
-      success: MessagesListDeliveries200,
-      error: [
-        MessagesListDeliveries400.pipe(HttpApiSchema.status(400)),
-        MessagesListDeliveries401.pipe(HttpApiSchema.status(401)),
-        MessagesListDeliveries403.pipe(HttpApiSchema.status(403)),
-        MessagesListDeliveries404.pipe(HttpApiSchema.status(404)),
-        MessagesListDeliveries422.pipe(HttpApiSchema.status(422)),
-        MessagesListDeliveries500,
-        MessagesListDeliveries504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "messages.listDeliveries")
-      .annotate(OpenApi.Summary, "List message deliveries")
-      .annotate(
-        OpenApi.Description,
-        "Returns per-recipient queueing, provider acceptance (sentAt), delivery and read times, failures and waits. Includes recipients skipped at admission and the first reply linked by a message reference. Mailbox endpoints and threads require mailbox read access.",
-      ),
-    HttpApiEndpoint.get("messagesGetEmail", "/v1/messages/:id/email", {
-      params: MessagesGetEmailPathParams,
-      query: MessagesGetEmailQuery,
-      success: MessagesGetEmail200,
-      error: [
-        MessagesGetEmail400.pipe(HttpApiSchema.status(400)),
-        MessagesGetEmail401.pipe(HttpApiSchema.status(401)),
-        MessagesGetEmail403.pipe(HttpApiSchema.status(403)),
-        MessagesGetEmail404.pipe(HttpApiSchema.status(404)),
-        MessagesGetEmail422.pipe(HttpApiSchema.status(422)),
-        MessagesGetEmail500,
-        MessagesGetEmail504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "messages.getEmail")
-      .annotate(OpenApi.Summary, "Get email message details")
-      .annotate(
-        OpenApi.Description,
-        "Returns email delivery details for a message, optionally including signed URLs for its raw MIME, HTML, and text content. Requesting download URLs for inbound email without a passing malware scan returns 404 (`ResourceNotFoundError`). Omit `includeDownloadUrls` to read the details.",
-      ),
-    HttpApiEndpoint.get("messagesGetEvents", "/v1/messages/:id/events", {
-      params: MessagesGetEventsPathParams,
-      query: MessagesGetEventsQuery,
-      success: MessagesGetEvents200,
-      error: [
-        MessagesGetEvents400.pipe(HttpApiSchema.status(400)),
-        MessagesGetEvents401.pipe(HttpApiSchema.status(401)),
-        MessagesGetEvents403.pipe(HttpApiSchema.status(403)),
-        MessagesGetEvents404.pipe(HttpApiSchema.status(404)),
-        MessagesGetEvents422.pipe(HttpApiSchema.status(422)),
-        MessagesGetEvents500,
-        MessagesGetEvents504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "messages.getEvents")
-      .annotate(OpenApi.Summary, "List message events")
-      .annotate(
-        OpenApi.Description,
-        "Returns the delivery events recorded for a message, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.get("messagesGetStatus", "/v1/messages/:id/status", {
-      params: MessagesGetStatusPathParams,
-      success: MessagesGetStatus200,
-      error: [
-        MessagesGetStatus400.pipe(HttpApiSchema.status(400)),
-        MessagesGetStatus401.pipe(HttpApiSchema.status(401)),
-        MessagesGetStatus403.pipe(HttpApiSchema.status(403)),
-        MessagesGetStatus404.pipe(HttpApiSchema.status(404)),
-        MessagesGetStatus422.pipe(HttpApiSchema.status(422)),
-        MessagesGetStatus500,
-        MessagesGetStatus504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "messages.getStatus")
-      .annotate(OpenApi.Summary, "Get message delivery status")
-      .annotate(OpenApi.Description, "Returns the current delivery status of a message by its ID."),
-    HttpApiEndpoint.post("messagesValidateEmail", "/v1/messages/validate/email", {
-      payload: MessagesValidateEmailRequestJson,
-      success: MessagesValidateEmail200,
-      error: [
-        MessagesValidateEmail400.pipe(HttpApiSchema.status(400)),
-        MessagesValidateEmail401.pipe(HttpApiSchema.status(401)),
-        MessagesValidateEmail403.pipe(HttpApiSchema.status(403)),
-        MessagesValidateEmail404.pipe(HttpApiSchema.status(404)),
-        MessagesValidateEmail422.pipe(HttpApiSchema.status(422)),
-        MessagesValidateEmail500,
-        MessagesValidateEmail503.pipe(HttpApiSchema.status(503)),
-        MessagesValidateEmail504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "messages.validateEmail")
-      .annotate(OpenApi.Summary, "Validate an email message")
-      .annotate(
-        OpenApi.Description,
-        "Resolves recipients, sender, and inline or published-template content without sending anything, creating contacts or messages, or counting toward your quota.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Send messages and read their delivery state and timeline.") {}
+export const MessagesListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("messagesList", "/v1/messages", {
+    query: MessagesListQuery,
+    success: MessagesList200,
+    error: [
+      MessagesList400.pipe(HttpApiSchema.status(400)),
+      MessagesList401.pipe(HttpApiSchema.status(401)),
+      MessagesList403.pipe(HttpApiSchema.status(403)),
+      MessagesList422.pipe(HttpApiSchema.status(422)),
+      MessagesList500,
+      MessagesList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "messages.list")
+    .annotate(OpenApi.Summary, "List messages")
+    .annotate(
+      OpenApi.Description,
+      "Returns message summaries, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const MessagesSendEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("messagesSend", "/v1/messages", {
+    headers: MessagesSendHeaders,
+    payload: MessagesSendRequestJson,
+    success: MessagesSend201.pipe(HttpApiSchema.status(201)),
+    error: [
+      MessagesSend400.pipe(HttpApiSchema.status(400)),
+      MessagesSend401.pipe(HttpApiSchema.status(401)),
+      MessagesSend402.pipe(HttpApiSchema.status(402)),
+      MessagesSend403.pipe(HttpApiSchema.status(403)),
+      MessagesSend404.pipe(HttpApiSchema.status(404)),
+      MessagesSend409.pipe(HttpApiSchema.status(409)),
+      MessagesSend422.pipe(HttpApiSchema.status(422)),
+      MessagesSend429.pipe(HttpApiSchema.status(429)),
+      MessagesSend500,
+      MessagesSend502.pipe(HttpApiSchema.status(502)),
+      MessagesSend503.pipe(HttpApiSchema.status(503)),
+      MessagesSend504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "messages.send")
+    .annotate(OpenApi.Summary, "Send a message")
+    .annotate(
+      OpenApi.Description,
+      "An email send whose namespace has no sending setup returns ValidationError: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError. Sends a message on the requested channel and returns its receipt (id, status, and why it waits when it does) with a 201 Created status. Requires `messages:create` or the send permission of the channel it sends on, such as `email:send`. `channel` selects the payload variant. Email and WhatsApp sends are available. Once a send succeeds, repeating the request with the same `Idempotency-Key` and body returns the original receipt. While it is still in progress, a 409 includes a `Retry-After` header. Reusing the key for different content returns a 409 without a retry hint.",
+    ))();
+export const MessagesGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("messagesGet", "/v1/messages/:id", {
+    params: MessagesGetPathParams,
+    success: MessagesGet200,
+    error: [
+      MessagesGet400.pipe(HttpApiSchema.status(400)),
+      MessagesGet401.pipe(HttpApiSchema.status(401)),
+      MessagesGet403.pipe(HttpApiSchema.status(403)),
+      MessagesGet404.pipe(HttpApiSchema.status(404)),
+      MessagesGet422.pipe(HttpApiSchema.status(422)),
+      MessagesGet500,
+      MessagesGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "messages.get")
+    .annotate(OpenApi.Summary, "Get a message")
+    .annotate(
+      OpenApi.Description,
+      "Returns a message by its ID: addresses, subject, status, and why it is waiting when it is. Per-recipient delivery state and the body are their own reads.",
+    ))();
+export const MessagesRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("messagesRemove", "/v1/messages/:id", {
+    params: MessagesRemovePathParams,
+    success: MessagesRemove200,
+    error: [
+      MessagesRemove400.pipe(HttpApiSchema.status(400)),
+      MessagesRemove401.pipe(HttpApiSchema.status(401)),
+      MessagesRemove403.pipe(HttpApiSchema.status(403)),
+      MessagesRemove404.pipe(HttpApiSchema.status(404)),
+      MessagesRemove422.pipe(HttpApiSchema.status(422)),
+      MessagesRemove500,
+      MessagesRemove502.pipe(HttpApiSchema.status(502)),
+      MessagesRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "messages.remove")
+    .annotate(OpenApi.Summary, "Delete a message")
+    .annotate(OpenApi.Description, "Permanently deletes a message by its ID."))();
+export const MessagesGetContentEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("messagesGetContent", "/v1/messages/:id/content", {
+    params: MessagesGetContentPathParams,
+    success: MessagesGetContent200,
+    error: [
+      MessagesGetContent400.pipe(HttpApiSchema.status(400)),
+      MessagesGetContent401.pipe(HttpApiSchema.status(401)),
+      MessagesGetContent403.pipe(HttpApiSchema.status(403)),
+      MessagesGetContent404.pipe(HttpApiSchema.status(404)),
+      MessagesGetContent422.pipe(HttpApiSchema.status(422)),
+      MessagesGetContent500,
+      MessagesGetContent504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "messages.getContent")
+    .annotate(OpenApi.Summary, "Get message content")
+    .annotate(OpenApi.Description, "Returns the content the message was sent or received with."))();
+export const MessagesListDeliveriesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("messagesListDeliveries", "/v1/messages/:id/deliveries", {
+    params: MessagesListDeliveriesPathParams,
+    success: MessagesListDeliveries200,
+    error: [
+      MessagesListDeliveries400.pipe(HttpApiSchema.status(400)),
+      MessagesListDeliveries401.pipe(HttpApiSchema.status(401)),
+      MessagesListDeliveries403.pipe(HttpApiSchema.status(403)),
+      MessagesListDeliveries404.pipe(HttpApiSchema.status(404)),
+      MessagesListDeliveries422.pipe(HttpApiSchema.status(422)),
+      MessagesListDeliveries500,
+      MessagesListDeliveries504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "messages.listDeliveries")
+    .annotate(OpenApi.Summary, "List message deliveries")
+    .annotate(
+      OpenApi.Description,
+      "Returns per-recipient queueing, provider acceptance (sentAt), delivery and read times, failures and waits. Includes recipients skipped at admission and the first reply linked by a message reference. Mailbox endpoints and threads require mailbox read access.",
+    ))();
+export const MessagesGetEmailEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("messagesGetEmail", "/v1/messages/:id/email", {
+    params: MessagesGetEmailPathParams,
+    query: MessagesGetEmailQuery,
+    success: MessagesGetEmail200,
+    error: [
+      MessagesGetEmail400.pipe(HttpApiSchema.status(400)),
+      MessagesGetEmail401.pipe(HttpApiSchema.status(401)),
+      MessagesGetEmail403.pipe(HttpApiSchema.status(403)),
+      MessagesGetEmail404.pipe(HttpApiSchema.status(404)),
+      MessagesGetEmail422.pipe(HttpApiSchema.status(422)),
+      MessagesGetEmail500,
+      MessagesGetEmail504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "messages.getEmail")
+    .annotate(OpenApi.Summary, "Get email message details")
+    .annotate(
+      OpenApi.Description,
+      "Returns email delivery details for a message, optionally including signed URLs for its raw MIME, HTML, and text content. Requesting download URLs for inbound email without a passing malware scan returns 404 (`ResourceNotFoundError`). Omit `includeDownloadUrls` to read the details.",
+    ))();
+export const MessagesGetEventsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("messagesGetEvents", "/v1/messages/:id/events", {
+    params: MessagesGetEventsPathParams,
+    query: MessagesGetEventsQuery,
+    success: MessagesGetEvents200,
+    error: [
+      MessagesGetEvents400.pipe(HttpApiSchema.status(400)),
+      MessagesGetEvents401.pipe(HttpApiSchema.status(401)),
+      MessagesGetEvents403.pipe(HttpApiSchema.status(403)),
+      MessagesGetEvents404.pipe(HttpApiSchema.status(404)),
+      MessagesGetEvents422.pipe(HttpApiSchema.status(422)),
+      MessagesGetEvents500,
+      MessagesGetEvents504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "messages.getEvents")
+    .annotate(OpenApi.Summary, "List message events")
+    .annotate(
+      OpenApi.Description,
+      "Returns the delivery events recorded for a message, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const MessagesGetStatusEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("messagesGetStatus", "/v1/messages/:id/status", {
+    params: MessagesGetStatusPathParams,
+    success: MessagesGetStatus200,
+    error: [
+      MessagesGetStatus400.pipe(HttpApiSchema.status(400)),
+      MessagesGetStatus401.pipe(HttpApiSchema.status(401)),
+      MessagesGetStatus403.pipe(HttpApiSchema.status(403)),
+      MessagesGetStatus404.pipe(HttpApiSchema.status(404)),
+      MessagesGetStatus422.pipe(HttpApiSchema.status(422)),
+      MessagesGetStatus500,
+      MessagesGetStatus504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "messages.getStatus")
+    .annotate(OpenApi.Summary, "Get message delivery status")
+    .annotate(
+      OpenApi.Description,
+      "Returns the current delivery status of a message by its ID.",
+    ))();
+export const MessagesValidateEmailEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("messagesValidateEmail", "/v1/messages/validate/email", {
+    payload: MessagesValidateEmailRequestJson,
+    success: MessagesValidateEmail200,
+    error: [
+      MessagesValidateEmail400.pipe(HttpApiSchema.status(400)),
+      MessagesValidateEmail401.pipe(HttpApiSchema.status(401)),
+      MessagesValidateEmail403.pipe(HttpApiSchema.status(403)),
+      MessagesValidateEmail404.pipe(HttpApiSchema.status(404)),
+      MessagesValidateEmail422.pipe(HttpApiSchema.status(422)),
+      MessagesValidateEmail500,
+      MessagesValidateEmail503.pipe(HttpApiSchema.status(503)),
+      MessagesValidateEmail504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "messages.validateEmail")
+    .annotate(OpenApi.Summary, "Validate an email message")
+    .annotate(
+      OpenApi.Description,
+      "Resolves recipients, sender, and inline or published-template content without sending anything, creating contacts or messages, or counting toward your quota.",
+    ))();

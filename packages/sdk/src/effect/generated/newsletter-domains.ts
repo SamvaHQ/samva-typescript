@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -483,95 +483,95 @@ export const NewsletterDomainsRemove500 = InternalError;
 export type NewsletterDomainsRemove504 = GatewayTimeoutError;
 export const NewsletterDomainsRemove504 = GatewayTimeoutError;
 
-export class NewsletterDomainsGroup extends HttpApiGroup.make("Newsletter domains")
-  .add(
-    HttpApiEndpoint.get("newsletterDomainsList", "/v1/newsletters/:id/domains", {
-      params: NewsletterDomainsListPathParams,
-      query: NewsletterDomainsListQuery,
-      success: NewsletterDomainsList200,
-      error: [
-        NewsletterDomainsList400.pipe(HttpApiSchema.status(400)),
-        NewsletterDomainsList401.pipe(HttpApiSchema.status(401)),
-        NewsletterDomainsList403.pipe(HttpApiSchema.status(403)),
-        NewsletterDomainsList404.pipe(HttpApiSchema.status(404)),
-        NewsletterDomainsList409.pipe(HttpApiSchema.status(409)),
-        NewsletterDomainsList422.pipe(HttpApiSchema.status(422)),
-        NewsletterDomainsList500,
-        NewsletterDomainsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterDomains.list")
-      .annotate(OpenApi.Summary, "List publication domains")
-      .annotate(
-        OpenApi.Description,
-        "Returns this newsletter's domains in hostname order with their latest recorded verification status. Removed domains are omitted. Pass nextCursor as cursor for the next page; it is null on the last page. Get a domain to recheck its current DNS and certificate status. Requires newsletters.",
-      ),
-    HttpApiEndpoint.post("newsletterDomainsAdd", "/v1/newsletters/:id/domains", {
-      params: NewsletterDomainsAddPathParams,
-      headers: NewsletterDomainsAddHeaders,
-      payload: NewsletterDomainsAddRequestJson,
-      success: NewsletterDomainsAdd200,
-      error: [
-        NewsletterDomainsAdd400.pipe(HttpApiSchema.status(400)),
-        NewsletterDomainsAdd401.pipe(HttpApiSchema.status(401)),
-        NewsletterDomainsAdd403.pipe(HttpApiSchema.status(403)),
-        NewsletterDomainsAdd404.pipe(HttpApiSchema.status(404)),
-        NewsletterDomainsAdd409.pipe(HttpApiSchema.status(409)),
-        NewsletterDomainsAdd422.pipe(HttpApiSchema.status(422)),
-        NewsletterDomainsAdd500,
-        NewsletterDomainsAdd504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterDomains.add")
-      .annotate(OpenApi.Summary, "Add a publication domain")
-      .annotate(
-        OpenApi.Description,
-        "Claims a hostname for an opt-in topic with its public archive enabled and published. Requires newsletters. Pass the same Idempotency-Key header when retrying. The hostname serves no publication until Cloudflare confirms both ownership and SSL are active.",
-      ),
-    HttpApiEndpoint.get("newsletterDomainsGet", "/v1/newsletters/:id/domains/:hostname", {
-      params: NewsletterDomainsGetPathParams,
-      success: NewsletterDomainsGet200,
-      error: [
-        NewsletterDomainsGet400.pipe(HttpApiSchema.status(400)),
-        NewsletterDomainsGet401.pipe(HttpApiSchema.status(401)),
-        NewsletterDomainsGet403.pipe(HttpApiSchema.status(403)),
-        NewsletterDomainsGet404.pipe(HttpApiSchema.status(404)),
-        NewsletterDomainsGet409.pipe(HttpApiSchema.status(409)),
-        NewsletterDomainsGet422.pipe(HttpApiSchema.status(422)),
-        NewsletterDomainsGet500,
-        NewsletterDomainsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterDomains.get")
-      .annotate(OpenApi.Summary, "Get a publication domain")
-      .annotate(
-        OpenApi.Description,
-        "Rechecks ownership and certificate status, returning DNS verification records. Domains outside this newsletter's organization or namespace return 404.",
-      ),
-    HttpApiEndpoint.delete("newsletterDomainsRemove", "/v1/newsletters/:id/domains/:hostname", {
-      params: NewsletterDomainsRemovePathParams,
-      headers: NewsletterDomainsRemoveHeaders,
-      success: NewsletterDomainsRemove200,
-      error: [
-        NewsletterDomainsRemove400.pipe(HttpApiSchema.status(400)),
-        NewsletterDomainsRemove401.pipe(HttpApiSchema.status(401)),
-        NewsletterDomainsRemove403.pipe(HttpApiSchema.status(403)),
-        NewsletterDomainsRemove404.pipe(HttpApiSchema.status(404)),
-        NewsletterDomainsRemove409.pipe(HttpApiSchema.status(409)),
-        NewsletterDomainsRemove422.pipe(HttpApiSchema.status(422)),
-        NewsletterDomainsRemove500,
-        NewsletterDomainsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterDomains.remove")
-      .annotate(OpenApi.Summary, "Remove a publication domain")
-      .annotate(
-        OpenApi.Description,
-        "Revokes publication lookup before removing the Cloudflare hostname. Pass the same Idempotency-Key header on retries. Pending provider teardown is reported as removing. Removal remains available after the topic archive is disabled.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Custom domains for newsletter archives") {}
+export const NewsletterDomainsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("newsletterDomainsList", "/v1/newsletters/:id/domains", {
+    params: NewsletterDomainsListPathParams,
+    query: NewsletterDomainsListQuery,
+    success: NewsletterDomainsList200,
+    error: [
+      NewsletterDomainsList400.pipe(HttpApiSchema.status(400)),
+      NewsletterDomainsList401.pipe(HttpApiSchema.status(401)),
+      NewsletterDomainsList403.pipe(HttpApiSchema.status(403)),
+      NewsletterDomainsList404.pipe(HttpApiSchema.status(404)),
+      NewsletterDomainsList409.pipe(HttpApiSchema.status(409)),
+      NewsletterDomainsList422.pipe(HttpApiSchema.status(422)),
+      NewsletterDomainsList500,
+      NewsletterDomainsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterDomains.list")
+    .annotate(OpenApi.Summary, "List publication domains")
+    .annotate(
+      OpenApi.Description,
+      "Returns this newsletter's domains in hostname order with their latest recorded verification status. Removed domains are omitted. Pass nextCursor as cursor for the next page; it is null on the last page. Get a domain to recheck its current DNS and certificate status. Requires newsletters.",
+    ))();
+export const NewsletterDomainsAddEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("newsletterDomainsAdd", "/v1/newsletters/:id/domains", {
+    params: NewsletterDomainsAddPathParams,
+    headers: NewsletterDomainsAddHeaders,
+    payload: NewsletterDomainsAddRequestJson,
+    success: NewsletterDomainsAdd200,
+    error: [
+      NewsletterDomainsAdd400.pipe(HttpApiSchema.status(400)),
+      NewsletterDomainsAdd401.pipe(HttpApiSchema.status(401)),
+      NewsletterDomainsAdd403.pipe(HttpApiSchema.status(403)),
+      NewsletterDomainsAdd404.pipe(HttpApiSchema.status(404)),
+      NewsletterDomainsAdd409.pipe(HttpApiSchema.status(409)),
+      NewsletterDomainsAdd422.pipe(HttpApiSchema.status(422)),
+      NewsletterDomainsAdd500,
+      NewsletterDomainsAdd504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterDomains.add")
+    .annotate(OpenApi.Summary, "Add a publication domain")
+    .annotate(
+      OpenApi.Description,
+      "Claims a hostname for an opt-in topic with its public archive enabled and published. Requires newsletters. Pass the same Idempotency-Key header when retrying. The hostname serves no publication until Cloudflare confirms both ownership and SSL are active.",
+    ))();
+export const NewsletterDomainsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("newsletterDomainsGet", "/v1/newsletters/:id/domains/:hostname", {
+    params: NewsletterDomainsGetPathParams,
+    success: NewsletterDomainsGet200,
+    error: [
+      NewsletterDomainsGet400.pipe(HttpApiSchema.status(400)),
+      NewsletterDomainsGet401.pipe(HttpApiSchema.status(401)),
+      NewsletterDomainsGet403.pipe(HttpApiSchema.status(403)),
+      NewsletterDomainsGet404.pipe(HttpApiSchema.status(404)),
+      NewsletterDomainsGet409.pipe(HttpApiSchema.status(409)),
+      NewsletterDomainsGet422.pipe(HttpApiSchema.status(422)),
+      NewsletterDomainsGet500,
+      NewsletterDomainsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterDomains.get")
+    .annotate(OpenApi.Summary, "Get a publication domain")
+    .annotate(
+      OpenApi.Description,
+      "Rechecks ownership and certificate status, returning DNS verification records. Domains outside this newsletter's organization or namespace return 404.",
+    ))();
+export const NewsletterDomainsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("newsletterDomainsRemove", "/v1/newsletters/:id/domains/:hostname", {
+    params: NewsletterDomainsRemovePathParams,
+    headers: NewsletterDomainsRemoveHeaders,
+    success: NewsletterDomainsRemove200,
+    error: [
+      NewsletterDomainsRemove400.pipe(HttpApiSchema.status(400)),
+      NewsletterDomainsRemove401.pipe(HttpApiSchema.status(401)),
+      NewsletterDomainsRemove403.pipe(HttpApiSchema.status(403)),
+      NewsletterDomainsRemove404.pipe(HttpApiSchema.status(404)),
+      NewsletterDomainsRemove409.pipe(HttpApiSchema.status(409)),
+      NewsletterDomainsRemove422.pipe(HttpApiSchema.status(422)),
+      NewsletterDomainsRemove500,
+      NewsletterDomainsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterDomains.remove")
+    .annotate(OpenApi.Summary, "Remove a publication domain")
+    .annotate(
+      OpenApi.Description,
+      "Revokes publication lookup before removing the Cloudflare hostname. Pass the same Idempotency-Key header on retries. Pending provider teardown is reported as removing. Removal remains available after the topic archive is disabled.",
+    ))();

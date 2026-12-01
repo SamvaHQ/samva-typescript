@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -118,67 +118,66 @@ export const OperationsRetry500 = InternalError;
 export type OperationsRetry504 = GatewayTimeoutError;
 export const OperationsRetry504 = GatewayTimeoutError;
 
-export class OperationsGroup extends HttpApiGroup.make("Operations")
-  .add(
-    HttpApiEndpoint.get("operationsList", "/v1/operations", {
-      query: OperationsListQuery,
-      success: OperationsList200,
-      error: [
-        OperationsList400.pipe(HttpApiSchema.status(400)),
-        OperationsList401.pipe(HttpApiSchema.status(401)),
-        OperationsList403.pipe(HttpApiSchema.status(403)),
-        OperationsList422.pipe(HttpApiSchema.status(422)),
-        OperationsList500,
-        OperationsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "operations.list")
-      .annotate(OpenApi.Summary, "List asynchronous operations")
-      .annotate(
-        OpenApi.Description,
-        "Lists asynchronous operations for the active organization, newest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.get("operationsGet", "/v1/operations/:id", {
-      params: OperationsGetPathParams,
-      success: OperationsGet200,
-      error: [
-        OperationsGet400.pipe(HttpApiSchema.status(400)),
-        OperationsGet401.pipe(HttpApiSchema.status(401)),
-        OperationsGet403.pipe(HttpApiSchema.status(403)),
-        OperationsGet404.pipe(HttpApiSchema.status(404)),
-        OperationsGet422.pipe(HttpApiSchema.status(422)),
-        OperationsGet500,
-        OperationsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "operations.get")
-      .annotate(OpenApi.Summary, "Get an asynchronous operation")
-      .annotate(
-        OpenApi.Description,
-        "Returns one asynchronous operation from the active organization.",
-      ),
-    HttpApiEndpoint.post("operationsRetry", "/v1/operations/:id/retry", {
-      params: OperationsRetryPathParams,
-      success: OperationsRetry202.pipe(HttpApiSchema.status(202)),
-      error: [
-        OperationsRetry400.pipe(HttpApiSchema.status(400)),
-        OperationsRetry401.pipe(HttpApiSchema.status(401)),
-        OperationsRetry403.pipe(HttpApiSchema.status(403)),
-        OperationsRetry404.pipe(HttpApiSchema.status(404)),
-        OperationsRetry409.pipe(HttpApiSchema.status(409)),
-        OperationsRetry422.pipe(HttpApiSchema.status(422)),
-        OperationsRetry500,
-        OperationsRetry504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "operations.retry")
-      .annotate(OpenApi.Summary, "Retry an asynchronous operation")
-      .annotate(
-        OpenApi.Description,
-        "Retries a failed operation in place when its error is retryable. Retrying an organization deletion additionally requires `organization:delete`.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Status of accepted asynchronous mutations") {}
+export const OperationsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("operationsList", "/v1/operations", {
+    query: OperationsListQuery,
+    success: OperationsList200,
+    error: [
+      OperationsList400.pipe(HttpApiSchema.status(400)),
+      OperationsList401.pipe(HttpApiSchema.status(401)),
+      OperationsList403.pipe(HttpApiSchema.status(403)),
+      OperationsList422.pipe(HttpApiSchema.status(422)),
+      OperationsList500,
+      OperationsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "operations.list")
+    .annotate(OpenApi.Summary, "List asynchronous operations")
+    .annotate(
+      OpenApi.Description,
+      "Lists asynchronous operations for the active organization, newest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const OperationsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("operationsGet", "/v1/operations/:id", {
+    params: OperationsGetPathParams,
+    success: OperationsGet200,
+    error: [
+      OperationsGet400.pipe(HttpApiSchema.status(400)),
+      OperationsGet401.pipe(HttpApiSchema.status(401)),
+      OperationsGet403.pipe(HttpApiSchema.status(403)),
+      OperationsGet404.pipe(HttpApiSchema.status(404)),
+      OperationsGet422.pipe(HttpApiSchema.status(422)),
+      OperationsGet500,
+      OperationsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "operations.get")
+    .annotate(OpenApi.Summary, "Get an asynchronous operation")
+    .annotate(
+      OpenApi.Description,
+      "Returns one asynchronous operation from the active organization.",
+    ))();
+export const OperationsRetryEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("operationsRetry", "/v1/operations/:id/retry", {
+    params: OperationsRetryPathParams,
+    success: OperationsRetry202.pipe(HttpApiSchema.status(202)),
+    error: [
+      OperationsRetry400.pipe(HttpApiSchema.status(400)),
+      OperationsRetry401.pipe(HttpApiSchema.status(401)),
+      OperationsRetry403.pipe(HttpApiSchema.status(403)),
+      OperationsRetry404.pipe(HttpApiSchema.status(404)),
+      OperationsRetry409.pipe(HttpApiSchema.status(409)),
+      OperationsRetry422.pipe(HttpApiSchema.status(422)),
+      OperationsRetry500,
+      OperationsRetry504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "operations.retry")
+    .annotate(OpenApi.Summary, "Retry an asynchronous operation")
+    .annotate(
+      OpenApi.Description,
+      "Retries a failed operation in place when its error is retryable. Retrying an organization deletion additionally requires `organization:delete`.",
+    ))();

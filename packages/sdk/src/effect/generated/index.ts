@@ -1,50 +1,552 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApi, OpenApi } from "effect/http-api";
+import { HttpApi, HttpApiGroup, OpenApi } from "effect/http-api";
 
-import { AccountsGroup } from "./accounts";
-import { AgentsGroup } from "./agents";
-import { AnalyticsGroup } from "./analytics";
-import { APIKeysGroup } from "./api-keys";
-import { ApprovalRequestsGroup } from "./approval-requests";
-import { AttachmentsGroup } from "./attachments";
-import { BrandsGroup } from "./brands";
-import { CampaignsGroup } from "./campaigns";
-import { ContactEventsGroup } from "./contact-events";
-import { ContactGroupsGroup } from "./contact-groups";
-import { ContactsGroup } from "./contacts";
-import { ConversationsGroup } from "./conversations";
-import { CustomFieldsGroup } from "./custom-fields";
-import { EmailGroup } from "./email";
-import { EventsGroup } from "./events";
-import { FeedbackGroup } from "./feedback";
-import { IntegrationsGroup } from "./integrations";
-import { IntegrationsCatalogGroup } from "./integrations-catalog";
-import { JourneysGroup } from "./journeys";
-import { LogsGroup } from "./logs";
-import { MailboxesGroup } from "./mailboxes";
-import { MediaGroup } from "./media";
-import { MessagesGroup } from "./messages";
-import { NamespacesGroup } from "./namespaces";
-import { NewsletterDomainsGroup } from "./newsletter-domains";
-import { NewsletterIssuesGroup } from "./newsletter-issues";
-import { NewslettersGroup } from "./newsletters";
-import { OperationsGroup } from "./operations";
-import { OrganizationsGroup } from "./organizations";
-import { PhoneNumbersGroup } from "./phone-numbers";
-import { PoliciesGroup } from "./policies";
-import { ScheduledMessagesGroup } from "./scheduled-messages";
-import { SubscriptionsGroup } from "./subscriptions";
-import { TemplateRegistrationsGroup } from "./template-registrations";
-import { TemplateShareLinksGroup } from "./template-share-links";
-import { TemplatesGroup } from "./templates";
-import { TopicFormsGroup } from "./topic-forms";
-import { TopicsGroup } from "./topics";
-import { WebhooksGroup } from "./webhooks";
-import { WhatsAppGroup } from "./whats-app";
-import { WhatsAppFlowsGroup } from "./whats-app-flows";
-import { WhatsAppSetupLinksGroup } from "./whats-app-setup-links";
-import { WhoamiGroup } from "./whoami";
+import {
+  AccountsListEndpoint,
+  AccountsGetEndpoint,
+  AccountsRemoveEndpoint,
+  AccountsCheckEndpoint,
+  AccountsConnectEndpoint,
+  AccountsListContactConnectionsEndpoint,
+} from "./accounts";
+import {
+  AgentsListEndpoint,
+  AgentsCreateEndpoint,
+  AgentsGetEndpoint,
+  AgentsRemoveEndpoint,
+  AgentsUpdateEndpoint,
+  AgentsContinueOnStandardEndpoint,
+  AgentsReplaceDraftEndpoint,
+  AgentsPublishEndpoint,
+  AgentsRerunTestsEndpoint,
+  AgentsListVersionsEndpoint,
+  AgentsPublishVersionEndpoint,
+  AgentsGetVersionEndpoint,
+  AgentsListModelsEndpoint,
+} from "./agents";
+import {
+  AnalyticsGetChannelStatsEndpoint,
+  AnalyticsGetDeliveryMetricsEndpoint,
+  AnalyticsExportDataEndpoint,
+  AnalyticsGetHourlyDistributionEndpoint,
+  AnalyticsGetStatsEndpoint,
+  AnalyticsGetTopContactsEndpoint,
+} from "./analytics";
+import {
+  ApiKeysListEndpoint,
+  ApiKeysCreateEndpoint,
+  ApiKeysGetEndpoint,
+  ApiKeysUpdateEndpoint,
+  ApiKeysGetActivityEndpoint,
+  ApiKeysRevokeEndpoint,
+  ApiKeysRotateEndpoint,
+  ApiKeysGetStatsEndpoint,
+} from "./api-keys";
+import {
+  ApprovalRequestsCreateEndpoint,
+  ApprovalRequestsGetEndpoint,
+  ApprovalRequestsApproveEndpoint,
+  ApprovalRequestsRejectEndpoint,
+} from "./approval-requests";
+import {
+  AttachmentsListEndpoint,
+  AttachmentsGetByIdEndpoint,
+  AttachmentsRemoveEndpoint,
+  AttachmentsDownloadUrlEndpoint,
+} from "./attachments";
+import {
+  BrandsListEndpoint,
+  BrandsCreateEndpoint,
+  BrandsGetEndpoint,
+  BrandsRemoveEndpoint,
+  BrandsUpdateEndpoint,
+  BrandsSetDefaultEndpoint,
+} from "./brands";
+import {
+  CampaignsListEndpoint,
+  CampaignsCreateEndpoint,
+  CampaignsGetEndpoint,
+  CampaignsUpdateEndpoint,
+  CampaignsArchiveEndpoint,
+  CampaignsListRunsEndpoint,
+  CampaignsScheduleRunEndpoint,
+  CampaignsGetRunEndpoint,
+  CampaignsCancelRunEndpoint,
+  CampaignsPauseRunEndpoint,
+  CampaignsListRecipientsEndpoint,
+  CampaignsGetRunReportEndpoint,
+  CampaignsResumeRunEndpoint,
+  CampaignsPreviewEndpoint,
+  CampaignsSendTestEndpoint,
+} from "./campaigns";
+import { ContactEventsListEventsEndpoint } from "./contact-events";
+import {
+  ContactGroupsListEndpoint,
+  ContactGroupsCreateEndpoint,
+  ContactGroupsGetByIdEndpoint,
+  ContactGroupsRemoveEndpoint,
+  ContactGroupsUpdateEndpoint,
+  ContactGroupsEvaluateDynamicEndpoint,
+  ContactGroupsGetMembersEndpoint,
+  ContactGroupsAddMembersEndpoint,
+  ContactGroupsRemoveMembersEndpoint,
+  ContactGroupsPreviewEndpoint,
+} from "./contact-groups";
+import {
+  ContactsListEndpoint,
+  ContactsCreateEndpoint,
+  ContactsGetEndpoint,
+  ContactsRemoveEndpoint,
+  ContactsUpdateEndpoint,
+  ContactsGetActivityTimelineEndpoint,
+  ContactsGetEngagementEndpoint,
+  ContactsGetGroupMembershipsEndpoint,
+  ContactsAddIdentityEndpoint,
+  ContactsRemoveIdentityEndpoint,
+  ContactsSetConsentEndpoint,
+  ContactsMergeEndpoint,
+  ContactsMergeByConnectionEndpoint,
+  ContactsAddTagsEndpoint,
+  ContactsRemoveTagsEndpoint,
+  ContactsBulkDeleteEndpoint,
+  ContactsBulkUpdateStatusEndpoint,
+  ContactsBulkUpdateTagsEndpoint,
+  ContactsExportEndpoint,
+  ContactsFindEndpoint,
+  ContactsFindOrCreateEndpoint,
+  ContactsStartImportEndpoint,
+  ContactsGetImportJobEndpoint,
+  ContactsPlanImportEndpoint,
+} from "./contacts";
+import {
+  ConversationsListEndpoint,
+  ConversationsCreateEndpoint,
+  ConversationsGetByIdEndpoint,
+  ConversationsUpdateEndpoint,
+  ConversationsAddCategoriesEndpoint,
+  ConversationsRemoveCategoriesEndpoint,
+  ConversationsAddChannelsEndpoint,
+  ConversationsRemoveChannelsEndpoint,
+  ConversationsAddContactsEndpoint,
+  ConversationsRemoveContactsEndpoint,
+  ConversationsListMessagesEndpoint,
+  ConversationsAddTagsEndpoint,
+  ConversationsRemoveTagsEndpoint,
+} from "./conversations";
+import {
+  CustomFieldsListEndpoint,
+  CustomFieldsCreateEndpoint,
+  CustomFieldsRemoveEndpoint,
+  CustomFieldsUpdateEndpoint,
+} from "./custom-fields";
+import {
+  EmailListBlocksEndpoint,
+  EmailAddBlockEndpoint,
+  EmailRemoveBlockEndpoint,
+  EmailUpdateBlockEndpoint,
+  EmailCheckBlockedEndpoint,
+  EmailGetBlockLogsEndpoint,
+  EmailGetCatchAllConfigEndpoint,
+  EmailUpdateCatchAllConfigEndpoint,
+  EmailGetCatchAllStatsEndpoint,
+  EmailListDomainsEndpoint,
+  EmailAddDomainEndpoint,
+  EmailGetDomainByIdEndpoint,
+  EmailRemoveDomainEndpoint,
+  EmailUpdateDomainConfigEndpoint,
+  EmailGetCustomTrackingEndpoint,
+  EmailEnableCustomTrackingEndpoint,
+  EmailDisableCustomTrackingEndpoint,
+  EmailGetCustomTrackingDomainConnectEndpoint,
+  EmailBuildCustomTrackingDomainConnectApplyUrlEndpoint,
+  EmailCompleteCustomTrackingDomainConnectEndpoint,
+  EmailRecheckCustomTrackingEndpoint,
+  EmailSetDefaultDomainEndpoint,
+  EmailGetDeliverabilityInsightsEndpoint,
+  EmailDisableCatchAllEndpoint,
+  EmailGetDomainConnectEndpoint,
+  EmailBuildDomainConnectApplyUrlEndpoint,
+  EmailCompleteDomainConnectEndpoint,
+  EmailEnableCatchAllEndpoint,
+  EmailEnableReceivingEndpoint,
+  EmailGetReceivingStatusEndpoint,
+  EmailDetectRegistrarEndpoint,
+  EmailRotateDomainDkimEndpoint,
+  EmailGetDomainVerificationEndpoint,
+  EmailAdvanceDomainVerificationEndpoint,
+  EmailGetDomainWarmingEndpoint,
+  EmailCreateDomainWarmingPlanEndpoint,
+  EmailCancelDomainWarmingBatchEndpoint,
+  EmailCompleteDomainWarmingEndpoint,
+  EmailPauseDomainWarmingEndpoint,
+  EmailUpdateDomainWarmingPolicyEndpoint,
+  EmailResumeDomainWarmingEndpoint,
+  EmailListForwardingRulesEndpoint,
+  EmailCreateForwardingRuleEndpoint,
+  EmailDeleteForwardingRuleEndpoint,
+  EmailUpdateForwardingRuleEndpoint,
+  EmailGetForwardingLogEndpoint,
+  EmailGetOnboardingReviewEndpoint,
+  EmailReapplyOnboardingReviewEndpoint,
+  EmailRespondToOnboardingInformationRequestEndpoint,
+  EmailListSendersEndpoint,
+  EmailAddSenderEndpoint,
+  EmailGetSenderEndpoint,
+  EmailRemoveSenderEndpoint,
+  EmailUpdateSenderEndpoint,
+  EmailSetDefaultSenderEndpoint,
+  EmailCheckSenderVerificationEndpoint,
+  EmailGetStatsEndpoint,
+  EmailListSuppressionsEndpoint,
+  EmailRemoveSuppressionEndpoint,
+  EmailCountSuppressionsEndpoint,
+  EmailGetTrackingDefaultsEndpoint,
+  EmailUpdateTrackingDefaultsEndpoint,
+  EmailGetRecipientTrackingPreferenceEndpoint,
+  EmailUpdateRecipientTrackingPreferenceEndpoint,
+} from "./email";
+import { EventsCreateEndpoint, EventsBatchEndpoint } from "./events";
+import { FeedbackSendEndpoint } from "./feedback";
+import {
+  IntegrationsListEndpoint,
+  IntegrationsInstallEndpoint,
+  IntegrationsGetEndpoint,
+  IntegrationsRemoveEndpoint,
+  IntegrationsUpdateEndpoint,
+  IntegrationsListToolsEndpoint,
+  IntegrationsReadToolEndpoint,
+} from "./integrations";
+import {
+  IntegrationCatalogListEndpoint,
+  IntegrationCatalogPrepareEndpoint,
+  IntegrationCatalogRecipeCatalogEndpoint,
+  IntegrationCatalogRecipeConnectionHandoffEndpoint,
+  IntegrationCatalogRecipeTestEndpoint,
+  IntegrationCatalogRecipeTestReceiptEndpoint,
+  IntegrationCatalogRecipeTestHandoffEndpoint,
+  IntegrationCatalogRecipeWhatsAppChallengeBeginEndpoint,
+  IntegrationCatalogRecipeWhatsAppChallengeGetEndpoint,
+  IntegrationCatalogRecipeWhatsAppChallengeConfirmEndpoint,
+  IntegrationCatalogRecipePreviewEndpoint,
+  IntegrationCatalogRecipeReadinessEndpoint,
+  IntegrationCatalogRecipeSetupsListEndpoint,
+  IntegrationCatalogRecipeSetupGetEndpoint,
+  IntegrationCatalogRecipeSetupReplaceEndpoint,
+  IntegrationCatalogRecipeSetupActivateEndpoint,
+  IntegrationCatalogSearchEndpoint,
+} from "./integrations-catalog";
+import {
+  JourneysListEndpoint,
+  JourneysCreateEndpoint,
+  JourneysGetEndpoint,
+  JourneysRemoveEndpoint,
+  JourneysUpdateEndpoint,
+  JourneysArchiveEndpoint,
+  JourneysReplaceDraftEndpoint,
+  JourneysPauseEndpoint,
+  JourneysPublishEndpoint,
+  JourneysResumeEndpoint,
+  JourneysListRunsEndpoint,
+  JourneysGetRunEndpoint,
+  JourneysStatsEndpoint,
+  JourneysGetVersionEndpoint,
+} from "./journeys";
+import { LogsListEndpoint, LogsGetEndpoint } from "./logs";
+import {
+  MailboxesListEndpoint,
+  MailboxesCreateEndpoint,
+  MailboxesGetEndpoint,
+  MailboxesRemoveEndpoint,
+  MailboxesUpdateEndpoint,
+  MailboxesListActionsEndpoint,
+  MailboxesGetActionEndpoint,
+  MailboxesApproveActionEndpoint,
+  MailboxesCancelActionEndpoint,
+  MailboxesDenyActionEndpoint,
+  MailboxesRetryActionEndpoint,
+  MailboxesListAddressesEndpoint,
+  MailboxesGetAgentActivityEndpoint,
+  MailboxesListDraftsEndpoint,
+  MailboxesCreateDraftEndpoint,
+  MailboxesGetDraftEndpoint,
+  MailboxesDeleteDraftEndpoint,
+  MailboxesUpdateDraftEndpoint,
+  MailboxesScheduleDraftEndpoint,
+  MailboxesSendDraftEndpoint,
+  MailboxesCreateEndpointEndpoint,
+  MailboxesRemoveEndpointEndpoint,
+  MailboxesUpdateEndpointEndpoint,
+  MailboxesListEventsEndpoint,
+  MailboxesListFoldersEndpoint,
+  MailboxesListGrantsEndpoint,
+  MailboxesCreateGrantEndpoint,
+  MailboxesRevokeGrantEndpoint,
+  MailboxesUpdateGrantEndpoint,
+  MailboxesListImportsEndpoint,
+  MailboxesGetImportEndpoint,
+  MailboxesDiscardImportEndpoint,
+  MailboxesStartImportEndpoint,
+  MailboxesDiscardImportUploadEndpoint,
+  MailboxesCompleteImportUploadEndpoint,
+  MailboxesSignImportUploadPartsEndpoint,
+  MailboxesCreateImportUploadEndpoint,
+  MailboxesListLabelsEndpoint,
+  MailboxesCreateLabelEndpoint,
+  MailboxesDeleteLabelEndpoint,
+  MailboxesUpdateLabelEndpoint,
+  MailboxesSendMessageEndpoint,
+  MailboxesGetMessageEndpoint,
+  MailboxesGetMessageAttachmentEndpoint,
+  MailboxesCopyMessageAttachmentEndpoint,
+  MailboxesForwardEndpoint,
+  MailboxesGetMessageRawEndpoint,
+  MailboxesReplyEndpoint,
+  MailboxesReplyAllEndpoint,
+  MailboxesPauseEndpoint,
+  MailboxesResumeEndpoint,
+  MailboxesListScheduledSendsEndpoint,
+  MailboxesUnscheduleSendEndpoint,
+  MailboxesRescheduleSendEndpoint,
+  MailboxesSendScheduledNowEndpoint,
+  MailboxesEmptySpamEndpoint,
+  MailboxesListSpamHeldEndpoint,
+  MailboxesDiscardSpamHeldEndpoint,
+  MailboxesListThreadsEndpoint,
+  MailboxesGetThreadEndpoint,
+  MailboxesDeleteThreadEndpoint,
+  MailboxesUpdateThreadEndpoint,
+  MailboxesGetThreadContentEndpoint,
+  MailboxesAddThreadLabelsEndpoint,
+  MailboxesRemoveThreadLabelsEndpoint,
+  MailboxesListThreadMessagesEndpoint,
+  MailboxesListThreadNotesEndpoint,
+  MailboxesCreateNoteEndpoint,
+  MailboxesDeleteNoteEndpoint,
+  MailboxesUpdateNoteEndpoint,
+  MailboxesEmptyTrashEndpoint,
+  MailboxesListOrganizationDraftsEndpoint,
+  MailboxesGetNeedsYouEndpoint,
+  MailboxesListSplitsEndpoint,
+  MailboxesCreateSplitEndpoint,
+  MailboxesUpdateSplitEndpoint,
+  MailboxesDeleteSplitEndpoint,
+  MailboxesCountSplitsEndpoint,
+  MailboxesListOrganizationThreadsEndpoint,
+} from "./mailboxes";
+import {
+  MediaCreateEndpoint,
+  MediaGetByIdEndpoint,
+  MediaRemoveEndpoint,
+  MediaCompleteEndpoint,
+  MediaDownloadUrlEndpoint,
+} from "./media";
+import {
+  MessagesListEndpoint,
+  MessagesSendEndpoint,
+  MessagesGetEndpoint,
+  MessagesRemoveEndpoint,
+  MessagesGetContentEndpoint,
+  MessagesListDeliveriesEndpoint,
+  MessagesGetEmailEndpoint,
+  MessagesGetEventsEndpoint,
+  MessagesGetStatusEndpoint,
+  MessagesValidateEmailEndpoint,
+} from "./messages";
+import {
+  NamespacesListEndpoint,
+  NamespacesCreateEndpoint,
+  NamespacesGetEndpoint,
+  NamespacesRemoveEndpoint,
+  NamespacesUpdateEndpoint,
+  NamespacesListPortalLinksEndpoint,
+  NamespacesCreatePortalLinkEndpoint,
+  NamespacesRevokePortalLinkEndpoint,
+  NamespacesAssignResourceEndpoint,
+  NamespacesRemoveResourceEndpoint,
+  NamespacesGetUsageEndpoint,
+} from "./namespaces";
+import {
+  NewsletterDomainsListEndpoint,
+  NewsletterDomainsAddEndpoint,
+  NewsletterDomainsGetEndpoint,
+  NewsletterDomainsRemoveEndpoint,
+} from "./newsletter-domains";
+import {
+  NewsletterIssuesListEndpoint,
+  NewsletterIssuesCreateEndpoint,
+  NewsletterIssuesUpdateEndpoint,
+  NewsletterIssuesCheckEndpoint,
+  NewsletterIssuesGetEndpoint,
+  NewsletterIssuesHeadEndpoint,
+  NewsletterIssuesHistoryEndpoint,
+  NewsletterIssuesRemoveEndpoint,
+  NewsletterIssuesRenderEndpoint,
+  NewsletterIssuesSaveEndpoint,
+  NewsletterIssuesOpenEndpoint,
+} from "./newsletter-issues";
+import {
+  NewslettersListEndpoint,
+  NewslettersCreateEndpoint,
+  NewslettersGetEndpoint,
+  NewslettersRemoveEndpoint,
+  NewslettersUpdateEndpoint,
+} from "./newsletters";
+import {
+  OperationsListEndpoint,
+  OperationsGetEndpoint,
+  OperationsRetryEndpoint,
+} from "./operations";
+import {
+  OrganizationsCreateEndpoint,
+  OrganizationsGetEndpoint,
+  OrganizationsUpdateEndpoint,
+  OrganizationsCreateAvatarUploadEndpoint,
+  OrganizationsGetProfileEndpoint,
+  OrganizationsDeleteEndpoint,
+  OrganizationsAssignPersonalMailboxEndpoint,
+  OrganizationsInviteMemberEndpoint,
+  OrganizationsGetPersonalMailboxAddressOptionsEndpoint,
+  OrganizationsListPersonalMailboxAssignmentsEndpoint,
+  OrganizationsGetTrustTierEndpoint,
+  OrganizationsGetUsageEndpoint,
+} from "./organizations";
+import {
+  PhoneNumbersListPhoneNumbersEndpoint,
+  PhoneNumbersPurchaseNumberEndpoint,
+  PhoneNumbersGetPhoneNumberEndpoint,
+  PhoneNumbersReleasePhoneNumberEndpoint,
+  PhoneNumbersSearchAvailableNumbersEndpoint,
+} from "./phone-numbers";
+import {
+  PoliciesGetPolicyEndpoint,
+  PoliciesSetPolicyEndpoint,
+  PoliciesDeletePolicyEndpoint,
+} from "./policies";
+import {
+  ScheduledMessagesListEndpoint,
+  ScheduledMessagesCreateEndpoint,
+  ScheduledMessagesGetEndpoint,
+  ScheduledMessagesCancelEndpoint,
+  ScheduledMessagesResumeEndpoint,
+} from "./scheduled-messages";
+import { SubscriptionsSubscribeEndpoint } from "./subscriptions";
+import {
+  TemplateRegistrationsListEndpoint,
+  TemplateRegistrationsSubmitEndpoint,
+  TemplateRegistrationsGetEndpoint,
+} from "./template-registrations";
+import {
+  TemplateShareLinksGetEndpoint,
+  TemplateShareLinksCreateEndpoint,
+  TemplateShareLinksDeleteEndpoint,
+  TemplateShareLinksRenameEndpoint,
+  TemplateShareLinksUpdateEndpoint,
+} from "./template-share-links";
+import {
+  TemplatesListEndpoint,
+  TemplatesCreateEndpoint,
+  TemplatesGetByIdEndpoint,
+  TemplatesDeleteEndpoint,
+  TemplatesUpdateEndpoint,
+  TemplatesListInputContractsEndpoint,
+  TemplatesGetInputContractEndpoint,
+  TemplatesPublishEndpoint,
+  TemplatesGetPublicationEndpoint,
+  TemplatesRenderPublicationEndpoint,
+  TemplatesGetGitRepositoryEndpoint,
+  TemplatesIssueGitCredentialEndpoint,
+  TemplatesOpenWorkspaceEndpoint,
+  TemplatesPatchWorkspaceEndpoint,
+  TemplatesPutWorkspaceAssetEndpoint,
+  TemplatesCheckWorkspaceEndpoint,
+  TemplatesResolveWorkspaceConflictEndpoint,
+  TemplatesDiffWorkspaceEndpoint,
+  TemplatesRenderWorkspaceFixtureEndpoint,
+  TemplatesWorkspaceHistoryEndpoint,
+  TemplatesAttachWorkspaceResourceEndpoint,
+  TemplatesRemoveWorkspaceResourceEndpoint,
+  TemplatesRestoreWorkspaceEndpoint,
+  TemplatesSaveWorkspaceEndpoint,
+  TemplatesListFamiliesEndpoint,
+  TemplatesCreateFamilyEndpoint,
+  TemplatesGetFamilyEndpoint,
+  TemplatesDeleteFamilyEndpoint,
+  TemplatesRenameFamilyEndpoint,
+  TemplatesAttachFamilyMemberEndpoint,
+  TemplatesDetachFamilyMemberEndpoint,
+  TemplatesCreateFamilyFromTemplateEndpoint,
+  TemplatesCreateFromBriefEndpoint,
+  TemplatesCreateFromWebsiteEndpoint,
+  TemplatesDeleteProjectEndpoint,
+  TemplatesAddEntryEndpoint,
+  TemplatesSuggestStartersEndpoint,
+} from "./templates";
+import {
+  TopicFormsListEndpoint,
+  TopicFormsCreateEndpoint,
+  TopicFormsGetEndpoint,
+  TopicFormsRemoveEndpoint,
+  TopicFormsUpdateEndpoint,
+} from "./topic-forms";
+import {
+  TopicsListEndpoint,
+  TopicsCreateEndpoint,
+  TopicsGetEndpoint,
+  TopicsRemoveEndpoint,
+  TopicsUpdateEndpoint,
+  TopicsSetDefaultEndpoint,
+  TopicsListSubscriptionsEndpoint,
+  TopicsSetSubscriptionsEndpoint,
+  TopicsCheckSubscriptionEndpoint,
+} from "./topics";
+import {
+  WebhooksListEndpoint,
+  WebhooksCreateEndpoint,
+  WebhooksGetEndpoint,
+  WebhooksRemoveEndpoint,
+  WebhooksUpdateEndpoint,
+  WebhooksRetryDeliveryEndpoint,
+  WebhooksGetLogsEndpoint,
+  WebhooksRegenerateSecretEndpoint,
+  WebhooksGetSecretEndpoint,
+  WebhooksGetStatsEndpoint,
+  WebhooksTestEndpoint,
+} from "./webhooks";
+import {
+  WhatsappListBusinessAccountsEndpoint,
+  WhatsappConnectBusinessAccountEndpoint,
+  WhatsappGetBusinessAccountEndpoint,
+  WhatsappDisconnectBusinessAccountEndpoint,
+  WhatsappUpdateBusinessAccountEndpoint,
+  WhatsappReleaseBusinessAccountEndpoint,
+  WhatsappSetDefaultBusinessAccountEndpoint,
+  WhatsappSyncAccountStatusEndpoint,
+  WhatsappGetMediaDownloadUrlEndpoint,
+  WhatsappGetServiceWindowBillingEndpoint,
+  WhatsappGetServiceWindowStatusEndpoint,
+  WhatsappGetStatsEndpoint,
+  WhatsappGetTemplateStatsEndpoint,
+} from "./whats-app";
+import {
+  WhatsappFlowsListEndpoint,
+  WhatsappFlowsCreateEndpoint,
+  WhatsappFlowsGetEndpoint,
+  WhatsappFlowsSetEndpointEndpoint,
+  WhatsappFlowsRotateEndpointSecretEndpoint,
+  WhatsappFlowsListRegistrationsEndpoint,
+  WhatsappFlowsRegisterEndpoint,
+  WhatsappFlowsListVersionsEndpoint,
+  WhatsappFlowsRecordVersionEndpoint,
+  WhatsappFlowsRotateEncryptionKeyEndpoint,
+} from "./whats-app-flows";
+import {
+  WhatsappSetupLinksListEndpoint,
+  WhatsappSetupLinksCreateEndpoint,
+  WhatsappSetupLinksGetEndpoint,
+  WhatsappSetupLinksRevokeEndpoint,
+} from "./whats-app-setup-links";
+import { WhoamiGetEndpoint } from "./whoami";
 
 export * from "./shared";
 
@@ -133,6 +635,1314 @@ export * from "./whats-app-flows";
 export * from "./whats-app-setup-links";
 
 export * from "./whoami";
+
+const AccountsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Accounts",
+  | typeof AccountsListEndpoint
+  | typeof AccountsGetEndpoint
+  | typeof AccountsRemoveEndpoint
+  | typeof AccountsCheckEndpoint
+  | typeof AccountsConnectEndpoint
+  | typeof AccountsListContactConnectionsEndpoint
+> = HttpApiGroup.make("Accounts")
+  .add(
+    AccountsListEndpoint,
+    AccountsGetEndpoint,
+    AccountsRemoveEndpoint,
+    AccountsCheckEndpoint,
+    AccountsConnectEndpoint,
+    AccountsListContactConnectionsEndpoint,
+  )
+  .annotate(OpenApi.Description, "Provider accounts connected for integrations");
+export class AccountsGroup extends AccountsGroupBase {}
+
+const AgentsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Agents",
+  | typeof AgentsListEndpoint
+  | typeof AgentsCreateEndpoint
+  | typeof AgentsGetEndpoint
+  | typeof AgentsRemoveEndpoint
+  | typeof AgentsUpdateEndpoint
+  | typeof AgentsContinueOnStandardEndpoint
+  | typeof AgentsReplaceDraftEndpoint
+  | typeof AgentsPublishEndpoint
+  | typeof AgentsRerunTestsEndpoint
+  | typeof AgentsListVersionsEndpoint
+  | typeof AgentsPublishVersionEndpoint
+  | typeof AgentsGetVersionEndpoint
+  | typeof AgentsListModelsEndpoint
+> = HttpApiGroup.make("Agents")
+  .add(
+    AgentsListEndpoint,
+    AgentsCreateEndpoint,
+    AgentsGetEndpoint,
+    AgentsRemoveEndpoint,
+    AgentsUpdateEndpoint,
+    AgentsContinueOnStandardEndpoint,
+    AgentsReplaceDraftEndpoint,
+    AgentsPublishEndpoint,
+    AgentsRerunTestsEndpoint,
+    AgentsListVersionsEndpoint,
+    AgentsPublishVersionEndpoint,
+    AgentsGetVersionEndpoint,
+    AgentsListModelsEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Agents that answer conversations on your mailbox endpoints, with a draft, published versions, and rules for action review, hours, and staff takeover",
+  );
+export class AgentsGroup extends AgentsGroupBase {}
+
+const AnalyticsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Analytics",
+  | typeof AnalyticsGetChannelStatsEndpoint
+  | typeof AnalyticsGetDeliveryMetricsEndpoint
+  | typeof AnalyticsExportDataEndpoint
+  | typeof AnalyticsGetHourlyDistributionEndpoint
+  | typeof AnalyticsGetStatsEndpoint
+  | typeof AnalyticsGetTopContactsEndpoint
+> = HttpApiGroup.make("Analytics")
+  .add(
+    AnalyticsGetChannelStatsEndpoint,
+    AnalyticsGetDeliveryMetricsEndpoint,
+    AnalyticsExportDataEndpoint,
+    AnalyticsGetHourlyDistributionEndpoint,
+    AnalyticsGetStatsEndpoint,
+    AnalyticsGetTopContactsEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Messaging analytics, channel stats, and data export. Namespace keys read only their own traffic; organization callers can narrow results with namespaceId. Every date range is half-open — `after` inclusive, `before` exclusive — and may span at most 366 days. Both bounds are absolute ISO-8601 instants carrying `Z` or a numeric offset; a bare calendar date is rejected, because reading it as UTC midnight would shift every bucket for an organization outside UTC. `AnalyticsQueryError` refuses a longer span and a `before` sent without an `after`, which bounds nothing. Omitting both bounds reports the organization's whole history. Calendar buckets follow the organization's timezone.",
+  );
+export class AnalyticsGroup extends AnalyticsGroupBase {}
+
+const APIKeysGroupBase: HttpApiGroup.HttpApiGroup<
+  "API Keys",
+  | typeof ApiKeysListEndpoint
+  | typeof ApiKeysCreateEndpoint
+  | typeof ApiKeysGetEndpoint
+  | typeof ApiKeysUpdateEndpoint
+  | typeof ApiKeysGetActivityEndpoint
+  | typeof ApiKeysRevokeEndpoint
+  | typeof ApiKeysRotateEndpoint
+  | typeof ApiKeysGetStatsEndpoint
+> = HttpApiGroup.make("API Keys")
+  .add(
+    ApiKeysListEndpoint,
+    ApiKeysCreateEndpoint,
+    ApiKeysGetEndpoint,
+    ApiKeysUpdateEndpoint,
+    ApiKeysGetActivityEndpoint,
+    ApiKeysRevokeEndpoint,
+    ApiKeysRotateEndpoint,
+    ApiKeysGetStatsEndpoint,
+  )
+  .annotate(OpenApi.Description, "API key management, rotation, and usage statistics");
+export class APIKeysGroup extends APIKeysGroupBase {}
+
+const ApprovalRequestsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Approval requests",
+  | typeof ApprovalRequestsCreateEndpoint
+  | typeof ApprovalRequestsGetEndpoint
+  | typeof ApprovalRequestsApproveEndpoint
+  | typeof ApprovalRequestsRejectEndpoint
+> = HttpApiGroup.make("Approval requests")
+  .add(
+    ApprovalRequestsCreateEndpoint,
+    ApprovalRequestsGetEndpoint,
+    ApprovalRequestsApproveEndpoint,
+    ApprovalRequestsRejectEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Immutable tool intents requested by OAuth clients and decided by organization owners in their signed-in sessions.",
+  );
+export class ApprovalRequestsGroup extends ApprovalRequestsGroupBase {}
+
+const AttachmentsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Attachments",
+  | typeof AttachmentsListEndpoint
+  | typeof AttachmentsGetByIdEndpoint
+  | typeof AttachmentsRemoveEndpoint
+  | typeof AttachmentsDownloadUrlEndpoint
+> = HttpApiGroup.make("Attachments")
+  .add(
+    AttachmentsListEndpoint,
+    AttachmentsGetByIdEndpoint,
+    AttachmentsRemoveEndpoint,
+    AttachmentsDownloadUrlEndpoint,
+  )
+  .annotate(OpenApi.Description, "Email attachment metadata and secure download URLs");
+export class AttachmentsGroup extends AttachmentsGroupBase {}
+
+const BrandsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Brands",
+  | typeof BrandsListEndpoint
+  | typeof BrandsCreateEndpoint
+  | typeof BrandsGetEndpoint
+  | typeof BrandsRemoveEndpoint
+  | typeof BrandsUpdateEndpoint
+  | typeof BrandsSetDefaultEndpoint
+> = HttpApiGroup.make("Brands")
+  .add(
+    BrandsListEndpoint,
+    BrandsCreateEndpoint,
+    BrandsGetEndpoint,
+    BrandsRemoveEndpoint,
+    BrandsUpdateEndpoint,
+    BrandsSetDefaultEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Brand themes, logos and footers that templates import with `samva:brand`.",
+  );
+export class BrandsGroup extends BrandsGroupBase {}
+
+const CampaignsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Campaigns",
+  | typeof CampaignsListEndpoint
+  | typeof CampaignsCreateEndpoint
+  | typeof CampaignsGetEndpoint
+  | typeof CampaignsUpdateEndpoint
+  | typeof CampaignsArchiveEndpoint
+  | typeof CampaignsListRunsEndpoint
+  | typeof CampaignsScheduleRunEndpoint
+  | typeof CampaignsGetRunEndpoint
+  | typeof CampaignsCancelRunEndpoint
+  | typeof CampaignsPauseRunEndpoint
+  | typeof CampaignsListRecipientsEndpoint
+  | typeof CampaignsGetRunReportEndpoint
+  | typeof CampaignsResumeRunEndpoint
+  | typeof CampaignsPreviewEndpoint
+  | typeof CampaignsSendTestEndpoint
+> = HttpApiGroup.make("Campaigns")
+  .add(
+    CampaignsListEndpoint,
+    CampaignsCreateEndpoint,
+    CampaignsGetEndpoint,
+    CampaignsUpdateEndpoint,
+    CampaignsArchiveEndpoint,
+    CampaignsListRunsEndpoint,
+    CampaignsScheduleRunEndpoint,
+    CampaignsGetRunEndpoint,
+    CampaignsCancelRunEndpoint,
+    CampaignsPauseRunEndpoint,
+    CampaignsListRecipientsEndpoint,
+    CampaignsGetRunReportEndpoint,
+    CampaignsResumeRunEndpoint,
+    CampaignsPreviewEndpoint,
+    CampaignsSendTestEndpoint,
+  )
+  .annotate(OpenApi.Description, "Campaign drafts and scheduled campaign runs");
+export class CampaignsGroup extends CampaignsGroupBase {}
+
+const ContactGroupsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Contact Groups",
+  | typeof ContactGroupsListEndpoint
+  | typeof ContactGroupsCreateEndpoint
+  | typeof ContactGroupsGetByIdEndpoint
+  | typeof ContactGroupsRemoveEndpoint
+  | typeof ContactGroupsUpdateEndpoint
+  | typeof ContactGroupsEvaluateDynamicEndpoint
+  | typeof ContactGroupsGetMembersEndpoint
+  | typeof ContactGroupsAddMembersEndpoint
+  | typeof ContactGroupsRemoveMembersEndpoint
+  | typeof ContactGroupsPreviewEndpoint
+> = HttpApiGroup.make("Contact Groups")
+  .add(
+    ContactGroupsListEndpoint,
+    ContactGroupsCreateEndpoint,
+    ContactGroupsGetByIdEndpoint,
+    ContactGroupsRemoveEndpoint,
+    ContactGroupsUpdateEndpoint,
+    ContactGroupsEvaluateDynamicEndpoint,
+    ContactGroupsGetMembersEndpoint,
+    ContactGroupsAddMembersEndpoint,
+    ContactGroupsRemoveMembersEndpoint,
+    ContactGroupsPreviewEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Segment management — static and dynamic groups with membership operations",
+  );
+export class ContactGroupsGroup extends ContactGroupsGroupBase {}
+
+const ContactsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Contacts",
+  | typeof ContactsListEndpoint
+  | typeof ContactsCreateEndpoint
+  | typeof ContactsGetEndpoint
+  | typeof ContactsRemoveEndpoint
+  | typeof ContactsUpdateEndpoint
+  | typeof ContactsGetActivityTimelineEndpoint
+  | typeof ContactsGetEngagementEndpoint
+  | typeof ContactsGetGroupMembershipsEndpoint
+  | typeof ContactsAddIdentityEndpoint
+  | typeof ContactsRemoveIdentityEndpoint
+  | typeof ContactsSetConsentEndpoint
+  | typeof ContactsMergeEndpoint
+  | typeof ContactsMergeByConnectionEndpoint
+  | typeof ContactsAddTagsEndpoint
+  | typeof ContactsRemoveTagsEndpoint
+  | typeof ContactsBulkDeleteEndpoint
+  | typeof ContactsBulkUpdateStatusEndpoint
+  | typeof ContactsBulkUpdateTagsEndpoint
+  | typeof ContactsExportEndpoint
+  | typeof ContactsFindEndpoint
+  | typeof ContactsFindOrCreateEndpoint
+  | typeof ContactsStartImportEndpoint
+  | typeof ContactsGetImportJobEndpoint
+  | typeof ContactsPlanImportEndpoint
+> = HttpApiGroup.make("Contacts")
+  .add(
+    ContactsListEndpoint,
+    ContactsCreateEndpoint,
+    ContactsGetEndpoint,
+    ContactsRemoveEndpoint,
+    ContactsUpdateEndpoint,
+    ContactsGetActivityTimelineEndpoint,
+    ContactsGetEngagementEndpoint,
+    ContactsGetGroupMembershipsEndpoint,
+    ContactsAddIdentityEndpoint,
+    ContactsRemoveIdentityEndpoint,
+    ContactsSetConsentEndpoint,
+    ContactsMergeEndpoint,
+    ContactsMergeByConnectionEndpoint,
+    ContactsAddTagsEndpoint,
+    ContactsRemoveTagsEndpoint,
+    ContactsBulkDeleteEndpoint,
+    ContactsBulkUpdateStatusEndpoint,
+    ContactsBulkUpdateTagsEndpoint,
+    ContactsExportEndpoint,
+    ContactsFindEndpoint,
+    ContactsFindOrCreateEndpoint,
+    ContactsStartImportEndpoint,
+    ContactsGetImportJobEndpoint,
+    ContactsPlanImportEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Contact CRUD, bulk operations, engagement metrics, and activity timeline",
+  );
+export class ContactsGroup extends ContactsGroupBase {}
+
+const ContactEventsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Contact events",
+  typeof ContactEventsListEventsEndpoint
+> = HttpApiGroup.make("Contact events")
+  .add(ContactEventsListEventsEndpoint)
+  .annotate(OpenApi.Description, "A contact's custom and lifecycle event timeline");
+export class ContactEventsGroup extends ContactEventsGroupBase {}
+
+const ConversationsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Conversations",
+  | typeof ConversationsListEndpoint
+  | typeof ConversationsCreateEndpoint
+  | typeof ConversationsGetByIdEndpoint
+  | typeof ConversationsUpdateEndpoint
+  | typeof ConversationsAddCategoriesEndpoint
+  | typeof ConversationsRemoveCategoriesEndpoint
+  | typeof ConversationsAddChannelsEndpoint
+  | typeof ConversationsRemoveChannelsEndpoint
+  | typeof ConversationsAddContactsEndpoint
+  | typeof ConversationsRemoveContactsEndpoint
+  | typeof ConversationsListMessagesEndpoint
+  | typeof ConversationsAddTagsEndpoint
+  | typeof ConversationsRemoveTagsEndpoint
+> = HttpApiGroup.make("Conversations")
+  .add(
+    ConversationsListEndpoint,
+    ConversationsCreateEndpoint,
+    ConversationsGetByIdEndpoint,
+    ConversationsUpdateEndpoint,
+    ConversationsAddCategoriesEndpoint,
+    ConversationsRemoveCategoriesEndpoint,
+    ConversationsAddChannelsEndpoint,
+    ConversationsRemoveChannelsEndpoint,
+    ConversationsAddContactsEndpoint,
+    ConversationsRemoveContactsEndpoint,
+    ConversationsListMessagesEndpoint,
+    ConversationsAddTagsEndpoint,
+    ConversationsRemoveTagsEndpoint,
+  )
+  .annotate(OpenApi.Description, "Create, update, and list conversations with your contacts.");
+export class ConversationsGroup extends ConversationsGroupBase {}
+
+const CustomFieldsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Custom Fields",
+  | typeof CustomFieldsListEndpoint
+  | typeof CustomFieldsCreateEndpoint
+  | typeof CustomFieldsRemoveEndpoint
+  | typeof CustomFieldsUpdateEndpoint
+> = HttpApiGroup.make("Custom Fields")
+  .add(
+    CustomFieldsListEndpoint,
+    CustomFieldsCreateEndpoint,
+    CustomFieldsRemoveEndpoint,
+    CustomFieldsUpdateEndpoint,
+  )
+  .annotate(OpenApi.Description, "Custom field definitions for contact metadata");
+export class CustomFieldsGroup extends CustomFieldsGroupBase {}
+
+const EmailGroupBase: HttpApiGroup.HttpApiGroup<
+  "Email",
+  | typeof EmailListBlocksEndpoint
+  | typeof EmailAddBlockEndpoint
+  | typeof EmailRemoveBlockEndpoint
+  | typeof EmailUpdateBlockEndpoint
+  | typeof EmailCheckBlockedEndpoint
+  | typeof EmailGetBlockLogsEndpoint
+  | typeof EmailGetCatchAllConfigEndpoint
+  | typeof EmailUpdateCatchAllConfigEndpoint
+  | typeof EmailGetCatchAllStatsEndpoint
+  | typeof EmailListDomainsEndpoint
+  | typeof EmailAddDomainEndpoint
+  | typeof EmailGetDomainByIdEndpoint
+  | typeof EmailRemoveDomainEndpoint
+  | typeof EmailUpdateDomainConfigEndpoint
+  | typeof EmailGetCustomTrackingEndpoint
+  | typeof EmailEnableCustomTrackingEndpoint
+  | typeof EmailDisableCustomTrackingEndpoint
+  | typeof EmailGetCustomTrackingDomainConnectEndpoint
+  | typeof EmailBuildCustomTrackingDomainConnectApplyUrlEndpoint
+  | typeof EmailCompleteCustomTrackingDomainConnectEndpoint
+  | typeof EmailRecheckCustomTrackingEndpoint
+  | typeof EmailSetDefaultDomainEndpoint
+  | typeof EmailGetDeliverabilityInsightsEndpoint
+  | typeof EmailDisableCatchAllEndpoint
+  | typeof EmailGetDomainConnectEndpoint
+  | typeof EmailBuildDomainConnectApplyUrlEndpoint
+  | typeof EmailCompleteDomainConnectEndpoint
+  | typeof EmailEnableCatchAllEndpoint
+  | typeof EmailEnableReceivingEndpoint
+  | typeof EmailGetReceivingStatusEndpoint
+  | typeof EmailDetectRegistrarEndpoint
+  | typeof EmailRotateDomainDkimEndpoint
+  | typeof EmailGetDomainVerificationEndpoint
+  | typeof EmailAdvanceDomainVerificationEndpoint
+  | typeof EmailGetDomainWarmingEndpoint
+  | typeof EmailCreateDomainWarmingPlanEndpoint
+  | typeof EmailCancelDomainWarmingBatchEndpoint
+  | typeof EmailCompleteDomainWarmingEndpoint
+  | typeof EmailPauseDomainWarmingEndpoint
+  | typeof EmailUpdateDomainWarmingPolicyEndpoint
+  | typeof EmailResumeDomainWarmingEndpoint
+  | typeof EmailListForwardingRulesEndpoint
+  | typeof EmailCreateForwardingRuleEndpoint
+  | typeof EmailDeleteForwardingRuleEndpoint
+  | typeof EmailUpdateForwardingRuleEndpoint
+  | typeof EmailGetForwardingLogEndpoint
+  | typeof EmailGetOnboardingReviewEndpoint
+  | typeof EmailReapplyOnboardingReviewEndpoint
+  | typeof EmailRespondToOnboardingInformationRequestEndpoint
+  | typeof EmailListSendersEndpoint
+  | typeof EmailAddSenderEndpoint
+  | typeof EmailGetSenderEndpoint
+  | typeof EmailRemoveSenderEndpoint
+  | typeof EmailUpdateSenderEndpoint
+  | typeof EmailSetDefaultSenderEndpoint
+  | typeof EmailCheckSenderVerificationEndpoint
+  | typeof EmailGetStatsEndpoint
+  | typeof EmailListSuppressionsEndpoint
+  | typeof EmailRemoveSuppressionEndpoint
+  | typeof EmailCountSuppressionsEndpoint
+  | typeof EmailGetTrackingDefaultsEndpoint
+  | typeof EmailUpdateTrackingDefaultsEndpoint
+  | typeof EmailGetRecipientTrackingPreferenceEndpoint
+  | typeof EmailUpdateRecipientTrackingPreferenceEndpoint
+> = HttpApiGroup.make("Email")
+  .add(
+    EmailListBlocksEndpoint,
+    EmailAddBlockEndpoint,
+    EmailRemoveBlockEndpoint,
+    EmailUpdateBlockEndpoint,
+    EmailCheckBlockedEndpoint,
+    EmailGetBlockLogsEndpoint,
+    EmailGetCatchAllConfigEndpoint,
+    EmailUpdateCatchAllConfigEndpoint,
+    EmailGetCatchAllStatsEndpoint,
+    EmailListDomainsEndpoint,
+    EmailAddDomainEndpoint,
+    EmailGetDomainByIdEndpoint,
+    EmailRemoveDomainEndpoint,
+    EmailUpdateDomainConfigEndpoint,
+    EmailGetCustomTrackingEndpoint,
+    EmailEnableCustomTrackingEndpoint,
+    EmailDisableCustomTrackingEndpoint,
+    EmailGetCustomTrackingDomainConnectEndpoint,
+    EmailBuildCustomTrackingDomainConnectApplyUrlEndpoint,
+    EmailCompleteCustomTrackingDomainConnectEndpoint,
+    EmailRecheckCustomTrackingEndpoint,
+    EmailSetDefaultDomainEndpoint,
+    EmailGetDeliverabilityInsightsEndpoint,
+    EmailDisableCatchAllEndpoint,
+    EmailGetDomainConnectEndpoint,
+    EmailBuildDomainConnectApplyUrlEndpoint,
+    EmailCompleteDomainConnectEndpoint,
+    EmailEnableCatchAllEndpoint,
+    EmailEnableReceivingEndpoint,
+    EmailGetReceivingStatusEndpoint,
+    EmailDetectRegistrarEndpoint,
+    EmailRotateDomainDkimEndpoint,
+    EmailGetDomainVerificationEndpoint,
+    EmailAdvanceDomainVerificationEndpoint,
+    EmailGetDomainWarmingEndpoint,
+    EmailCreateDomainWarmingPlanEndpoint,
+    EmailCancelDomainWarmingBatchEndpoint,
+    EmailCompleteDomainWarmingEndpoint,
+    EmailPauseDomainWarmingEndpoint,
+    EmailUpdateDomainWarmingPolicyEndpoint,
+    EmailResumeDomainWarmingEndpoint,
+    EmailListForwardingRulesEndpoint,
+    EmailCreateForwardingRuleEndpoint,
+    EmailDeleteForwardingRuleEndpoint,
+    EmailUpdateForwardingRuleEndpoint,
+    EmailGetForwardingLogEndpoint,
+    EmailGetOnboardingReviewEndpoint,
+    EmailReapplyOnboardingReviewEndpoint,
+    EmailRespondToOnboardingInformationRequestEndpoint,
+    EmailListSendersEndpoint,
+    EmailAddSenderEndpoint,
+    EmailGetSenderEndpoint,
+    EmailRemoveSenderEndpoint,
+    EmailUpdateSenderEndpoint,
+    EmailSetDefaultSenderEndpoint,
+    EmailCheckSenderVerificationEndpoint,
+    EmailGetStatsEndpoint,
+    EmailListSuppressionsEndpoint,
+    EmailRemoveSuppressionEndpoint,
+    EmailCountSuppressionsEndpoint,
+    EmailGetTrackingDefaultsEndpoint,
+    EmailUpdateTrackingDefaultsEndpoint,
+    EmailGetRecipientTrackingPreferenceEndpoint,
+    EmailUpdateRecipientTrackingPreferenceEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Unified email domain for sending, domains, templates, threads, catch-all, blocking, forwarding, and onboarding",
+  );
+export class EmailGroup extends EmailGroupBase {}
+
+const EventsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Events",
+  typeof EventsCreateEndpoint | typeof EventsBatchEndpoint
+> = HttpApiGroup.make("Events")
+  .add(EventsCreateEndpoint, EventsBatchEndpoint)
+  .annotate(OpenApi.Description, "Custom contact event ingestion");
+export class EventsGroup extends EventsGroupBase {}
+
+const FeedbackGroupBase: HttpApiGroup.HttpApiGroup<"Feedback", typeof FeedbackSendEndpoint> =
+  HttpApiGroup.make("Feedback")
+    .add(FeedbackSendEndpoint)
+    .annotate(OpenApi.Description, "Reports to Samva about the API itself.");
+export class FeedbackGroup extends FeedbackGroupBase {}
+
+const IntegrationsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Integrations",
+  | typeof IntegrationsListEndpoint
+  | typeof IntegrationsInstallEndpoint
+  | typeof IntegrationsGetEndpoint
+  | typeof IntegrationsRemoveEndpoint
+  | typeof IntegrationsUpdateEndpoint
+  | typeof IntegrationsListToolsEndpoint
+  | typeof IntegrationsReadToolEndpoint
+> = HttpApiGroup.make("Integrations")
+  .add(
+    IntegrationsListEndpoint,
+    IntegrationsInstallEndpoint,
+    IntegrationsGetEndpoint,
+    IntegrationsRemoveEndpoint,
+    IntegrationsUpdateEndpoint,
+    IntegrationsListToolsEndpoint,
+    IntegrationsReadToolEndpoint,
+  )
+  .annotate(OpenApi.Description, "Apps installed for hosted agents, on connected accounts");
+export class IntegrationsGroup extends IntegrationsGroupBase {}
+
+const IntegrationsCatalogGroupBase: HttpApiGroup.HttpApiGroup<
+  "Integrations catalog",
+  | typeof IntegrationCatalogListEndpoint
+  | typeof IntegrationCatalogPrepareEndpoint
+  | typeof IntegrationCatalogRecipeCatalogEndpoint
+  | typeof IntegrationCatalogRecipeConnectionHandoffEndpoint
+  | typeof IntegrationCatalogRecipeTestEndpoint
+  | typeof IntegrationCatalogRecipeTestReceiptEndpoint
+  | typeof IntegrationCatalogRecipeTestHandoffEndpoint
+  | typeof IntegrationCatalogRecipeWhatsAppChallengeBeginEndpoint
+  | typeof IntegrationCatalogRecipeWhatsAppChallengeGetEndpoint
+  | typeof IntegrationCatalogRecipeWhatsAppChallengeConfirmEndpoint
+  | typeof IntegrationCatalogRecipePreviewEndpoint
+  | typeof IntegrationCatalogRecipeReadinessEndpoint
+  | typeof IntegrationCatalogRecipeSetupsListEndpoint
+  | typeof IntegrationCatalogRecipeSetupGetEndpoint
+  | typeof IntegrationCatalogRecipeSetupReplaceEndpoint
+  | typeof IntegrationCatalogRecipeSetupActivateEndpoint
+  | typeof IntegrationCatalogSearchEndpoint
+> = HttpApiGroup.make("Integrations catalog")
+  .add(
+    IntegrationCatalogListEndpoint,
+    IntegrationCatalogPrepareEndpoint,
+    IntegrationCatalogRecipeCatalogEndpoint,
+    IntegrationCatalogRecipeConnectionHandoffEndpoint,
+    IntegrationCatalogRecipeTestEndpoint,
+    IntegrationCatalogRecipeTestReceiptEndpoint,
+    IntegrationCatalogRecipeTestHandoffEndpoint,
+    IntegrationCatalogRecipeWhatsAppChallengeBeginEndpoint,
+    IntegrationCatalogRecipeWhatsAppChallengeGetEndpoint,
+    IntegrationCatalogRecipeWhatsAppChallengeConfirmEndpoint,
+    IntegrationCatalogRecipePreviewEndpoint,
+    IntegrationCatalogRecipeReadinessEndpoint,
+    IntegrationCatalogRecipeSetupsListEndpoint,
+    IntegrationCatalogRecipeSetupGetEndpoint,
+    IntegrationCatalogRecipeSetupReplaceEndpoint,
+    IntegrationCatalogRecipeSetupActivateEndpoint,
+    IntegrationCatalogSearchEndpoint,
+  )
+  .annotate(OpenApi.Description, "Providers an organization can connect");
+export class IntegrationsCatalogGroup extends IntegrationsCatalogGroupBase {}
+
+const JourneysGroupBase: HttpApiGroup.HttpApiGroup<
+  "Journeys",
+  | typeof JourneysListEndpoint
+  | typeof JourneysCreateEndpoint
+  | typeof JourneysGetEndpoint
+  | typeof JourneysRemoveEndpoint
+  | typeof JourneysUpdateEndpoint
+  | typeof JourneysArchiveEndpoint
+  | typeof JourneysReplaceDraftEndpoint
+  | typeof JourneysPauseEndpoint
+  | typeof JourneysPublishEndpoint
+  | typeof JourneysResumeEndpoint
+  | typeof JourneysListRunsEndpoint
+  | typeof JourneysGetRunEndpoint
+  | typeof JourneysStatsEndpoint
+  | typeof JourneysGetVersionEndpoint
+> = HttpApiGroup.make("Journeys")
+  .add(
+    JourneysListEndpoint,
+    JourneysCreateEndpoint,
+    JourneysGetEndpoint,
+    JourneysRemoveEndpoint,
+    JourneysUpdateEndpoint,
+    JourneysArchiveEndpoint,
+    JourneysReplaceDraftEndpoint,
+    JourneysPauseEndpoint,
+    JourneysPublishEndpoint,
+    JourneysResumeEndpoint,
+    JourneysListRunsEndpoint,
+    JourneysGetRunEndpoint,
+    JourneysStatsEndpoint,
+    JourneysGetVersionEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Versioned event-triggered automations that send email and WhatsApp, wait for events, and publish webhooks",
+  );
+export class JourneysGroup extends JourneysGroupBase {}
+
+const LogsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Logs",
+  typeof LogsListEndpoint | typeof LogsGetEndpoint
+> = HttpApiGroup.make("Logs")
+  .add(LogsListEndpoint, LogsGetEndpoint)
+  .annotate(OpenApi.Description, "Message events and rejected submissions");
+export class LogsGroup extends LogsGroupBase {}
+
+const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
+  "Mailboxes",
+  | typeof MailboxesListEndpoint
+  | typeof MailboxesCreateEndpoint
+  | typeof MailboxesGetEndpoint
+  | typeof MailboxesRemoveEndpoint
+  | typeof MailboxesUpdateEndpoint
+  | typeof MailboxesListActionsEndpoint
+  | typeof MailboxesGetActionEndpoint
+  | typeof MailboxesApproveActionEndpoint
+  | typeof MailboxesCancelActionEndpoint
+  | typeof MailboxesDenyActionEndpoint
+  | typeof MailboxesRetryActionEndpoint
+  | typeof MailboxesListAddressesEndpoint
+  | typeof MailboxesGetAgentActivityEndpoint
+  | typeof MailboxesListDraftsEndpoint
+  | typeof MailboxesCreateDraftEndpoint
+  | typeof MailboxesGetDraftEndpoint
+  | typeof MailboxesDeleteDraftEndpoint
+  | typeof MailboxesUpdateDraftEndpoint
+  | typeof MailboxesScheduleDraftEndpoint
+  | typeof MailboxesSendDraftEndpoint
+  | typeof MailboxesCreateEndpointEndpoint
+  | typeof MailboxesRemoveEndpointEndpoint
+  | typeof MailboxesUpdateEndpointEndpoint
+  | typeof MailboxesListEventsEndpoint
+  | typeof MailboxesListFoldersEndpoint
+  | typeof MailboxesListGrantsEndpoint
+  | typeof MailboxesCreateGrantEndpoint
+  | typeof MailboxesRevokeGrantEndpoint
+  | typeof MailboxesUpdateGrantEndpoint
+  | typeof MailboxesListImportsEndpoint
+  | typeof MailboxesGetImportEndpoint
+  | typeof MailboxesDiscardImportEndpoint
+  | typeof MailboxesStartImportEndpoint
+  | typeof MailboxesDiscardImportUploadEndpoint
+  | typeof MailboxesCompleteImportUploadEndpoint
+  | typeof MailboxesSignImportUploadPartsEndpoint
+  | typeof MailboxesCreateImportUploadEndpoint
+  | typeof MailboxesListLabelsEndpoint
+  | typeof MailboxesCreateLabelEndpoint
+  | typeof MailboxesDeleteLabelEndpoint
+  | typeof MailboxesUpdateLabelEndpoint
+  | typeof MailboxesSendMessageEndpoint
+  | typeof MailboxesGetMessageEndpoint
+  | typeof MailboxesGetMessageAttachmentEndpoint
+  | typeof MailboxesCopyMessageAttachmentEndpoint
+  | typeof MailboxesForwardEndpoint
+  | typeof MailboxesGetMessageRawEndpoint
+  | typeof MailboxesReplyEndpoint
+  | typeof MailboxesReplyAllEndpoint
+  | typeof MailboxesPauseEndpoint
+  | typeof MailboxesResumeEndpoint
+  | typeof MailboxesListScheduledSendsEndpoint
+  | typeof MailboxesUnscheduleSendEndpoint
+  | typeof MailboxesRescheduleSendEndpoint
+  | typeof MailboxesSendScheduledNowEndpoint
+  | typeof MailboxesEmptySpamEndpoint
+  | typeof MailboxesListSpamHeldEndpoint
+  | typeof MailboxesDiscardSpamHeldEndpoint
+  | typeof MailboxesListThreadsEndpoint
+  | typeof MailboxesGetThreadEndpoint
+  | typeof MailboxesDeleteThreadEndpoint
+  | typeof MailboxesUpdateThreadEndpoint
+  | typeof MailboxesGetThreadContentEndpoint
+  | typeof MailboxesAddThreadLabelsEndpoint
+  | typeof MailboxesRemoveThreadLabelsEndpoint
+  | typeof MailboxesListThreadMessagesEndpoint
+  | typeof MailboxesListThreadNotesEndpoint
+  | typeof MailboxesCreateNoteEndpoint
+  | typeof MailboxesDeleteNoteEndpoint
+  | typeof MailboxesUpdateNoteEndpoint
+  | typeof MailboxesEmptyTrashEndpoint
+  | typeof MailboxesListOrganizationDraftsEndpoint
+  | typeof MailboxesGetNeedsYouEndpoint
+  | typeof MailboxesListSplitsEndpoint
+  | typeof MailboxesCreateSplitEndpoint
+  | typeof MailboxesUpdateSplitEndpoint
+  | typeof MailboxesDeleteSplitEndpoint
+  | typeof MailboxesCountSplitsEndpoint
+  | typeof MailboxesListOrganizationThreadsEndpoint
+> = HttpApiGroup.make("Mailboxes")
+  .add(
+    MailboxesListEndpoint,
+    MailboxesCreateEndpoint,
+    MailboxesGetEndpoint,
+    MailboxesRemoveEndpoint,
+    MailboxesUpdateEndpoint,
+    MailboxesListActionsEndpoint,
+    MailboxesGetActionEndpoint,
+    MailboxesApproveActionEndpoint,
+    MailboxesCancelActionEndpoint,
+    MailboxesDenyActionEndpoint,
+    MailboxesRetryActionEndpoint,
+    MailboxesListAddressesEndpoint,
+    MailboxesGetAgentActivityEndpoint,
+    MailboxesListDraftsEndpoint,
+    MailboxesCreateDraftEndpoint,
+    MailboxesGetDraftEndpoint,
+    MailboxesDeleteDraftEndpoint,
+    MailboxesUpdateDraftEndpoint,
+    MailboxesScheduleDraftEndpoint,
+    MailboxesSendDraftEndpoint,
+    MailboxesCreateEndpointEndpoint,
+    MailboxesRemoveEndpointEndpoint,
+    MailboxesUpdateEndpointEndpoint,
+    MailboxesListEventsEndpoint,
+    MailboxesListFoldersEndpoint,
+    MailboxesListGrantsEndpoint,
+    MailboxesCreateGrantEndpoint,
+    MailboxesRevokeGrantEndpoint,
+    MailboxesUpdateGrantEndpoint,
+    MailboxesListImportsEndpoint,
+    MailboxesGetImportEndpoint,
+    MailboxesDiscardImportEndpoint,
+    MailboxesStartImportEndpoint,
+    MailboxesDiscardImportUploadEndpoint,
+    MailboxesCompleteImportUploadEndpoint,
+    MailboxesSignImportUploadPartsEndpoint,
+    MailboxesCreateImportUploadEndpoint,
+    MailboxesListLabelsEndpoint,
+    MailboxesCreateLabelEndpoint,
+    MailboxesDeleteLabelEndpoint,
+    MailboxesUpdateLabelEndpoint,
+    MailboxesSendMessageEndpoint,
+    MailboxesGetMessageEndpoint,
+    MailboxesGetMessageAttachmentEndpoint,
+    MailboxesCopyMessageAttachmentEndpoint,
+    MailboxesForwardEndpoint,
+    MailboxesGetMessageRawEndpoint,
+    MailboxesReplyEndpoint,
+    MailboxesReplyAllEndpoint,
+    MailboxesPauseEndpoint,
+    MailboxesResumeEndpoint,
+    MailboxesListScheduledSendsEndpoint,
+    MailboxesUnscheduleSendEndpoint,
+    MailboxesRescheduleSendEndpoint,
+    MailboxesSendScheduledNowEndpoint,
+    MailboxesEmptySpamEndpoint,
+    MailboxesListSpamHeldEndpoint,
+    MailboxesDiscardSpamHeldEndpoint,
+    MailboxesListThreadsEndpoint,
+    MailboxesGetThreadEndpoint,
+    MailboxesDeleteThreadEndpoint,
+    MailboxesUpdateThreadEndpoint,
+    MailboxesGetThreadContentEndpoint,
+    MailboxesAddThreadLabelsEndpoint,
+    MailboxesRemoveThreadLabelsEndpoint,
+    MailboxesListThreadMessagesEndpoint,
+    MailboxesListThreadNotesEndpoint,
+    MailboxesCreateNoteEndpoint,
+    MailboxesDeleteNoteEndpoint,
+    MailboxesUpdateNoteEndpoint,
+    MailboxesEmptyTrashEndpoint,
+    MailboxesListOrganizationDraftsEndpoint,
+    MailboxesGetNeedsYouEndpoint,
+    MailboxesListSplitsEndpoint,
+    MailboxesCreateSplitEndpoint,
+    MailboxesUpdateSplitEndpoint,
+    MailboxesDeleteSplitEndpoint,
+    MailboxesCountSplitsEndpoint,
+    MailboxesListOrganizationThreadsEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Mailboxes: endpoints, threads, messages, drafts, and governed sends",
+  );
+export class MailboxesGroup extends MailboxesGroupBase {}
+
+const MediaGroupBase: HttpApiGroup.HttpApiGroup<
+  "Media",
+  | typeof MediaCreateEndpoint
+  | typeof MediaGetByIdEndpoint
+  | typeof MediaRemoveEndpoint
+  | typeof MediaCompleteEndpoint
+  | typeof MediaDownloadUrlEndpoint
+> = HttpApiGroup.make("Media")
+  .add(
+    MediaCreateEndpoint,
+    MediaGetByIdEndpoint,
+    MediaRemoveEndpoint,
+    MediaCompleteEndpoint,
+    MediaDownloadUrlEndpoint,
+  )
+  .annotate(OpenApi.Description, "Media objects and the presigned uploads that fill them");
+export class MediaGroup extends MediaGroupBase {}
+
+const MessagesGroupBase: HttpApiGroup.HttpApiGroup<
+  "Messages",
+  | typeof MessagesListEndpoint
+  | typeof MessagesSendEndpoint
+  | typeof MessagesGetEndpoint
+  | typeof MessagesRemoveEndpoint
+  | typeof MessagesGetContentEndpoint
+  | typeof MessagesListDeliveriesEndpoint
+  | typeof MessagesGetEmailEndpoint
+  | typeof MessagesGetEventsEndpoint
+  | typeof MessagesGetStatusEndpoint
+  | typeof MessagesValidateEmailEndpoint
+> = HttpApiGroup.make("Messages")
+  .add(
+    MessagesListEndpoint,
+    MessagesSendEndpoint,
+    MessagesGetEndpoint,
+    MessagesRemoveEndpoint,
+    MessagesGetContentEndpoint,
+    MessagesListDeliveriesEndpoint,
+    MessagesGetEmailEndpoint,
+    MessagesGetEventsEndpoint,
+    MessagesGetStatusEndpoint,
+    MessagesValidateEmailEndpoint,
+  )
+  .annotate(OpenApi.Description, "Send messages and read their delivery state and timeline.");
+export class MessagesGroup extends MessagesGroupBase {}
+
+const ScheduledMessagesGroupBase: HttpApiGroup.HttpApiGroup<
+  "Scheduled Messages",
+  | typeof ScheduledMessagesListEndpoint
+  | typeof ScheduledMessagesCreateEndpoint
+  | typeof ScheduledMessagesGetEndpoint
+  | typeof ScheduledMessagesCancelEndpoint
+  | typeof ScheduledMessagesResumeEndpoint
+> = HttpApiGroup.make("Scheduled Messages")
+  .add(
+    ScheduledMessagesListEndpoint,
+    ScheduledMessagesCreateEndpoint,
+    ScheduledMessagesGetEndpoint,
+    ScheduledMessagesCancelEndpoint,
+    ScheduledMessagesResumeEndpoint,
+  )
+  .annotate(OpenApi.Description, "One-off scheduled message timers");
+export class ScheduledMessagesGroup extends ScheduledMessagesGroupBase {}
+
+const NamespacesGroupBase: HttpApiGroup.HttpApiGroup<
+  "Namespaces",
+  | typeof NamespacesListEndpoint
+  | typeof NamespacesCreateEndpoint
+  | typeof NamespacesGetEndpoint
+  | typeof NamespacesRemoveEndpoint
+  | typeof NamespacesUpdateEndpoint
+  | typeof NamespacesListPortalLinksEndpoint
+  | typeof NamespacesCreatePortalLinkEndpoint
+  | typeof NamespacesRevokePortalLinkEndpoint
+  | typeof NamespacesAssignResourceEndpoint
+  | typeof NamespacesRemoveResourceEndpoint
+  | typeof NamespacesGetUsageEndpoint
+> = HttpApiGroup.make("Namespaces")
+  .add(
+    NamespacesListEndpoint,
+    NamespacesCreateEndpoint,
+    NamespacesGetEndpoint,
+    NamespacesRemoveEndpoint,
+    NamespacesUpdateEndpoint,
+    NamespacesListPortalLinksEndpoint,
+    NamespacesCreatePortalLinkEndpoint,
+    NamespacesRevokePortalLinkEndpoint,
+    NamespacesAssignResourceEndpoint,
+    NamespacesRemoveResourceEndpoint,
+    NamespacesGetUsageEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Sub-tenants that confine domains, senders, mailboxes, contacts, templates, and API keys inside an organization",
+  );
+export class NamespacesGroup extends NamespacesGroupBase {}
+
+const NewslettersGroupBase: HttpApiGroup.HttpApiGroup<
+  "Newsletters",
+  | typeof NewslettersListEndpoint
+  | typeof NewslettersCreateEndpoint
+  | typeof NewslettersGetEndpoint
+  | typeof NewslettersRemoveEndpoint
+  | typeof NewslettersUpdateEndpoint
+> = HttpApiGroup.make("Newsletters")
+  .add(
+    NewslettersListEndpoint,
+    NewslettersCreateEndpoint,
+    NewslettersGetEndpoint,
+    NewslettersRemoveEndpoint,
+    NewslettersUpdateEndpoint,
+  )
+  .annotate(OpenApi.Description, "Newsletters, their consent topics, and publishing settings");
+export class NewslettersGroup extends NewslettersGroupBase {}
+
+const NewsletterDomainsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Newsletter domains",
+  | typeof NewsletterDomainsListEndpoint
+  | typeof NewsletterDomainsAddEndpoint
+  | typeof NewsletterDomainsGetEndpoint
+  | typeof NewsletterDomainsRemoveEndpoint
+> = HttpApiGroup.make("Newsletter domains")
+  .add(
+    NewsletterDomainsListEndpoint,
+    NewsletterDomainsAddEndpoint,
+    NewsletterDomainsGetEndpoint,
+    NewsletterDomainsRemoveEndpoint,
+  )
+  .annotate(OpenApi.Description, "Custom domains for newsletter archives");
+export class NewsletterDomainsGroup extends NewsletterDomainsGroupBase {}
+
+const NewsletterIssuesGroupBase: HttpApiGroup.HttpApiGroup<
+  "Newsletter issues",
+  | typeof NewsletterIssuesListEndpoint
+  | typeof NewsletterIssuesCreateEndpoint
+  | typeof NewsletterIssuesUpdateEndpoint
+  | typeof NewsletterIssuesCheckEndpoint
+  | typeof NewsletterIssuesGetEndpoint
+  | typeof NewsletterIssuesHeadEndpoint
+  | typeof NewsletterIssuesHistoryEndpoint
+  | typeof NewsletterIssuesRemoveEndpoint
+  | typeof NewsletterIssuesRenderEndpoint
+  | typeof NewsletterIssuesSaveEndpoint
+  | typeof NewsletterIssuesOpenEndpoint
+> = HttpApiGroup.make("Newsletter issues")
+  .add(
+    NewsletterIssuesListEndpoint,
+    NewsletterIssuesCreateEndpoint,
+    NewsletterIssuesUpdateEndpoint,
+    NewsletterIssuesCheckEndpoint,
+    NewsletterIssuesGetEndpoint,
+    NewsletterIssuesHeadEndpoint,
+    NewsletterIssuesHistoryEndpoint,
+    NewsletterIssuesRemoveEndpoint,
+    NewsletterIssuesRenderEndpoint,
+    NewsletterIssuesSaveEndpoint,
+    NewsletterIssuesOpenEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Newsletter-owned newsletter Markdown files and their Git workspace",
+  );
+export class NewsletterIssuesGroup extends NewsletterIssuesGroupBase {}
+
+const OperationsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Operations",
+  typeof OperationsListEndpoint | typeof OperationsGetEndpoint | typeof OperationsRetryEndpoint
+> = HttpApiGroup.make("Operations")
+  .add(OperationsListEndpoint, OperationsGetEndpoint, OperationsRetryEndpoint)
+  .annotate(OpenApi.Description, "Status of accepted asynchronous mutations");
+export class OperationsGroup extends OperationsGroupBase {}
+
+const OrganizationsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Organizations",
+  | typeof OrganizationsCreateEndpoint
+  | typeof OrganizationsGetEndpoint
+  | typeof OrganizationsUpdateEndpoint
+  | typeof OrganizationsCreateAvatarUploadEndpoint
+  | typeof OrganizationsGetProfileEndpoint
+  | typeof OrganizationsDeleteEndpoint
+  | typeof OrganizationsAssignPersonalMailboxEndpoint
+  | typeof OrganizationsInviteMemberEndpoint
+  | typeof OrganizationsGetPersonalMailboxAddressOptionsEndpoint
+  | typeof OrganizationsListPersonalMailboxAssignmentsEndpoint
+  | typeof OrganizationsGetTrustTierEndpoint
+  | typeof OrganizationsGetUsageEndpoint
+> = HttpApiGroup.make("Organizations")
+  .add(
+    OrganizationsCreateEndpoint,
+    OrganizationsGetEndpoint,
+    OrganizationsUpdateEndpoint,
+    OrganizationsCreateAvatarUploadEndpoint,
+    OrganizationsGetProfileEndpoint,
+    OrganizationsDeleteEndpoint,
+    OrganizationsAssignPersonalMailboxEndpoint,
+    OrganizationsInviteMemberEndpoint,
+    OrganizationsGetPersonalMailboxAddressOptionsEndpoint,
+    OrganizationsListPersonalMailboxAssignmentsEndpoint,
+    OrganizationsGetTrustTierEndpoint,
+    OrganizationsGetUsageEndpoint,
+  )
+  .annotate(OpenApi.Description, "Organization management and usage statistics");
+export class OrganizationsGroup extends OrganizationsGroupBase {}
+
+const PhoneNumbersGroupBase: HttpApiGroup.HttpApiGroup<
+  "Phone numbers",
+  | typeof PhoneNumbersListPhoneNumbersEndpoint
+  | typeof PhoneNumbersPurchaseNumberEndpoint
+  | typeof PhoneNumbersGetPhoneNumberEndpoint
+  | typeof PhoneNumbersReleasePhoneNumberEndpoint
+  | typeof PhoneNumbersSearchAvailableNumbersEndpoint
+> = HttpApiGroup.make("Phone numbers")
+  .add(
+    PhoneNumbersListPhoneNumbersEndpoint,
+    PhoneNumbersPurchaseNumberEndpoint,
+    PhoneNumbersGetPhoneNumberEndpoint,
+    PhoneNumbersReleasePhoneNumberEndpoint,
+    PhoneNumbersSearchAvailableNumbersEndpoint,
+  )
+  .annotate(OpenApi.Description, "Search, order, and manage phone number inventory.");
+export class PhoneNumbersGroup extends PhoneNumbersGroupBase {}
+
+const PoliciesGroupBase: HttpApiGroup.HttpApiGroup<
+  "Policies",
+  | typeof PoliciesGetPolicyEndpoint
+  | typeof PoliciesSetPolicyEndpoint
+  | typeof PoliciesDeletePolicyEndpoint
+> = HttpApiGroup.make("Policies")
+  .add(PoliciesGetPolicyEndpoint, PoliciesSetPolicyEndpoint, PoliciesDeletePolicyEndpoint)
+  .annotate(OpenApi.Description, "Rules governing who decides each gated action.");
+export class PoliciesGroup extends PoliciesGroupBase {}
+
+const SubscriptionsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Subscriptions",
+  typeof SubscriptionsSubscribeEndpoint
+> = HttpApiGroup.make("Subscriptions")
+  .add(SubscriptionsSubscribeEndpoint)
+  .annotate(OpenApi.Description, "Recipient-confirmed topic subscriptions");
+export class SubscriptionsGroup extends SubscriptionsGroupBase {}
+
+const TemplateShareLinksGroupBase: HttpApiGroup.HttpApiGroup<
+  "Template share links",
+  | typeof TemplateShareLinksGetEndpoint
+  | typeof TemplateShareLinksCreateEndpoint
+  | typeof TemplateShareLinksDeleteEndpoint
+  | typeof TemplateShareLinksRenameEndpoint
+  | typeof TemplateShareLinksUpdateEndpoint
+> = HttpApiGroup.make("Template share links")
+  .add(
+    TemplateShareLinksGetEndpoint,
+    TemplateShareLinksCreateEndpoint,
+    TemplateShareLinksDeleteEndpoint,
+    TemplateShareLinksRenameEndpoint,
+    TemplateShareLinksUpdateEndpoint,
+  )
+  .annotate(OpenApi.Description, "Create and maintain share link snapshots.");
+export class TemplateShareLinksGroup extends TemplateShareLinksGroupBase {}
+
+const TemplatesGroupBase: HttpApiGroup.HttpApiGroup<
+  "Templates",
+  | typeof TemplatesListEndpoint
+  | typeof TemplatesCreateEndpoint
+  | typeof TemplatesGetByIdEndpoint
+  | typeof TemplatesDeleteEndpoint
+  | typeof TemplatesUpdateEndpoint
+  | typeof TemplatesListInputContractsEndpoint
+  | typeof TemplatesGetInputContractEndpoint
+  | typeof TemplatesPublishEndpoint
+  | typeof TemplatesGetPublicationEndpoint
+  | typeof TemplatesRenderPublicationEndpoint
+  | typeof TemplatesGetGitRepositoryEndpoint
+  | typeof TemplatesIssueGitCredentialEndpoint
+  | typeof TemplatesOpenWorkspaceEndpoint
+  | typeof TemplatesPatchWorkspaceEndpoint
+  | typeof TemplatesPutWorkspaceAssetEndpoint
+  | typeof TemplatesCheckWorkspaceEndpoint
+  | typeof TemplatesResolveWorkspaceConflictEndpoint
+  | typeof TemplatesDiffWorkspaceEndpoint
+  | typeof TemplatesRenderWorkspaceFixtureEndpoint
+  | typeof TemplatesWorkspaceHistoryEndpoint
+  | typeof TemplatesAttachWorkspaceResourceEndpoint
+  | typeof TemplatesRemoveWorkspaceResourceEndpoint
+  | typeof TemplatesRestoreWorkspaceEndpoint
+  | typeof TemplatesSaveWorkspaceEndpoint
+  | typeof TemplatesListFamiliesEndpoint
+  | typeof TemplatesCreateFamilyEndpoint
+  | typeof TemplatesGetFamilyEndpoint
+  | typeof TemplatesDeleteFamilyEndpoint
+  | typeof TemplatesRenameFamilyEndpoint
+  | typeof TemplatesAttachFamilyMemberEndpoint
+  | typeof TemplatesDetachFamilyMemberEndpoint
+  | typeof TemplatesCreateFamilyFromTemplateEndpoint
+  | typeof TemplatesCreateFromBriefEndpoint
+  | typeof TemplatesCreateFromWebsiteEndpoint
+  | typeof TemplatesDeleteProjectEndpoint
+  | typeof TemplatesAddEntryEndpoint
+  | typeof TemplatesSuggestStartersEndpoint
+> = HttpApiGroup.make("Templates")
+  .add(
+    TemplatesListEndpoint,
+    TemplatesCreateEndpoint,
+    TemplatesGetByIdEndpoint,
+    TemplatesDeleteEndpoint,
+    TemplatesUpdateEndpoint,
+    TemplatesListInputContractsEndpoint,
+    TemplatesGetInputContractEndpoint,
+    TemplatesPublishEndpoint,
+    TemplatesGetPublicationEndpoint,
+    TemplatesRenderPublicationEndpoint,
+    TemplatesGetGitRepositoryEndpoint,
+    TemplatesIssueGitCredentialEndpoint,
+    TemplatesOpenWorkspaceEndpoint,
+    TemplatesPatchWorkspaceEndpoint,
+    TemplatesPutWorkspaceAssetEndpoint,
+    TemplatesCheckWorkspaceEndpoint,
+    TemplatesResolveWorkspaceConflictEndpoint,
+    TemplatesDiffWorkspaceEndpoint,
+    TemplatesRenderWorkspaceFixtureEndpoint,
+    TemplatesWorkspaceHistoryEndpoint,
+    TemplatesAttachWorkspaceResourceEndpoint,
+    TemplatesRemoveWorkspaceResourceEndpoint,
+    TemplatesRestoreWorkspaceEndpoint,
+    TemplatesSaveWorkspaceEndpoint,
+    TemplatesListFamiliesEndpoint,
+    TemplatesCreateFamilyEndpoint,
+    TemplatesGetFamilyEndpoint,
+    TemplatesDeleteFamilyEndpoint,
+    TemplatesRenameFamilyEndpoint,
+    TemplatesAttachFamilyMemberEndpoint,
+    TemplatesDetachFamilyMemberEndpoint,
+    TemplatesCreateFamilyFromTemplateEndpoint,
+    TemplatesCreateFromBriefEndpoint,
+    TemplatesCreateFromWebsiteEndpoint,
+    TemplatesDeleteProjectEndpoint,
+    TemplatesAddEntryEndpoint,
+    TemplatesSuggestStartersEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Git-backed email template projects, workspace editing, immutable publications, and delivery defaults",
+  );
+export class TemplatesGroup extends TemplatesGroupBase {}
+
+const TemplateRegistrationsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Template registrations",
+  | typeof TemplateRegistrationsListEndpoint
+  | typeof TemplateRegistrationsSubmitEndpoint
+  | typeof TemplateRegistrationsGetEndpoint
+> = HttpApiGroup.make("Template registrations")
+  .add(
+    TemplateRegistrationsListEndpoint,
+    TemplateRegistrationsSubmitEndpoint,
+    TemplateRegistrationsGetEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Provider review of template content: submission, status, and category.",
+  );
+export class TemplateRegistrationsGroup extends TemplateRegistrationsGroupBase {}
+
+const TopicsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Topics",
+  | typeof TopicsListEndpoint
+  | typeof TopicsCreateEndpoint
+  | typeof TopicsGetEndpoint
+  | typeof TopicsRemoveEndpoint
+  | typeof TopicsUpdateEndpoint
+  | typeof TopicsSetDefaultEndpoint
+  | typeof TopicsListSubscriptionsEndpoint
+  | typeof TopicsSetSubscriptionsEndpoint
+  | typeof TopicsCheckSubscriptionEndpoint
+> = HttpApiGroup.make("Topics")
+  .add(
+    TopicsListEndpoint,
+    TopicsCreateEndpoint,
+    TopicsGetEndpoint,
+    TopicsRemoveEndpoint,
+    TopicsUpdateEndpoint,
+    TopicsSetDefaultEndpoint,
+    TopicsListSubscriptionsEndpoint,
+    TopicsSetSubscriptionsEndpoint,
+    TopicsCheckSubscriptionEndpoint,
+  )
+  .annotate(OpenApi.Description, "Topics and per-channel contact subscriptions");
+export class TopicsGroup extends TopicsGroupBase {}
+
+const TopicFormsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Topic forms",
+  | typeof TopicFormsListEndpoint
+  | typeof TopicFormsCreateEndpoint
+  | typeof TopicFormsGetEndpoint
+  | typeof TopicFormsRemoveEndpoint
+  | typeof TopicFormsUpdateEndpoint
+> = HttpApiGroup.make("Topic forms")
+  .add(
+    TopicFormsListEndpoint,
+    TopicFormsCreateEndpoint,
+    TopicFormsGetEndpoint,
+    TopicFormsRemoveEndpoint,
+    TopicFormsUpdateEndpoint,
+  )
+  .annotate(OpenApi.Description, "Hosted and embedded double opt-in signup forms for topics");
+export class TopicFormsGroup extends TopicFormsGroupBase {}
+
+const WebhooksGroupBase: HttpApiGroup.HttpApiGroup<
+  "Webhooks",
+  | typeof WebhooksListEndpoint
+  | typeof WebhooksCreateEndpoint
+  | typeof WebhooksGetEndpoint
+  | typeof WebhooksRemoveEndpoint
+  | typeof WebhooksUpdateEndpoint
+  | typeof WebhooksRetryDeliveryEndpoint
+  | typeof WebhooksGetLogsEndpoint
+  | typeof WebhooksRegenerateSecretEndpoint
+  | typeof WebhooksGetSecretEndpoint
+  | typeof WebhooksGetStatsEndpoint
+  | typeof WebhooksTestEndpoint
+> = HttpApiGroup.make("Webhooks")
+  .add(
+    WebhooksListEndpoint,
+    WebhooksCreateEndpoint,
+    WebhooksGetEndpoint,
+    WebhooksRemoveEndpoint,
+    WebhooksUpdateEndpoint,
+    WebhooksRetryDeliveryEndpoint,
+    WebhooksGetLogsEndpoint,
+    WebhooksRegenerateSecretEndpoint,
+    WebhooksGetSecretEndpoint,
+    WebhooksGetStatsEndpoint,
+    WebhooksTestEndpoint,
+  )
+  .annotate(OpenApi.Description, "Customer event webhook management, testing, and delivery logs");
+export class WebhooksGroup extends WebhooksGroupBase {}
+
+const WhatsAppGroupBase: HttpApiGroup.HttpApiGroup<
+  "WhatsApp",
+  | typeof WhatsappListBusinessAccountsEndpoint
+  | typeof WhatsappConnectBusinessAccountEndpoint
+  | typeof WhatsappGetBusinessAccountEndpoint
+  | typeof WhatsappDisconnectBusinessAccountEndpoint
+  | typeof WhatsappUpdateBusinessAccountEndpoint
+  | typeof WhatsappReleaseBusinessAccountEndpoint
+  | typeof WhatsappSetDefaultBusinessAccountEndpoint
+  | typeof WhatsappSyncAccountStatusEndpoint
+  | typeof WhatsappGetMediaDownloadUrlEndpoint
+  | typeof WhatsappGetServiceWindowBillingEndpoint
+  | typeof WhatsappGetServiceWindowStatusEndpoint
+  | typeof WhatsappGetStatsEndpoint
+  | typeof WhatsappGetTemplateStatsEndpoint
+> = HttpApiGroup.make("WhatsApp")
+  .add(
+    WhatsappListBusinessAccountsEndpoint,
+    WhatsappConnectBusinessAccountEndpoint,
+    WhatsappGetBusinessAccountEndpoint,
+    WhatsappDisconnectBusinessAccountEndpoint,
+    WhatsappUpdateBusinessAccountEndpoint,
+    WhatsappReleaseBusinessAccountEndpoint,
+    WhatsappSetDefaultBusinessAccountEndpoint,
+    WhatsappSyncAccountStatusEndpoint,
+    WhatsappGetMediaDownloadUrlEndpoint,
+    WhatsappGetServiceWindowBillingEndpoint,
+    WhatsappGetServiceWindowStatusEndpoint,
+    WhatsappGetStatsEndpoint,
+    WhatsappGetTemplateStatsEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "WhatsApp Cloud API messaging, service windows, and business accounts",
+  );
+export class WhatsAppGroup extends WhatsAppGroupBase {}
+
+const WhatsAppFlowsGroupBase: HttpApiGroup.HttpApiGroup<
+  "WhatsApp flows",
+  | typeof WhatsappFlowsListEndpoint
+  | typeof WhatsappFlowsCreateEndpoint
+  | typeof WhatsappFlowsGetEndpoint
+  | typeof WhatsappFlowsSetEndpointEndpoint
+  | typeof WhatsappFlowsRotateEndpointSecretEndpoint
+  | typeof WhatsappFlowsListRegistrationsEndpoint
+  | typeof WhatsappFlowsRegisterEndpoint
+  | typeof WhatsappFlowsListVersionsEndpoint
+  | typeof WhatsappFlowsRecordVersionEndpoint
+  | typeof WhatsappFlowsRotateEncryptionKeyEndpoint
+> = HttpApiGroup.make("WhatsApp flows")
+  .add(
+    WhatsappFlowsListEndpoint,
+    WhatsappFlowsCreateEndpoint,
+    WhatsappFlowsGetEndpoint,
+    WhatsappFlowsSetEndpointEndpoint,
+    WhatsappFlowsRotateEndpointSecretEndpoint,
+    WhatsappFlowsListRegistrationsEndpoint,
+    WhatsappFlowsRegisterEndpoint,
+    WhatsappFlowsListVersionsEndpoint,
+    WhatsappFlowsRecordVersionEndpoint,
+    WhatsappFlowsRotateEncryptionKeyEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Flows authored in template projects, their versions, and their Meta registrations.",
+  );
+export class WhatsAppFlowsGroup extends WhatsAppFlowsGroupBase {}
+
+const WhatsAppSetupLinksGroupBase: HttpApiGroup.HttpApiGroup<
+  "WhatsApp setup links",
+  | typeof WhatsappSetupLinksListEndpoint
+  | typeof WhatsappSetupLinksCreateEndpoint
+  | typeof WhatsappSetupLinksGetEndpoint
+  | typeof WhatsappSetupLinksRevokeEndpoint
+> = HttpApiGroup.make("WhatsApp setup links")
+  .add(
+    WhatsappSetupLinksListEndpoint,
+    WhatsappSetupLinksCreateEndpoint,
+    WhatsappSetupLinksGetEndpoint,
+    WhatsappSetupLinksRevokeEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Hosted links that connect a customer's WhatsApp number into a namespace.",
+  );
+export class WhatsAppSetupLinksGroup extends WhatsAppSetupLinksGroupBase {}
+
+const WhoamiGroupBase: HttpApiGroup.HttpApiGroup<"Whoami", typeof WhoamiGetEndpoint> =
+  HttpApiGroup.make("Whoami")
+    .add(WhoamiGetEndpoint)
+    .annotate(OpenApi.Description, "The organization and credential behind the request.");
+export class WhoamiGroup extends WhoamiGroupBase {}
 
 export class SamvaApi extends HttpApi.make("SamvaApi")
   .annotate(OpenApi.Title, "Samva API")

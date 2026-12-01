@@ -1,6 +1,6 @@
 {
   "name": "samva",
-  "version": "0.56.0",
+  "version": "0.56.1",
   "description": "TypeScript SDK for the Samva email and WhatsApp API",
   "keywords": [
     "api-client",
@@ -269,7 +269,7 @@
     "typecheck": "slot 'effect-tsgo tsrs --noEmit && effect-tsgo tsrs --noEmit -p codegen/tsconfig.json && effect-tsgo tsrs --noEmit -p tests/tsconfig.json && effect-tsgo tsrs --noEmit --project tests/parity/tsconfig.json \"$@\"'"
   },
   "dependencies": {
-    "@samva/webhooks": "workspace:0.56.0"
+    "@samva/webhooks": "workspace:0.56.1"
   },
   "devDependencies": {
     "@effect/openapi-generator": "catalog:effect",
@@ -279,6 +279,7 @@
     "@samva/openapi": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:effect",
+    "esbuild": "0.28.2",
     "tsdown": "0.23.7",
     "typescript": "catalog:",
     "vitest": "catalog:"

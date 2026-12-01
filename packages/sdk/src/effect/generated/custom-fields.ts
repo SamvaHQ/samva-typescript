@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -296,83 +296,83 @@ export const CustomFieldsUpdate500 = InternalError;
 export type CustomFieldsUpdate504 = GatewayTimeoutError;
 export const CustomFieldsUpdate504 = GatewayTimeoutError;
 
-export class CustomFieldsGroup extends HttpApiGroup.make("Custom Fields")
-  .add(
-    HttpApiEndpoint.get("customFieldsList", "/v1/custom-fields", {
-      success: CustomFieldsList200,
-      error: [
-        CustomFieldsList400.pipe(HttpApiSchema.status(400)),
-        CustomFieldsList401.pipe(HttpApiSchema.status(401)),
-        CustomFieldsList403.pipe(HttpApiSchema.status(403)),
-        CustomFieldsList422.pipe(HttpApiSchema.status(422)),
-        CustomFieldsList500,
-        CustomFieldsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "customFields.list")
-      .annotate(OpenApi.Summary, "List custom fields")
-      .annotate(
-        OpenApi.Description,
-        "Returns every custom field definition for the organization in display order. An organization defines at most 100, so the list is never paged.",
-      ),
-    HttpApiEndpoint.post("customFieldsCreate", "/v1/custom-fields", {
-      payload: CustomFieldsCreateRequestJson,
-      success: CustomFieldsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        CustomFieldsCreate400.pipe(HttpApiSchema.status(400)),
-        CustomFieldsCreate401.pipe(HttpApiSchema.status(401)),
-        CustomFieldsCreate403.pipe(HttpApiSchema.status(403)),
-        CustomFieldsCreate409.pipe(HttpApiSchema.status(409)),
-        CustomFieldsCreate422.pipe(HttpApiSchema.status(422)),
-        CustomFieldsCreate500,
-        CustomFieldsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "customFields.create")
-      .annotate(OpenApi.Summary, "Create a custom field")
-      .annotate(
-        OpenApi.Description,
-        "Creates a new custom field definition and returns it with a 201 status; the field key must be unique, and an organization defines at most 100.",
-      ),
-    HttpApiEndpoint.delete("customFieldsRemove", "/v1/custom-fields/:id", {
-      params: CustomFieldsRemovePathParams,
-      success: CustomFieldsRemove200,
-      error: [
-        CustomFieldsRemove400.pipe(HttpApiSchema.status(400)),
-        CustomFieldsRemove401.pipe(HttpApiSchema.status(401)),
-        CustomFieldsRemove403.pipe(HttpApiSchema.status(403)),
-        CustomFieldsRemove404.pipe(HttpApiSchema.status(404)),
-        CustomFieldsRemove422.pipe(HttpApiSchema.status(422)),
-        CustomFieldsRemove500,
-        CustomFieldsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "customFields.remove")
-      .annotate(OpenApi.Summary, "Delete a custom field")
-      .annotate(OpenApi.Description, "Permanently deletes a custom field definition by its ID."),
-    HttpApiEndpoint.patch("customFieldsUpdate", "/v1/custom-fields/:id", {
-      params: CustomFieldsUpdatePathParams,
-      payload: CustomFieldsUpdateRequestJson,
-      success: CustomFieldsUpdate200,
-      error: [
-        CustomFieldsUpdate400.pipe(HttpApiSchema.status(400)),
-        CustomFieldsUpdate401.pipe(HttpApiSchema.status(401)),
-        CustomFieldsUpdate403.pipe(HttpApiSchema.status(403)),
-        CustomFieldsUpdate404.pipe(HttpApiSchema.status(404)),
-        CustomFieldsUpdate422.pipe(HttpApiSchema.status(422)),
-        CustomFieldsUpdate500,
-        CustomFieldsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "customFields.update")
-      .annotate(OpenApi.Summary, "Update a custom field")
-      .annotate(
-        OpenApi.Description,
-        "Updates an existing custom field definition and returns the updated field.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Custom field definitions for contact metadata") {}
+export const CustomFieldsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("customFieldsList", "/v1/custom-fields", {
+    success: CustomFieldsList200,
+    error: [
+      CustomFieldsList400.pipe(HttpApiSchema.status(400)),
+      CustomFieldsList401.pipe(HttpApiSchema.status(401)),
+      CustomFieldsList403.pipe(HttpApiSchema.status(403)),
+      CustomFieldsList422.pipe(HttpApiSchema.status(422)),
+      CustomFieldsList500,
+      CustomFieldsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "customFields.list")
+    .annotate(OpenApi.Summary, "List custom fields")
+    .annotate(
+      OpenApi.Description,
+      "Returns every custom field definition for the organization in display order. An organization defines at most 100, so the list is never paged.",
+    ))();
+export const CustomFieldsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("customFieldsCreate", "/v1/custom-fields", {
+    payload: CustomFieldsCreateRequestJson,
+    success: CustomFieldsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      CustomFieldsCreate400.pipe(HttpApiSchema.status(400)),
+      CustomFieldsCreate401.pipe(HttpApiSchema.status(401)),
+      CustomFieldsCreate403.pipe(HttpApiSchema.status(403)),
+      CustomFieldsCreate409.pipe(HttpApiSchema.status(409)),
+      CustomFieldsCreate422.pipe(HttpApiSchema.status(422)),
+      CustomFieldsCreate500,
+      CustomFieldsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "customFields.create")
+    .annotate(OpenApi.Summary, "Create a custom field")
+    .annotate(
+      OpenApi.Description,
+      "Creates a new custom field definition and returns it with a 201 status; the field key must be unique, and an organization defines at most 100.",
+    ))();
+export const CustomFieldsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("customFieldsRemove", "/v1/custom-fields/:id", {
+    params: CustomFieldsRemovePathParams,
+    success: CustomFieldsRemove200,
+    error: [
+      CustomFieldsRemove400.pipe(HttpApiSchema.status(400)),
+      CustomFieldsRemove401.pipe(HttpApiSchema.status(401)),
+      CustomFieldsRemove403.pipe(HttpApiSchema.status(403)),
+      CustomFieldsRemove404.pipe(HttpApiSchema.status(404)),
+      CustomFieldsRemove422.pipe(HttpApiSchema.status(422)),
+      CustomFieldsRemove500,
+      CustomFieldsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "customFields.remove")
+    .annotate(OpenApi.Summary, "Delete a custom field")
+    .annotate(OpenApi.Description, "Permanently deletes a custom field definition by its ID."))();
+export const CustomFieldsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("customFieldsUpdate", "/v1/custom-fields/:id", {
+    params: CustomFieldsUpdatePathParams,
+    payload: CustomFieldsUpdateRequestJson,
+    success: CustomFieldsUpdate200,
+    error: [
+      CustomFieldsUpdate400.pipe(HttpApiSchema.status(400)),
+      CustomFieldsUpdate401.pipe(HttpApiSchema.status(401)),
+      CustomFieldsUpdate403.pipe(HttpApiSchema.status(403)),
+      CustomFieldsUpdate404.pipe(HttpApiSchema.status(404)),
+      CustomFieldsUpdate422.pipe(HttpApiSchema.status(422)),
+      CustomFieldsUpdate500,
+      CustomFieldsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "customFields.update")
+    .annotate(OpenApi.Summary, "Update a custom field")
+    .annotate(
+      OpenApi.Description,
+      "Updates an existing custom field definition and returns the updated field.",
+    ))();

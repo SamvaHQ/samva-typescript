@@ -100,7 +100,8 @@ export interface Interface {
   readonly timeoutMs?: number | null | undefined;
   /**
    * The generated call for one endpoint. A group's client is built on the first call to any of its
-   * endpoints and reused, so a group the program never calls costs nothing.
+   * endpoints and reused for that group value, so a group the program never calls costs nothing.
+   * Operations pass one-endpoint groups, several of which share an identifier.
    */
   readonly endpoint: <Name extends Operation>(
     group: HttpApiGroup.Constraint,
@@ -208,10 +209,11 @@ const make = (config: Config): Effect.Effect<Interface, never, HttpClient.HttpCl
       }),
     );
 
-    // Two fibers racing a group's first call may each build it; both results are equivalent.
-    const groups = new Map<string, GroupClient>();
+    // Keyed by the group value: each operation binds its own one-endpoint group under its API
+    // group's identifier. Two fibers racing a first call may each build it; both are equivalent.
+    const groups = new WeakMap<HttpApiGroup.Constraint, GroupClient>();
     const groupClient = (group: HttpApiGroup.Constraint): Effect.Effect<GroupClient> => {
-      const built = groups.get(group.identifier);
+      const built = groups.get(group);
       if (built !== undefined) return Effect.succeed(built);
       return HttpApiClient.group(
         HttpApi.make("SamvaApi")
@@ -229,7 +231,7 @@ const make = (config: Config): Effect.Effect<Interface, never, HttpClient.HttpCl
         Effect.provide(AuthorizationClient),
         Effect.map((client) => {
           const calls: GroupClient = client;
-          groups.set(group.identifier, calls);
+          groups.set(group, calls);
           return calls;
         }),
       );

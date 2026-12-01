@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -223,78 +223,74 @@ export const TemplateRegistrationsGet500 = InternalError;
 export type TemplateRegistrationsGet504 = GatewayTimeoutError;
 export const TemplateRegistrationsGet504 = GatewayTimeoutError;
 
-export class TemplateRegistrationsGroup extends HttpApiGroup.make("Template registrations")
-  .add(
-    HttpApiEndpoint.get("templateRegistrationsList", "/v1/templates/:id/registrations", {
-      params: TemplateRegistrationsListPathParams,
-      success: TemplateRegistrationsList200,
+export const TemplateRegistrationsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templateRegistrationsList", "/v1/templates/:id/registrations", {
+    params: TemplateRegistrationsListPathParams,
+    success: TemplateRegistrationsList200,
+    error: [
+      TemplateRegistrationsList400.pipe(HttpApiSchema.status(400)),
+      TemplateRegistrationsList401.pipe(HttpApiSchema.status(401)),
+      TemplateRegistrationsList403.pipe(HttpApiSchema.status(403)),
+      TemplateRegistrationsList404.pipe(HttpApiSchema.status(404)),
+      TemplateRegistrationsList422.pipe(HttpApiSchema.status(422)),
+      TemplateRegistrationsList500,
+      TemplateRegistrationsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templateRegistrations.list")
+    .annotate(OpenApi.Summary, "List a template's registrations")
+    .annotate(
+      OpenApi.Description,
+      "Returns every provider registration of the template, newest first, with its review status and the publication it last submitted.",
+    ))();
+export const TemplateRegistrationsSubmitEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templateRegistrationsSubmit", "/v1/templates/:id/registrations", {
+    params: TemplateRegistrationsSubmitPathParams,
+    payload: TemplateRegistrationsSubmitRequestJson,
+    success: TemplateRegistrationsSubmit201.pipe(HttpApiSchema.status(201)),
+    error: [
+      TemplateRegistrationsSubmit400.pipe(HttpApiSchema.status(400)),
+      TemplateRegistrationsSubmit401.pipe(HttpApiSchema.status(401)),
+      TemplateRegistrationsSubmit403.pipe(HttpApiSchema.status(403)),
+      TemplateRegistrationsSubmit404.pipe(HttpApiSchema.status(404)),
+      TemplateRegistrationsSubmit409.pipe(HttpApiSchema.status(409)),
+      TemplateRegistrationsSubmit422.pipe(HttpApiSchema.status(422)),
+      TemplateRegistrationsSubmit500,
+      TemplateRegistrationsSubmit502.pipe(HttpApiSchema.status(502)),
+      TemplateRegistrationsSubmit503.pipe(HttpApiSchema.status(503)),
+      TemplateRegistrationsSubmit504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templateRegistrations.submit")
+    .annotate(OpenApi.Summary, "Submit a template registration")
+    .annotate(
+      OpenApi.Description,
+      "Submits the template's current publication for review on a WhatsApp business account. Pass approval to bind a reviewed submission to the exact publication, workspace revision, connected number and Meta business account. A changed selection returns a conflict. An immediate submission uses the named or default number. A submission updates the existing provider template while it exists. When Meta confirms a deletion, you can submit the same handle again once Meta frees its name.",
+    ))();
+export const TemplateRegistrationsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "templateRegistrationsGet",
+    "/v1/templates/:id/registrations/:registrationId",
+    {
+      params: TemplateRegistrationsGetPathParams,
+      success: TemplateRegistrationsGet200,
       error: [
-        TemplateRegistrationsList400.pipe(HttpApiSchema.status(400)),
-        TemplateRegistrationsList401.pipe(HttpApiSchema.status(401)),
-        TemplateRegistrationsList403.pipe(HttpApiSchema.status(403)),
-        TemplateRegistrationsList404.pipe(HttpApiSchema.status(404)),
-        TemplateRegistrationsList422.pipe(HttpApiSchema.status(422)),
-        TemplateRegistrationsList500,
-        TemplateRegistrationsList504.pipe(HttpApiSchema.status(504)),
+        TemplateRegistrationsGet400.pipe(HttpApiSchema.status(400)),
+        TemplateRegistrationsGet401.pipe(HttpApiSchema.status(401)),
+        TemplateRegistrationsGet403.pipe(HttpApiSchema.status(403)),
+        TemplateRegistrationsGet404.pipe(HttpApiSchema.status(404)),
+        TemplateRegistrationsGet422.pipe(HttpApiSchema.status(422)),
+        TemplateRegistrationsGet500,
+        TemplateRegistrationsGet504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templateRegistrations.list")
-      .annotate(OpenApi.Summary, "List a template's registrations")
-      .annotate(
-        OpenApi.Description,
-        "Returns every provider registration of the template, newest first, with its review status and the publication it last submitted.",
-      ),
-    HttpApiEndpoint.post("templateRegistrationsSubmit", "/v1/templates/:id/registrations", {
-      params: TemplateRegistrationsSubmitPathParams,
-      payload: TemplateRegistrationsSubmitRequestJson,
-      success: TemplateRegistrationsSubmit201.pipe(HttpApiSchema.status(201)),
-      error: [
-        TemplateRegistrationsSubmit400.pipe(HttpApiSchema.status(400)),
-        TemplateRegistrationsSubmit401.pipe(HttpApiSchema.status(401)),
-        TemplateRegistrationsSubmit403.pipe(HttpApiSchema.status(403)),
-        TemplateRegistrationsSubmit404.pipe(HttpApiSchema.status(404)),
-        TemplateRegistrationsSubmit409.pipe(HttpApiSchema.status(409)),
-        TemplateRegistrationsSubmit422.pipe(HttpApiSchema.status(422)),
-        TemplateRegistrationsSubmit500,
-        TemplateRegistrationsSubmit502.pipe(HttpApiSchema.status(502)),
-        TemplateRegistrationsSubmit503.pipe(HttpApiSchema.status(503)),
-        TemplateRegistrationsSubmit504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templateRegistrations.submit")
-      .annotate(OpenApi.Summary, "Submit a template registration")
-      .annotate(
-        OpenApi.Description,
-        "Submits the template's current publication for review on a WhatsApp business account. Pass approval to bind a reviewed submission to the exact publication, workspace revision, connected number and Meta business account. A changed selection returns a conflict. An immediate submission uses the named or default number. A submission updates the existing provider template while it exists. When Meta confirms a deletion, you can submit the same handle again once Meta frees its name.",
-      ),
-    HttpApiEndpoint.get(
-      "templateRegistrationsGet",
-      "/v1/templates/:id/registrations/:registrationId",
-      {
-        params: TemplateRegistrationsGetPathParams,
-        success: TemplateRegistrationsGet200,
-        error: [
-          TemplateRegistrationsGet400.pipe(HttpApiSchema.status(400)),
-          TemplateRegistrationsGet401.pipe(HttpApiSchema.status(401)),
-          TemplateRegistrationsGet403.pipe(HttpApiSchema.status(403)),
-          TemplateRegistrationsGet404.pipe(HttpApiSchema.status(404)),
-          TemplateRegistrationsGet422.pipe(HttpApiSchema.status(422)),
-          TemplateRegistrationsGet500,
-          TemplateRegistrationsGet504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templateRegistrations.get")
-      .annotate(OpenApi.Summary, "Get a template registration")
-      .annotate(
-        OpenApi.Description,
-        "Returns one registration: its status, the category the provider assigned, and why the provider rejected, paused, or disabled it.",
-      ),
+    },
   )
-  .annotate(
-    OpenApi.Description,
-    "Provider review of template content: submission, status, and category.",
-  ) {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templateRegistrations.get")
+    .annotate(OpenApi.Summary, "Get a template registration")
+    .annotate(
+      OpenApi.Description,
+      "Returns one registration: its status, the category the provider assigned, and why the provider rejected, paused, or disabled it.",
+    ))();

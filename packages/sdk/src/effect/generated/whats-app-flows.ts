@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -553,219 +553,222 @@ export const WhatsappFlowsRotateEncryptionKey502 = WhatsAppChannelError;
 export type WhatsappFlowsRotateEncryptionKey504 = GatewayTimeoutError;
 export const WhatsappFlowsRotateEncryptionKey504 = GatewayTimeoutError;
 
-export class WhatsAppFlowsGroup extends HttpApiGroup.make("WhatsApp flows")
-  .add(
-    HttpApiEndpoint.get("whatsappFlowsList", "/v1/whatsapp/flows", {
-      success: WhatsappFlowsList200,
+export const WhatsappFlowsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappFlowsList", "/v1/whatsapp/flows", {
+    success: WhatsappFlowsList200,
+    error: [
+      WhatsappFlowsList400.pipe(HttpApiSchema.status(400)),
+      WhatsappFlowsList401.pipe(HttpApiSchema.status(401)),
+      WhatsappFlowsList403.pipe(HttpApiSchema.status(403)),
+      WhatsappFlowsList422.pipe(HttpApiSchema.status(422)),
+      WhatsappFlowsList500,
+      WhatsappFlowsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsappFlows.list")
+    .annotate(OpenApi.Summary, "List flows")
+    .annotate(
+      OpenApi.Description,
+      "Returns flows visible to the caller, newest first, each with its current version.",
+    ))();
+export const WhatsappFlowsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("whatsappFlowsCreate", "/v1/whatsapp/flows", {
+    payload: WhatsappFlowsCreateRequestJson,
+    success: WhatsappFlowsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      WhatsappFlowsCreate400.pipe(HttpApiSchema.status(400)),
+      WhatsappFlowsCreate401.pipe(HttpApiSchema.status(401)),
+      WhatsappFlowsCreate403.pipe(HttpApiSchema.status(403)),
+      WhatsappFlowsCreate404.pipe(HttpApiSchema.status(404)),
+      WhatsappFlowsCreate409.pipe(HttpApiSchema.status(409)),
+      WhatsappFlowsCreate422.pipe(HttpApiSchema.status(422)),
+      WhatsappFlowsCreate500,
+      WhatsappFlowsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsappFlows.create")
+    .annotate(OpenApi.Summary, "Create a flow")
+    .annotate(
+      OpenApi.Description,
+      "Creates a WhatsApp flow whose versions read `flows/<handle>.json` in the template project. The handle is unique in its namespace or at organization level; the categories are Meta's and go with every version to Meta.",
+    ))();
+export const WhatsappFlowsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappFlowsGet", "/v1/whatsapp/flows/:id", {
+    params: WhatsappFlowsGetPathParams,
+    success: WhatsappFlowsGet200,
+    error: [
+      WhatsappFlowsGet400.pipe(HttpApiSchema.status(400)),
+      WhatsappFlowsGet401.pipe(HttpApiSchema.status(401)),
+      WhatsappFlowsGet403.pipe(HttpApiSchema.status(403)),
+      WhatsappFlowsGet404.pipe(HttpApiSchema.status(404)),
+      WhatsappFlowsGet422.pipe(HttpApiSchema.status(422)),
+      WhatsappFlowsGet500,
+      WhatsappFlowsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsappFlows.get")
+    .annotate(OpenApi.Summary, "Get a flow")
+    .annotate(OpenApi.Description, "Returns one flow by its ID."))();
+export const WhatsappFlowsSetEndpointEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.put("whatsappFlowsSetEndpoint", "/v1/whatsapp/flows/:id/endpoint", {
+    params: WhatsappFlowsSetEndpointPathParams,
+    payload: WhatsappFlowsSetEndpointRequestJson,
+    success: WhatsappFlowsSetEndpoint200,
+    error: [
+      WhatsappFlowsSetEndpoint400.pipe(HttpApiSchema.status(400)),
+      WhatsappFlowsSetEndpoint401.pipe(HttpApiSchema.status(401)),
+      WhatsappFlowsSetEndpoint403.pipe(HttpApiSchema.status(403)),
+      WhatsappFlowsSetEndpoint404.pipe(HttpApiSchema.status(404)),
+      WhatsappFlowsSetEndpoint422.pipe(HttpApiSchema.status(422)),
+      WhatsappFlowsSetEndpoint500,
+      WhatsappFlowsSetEndpoint504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsappFlows.setEndpoint")
+    .annotate(OpenApi.Summary, "Set a flow's endpoint")
+    .annotate(
+      OpenApi.Description,
+      "Sets the HTTPS endpoint Samva forwards the flow's data-exchange requests to, signed like a webhook delivery. The flow's first endpoint is issued a signing secret, returned once; changing the URL keeps the secret.",
+    ))();
+export const WhatsappFlowsRotateEndpointSecretEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "whatsappFlowsRotateEndpointSecret",
+    "/v1/whatsapp/flows/:id/endpoint/rotate-secret",
+    {
+      params: WhatsappFlowsRotateEndpointSecretPathParams,
+      success: WhatsappFlowsRotateEndpointSecret200,
       error: [
-        WhatsappFlowsList400.pipe(HttpApiSchema.status(400)),
-        WhatsappFlowsList401.pipe(HttpApiSchema.status(401)),
-        WhatsappFlowsList403.pipe(HttpApiSchema.status(403)),
-        WhatsappFlowsList422.pipe(HttpApiSchema.status(422)),
-        WhatsappFlowsList500,
-        WhatsappFlowsList504.pipe(HttpApiSchema.status(504)),
+        WhatsappFlowsRotateEndpointSecret400.pipe(HttpApiSchema.status(400)),
+        WhatsappFlowsRotateEndpointSecret401.pipe(HttpApiSchema.status(401)),
+        WhatsappFlowsRotateEndpointSecret403.pipe(HttpApiSchema.status(403)),
+        WhatsappFlowsRotateEndpointSecret404.pipe(HttpApiSchema.status(404)),
+        WhatsappFlowsRotateEndpointSecret422.pipe(HttpApiSchema.status(422)),
+        WhatsappFlowsRotateEndpointSecret500,
+        WhatsappFlowsRotateEndpointSecret504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsappFlows.list")
-      .annotate(OpenApi.Summary, "List flows")
-      .annotate(
-        OpenApi.Description,
-        "Returns flows visible to the caller, newest first, each with its current version.",
-      ),
-    HttpApiEndpoint.post("whatsappFlowsCreate", "/v1/whatsapp/flows", {
-      payload: WhatsappFlowsCreateRequestJson,
-      success: WhatsappFlowsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        WhatsappFlowsCreate400.pipe(HttpApiSchema.status(400)),
-        WhatsappFlowsCreate401.pipe(HttpApiSchema.status(401)),
-        WhatsappFlowsCreate403.pipe(HttpApiSchema.status(403)),
-        WhatsappFlowsCreate404.pipe(HttpApiSchema.status(404)),
-        WhatsappFlowsCreate409.pipe(HttpApiSchema.status(409)),
-        WhatsappFlowsCreate422.pipe(HttpApiSchema.status(422)),
-        WhatsappFlowsCreate500,
-        WhatsappFlowsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsappFlows.create")
-      .annotate(OpenApi.Summary, "Create a flow")
-      .annotate(
-        OpenApi.Description,
-        "Creates a WhatsApp flow whose versions read `flows/<handle>.json` in the template project. The handle is unique in its namespace or at organization level; the categories are Meta's and go with every version to Meta.",
-      ),
-    HttpApiEndpoint.get("whatsappFlowsGet", "/v1/whatsapp/flows/:id", {
-      params: WhatsappFlowsGetPathParams,
-      success: WhatsappFlowsGet200,
-      error: [
-        WhatsappFlowsGet400.pipe(HttpApiSchema.status(400)),
-        WhatsappFlowsGet401.pipe(HttpApiSchema.status(401)),
-        WhatsappFlowsGet403.pipe(HttpApiSchema.status(403)),
-        WhatsappFlowsGet404.pipe(HttpApiSchema.status(404)),
-        WhatsappFlowsGet422.pipe(HttpApiSchema.status(422)),
-        WhatsappFlowsGet500,
-        WhatsappFlowsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsappFlows.get")
-      .annotate(OpenApi.Summary, "Get a flow")
-      .annotate(OpenApi.Description, "Returns one flow by its ID."),
-    HttpApiEndpoint.put("whatsappFlowsSetEndpoint", "/v1/whatsapp/flows/:id/endpoint", {
-      params: WhatsappFlowsSetEndpointPathParams,
-      payload: WhatsappFlowsSetEndpointRequestJson,
-      success: WhatsappFlowsSetEndpoint200,
-      error: [
-        WhatsappFlowsSetEndpoint400.pipe(HttpApiSchema.status(400)),
-        WhatsappFlowsSetEndpoint401.pipe(HttpApiSchema.status(401)),
-        WhatsappFlowsSetEndpoint403.pipe(HttpApiSchema.status(403)),
-        WhatsappFlowsSetEndpoint404.pipe(HttpApiSchema.status(404)),
-        WhatsappFlowsSetEndpoint422.pipe(HttpApiSchema.status(422)),
-        WhatsappFlowsSetEndpoint500,
-        WhatsappFlowsSetEndpoint504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsappFlows.setEndpoint")
-      .annotate(OpenApi.Summary, "Set a flow's endpoint")
-      .annotate(
-        OpenApi.Description,
-        "Sets the HTTPS endpoint Samva forwards the flow's data-exchange requests to, signed like a webhook delivery. The flow's first endpoint is issued a signing secret, returned once; changing the URL keeps the secret.",
-      ),
-    HttpApiEndpoint.post(
-      "whatsappFlowsRotateEndpointSecret",
-      "/v1/whatsapp/flows/:id/endpoint/rotate-secret",
-      {
-        params: WhatsappFlowsRotateEndpointSecretPathParams,
-        success: WhatsappFlowsRotateEndpointSecret200,
-        error: [
-          WhatsappFlowsRotateEndpointSecret400.pipe(HttpApiSchema.status(400)),
-          WhatsappFlowsRotateEndpointSecret401.pipe(HttpApiSchema.status(401)),
-          WhatsappFlowsRotateEndpointSecret403.pipe(HttpApiSchema.status(403)),
-          WhatsappFlowsRotateEndpointSecret404.pipe(HttpApiSchema.status(404)),
-          WhatsappFlowsRotateEndpointSecret422.pipe(HttpApiSchema.status(422)),
-          WhatsappFlowsRotateEndpointSecret500,
-          WhatsappFlowsRotateEndpointSecret504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsappFlows.rotateEndpointSecret")
-      .annotate(OpenApi.Summary, "Rotate a flow endpoint's signing secret")
-      .annotate(
-        OpenApi.Description,
-        "Issues and returns a new signing secret. Requests carry a signature from the previous secret too for 24 hours.",
-      ),
-    HttpApiEndpoint.get("whatsappFlowsListRegistrations", "/v1/whatsapp/flows/:id/registrations", {
-      params: WhatsappFlowsListRegistrationsPathParams,
-      success: WhatsappFlowsListRegistrations200,
-      error: [
-        WhatsappFlowsListRegistrations400.pipe(HttpApiSchema.status(400)),
-        WhatsappFlowsListRegistrations401.pipe(HttpApiSchema.status(401)),
-        WhatsappFlowsListRegistrations403.pipe(HttpApiSchema.status(403)),
-        WhatsappFlowsListRegistrations404.pipe(HttpApiSchema.status(404)),
-        WhatsappFlowsListRegistrations422.pipe(HttpApiSchema.status(422)),
-        WhatsappFlowsListRegistrations500,
-        WhatsappFlowsListRegistrations504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsappFlows.listRegistrations")
-      .annotate(OpenApi.Summary, "List a flow's registrations")
-      .annotate(
-        OpenApi.Description,
-        "Returns every Meta flow the flow's versions registered as, newest version first, with its status on its business account.",
-      ),
-    HttpApiEndpoint.post("whatsappFlowsRegister", "/v1/whatsapp/flows/:id/registrations", {
-      params: WhatsappFlowsRegisterPathParams,
-      payload: WhatsappFlowsRegisterRequestJson,
-      success: WhatsappFlowsRegister201.pipe(HttpApiSchema.status(201)),
-      error: [
-        WhatsappFlowsRegister400.pipe(HttpApiSchema.status(400)),
-        WhatsappFlowsRegister401.pipe(HttpApiSchema.status(401)),
-        WhatsappFlowsRegister403.pipe(HttpApiSchema.status(403)),
-        WhatsappFlowsRegister404.pipe(HttpApiSchema.status(404)),
-        WhatsappFlowsRegister409.pipe(HttpApiSchema.status(409)),
-        WhatsappFlowsRegister422.pipe(HttpApiSchema.status(422)),
-        WhatsappFlowsRegister500,
-        WhatsappFlowsRegister502.pipe(HttpApiSchema.status(502)),
-        WhatsappFlowsRegister504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsappFlows.register")
-      .annotate(OpenApi.Summary, "Register and publish a flow")
-      .annotate(
-        OpenApi.Description,
-        "Creates the flow's current version as a Meta flow on the business account of the named number, or of the default number, and publishes it. A version already published there returns its registration. Meta's validator findings answer a validation error and stay on the draft registration.",
-      ),
-    HttpApiEndpoint.get("whatsappFlowsListVersions", "/v1/whatsapp/flows/:id/versions", {
-      params: WhatsappFlowsListVersionsPathParams,
-      success: WhatsappFlowsListVersions200,
-      error: [
-        WhatsappFlowsListVersions400.pipe(HttpApiSchema.status(400)),
-        WhatsappFlowsListVersions401.pipe(HttpApiSchema.status(401)),
-        WhatsappFlowsListVersions403.pipe(HttpApiSchema.status(403)),
-        WhatsappFlowsListVersions404.pipe(HttpApiSchema.status(404)),
-        WhatsappFlowsListVersions422.pipe(HttpApiSchema.status(422)),
-        WhatsappFlowsListVersions500,
-        WhatsappFlowsListVersions504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsappFlows.listVersions")
-      .annotate(OpenApi.Summary, "List a flow's versions")
-      .annotate(OpenApi.Description, "Newest first."),
-    HttpApiEndpoint.post("whatsappFlowsRecordVersion", "/v1/whatsapp/flows/:id/versions", {
-      params: WhatsappFlowsRecordVersionPathParams,
-      payload: WhatsappFlowsRecordVersionRequestJson,
-      success: WhatsappFlowsRecordVersion201.pipe(HttpApiSchema.status(201)),
-      error: [
-        WhatsappFlowsRecordVersion400.pipe(HttpApiSchema.status(400)),
-        WhatsappFlowsRecordVersion401.pipe(HttpApiSchema.status(401)),
-        WhatsappFlowsRecordVersion403.pipe(HttpApiSchema.status(403)),
-        WhatsappFlowsRecordVersion404.pipe(HttpApiSchema.status(404)),
-        WhatsappFlowsRecordVersion409.pipe(HttpApiSchema.status(409)),
-        WhatsappFlowsRecordVersion422.pipe(HttpApiSchema.status(422)),
-        WhatsappFlowsRecordVersion500,
-        WhatsappFlowsRecordVersion503.pipe(HttpApiSchema.status(503)),
-        WhatsappFlowsRecordVersion504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsappFlows.recordVersion")
-      .annotate(OpenApi.Summary, "Record a flow version")
-      .annotate(
-        OpenApi.Description,
-        "Supply Flow JSON to commit the flow's file and record its version, or name a commit and workspace revision to record a file already on the project's default branch. The same content returns the version that already recorded it.",
-      ),
-    HttpApiEndpoint.post(
-      "whatsappFlowsRotateEncryptionKey",
-      "/v1/whatsapp/flows/encryption-key/rotate",
-      {
-        payload: WhatsappFlowsRotateEncryptionKeyRequestJson,
-        success: WhatsappFlowsRotateEncryptionKey200,
-        error: [
-          WhatsappFlowsRotateEncryptionKey400.pipe(HttpApiSchema.status(400)),
-          WhatsappFlowsRotateEncryptionKey401.pipe(HttpApiSchema.status(401)),
-          WhatsappFlowsRotateEncryptionKey403.pipe(HttpApiSchema.status(403)),
-          WhatsappFlowsRotateEncryptionKey404.pipe(HttpApiSchema.status(404)),
-          WhatsappFlowsRotateEncryptionKey422.pipe(HttpApiSchema.status(422)),
-          WhatsappFlowsRotateEncryptionKey500,
-          WhatsappFlowsRotateEncryptionKey502.pipe(HttpApiSchema.status(502)),
-          WhatsappFlowsRotateEncryptionKey504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsappFlows.rotateEncryptionKey")
-      .annotate(OpenApi.Summary, "Rotate a business account's flow encryption key")
-      .annotate(
-        OpenApi.Description,
-        "Replaces the key WhatsApp encrypts data-exchange requests with on the business account of the named number, or of the default number, and uploads it to each of the account's numbers. The replaced key keeps decrypting for a day while clients fetch the new one.",
-      ),
+    },
   )
-  .annotate(
-    OpenApi.Description,
-    "Flows authored in template projects, their versions, and their Meta registrations.",
-  ) {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsappFlows.rotateEndpointSecret")
+    .annotate(OpenApi.Summary, "Rotate a flow endpoint's signing secret")
+    .annotate(
+      OpenApi.Description,
+      "Issues and returns a new signing secret. Requests carry a signature from the previous secret too for 24 hours.",
+    ))();
+export const WhatsappFlowsListRegistrationsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappFlowsListRegistrations", "/v1/whatsapp/flows/:id/registrations", {
+    params: WhatsappFlowsListRegistrationsPathParams,
+    success: WhatsappFlowsListRegistrations200,
+    error: [
+      WhatsappFlowsListRegistrations400.pipe(HttpApiSchema.status(400)),
+      WhatsappFlowsListRegistrations401.pipe(HttpApiSchema.status(401)),
+      WhatsappFlowsListRegistrations403.pipe(HttpApiSchema.status(403)),
+      WhatsappFlowsListRegistrations404.pipe(HttpApiSchema.status(404)),
+      WhatsappFlowsListRegistrations422.pipe(HttpApiSchema.status(422)),
+      WhatsappFlowsListRegistrations500,
+      WhatsappFlowsListRegistrations504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsappFlows.listRegistrations")
+    .annotate(OpenApi.Summary, "List a flow's registrations")
+    .annotate(
+      OpenApi.Description,
+      "Returns every Meta flow the flow's versions registered as, newest version first, with its status on its business account.",
+    ))();
+export const WhatsappFlowsRegisterEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("whatsappFlowsRegister", "/v1/whatsapp/flows/:id/registrations", {
+    params: WhatsappFlowsRegisterPathParams,
+    payload: WhatsappFlowsRegisterRequestJson,
+    success: WhatsappFlowsRegister201.pipe(HttpApiSchema.status(201)),
+    error: [
+      WhatsappFlowsRegister400.pipe(HttpApiSchema.status(400)),
+      WhatsappFlowsRegister401.pipe(HttpApiSchema.status(401)),
+      WhatsappFlowsRegister403.pipe(HttpApiSchema.status(403)),
+      WhatsappFlowsRegister404.pipe(HttpApiSchema.status(404)),
+      WhatsappFlowsRegister409.pipe(HttpApiSchema.status(409)),
+      WhatsappFlowsRegister422.pipe(HttpApiSchema.status(422)),
+      WhatsappFlowsRegister500,
+      WhatsappFlowsRegister502.pipe(HttpApiSchema.status(502)),
+      WhatsappFlowsRegister504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsappFlows.register")
+    .annotate(OpenApi.Summary, "Register and publish a flow")
+    .annotate(
+      OpenApi.Description,
+      "Creates the flow's current version as a Meta flow on the business account of the named number, or of the default number, and publishes it. A version already published there returns its registration. Meta's validator findings answer a validation error and stay on the draft registration.",
+    ))();
+export const WhatsappFlowsListVersionsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappFlowsListVersions", "/v1/whatsapp/flows/:id/versions", {
+    params: WhatsappFlowsListVersionsPathParams,
+    success: WhatsappFlowsListVersions200,
+    error: [
+      WhatsappFlowsListVersions400.pipe(HttpApiSchema.status(400)),
+      WhatsappFlowsListVersions401.pipe(HttpApiSchema.status(401)),
+      WhatsappFlowsListVersions403.pipe(HttpApiSchema.status(403)),
+      WhatsappFlowsListVersions404.pipe(HttpApiSchema.status(404)),
+      WhatsappFlowsListVersions422.pipe(HttpApiSchema.status(422)),
+      WhatsappFlowsListVersions500,
+      WhatsappFlowsListVersions504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsappFlows.listVersions")
+    .annotate(OpenApi.Summary, "List a flow's versions")
+    .annotate(OpenApi.Description, "Newest first."))();
+export const WhatsappFlowsRecordVersionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("whatsappFlowsRecordVersion", "/v1/whatsapp/flows/:id/versions", {
+    params: WhatsappFlowsRecordVersionPathParams,
+    payload: WhatsappFlowsRecordVersionRequestJson,
+    success: WhatsappFlowsRecordVersion201.pipe(HttpApiSchema.status(201)),
+    error: [
+      WhatsappFlowsRecordVersion400.pipe(HttpApiSchema.status(400)),
+      WhatsappFlowsRecordVersion401.pipe(HttpApiSchema.status(401)),
+      WhatsappFlowsRecordVersion403.pipe(HttpApiSchema.status(403)),
+      WhatsappFlowsRecordVersion404.pipe(HttpApiSchema.status(404)),
+      WhatsappFlowsRecordVersion409.pipe(HttpApiSchema.status(409)),
+      WhatsappFlowsRecordVersion422.pipe(HttpApiSchema.status(422)),
+      WhatsappFlowsRecordVersion500,
+      WhatsappFlowsRecordVersion503.pipe(HttpApiSchema.status(503)),
+      WhatsappFlowsRecordVersion504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsappFlows.recordVersion")
+    .annotate(OpenApi.Summary, "Record a flow version")
+    .annotate(
+      OpenApi.Description,
+      "Supply Flow JSON to commit the flow's file and record its version, or name a commit and workspace revision to record a file already on the project's default branch. The same content returns the version that already recorded it.",
+    ))();
+export const WhatsappFlowsRotateEncryptionKeyEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "whatsappFlowsRotateEncryptionKey",
+    "/v1/whatsapp/flows/encryption-key/rotate",
+    {
+      payload: WhatsappFlowsRotateEncryptionKeyRequestJson,
+      success: WhatsappFlowsRotateEncryptionKey200,
+      error: [
+        WhatsappFlowsRotateEncryptionKey400.pipe(HttpApiSchema.status(400)),
+        WhatsappFlowsRotateEncryptionKey401.pipe(HttpApiSchema.status(401)),
+        WhatsappFlowsRotateEncryptionKey403.pipe(HttpApiSchema.status(403)),
+        WhatsappFlowsRotateEncryptionKey404.pipe(HttpApiSchema.status(404)),
+        WhatsappFlowsRotateEncryptionKey422.pipe(HttpApiSchema.status(422)),
+        WhatsappFlowsRotateEncryptionKey500,
+        WhatsappFlowsRotateEncryptionKey502.pipe(HttpApiSchema.status(502)),
+        WhatsappFlowsRotateEncryptionKey504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsappFlows.rotateEncryptionKey")
+    .annotate(OpenApi.Summary, "Rotate a business account's flow encryption key")
+    .annotate(
+      OpenApi.Description,
+      "Replaces the key WhatsApp encrypts data-exchange requests with on the business account of the named number, or of the default number, and uploads it to each of the account's numbers. The replaced key keeps decrypting for a day while clients fetch the new one.",
+    ))();

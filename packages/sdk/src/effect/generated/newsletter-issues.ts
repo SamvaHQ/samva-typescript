@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -3836,266 +3836,270 @@ export const NewsletterIssuesOpen503 = ServiceUnavailableError;
 export type NewsletterIssuesOpen504 = GatewayTimeoutError;
 export const NewsletterIssuesOpen504 = GatewayTimeoutError;
 
-export class NewsletterIssuesGroup extends HttpApiGroup.make("Newsletter issues")
-  .add(
-    HttpApiEndpoint.get("newsletterIssuesList", "/v1/newsletters/:id/issues", {
-      params: NewsletterIssuesListPathParams,
-      success: NewsletterIssuesList200,
-      error: [
-        NewsletterIssuesList400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesList401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesList403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesList404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesList409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesList422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesList500,
-        NewsletterIssuesList503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.list")
-      .annotate(OpenApi.Summary, "List newsletter issues")
-      .annotate(
-        OpenApi.Description,
-        "Lists the Markdown issues in the newsletter's shared Git workspace with each draft's title and its latest campaign send. An uninitialized topic returns null projectId and revision. Requires newsletters and email.",
-      ),
-    HttpApiEndpoint.post("newsletterIssuesCreate", "/v1/newsletters/:id/issues", {
-      params: NewsletterIssuesCreatePathParams,
-      headers: NewsletterIssuesCreateHeaders,
-      payload: NewsletterIssuesCreateRequestJson,
-      success: NewsletterIssuesCreate200,
-      error: [
-        NewsletterIssuesCreate400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesCreate401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesCreate403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesCreate404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesCreate409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesCreate422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesCreate500,
-        NewsletterIssuesCreate503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.create")
-      .annotate(OpenApi.Summary, "Create a newsletter issue")
-      .annotate(
-        OpenApi.Description,
-        "Creates an unsaved Markdown file. The first request provisions the newsletter's project and layout; omit expectedRevision only for that first request or its retry. Further creates require the current revision. No template entry is registered. Requires newsletters and email.",
-      ),
-    HttpApiEndpoint.patch("newsletterIssuesUpdate", "/v1/newsletters/:id/issues", {
-      params: NewsletterIssuesUpdatePathParams,
-      headers: NewsletterIssuesUpdateHeaders,
-      payload: NewsletterIssuesUpdateRequestJson,
-      success: NewsletterIssuesUpdate200,
-      error: [
-        NewsletterIssuesUpdate400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesUpdate401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesUpdate403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesUpdate404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesUpdate409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesUpdate422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesUpdate500,
-        NewsletterIssuesUpdate503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.update")
-      .annotate(OpenApi.Summary, "Update a newsletter issue")
-      .annotate(
-        OpenApi.Description,
-        "Replaces the complete Markdown file under a revision fence. Save separately to create a Git commit. Requires newsletters and email.",
-      ),
-    HttpApiEndpoint.post("newsletterIssuesCheck", "/v1/newsletters/:id/issues/check", {
-      params: NewsletterIssuesCheckPathParams,
-      headers: NewsletterIssuesCheckHeaders,
-      payload: NewsletterIssuesCheckRequestJson,
-      success: NewsletterIssuesCheck200,
-      error: [
-        NewsletterIssuesCheck400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesCheck401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesCheck403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesCheck404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesCheck409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesCheck422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesCheck500,
-        NewsletterIssuesCheck503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesCheck504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.check")
-      .annotate(OpenApi.Summary, "Check a newsletter issue")
-      .annotate(
-        OpenApi.Description,
-        "Compiles the issue in its layout at the requested revision and returns diagnostics and declared fixtures. Requires newsletters and email.",
-      ),
-    HttpApiEndpoint.get("newsletterIssuesGet", "/v1/newsletters/:id/issues/document", {
-      params: NewsletterIssuesGetPathParams,
-      query: NewsletterIssuesGetQuery,
-      success: NewsletterIssuesGet200,
-      error: [
-        NewsletterIssuesGet400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesGet401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesGet403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesGet404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesGet409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesGet422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesGet500,
-        NewsletterIssuesGet503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.get")
-      .annotate(OpenApi.Summary, "Read a newsletter issue")
-      .annotate(
-        OpenApi.Description,
-        "Reads one issues/*.md file at the requested workspace revision. Requires newsletters and email.",
-      ),
-    HttpApiEndpoint.get("newsletterIssuesHead", "/v1/newsletters/:id/issues/head", {
-      params: NewsletterIssuesHeadPathParams,
-      success: NewsletterIssuesHead200,
-      error: [
-        NewsletterIssuesHead400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesHead401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesHead403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesHead404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesHead409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesHead422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesHead500,
-        NewsletterIssuesHead503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesHead504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.head")
-      .annotate(OpenApi.Summary, "Read the newsletter issue head")
-      .annotate(
-        OpenApi.Description,
-        "Reads the current workspace revision and repository branch head. Requires newsletters and email.",
-      ),
-    HttpApiEndpoint.get("newsletterIssuesHistory", "/v1/newsletters/:id/issues/history", {
-      params: NewsletterIssuesHistoryPathParams,
-      query: NewsletterIssuesHistoryQuery,
-      success: NewsletterIssuesHistory200,
-      error: [
-        NewsletterIssuesHistory400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesHistory401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesHistory403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesHistory404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesHistory409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesHistory422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesHistory500,
-        NewsletterIssuesHistory503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesHistory504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.history")
-      .annotate(OpenApi.Summary, "Read newsletter issue history")
-      .annotate(
-        OpenApi.Description,
-        "Lists saved commits in the topic repository, newest first. Requires newsletters and email.",
-      ),
-    HttpApiEndpoint.post("newsletterIssuesRemove", "/v1/newsletters/:id/issues/remove", {
-      params: NewsletterIssuesRemovePathParams,
-      headers: NewsletterIssuesRemoveHeaders,
-      payload: NewsletterIssuesRemoveRequestJson,
-      success: NewsletterIssuesRemove200,
-      error: [
-        NewsletterIssuesRemove400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesRemove401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesRemove403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesRemove404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesRemove409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesRemove422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesRemove500,
-        NewsletterIssuesRemove503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.remove")
-      .annotate(OpenApi.Summary, "Remove a newsletter issue")
-      .annotate(
-        OpenApi.Description,
-        "Removes one Markdown file from the draft under a revision fence. The project default issue must remain. Saved commits remain readable. Requires newsletters and email.",
-      ),
-    HttpApiEndpoint.post("newsletterIssuesRender", "/v1/newsletters/:id/issues/render", {
-      params: NewsletterIssuesRenderPathParams,
-      headers: NewsletterIssuesRenderHeaders,
-      payload: NewsletterIssuesRenderRequestJson,
-      success: NewsletterIssuesRender200,
-      error: [
-        NewsletterIssuesRender400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesRender401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesRender403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesRender404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesRender409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesRender422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesRender500,
-        NewsletterIssuesRender503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesRender504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.render")
-      .annotate(OpenApi.Summary, "Render a newsletter issue fixture")
-      .annotate(
-        OpenApi.Description,
-        "Renders a fixture declared by the layout to email or web at the requested revision. The web render is the publication page readers get, with the subscribe wall position marked. Requires newsletters and email.",
-      ),
-    HttpApiEndpoint.post("newsletterIssuesSave", "/v1/newsletters/:id/issues/save", {
-      params: NewsletterIssuesSavePathParams,
-      headers: NewsletterIssuesSaveHeaders,
-      payload: NewsletterIssuesSaveRequestJson,
-      success: NewsletterIssuesSave200,
-      error: [
-        NewsletterIssuesSave400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesSave401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesSave403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesSave404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesSave409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesSave422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesSave500,
-        NewsletterIssuesSave503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesSave504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.save")
-      .annotate(OpenApi.Summary, "Save newsletter issues")
-      .annotate(
-        OpenApi.Description,
-        "Validates the project and saves its draft as a Git commit with revision and branch-head fences. Issue sends pin the resulting commit and issue path. Requires newsletters and email.",
-      ),
-    HttpApiEndpoint.get("newsletterIssuesOpen", "/v1/newsletters/:id/issues/workspace", {
-      params: NewsletterIssuesOpenPathParams,
-      success: NewsletterIssuesOpen200,
-      error: [
-        NewsletterIssuesOpen400.pipe(HttpApiSchema.status(400)),
-        NewsletterIssuesOpen401.pipe(HttpApiSchema.status(401)),
-        NewsletterIssuesOpen403.pipe(HttpApiSchema.status(403)),
-        NewsletterIssuesOpen404.pipe(HttpApiSchema.status(404)),
-        NewsletterIssuesOpen409.pipe(HttpApiSchema.status(409)),
-        NewsletterIssuesOpen422.pipe(HttpApiSchema.status(422)),
-        NewsletterIssuesOpen500,
-        NewsletterIssuesOpen503.pipe(HttpApiSchema.status(503)),
-        NewsletterIssuesOpen504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletterIssues.open")
-      .annotate(OpenApi.Summary, "Open the newsletter issue workspace")
-      .annotate(
-        OpenApi.Description,
-        "Returns the existing project workspace and pulls saved Git changes. Does not create a repository. Requires newsletters and email.",
-      ),
-  )
-  .annotate(
-    OpenApi.Description,
-    "Newsletter-owned newsletter Markdown files and their Git workspace",
-  ) {}
+export const NewsletterIssuesListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("newsletterIssuesList", "/v1/newsletters/:id/issues", {
+    params: NewsletterIssuesListPathParams,
+    success: NewsletterIssuesList200,
+    error: [
+      NewsletterIssuesList400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesList401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesList403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesList404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesList409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesList422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesList500,
+      NewsletterIssuesList503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.list")
+    .annotate(OpenApi.Summary, "List newsletter issues")
+    .annotate(
+      OpenApi.Description,
+      "Lists the Markdown issues in the newsletter's shared Git workspace with each draft's title and its latest campaign send. An uninitialized topic returns null projectId and revision. Requires newsletters and email.",
+    ))();
+export const NewsletterIssuesCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("newsletterIssuesCreate", "/v1/newsletters/:id/issues", {
+    params: NewsletterIssuesCreatePathParams,
+    headers: NewsletterIssuesCreateHeaders,
+    payload: NewsletterIssuesCreateRequestJson,
+    success: NewsletterIssuesCreate200,
+    error: [
+      NewsletterIssuesCreate400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesCreate401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesCreate403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesCreate404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesCreate409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesCreate422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesCreate500,
+      NewsletterIssuesCreate503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.create")
+    .annotate(OpenApi.Summary, "Create a newsletter issue")
+    .annotate(
+      OpenApi.Description,
+      "Creates an unsaved Markdown file. The first request provisions the newsletter's project and layout; omit expectedRevision only for that first request or its retry. Further creates require the current revision. No template entry is registered. Requires newsletters and email.",
+    ))();
+export const NewsletterIssuesUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("newsletterIssuesUpdate", "/v1/newsletters/:id/issues", {
+    params: NewsletterIssuesUpdatePathParams,
+    headers: NewsletterIssuesUpdateHeaders,
+    payload: NewsletterIssuesUpdateRequestJson,
+    success: NewsletterIssuesUpdate200,
+    error: [
+      NewsletterIssuesUpdate400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesUpdate401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesUpdate403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesUpdate404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesUpdate409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesUpdate422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesUpdate500,
+      NewsletterIssuesUpdate503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.update")
+    .annotate(OpenApi.Summary, "Update a newsletter issue")
+    .annotate(
+      OpenApi.Description,
+      "Replaces the complete Markdown file under a revision fence. Save separately to create a Git commit. Requires newsletters and email.",
+    ))();
+export const NewsletterIssuesCheckEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("newsletterIssuesCheck", "/v1/newsletters/:id/issues/check", {
+    params: NewsletterIssuesCheckPathParams,
+    headers: NewsletterIssuesCheckHeaders,
+    payload: NewsletterIssuesCheckRequestJson,
+    success: NewsletterIssuesCheck200,
+    error: [
+      NewsletterIssuesCheck400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesCheck401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesCheck403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesCheck404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesCheck409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesCheck422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesCheck500,
+      NewsletterIssuesCheck503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesCheck504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.check")
+    .annotate(OpenApi.Summary, "Check a newsletter issue")
+    .annotate(
+      OpenApi.Description,
+      "Compiles the issue in its layout at the requested revision and returns diagnostics and declared fixtures. Requires newsletters and email.",
+    ))();
+export const NewsletterIssuesGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("newsletterIssuesGet", "/v1/newsletters/:id/issues/document", {
+    params: NewsletterIssuesGetPathParams,
+    query: NewsletterIssuesGetQuery,
+    success: NewsletterIssuesGet200,
+    error: [
+      NewsletterIssuesGet400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesGet401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesGet403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesGet404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesGet409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesGet422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesGet500,
+      NewsletterIssuesGet503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.get")
+    .annotate(OpenApi.Summary, "Read a newsletter issue")
+    .annotate(
+      OpenApi.Description,
+      "Reads one issues/*.md file at the requested workspace revision. Requires newsletters and email.",
+    ))();
+export const NewsletterIssuesHeadEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("newsletterIssuesHead", "/v1/newsletters/:id/issues/head", {
+    params: NewsletterIssuesHeadPathParams,
+    success: NewsletterIssuesHead200,
+    error: [
+      NewsletterIssuesHead400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesHead401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesHead403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesHead404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesHead409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesHead422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesHead500,
+      NewsletterIssuesHead503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesHead504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.head")
+    .annotate(OpenApi.Summary, "Read the newsletter issue head")
+    .annotate(
+      OpenApi.Description,
+      "Reads the current workspace revision and repository branch head. Requires newsletters and email.",
+    ))();
+export const NewsletterIssuesHistoryEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("newsletterIssuesHistory", "/v1/newsletters/:id/issues/history", {
+    params: NewsletterIssuesHistoryPathParams,
+    query: NewsletterIssuesHistoryQuery,
+    success: NewsletterIssuesHistory200,
+    error: [
+      NewsletterIssuesHistory400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesHistory401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesHistory403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesHistory404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesHistory409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesHistory422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesHistory500,
+      NewsletterIssuesHistory503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesHistory504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.history")
+    .annotate(OpenApi.Summary, "Read newsletter issue history")
+    .annotate(
+      OpenApi.Description,
+      "Lists saved commits in the topic repository, newest first. Requires newsletters and email.",
+    ))();
+export const NewsletterIssuesRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("newsletterIssuesRemove", "/v1/newsletters/:id/issues/remove", {
+    params: NewsletterIssuesRemovePathParams,
+    headers: NewsletterIssuesRemoveHeaders,
+    payload: NewsletterIssuesRemoveRequestJson,
+    success: NewsletterIssuesRemove200,
+    error: [
+      NewsletterIssuesRemove400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesRemove401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesRemove403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesRemove404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesRemove409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesRemove422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesRemove500,
+      NewsletterIssuesRemove503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.remove")
+    .annotate(OpenApi.Summary, "Remove a newsletter issue")
+    .annotate(
+      OpenApi.Description,
+      "Removes one Markdown file from the draft under a revision fence. The project default issue must remain. Saved commits remain readable. Requires newsletters and email.",
+    ))();
+export const NewsletterIssuesRenderEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("newsletterIssuesRender", "/v1/newsletters/:id/issues/render", {
+    params: NewsletterIssuesRenderPathParams,
+    headers: NewsletterIssuesRenderHeaders,
+    payload: NewsletterIssuesRenderRequestJson,
+    success: NewsletterIssuesRender200,
+    error: [
+      NewsletterIssuesRender400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesRender401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesRender403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesRender404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesRender409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesRender422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesRender500,
+      NewsletterIssuesRender503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesRender504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.render")
+    .annotate(OpenApi.Summary, "Render a newsletter issue fixture")
+    .annotate(
+      OpenApi.Description,
+      "Renders a fixture declared by the layout to email or web at the requested revision. The web render is the publication page readers get, with the subscribe wall position marked. Requires newsletters and email.",
+    ))();
+export const NewsletterIssuesSaveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("newsletterIssuesSave", "/v1/newsletters/:id/issues/save", {
+    params: NewsletterIssuesSavePathParams,
+    headers: NewsletterIssuesSaveHeaders,
+    payload: NewsletterIssuesSaveRequestJson,
+    success: NewsletterIssuesSave200,
+    error: [
+      NewsletterIssuesSave400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesSave401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesSave403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesSave404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesSave409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesSave422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesSave500,
+      NewsletterIssuesSave503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesSave504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.save")
+    .annotate(OpenApi.Summary, "Save newsletter issues")
+    .annotate(
+      OpenApi.Description,
+      "Validates the project and saves its draft as a Git commit with revision and branch-head fences. Issue sends pin the resulting commit and issue path. Requires newsletters and email.",
+    ))();
+export const NewsletterIssuesOpenEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("newsletterIssuesOpen", "/v1/newsletters/:id/issues/workspace", {
+    params: NewsletterIssuesOpenPathParams,
+    success: NewsletterIssuesOpen200,
+    error: [
+      NewsletterIssuesOpen400.pipe(HttpApiSchema.status(400)),
+      NewsletterIssuesOpen401.pipe(HttpApiSchema.status(401)),
+      NewsletterIssuesOpen403.pipe(HttpApiSchema.status(403)),
+      NewsletterIssuesOpen404.pipe(HttpApiSchema.status(404)),
+      NewsletterIssuesOpen409.pipe(HttpApiSchema.status(409)),
+      NewsletterIssuesOpen422.pipe(HttpApiSchema.status(422)),
+      NewsletterIssuesOpen500,
+      NewsletterIssuesOpen503.pipe(HttpApiSchema.status(503)),
+      NewsletterIssuesOpen504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletterIssues.open")
+    .annotate(OpenApi.Summary, "Open the newsletter issue workspace")
+    .annotate(
+      OpenApi.Description,
+      "Returns the existing project workspace and pulls saved Git changes. Does not create a repository. Requires newsletters and email.",
+    ))();

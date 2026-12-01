@@ -1,5 +1,5 @@
 import { type Brand, Effect, Predicate, Redacted, Stream } from "effect";
-import type { HttpApiGroup } from "effect/http-api";
+import { type HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 
 import { DEFAULT_TIMEOUT_MS, isRetrySafe, resolveTimeout } from "../../request-policy";
 import type { SDK_OPERATION_CALLS } from "../../service-map";
@@ -72,8 +72,8 @@ export const attemptTimeout = (
   resolveTimeout("timeoutMs", options?.timeoutMs, client.timeoutMs, DEFAULT_TIMEOUT_MS);
 
 /**
- * What one operation wrapper reads at runtime. `codegen/generate-registry.ts` emits a table of these
- * beside each domain, so a focused entry carries its own operations' descriptors and not the API's.
+ * What one operation wrapper reads at runtime. `codegen/generate-registry.ts` emits one binding per
+ * operation beside each domain, so a focused import carries only its own operations' descriptors.
  */
 interface OperationDescriptor {
   readonly group: string;
@@ -83,8 +83,6 @@ interface OperationDescriptor {
   readonly paginated: boolean;
   readonly call: { readonly kind: string; readonly paths?: ReadonlyArray<string> | undefined };
 }
-
-export type OperationDescriptors = Readonly<Record<string, OperationDescriptor>>;
 
 type OperationFunction<Name extends SdkOperation> = (typeof SDK_OPERATION_CALLS)[Name] extends {
   readonly kind: "none";
@@ -200,21 +198,34 @@ const isCursorPageEnvelope = (value: unknown): value is CursorPageEnvelope<unkno
   (value.nextCursor === null || typeof value.nextCursor === "string");
 
 /**
- * Operation factory for one API group. Each domain module binds its own group and descriptor table,
- * so importing it loads that group's schemas and metadata and nothing else.
+ * A group holding only `endpoint`, so the client built for it decodes that endpoint's schemas and
+ * nothing else. The client caches by group identity: bind each one once, at module scope.
  */
-export const forGroup =
-  (group: HttpApiGroup.Constraint, descriptors: OperationDescriptors) =>
-  <Name extends SdkOperation>(operationName: Name): WithPagination<OperationFunction<Name>> => {
-    const descriptor = descriptors[operationName];
-    if (descriptor === undefined) {
-      throw new Error(`${operationName} has no descriptor in this entry`);
-    }
-    if (descriptor.group !== group.identifier) {
-      throw new Error(`${operationName} is not an endpoint of ${group.identifier}`);
-    }
-    return make(group, operationName, descriptor);
-  };
+export const endpointGroup = (
+  identifier: string,
+  endpoint: HttpApiEndpoint.Top,
+): HttpApiGroup.Constraint => HttpApiGroup.make(identifier).add(endpoint);
+
+/**
+ * One operation wrapper from its own endpoint and descriptor. Generated domain modules call this
+ * once per operation, so a bundler keeps only the operations a program imports.
+ */
+export const operation = <Name extends SdkOperation>(
+  operationName: Name,
+  endpoint: HttpApiEndpoint.Top,
+  descriptor: OperationDescriptor,
+): WithPagination<OperationFunction<Name>> => {
+  if (endpoint.identifier !== operationName) {
+    throw new Error(`${operationName} is bound to the ${endpoint.identifier} endpoint`);
+  }
+  // Built on the first call, so importing an operation the program never calls builds nothing.
+  let group: HttpApiGroup.Constraint | undefined;
+  return make(
+    () => (group ??= endpointGroup(descriptor.group, endpoint)),
+    operationName,
+    descriptor,
+  );
+};
 
 /** Call one endpoint with an already-shaped request, outside the direct-operation adapter. */
 export const callEndpoint = <Name extends SdkOperation>(
@@ -227,7 +238,7 @@ export const callEndpoint = <Name extends SdkOperation>(
   );
 
 const make = <Name extends SdkOperation>(
-  group: HttpApiGroup.Constraint,
+  group: () => HttpApiGroup.Constraint,
   operationName: Name,
   descriptor: OperationDescriptor,
 ): WithPagination<OperationFunction<Name>> => {
@@ -237,7 +248,7 @@ const make = <Name extends SdkOperation>(
   ) {
     const client = yield* Service;
     const timeoutMs = attemptTimeout(options, client);
-    const rawCall = yield* client.endpoint(group, operationName);
+    const rawCall = yield* client.endpoint(group(), operationName);
     const idempotencyKey = descriptor.idempotent
       ? (options?.idempotencyKey ??
         client.idempotency?.(operationName) ??
@@ -245,18 +256,18 @@ const make = <Name extends SdkOperation>(
       : undefined;
     return yield* adapt(descriptor, operationName, rawCall, input, idempotencyKey, timeoutMs);
   });
-  const operation = call as OperationFunction<Name>;
+  const wrapper = call as OperationFunction<Name>;
 
   if (descriptor.paginated) {
     const list = (input: unknown): Effect.Effect<CursorPageEnvelope<unknown>, unknown, Service> =>
       Effect.filterOrElse(call(input), isCursorPageEnvelope, () =>
         Effect.die(new Error(`${operationName} did not return a cursor page envelope`)),
       );
-    Object.assign(operation, {
+    Object.assign(wrapper, {
       pages: (input?: unknown) => streamCursorPages(list, input ?? {}),
       items: (input?: unknown) => streamCursorItems(list, input ?? {}),
     });
   }
 
-  return operation as WithPagination<OperationFunction<Name>>;
+  return wrapper as WithPagination<OperationFunction<Name>>;
 };

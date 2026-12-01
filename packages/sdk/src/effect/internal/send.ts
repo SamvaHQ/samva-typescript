@@ -8,12 +8,18 @@ import {
   withUploadedAttachments,
 } from "../../inline-attachments";
 import { buildEmailSendPayload, buildMessagesSendPayload } from "../../normalize";
-import { MediaGroup } from "../generated/media";
-import { MessagesGroup } from "../generated/messages";
+import { MediaCompleteEndpoint, MediaCreateEndpoint } from "../generated/media";
+import { MessagesSendEndpoint } from "../generated/messages";
 import type { SendMessagePayload } from "../generated/shared";
 import { generateIdempotencyKey, withRetry } from "../retry";
 import { type Interface, Service } from "./client";
-import { attemptTimeout, callEndpoint, type OperationResult, stripUndefined } from "./operation";
+import {
+  attemptTimeout,
+  callEndpoint,
+  endpointGroup,
+  type OperationResult,
+  stripUndefined,
+} from "./operation";
 import { withTimeout } from "./timeout";
 
 type MessagePayload = typeof SendMessagePayload.Encoded;
@@ -51,6 +57,12 @@ export type EmailSendInput = Omit<EmailPayload, "channel" | "email" | "to" | "cc
 
 type SendResult = OperationResult<"messagesSend">;
 
+// A send reaches only these endpoints, so it carries their schemas and not the Messages or Media
+// groups' other operations.
+const MessagesSend = /* @__PURE__ */ endpointGroup("Messages", MessagesSendEndpoint);
+const MediaCreate = /* @__PURE__ */ endpointGroup("Media", MediaCreateEndpoint);
+const MediaComplete = /* @__PURE__ */ endpointGroup("Media", MediaCompleteEndpoint);
+
 type CreatedUpload = {
   readonly id: string;
   readonly upload: {
@@ -80,7 +92,7 @@ const uploadOversizedAttachments = (
     const uploaded = new Map<number, { mediaId: string; upload: InlineUpload }>();
     for (const upload of plan) {
       const created = (yield* withTimeout(
-        callEndpoint(MediaGroup, "mediaCreate", { payload: mediaCreateBody(upload) }),
+        callEndpoint(MediaCreate, "mediaCreate", { payload: mediaCreateBody(upload) }),
         timeoutMs,
       )) as CreatedUpload;
       yield* client.putUpload({
@@ -93,7 +105,7 @@ const uploadOversizedAttachments = (
         timeoutMs: uploadTimeoutMs,
       });
       yield* withTimeout(
-        callEndpoint(MediaGroup, "mediaComplete", { params: { id: created.id } }),
+        callEndpoint(MediaComplete, "mediaComplete", { params: { id: created.id } }),
         timeoutMs,
       );
       uploaded.set(upload.index, { mediaId: created.id, upload });
@@ -121,7 +133,7 @@ const sendPayload = (
     );
     return yield* withRetry(
       withTimeout(
-        callEndpoint(MessagesGroup, "messagesSend", {
+        callEndpoint(MessagesSend, "messagesSend", {
           payload: stripUndefined(prepared as MessagePayload),
           headers: { "idempotency-key": idempotencyKey },
         }),
@@ -130,14 +142,14 @@ const sendPayload = (
     );
   });
 
-export const sendMessage = Effect.fn("Messages.send")(function* (
+export const sendMessage = /* @__PURE__ */ Effect.fn("Messages.send")(function* (
   input: MessageSendInput,
   options?: SendOptions,
 ) {
   return yield* sendPayload(buildMessagesSendPayload<MessageRecipient>(input), options);
 });
 
-export const sendEmail = Effect.fn("Email.send")(function* (
+export const sendEmail = /* @__PURE__ */ Effect.fn("Email.send")(function* (
   input: EmailSendInput,
   options?: SendOptions,
 ) {

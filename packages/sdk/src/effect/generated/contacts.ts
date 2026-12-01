@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -2452,519 +2452,536 @@ export const ContactsPlanImport500 = InternalError;
 export type ContactsPlanImport504 = GatewayTimeoutError;
 export const ContactsPlanImport504 = GatewayTimeoutError;
 
-export class ContactsGroup extends HttpApiGroup.make("Contacts")
-  .add(
-    HttpApiEndpoint.get("contactsList", "/v1/contacts", {
-      query: ContactsListQuery,
-      success: ContactsList200,
+export const ContactsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("contactsList", "/v1/contacts", {
+    query: ContactsListQuery,
+    success: ContactsList200,
+    error: [
+      ContactsList400.pipe(HttpApiSchema.status(400)),
+      ContactsList401.pipe(HttpApiSchema.status(401)),
+      ContactsList403.pipe(HttpApiSchema.status(403)),
+      ContactsList422.pipe(HttpApiSchema.status(422)),
+      ContactsList500,
+      ContactsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.list")
+    .annotate(OpenApi.Summary, "List contacts")
+    .annotate(
+      OpenApi.Description,
+      'Returns contact summaries for the organization, newest first, filterable by search term, status, and creation time (`after`, `before`). `fields` is a comma-separated list of defined custom field keys to return in each summary\'s `customFields`; omitted keys and unselected fields are not returned. Filter by one defined custom field with `customField` and a JSON-encoded scalar `customFieldValue` (for example, `"creator"`, `42`, or `true`). Both filter parameters are required together, and unknown keys or values of the wrong type are rejected. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read full identities, profile, and metadata with `GET /v1/contacts/{id}`.',
+    ))();
+export const ContactsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsCreate", "/v1/contacts", {
+    payload: ContactsCreateRequestJson,
+    success: ContactsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      ContactsCreate400.pipe(HttpApiSchema.status(400)),
+      ContactsCreate401.pipe(HttpApiSchema.status(401)),
+      ContactsCreate402.pipe(HttpApiSchema.status(402)),
+      ContactsCreate403.pipe(HttpApiSchema.status(403)),
+      ContactsCreate404.pipe(HttpApiSchema.status(404)),
+      ContactsCreate409.pipe(HttpApiSchema.status(409)),
+      ContactsCreate422.pipe(HttpApiSchema.status(422)),
+      ContactsCreate500,
+      ContactsCreate502.pipe(HttpApiSchema.status(502)),
+      ContactsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.create")
+    .annotate(OpenApi.Summary, "Create a contact")
+    .annotate(
+      OpenApi.Description,
+      "Creates a contact and returns it with a 201 status. An identity another contact already holds is a conflict.",
+    ))();
+export const ContactsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("contactsGet", "/v1/contacts/:id", {
+    params: ContactsGetPathParams,
+    success: ContactsGet200,
+    error: [
+      ContactsGet400.pipe(HttpApiSchema.status(400)),
+      ContactsGet401.pipe(HttpApiSchema.status(401)),
+      ContactsGet403.pipe(HttpApiSchema.status(403)),
+      ContactsGet404.pipe(HttpApiSchema.status(404)),
+      ContactsGet422.pipe(HttpApiSchema.status(422)),
+      ContactsGet500,
+      ContactsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.get")
+    .annotate(OpenApi.Summary, "Get a contact")
+    .annotate(
+      OpenApi.Description,
+      "Returns a contact with its identities, profile, tags, and metadata.",
+    ))();
+export const ContactsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("contactsRemove", "/v1/contacts/:id", {
+    params: ContactsRemovePathParams,
+    success: ContactsRemove200,
+    error: [
+      ContactsRemove400.pipe(HttpApiSchema.status(400)),
+      ContactsRemove401.pipe(HttpApiSchema.status(401)),
+      ContactsRemove403.pipe(HttpApiSchema.status(403)),
+      ContactsRemove404.pipe(HttpApiSchema.status(404)),
+      ContactsRemove422.pipe(HttpApiSchema.status(422)),
+      ContactsRemove500,
+      ContactsRemove502.pipe(HttpApiSchema.status(502)),
+      ContactsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.remove")
+    .annotate(OpenApi.Summary, "Delete a contact")
+    .annotate(OpenApi.Description, "Permanently deletes a contact by its ID."))();
+export const ContactsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("contactsUpdate", "/v1/contacts/:id", {
+    params: ContactsUpdatePathParams,
+    payload: ContactsUpdateRequestJson,
+    success: ContactsUpdate200,
+    error: [
+      ContactsUpdate400.pipe(HttpApiSchema.status(400)),
+      ContactsUpdate401.pipe(HttpApiSchema.status(401)),
+      ContactsUpdate402.pipe(HttpApiSchema.status(402)),
+      ContactsUpdate403.pipe(HttpApiSchema.status(403)),
+      ContactsUpdate404.pipe(HttpApiSchema.status(404)),
+      ContactsUpdate422.pipe(HttpApiSchema.status(422)),
+      ContactsUpdate500,
+      ContactsUpdate502.pipe(HttpApiSchema.status(502)),
+      ContactsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.update")
+    .annotate(OpenApi.Summary, "Update a contact")
+    .annotate(
+      OpenApi.Description,
+      "Updates the fields you name and keeps the rest. `metadata` merges into the stored metadata by key, and a `null` value deletes that key. `profile` replaces each field it names and `null` clears one; its `customFields` merge by key the same way. Identities and tags are not updated here: use `POST /v1/contacts/{id}/identities`, `DELETE /v1/contacts/{id}/identities/{identityId}`, `POST /v1/contacts/{id}/tags`, and `DELETE /v1/contacts/{id}/tags`.",
+    ))();
+export const ContactsGetActivityTimelineEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("contactsGetActivityTimeline", "/v1/contacts/:id/activity", {
+    params: ContactsGetActivityTimelinePathParams,
+    query: ContactsGetActivityTimelineQuery,
+    success: ContactsGetActivityTimeline200,
+    error: [
+      ContactsGetActivityTimeline400.pipe(HttpApiSchema.status(400)),
+      ContactsGetActivityTimeline401.pipe(HttpApiSchema.status(401)),
+      ContactsGetActivityTimeline403.pipe(HttpApiSchema.status(403)),
+      ContactsGetActivityTimeline404.pipe(HttpApiSchema.status(404)),
+      ContactsGetActivityTimeline422.pipe(HttpApiSchema.status(422)),
+      ContactsGetActivityTimeline500,
+      ContactsGetActivityTimeline504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.getActivityTimeline")
+    .annotate(OpenApi.Summary, "Get contact activity timeline")
+    .annotate(
+      OpenApi.Description,
+      "Returns a contact's message activity, newest first, optionally filtered by channel. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const ContactsGetEngagementEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("contactsGetEngagement", "/v1/contacts/:id/engagement", {
+    params: ContactsGetEngagementPathParams,
+    success: ContactsGetEngagement200,
+    error: [
+      ContactsGetEngagement400.pipe(HttpApiSchema.status(400)),
+      ContactsGetEngagement401.pipe(HttpApiSchema.status(401)),
+      ContactsGetEngagement403.pipe(HttpApiSchema.status(403)),
+      ContactsGetEngagement404.pipe(HttpApiSchema.status(404)),
+      ContactsGetEngagement422.pipe(HttpApiSchema.status(422)),
+      ContactsGetEngagement500,
+      ContactsGetEngagement504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.getEngagement")
+    .annotate(OpenApi.Summary, "Get contact engagement metrics")
+    .annotate(
+      OpenApi.Description,
+      "Returns aggregated engagement metrics for a contact, including message counts and active conversation totals.",
+    ))();
+export const ContactsGetGroupMembershipsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("contactsGetGroupMemberships", "/v1/contacts/:id/groups", {
+    params: ContactsGetGroupMembershipsPathParams,
+    query: ContactsGetGroupMembershipsQuery,
+    success: ContactsGetGroupMemberships200,
+    error: [
+      ContactsGetGroupMemberships400.pipe(HttpApiSchema.status(400)),
+      ContactsGetGroupMemberships401.pipe(HttpApiSchema.status(401)),
+      ContactsGetGroupMemberships403.pipe(HttpApiSchema.status(403)),
+      ContactsGetGroupMemberships404.pipe(HttpApiSchema.status(404)),
+      ContactsGetGroupMemberships422.pipe(HttpApiSchema.status(422)),
+      ContactsGetGroupMemberships500,
+      ContactsGetGroupMemberships504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.getGroupMemberships")
+    .annotate(OpenApi.Summary, "List a contact's group memberships")
+    .annotate(
+      OpenApi.Description,
+      "Returns the contact groups a contact belongs to, most recently joined first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const ContactsAddIdentityEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsAddIdentity", "/v1/contacts/:id/identities", {
+    params: ContactsAddIdentityPathParams,
+    payload: ContactsAddIdentityRequestJson,
+    success: ContactsAddIdentity200,
+    error: [
+      ContactsAddIdentity400.pipe(HttpApiSchema.status(400)),
+      ContactsAddIdentity401.pipe(HttpApiSchema.status(401)),
+      ContactsAddIdentity403.pipe(HttpApiSchema.status(403)),
+      ContactsAddIdentity404.pipe(HttpApiSchema.status(404)),
+      ContactsAddIdentity409.pipe(HttpApiSchema.status(409)),
+      ContactsAddIdentity422.pipe(HttpApiSchema.status(422)),
+      ContactsAddIdentity500,
+      ContactsAddIdentity504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.addIdentity")
+    .annotate(OpenApi.Summary, "Add a contact identity")
+    .annotate(
+      OpenApi.Description,
+      "Adds an address the contact is reached at and returns the contact. Adding an address the contact already has updates whether it is verified. An address another contact holds is a conflict.",
+    ))();
+export const ContactsRemoveIdentityEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("contactsRemoveIdentity", "/v1/contacts/:id/identities/:identityId", {
+    params: ContactsRemoveIdentityPathParams,
+    success: ContactsRemoveIdentity200,
+    error: [
+      ContactsRemoveIdentity400.pipe(HttpApiSchema.status(400)),
+      ContactsRemoveIdentity401.pipe(HttpApiSchema.status(401)),
+      ContactsRemoveIdentity403.pipe(HttpApiSchema.status(403)),
+      ContactsRemoveIdentity404.pipe(HttpApiSchema.status(404)),
+      ContactsRemoveIdentity422.pipe(HttpApiSchema.status(422)),
+      ContactsRemoveIdentity500,
+      ContactsRemoveIdentity504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.removeIdentity")
+    .annotate(OpenApi.Summary, "Remove a contact identity")
+    .annotate(
+      OpenApi.Description,
+      "Removes one address from the contact and returns the contact.",
+    ))();
+export const ContactsSetConsentEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.put(
+    "contactsSetConsent",
+    "/v1/contacts/:id/identities/:identityId/consent/:channel",
+    {
+      params: ContactsSetConsentPathParams,
+      payload: ContactsSetConsentRequestJson,
+      success: ContactsSetConsent200,
       error: [
-        ContactsList400.pipe(HttpApiSchema.status(400)),
-        ContactsList401.pipe(HttpApiSchema.status(401)),
-        ContactsList403.pipe(HttpApiSchema.status(403)),
-        ContactsList422.pipe(HttpApiSchema.status(422)),
-        ContactsList500,
-        ContactsList504.pipe(HttpApiSchema.status(504)),
+        ContactsSetConsent400.pipe(HttpApiSchema.status(400)),
+        ContactsSetConsent401.pipe(HttpApiSchema.status(401)),
+        ContactsSetConsent403.pipe(HttpApiSchema.status(403)),
+        ContactsSetConsent404.pipe(HttpApiSchema.status(404)),
+        ContactsSetConsent422.pipe(HttpApiSchema.status(422)),
+        ContactsSetConsent500,
+        ContactsSetConsent504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.list")
-      .annotate(OpenApi.Summary, "List contacts")
-      .annotate(
-        OpenApi.Description,
-        'Returns contact summaries for the organization, newest first, filterable by search term, status, and creation time (`after`, `before`). `fields` is a comma-separated list of defined custom field keys to return in each summary\'s `customFields`; omitted keys and unselected fields are not returned. Filter by one defined custom field with `customField` and a JSON-encoded scalar `customFieldValue` (for example, `"creator"`, `42`, or `true`). Both filter parameters are required together, and unknown keys or values of the wrong type are rejected. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read full identities, profile, and metadata with `GET /v1/contacts/{id}`.',
-      ),
-    HttpApiEndpoint.post("contactsCreate", "/v1/contacts", {
-      payload: ContactsCreateRequestJson,
-      success: ContactsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        ContactsCreate400.pipe(HttpApiSchema.status(400)),
-        ContactsCreate401.pipe(HttpApiSchema.status(401)),
-        ContactsCreate402.pipe(HttpApiSchema.status(402)),
-        ContactsCreate403.pipe(HttpApiSchema.status(403)),
-        ContactsCreate404.pipe(HttpApiSchema.status(404)),
-        ContactsCreate409.pipe(HttpApiSchema.status(409)),
-        ContactsCreate422.pipe(HttpApiSchema.status(422)),
-        ContactsCreate500,
-        ContactsCreate502.pipe(HttpApiSchema.status(502)),
-        ContactsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.create")
-      .annotate(OpenApi.Summary, "Create a contact")
-      .annotate(
-        OpenApi.Description,
-        "Creates a contact and returns it with a 201 status. An identity another contact already holds is a conflict.",
-      ),
-    HttpApiEndpoint.get("contactsGet", "/v1/contacts/:id", {
-      params: ContactsGetPathParams,
-      success: ContactsGet200,
-      error: [
-        ContactsGet400.pipe(HttpApiSchema.status(400)),
-        ContactsGet401.pipe(HttpApiSchema.status(401)),
-        ContactsGet403.pipe(HttpApiSchema.status(403)),
-        ContactsGet404.pipe(HttpApiSchema.status(404)),
-        ContactsGet422.pipe(HttpApiSchema.status(422)),
-        ContactsGet500,
-        ContactsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.get")
-      .annotate(OpenApi.Summary, "Get a contact")
-      .annotate(
-        OpenApi.Description,
-        "Returns a contact with its identities, profile, tags, and metadata.",
-      ),
-    HttpApiEndpoint.delete("contactsRemove", "/v1/contacts/:id", {
-      params: ContactsRemovePathParams,
-      success: ContactsRemove200,
-      error: [
-        ContactsRemove400.pipe(HttpApiSchema.status(400)),
-        ContactsRemove401.pipe(HttpApiSchema.status(401)),
-        ContactsRemove403.pipe(HttpApiSchema.status(403)),
-        ContactsRemove404.pipe(HttpApiSchema.status(404)),
-        ContactsRemove422.pipe(HttpApiSchema.status(422)),
-        ContactsRemove500,
-        ContactsRemove502.pipe(HttpApiSchema.status(502)),
-        ContactsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.remove")
-      .annotate(OpenApi.Summary, "Delete a contact")
-      .annotate(OpenApi.Description, "Permanently deletes a contact by its ID."),
-    HttpApiEndpoint.patch("contactsUpdate", "/v1/contacts/:id", {
-      params: ContactsUpdatePathParams,
-      payload: ContactsUpdateRequestJson,
-      success: ContactsUpdate200,
-      error: [
-        ContactsUpdate400.pipe(HttpApiSchema.status(400)),
-        ContactsUpdate401.pipe(HttpApiSchema.status(401)),
-        ContactsUpdate402.pipe(HttpApiSchema.status(402)),
-        ContactsUpdate403.pipe(HttpApiSchema.status(403)),
-        ContactsUpdate404.pipe(HttpApiSchema.status(404)),
-        ContactsUpdate422.pipe(HttpApiSchema.status(422)),
-        ContactsUpdate500,
-        ContactsUpdate502.pipe(HttpApiSchema.status(502)),
-        ContactsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.update")
-      .annotate(OpenApi.Summary, "Update a contact")
-      .annotate(
-        OpenApi.Description,
-        "Updates the fields you name and keeps the rest. `metadata` merges into the stored metadata by key, and a `null` value deletes that key. `profile` replaces each field it names and `null` clears one; its `customFields` merge by key the same way. Identities and tags are not updated here: use `POST /v1/contacts/{id}/identities`, `DELETE /v1/contacts/{id}/identities/{identityId}`, `POST /v1/contacts/{id}/tags`, and `DELETE /v1/contacts/{id}/tags`.",
-      ),
-    HttpApiEndpoint.get("contactsGetActivityTimeline", "/v1/contacts/:id/activity", {
-      params: ContactsGetActivityTimelinePathParams,
-      query: ContactsGetActivityTimelineQuery,
-      success: ContactsGetActivityTimeline200,
-      error: [
-        ContactsGetActivityTimeline400.pipe(HttpApiSchema.status(400)),
-        ContactsGetActivityTimeline401.pipe(HttpApiSchema.status(401)),
-        ContactsGetActivityTimeline403.pipe(HttpApiSchema.status(403)),
-        ContactsGetActivityTimeline404.pipe(HttpApiSchema.status(404)),
-        ContactsGetActivityTimeline422.pipe(HttpApiSchema.status(422)),
-        ContactsGetActivityTimeline500,
-        ContactsGetActivityTimeline504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.getActivityTimeline")
-      .annotate(OpenApi.Summary, "Get contact activity timeline")
-      .annotate(
-        OpenApi.Description,
-        "Returns a contact's message activity, newest first, optionally filtered by channel. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.get("contactsGetEngagement", "/v1/contacts/:id/engagement", {
-      params: ContactsGetEngagementPathParams,
-      success: ContactsGetEngagement200,
-      error: [
-        ContactsGetEngagement400.pipe(HttpApiSchema.status(400)),
-        ContactsGetEngagement401.pipe(HttpApiSchema.status(401)),
-        ContactsGetEngagement403.pipe(HttpApiSchema.status(403)),
-        ContactsGetEngagement404.pipe(HttpApiSchema.status(404)),
-        ContactsGetEngagement422.pipe(HttpApiSchema.status(422)),
-        ContactsGetEngagement500,
-        ContactsGetEngagement504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.getEngagement")
-      .annotate(OpenApi.Summary, "Get contact engagement metrics")
-      .annotate(
-        OpenApi.Description,
-        "Returns aggregated engagement metrics for a contact, including message counts and active conversation totals.",
-      ),
-    HttpApiEndpoint.get("contactsGetGroupMemberships", "/v1/contacts/:id/groups", {
-      params: ContactsGetGroupMembershipsPathParams,
-      query: ContactsGetGroupMembershipsQuery,
-      success: ContactsGetGroupMemberships200,
-      error: [
-        ContactsGetGroupMemberships400.pipe(HttpApiSchema.status(400)),
-        ContactsGetGroupMemberships401.pipe(HttpApiSchema.status(401)),
-        ContactsGetGroupMemberships403.pipe(HttpApiSchema.status(403)),
-        ContactsGetGroupMemberships404.pipe(HttpApiSchema.status(404)),
-        ContactsGetGroupMemberships422.pipe(HttpApiSchema.status(422)),
-        ContactsGetGroupMemberships500,
-        ContactsGetGroupMemberships504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.getGroupMemberships")
-      .annotate(OpenApi.Summary, "List a contact's group memberships")
-      .annotate(
-        OpenApi.Description,
-        "Returns the contact groups a contact belongs to, most recently joined first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("contactsAddIdentity", "/v1/contacts/:id/identities", {
-      params: ContactsAddIdentityPathParams,
-      payload: ContactsAddIdentityRequestJson,
-      success: ContactsAddIdentity200,
-      error: [
-        ContactsAddIdentity400.pipe(HttpApiSchema.status(400)),
-        ContactsAddIdentity401.pipe(HttpApiSchema.status(401)),
-        ContactsAddIdentity403.pipe(HttpApiSchema.status(403)),
-        ContactsAddIdentity404.pipe(HttpApiSchema.status(404)),
-        ContactsAddIdentity409.pipe(HttpApiSchema.status(409)),
-        ContactsAddIdentity422.pipe(HttpApiSchema.status(422)),
-        ContactsAddIdentity500,
-        ContactsAddIdentity504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.addIdentity")
-      .annotate(OpenApi.Summary, "Add a contact identity")
-      .annotate(
-        OpenApi.Description,
-        "Adds an address the contact is reached at and returns the contact. Adding an address the contact already has updates whether it is verified. An address another contact holds is a conflict.",
-      ),
-    HttpApiEndpoint.delete("contactsRemoveIdentity", "/v1/contacts/:id/identities/:identityId", {
-      params: ContactsRemoveIdentityPathParams,
-      success: ContactsRemoveIdentity200,
-      error: [
-        ContactsRemoveIdentity400.pipe(HttpApiSchema.status(400)),
-        ContactsRemoveIdentity401.pipe(HttpApiSchema.status(401)),
-        ContactsRemoveIdentity403.pipe(HttpApiSchema.status(403)),
-        ContactsRemoveIdentity404.pipe(HttpApiSchema.status(404)),
-        ContactsRemoveIdentity422.pipe(HttpApiSchema.status(422)),
-        ContactsRemoveIdentity500,
-        ContactsRemoveIdentity504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.removeIdentity")
-      .annotate(OpenApi.Summary, "Remove a contact identity")
-      .annotate(
-        OpenApi.Description,
-        "Removes one address from the contact and returns the contact.",
-      ),
-    HttpApiEndpoint.put(
-      "contactsSetConsent",
-      "/v1/contacts/:id/identities/:identityId/consent/:channel",
-      {
-        params: ContactsSetConsentPathParams,
-        payload: ContactsSetConsentRequestJson,
-        success: ContactsSetConsent200,
-        error: [
-          ContactsSetConsent400.pipe(HttpApiSchema.status(400)),
-          ContactsSetConsent401.pipe(HttpApiSchema.status(401)),
-          ContactsSetConsent403.pipe(HttpApiSchema.status(403)),
-          ContactsSetConsent404.pipe(HttpApiSchema.status(404)),
-          ContactsSetConsent422.pipe(HttpApiSchema.status(422)),
-          ContactsSetConsent500,
-          ContactsSetConsent504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.setConsent")
-      .annotate(OpenApi.Summary, "Record contact consent")
-      .annotate(
-        OpenApi.Description,
-        "Records the contact's consent on one channel at one of its addresses and returns the contact. `opted_out` stops every send on that channel to that address until the contact opts back in; `opted_in` is what channels that require opt-in check for. `source` and `capturedAt` say where and when the contact decided; `proof` keeps your evidence. A decision captured before the recorded one is ignored. A change publishes `contact.consent_changed`.",
-      ),
-    HttpApiEndpoint.post("contactsMerge", "/v1/contacts/:id/merge", {
-      params: ContactsMergePathParams,
-      headers: ContactsMergeHeaders,
-      payload: ContactsMergeRequestJson,
-      success: ContactsMerge200,
-      error: [
-        ContactsMerge400.pipe(HttpApiSchema.status(400)),
-        ContactsMerge401.pipe(HttpApiSchema.status(401)),
-        ContactsMerge403.pipe(HttpApiSchema.status(403)),
-        ContactsMerge404.pipe(HttpApiSchema.status(404)),
-        ContactsMerge409.pipe(HttpApiSchema.status(409)),
-        ContactsMerge422.pipe(HttpApiSchema.status(422)),
-        ContactsMerge500,
-        ContactsMerge502.pipe(HttpApiSchema.status(502)),
-        ContactsMerge504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.merge")
-      .annotate(OpenApi.Summary, "Merge contacts")
-      .annotate(
-        OpenApi.Description,
-        "Merges `from` into the contact in the path, within one organization and namespace. The kept contact wins profile and metadata conflicts, blank fields fill, and an explicit topic unsubscribe wins. The absorbed contact remains a record pointing to the kept contact; duplicate campaign recipients and other conflict history stay available. A merge cannot be undone. Agents use the merge-by-connection operation with their own verified connection instead of choosing a source contact.",
-      ),
-    HttpApiEndpoint.post("contactsMergeByConnection", "/v1/contacts/:id/merge-by-connection", {
-      params: ContactsMergeByConnectionPathParams,
-      headers: ContactsMergeByConnectionHeaders,
-      payload: ContactsMergeByConnectionRequestJson,
-      success: ContactsMergeByConnection200,
-      error: [
-        ContactsMergeByConnection400.pipe(HttpApiSchema.status(400)),
-        ContactsMergeByConnection401.pipe(HttpApiSchema.status(401)),
-        ContactsMergeByConnection403.pipe(HttpApiSchema.status(403)),
-        ContactsMergeByConnection404.pipe(HttpApiSchema.status(404)),
-        ContactsMergeByConnection409.pipe(HttpApiSchema.status(409)),
-        ContactsMergeByConnection422.pipe(HttpApiSchema.status(422)),
-        ContactsMergeByConnection500,
-        ContactsMergeByConnection502.pipe(HttpApiSchema.status(502)),
-        ContactsMergeByConnection504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.mergeByConnection")
-      .annotate(OpenApi.Summary, "Merge contacts by verified connection")
-      .annotate(
-        OpenApi.Description,
-        "Uses the conversation's active per-contact connection and a current signed conversation admission to derive the contact holding its verified email. Supply the account ID as `connection`; an unverified address, another contact's connection, or a different organization or namespace is refused. If no contact holds the verified email, attaches that identity instead. The conversation contact is kept, and the merge conflict rules are the same as the merge operation.",
-      ),
-    HttpApiEndpoint.post("contactsAddTags", "/v1/contacts/:id/tags", {
-      params: ContactsAddTagsPathParams,
-      payload: ContactsAddTagsRequestJson,
-      success: ContactsAddTags200,
-      error: [
-        ContactsAddTags400.pipe(HttpApiSchema.status(400)),
-        ContactsAddTags401.pipe(HttpApiSchema.status(401)),
-        ContactsAddTags403.pipe(HttpApiSchema.status(403)),
-        ContactsAddTags404.pipe(HttpApiSchema.status(404)),
-        ContactsAddTags422.pipe(HttpApiSchema.status(422)),
-        ContactsAddTags500,
-        ContactsAddTags504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.addTags")
-      .annotate(OpenApi.Summary, "Add contact tags")
-      .annotate(
-        OpenApi.Description,
-        "Adds the given tags to the contact, keeping the tags it already has, and returns the contact.",
-      ),
-    HttpApiEndpoint.delete("contactsRemoveTags", "/v1/contacts/:id/tags", {
-      params: ContactsRemoveTagsPathParams,
-      payload: ContactsRemoveTagsRequestJson,
-      success: ContactsRemoveTags200,
-      error: [
-        ContactsRemoveTags400.pipe(HttpApiSchema.status(400)),
-        ContactsRemoveTags401.pipe(HttpApiSchema.status(401)),
-        ContactsRemoveTags403.pipe(HttpApiSchema.status(403)),
-        ContactsRemoveTags404.pipe(HttpApiSchema.status(404)),
-        ContactsRemoveTags422.pipe(HttpApiSchema.status(422)),
-        ContactsRemoveTags500,
-        ContactsRemoveTags504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.removeTags")
-      .annotate(OpenApi.Summary, "Remove contact tags")
-      .annotate(
-        OpenApi.Description,
-        "Removes the given tags from the contact and returns the contact. A tag the contact does not have is ignored.",
-      ),
-    HttpApiEndpoint.post("contactsBulkDelete", "/v1/contacts/bulk-delete", {
-      payload: ContactsBulkDeleteRequestJson,
-      success: ContactsBulkDelete200,
-      error: [
-        ContactsBulkDelete400.pipe(HttpApiSchema.status(400)),
-        ContactsBulkDelete401.pipe(HttpApiSchema.status(401)),
-        ContactsBulkDelete403.pipe(HttpApiSchema.status(403)),
-        ContactsBulkDelete422.pipe(HttpApiSchema.status(422)),
-        ContactsBulkDelete500,
-        ContactsBulkDelete502.pipe(HttpApiSchema.status(502)),
-        ContactsBulkDelete504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.bulkDelete")
-      .annotate(OpenApi.Summary, "Bulk delete contacts")
-      .annotate(
-        OpenApi.Description,
-        "Permanently deletes multiple contacts by ID, returning counts of deleted and failed records. One request carries at most 1000 ids.",
-      ),
-    HttpApiEndpoint.post("contactsBulkUpdateStatus", "/v1/contacts/bulk-update-status", {
-      payload: ContactsBulkUpdateStatusRequestJson,
-      success: ContactsBulkUpdateStatus200,
-      error: [
-        ContactsBulkUpdateStatus400.pipe(HttpApiSchema.status(400)),
-        ContactsBulkUpdateStatus401.pipe(HttpApiSchema.status(401)),
-        ContactsBulkUpdateStatus402.pipe(HttpApiSchema.status(402)),
-        ContactsBulkUpdateStatus403.pipe(HttpApiSchema.status(403)),
-        ContactsBulkUpdateStatus422.pipe(HttpApiSchema.status(422)),
-        ContactsBulkUpdateStatus500,
-        ContactsBulkUpdateStatus502.pipe(HttpApiSchema.status(502)),
-        ContactsBulkUpdateStatus504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.bulkUpdateStatus")
-      .annotate(OpenApi.Summary, "Bulk update contact status")
-      .annotate(
-        OpenApi.Description,
-        "Sets the status on multiple contacts in one request, returning counts of updated and failed records. One request carries at most 1000 ids.",
-      ),
-    HttpApiEndpoint.post("contactsBulkUpdateTags", "/v1/contacts/bulk-update-tags", {
-      payload: ContactsBulkUpdateTagsRequestJson,
-      success: ContactsBulkUpdateTags200,
-      error: [
-        ContactsBulkUpdateTags400.pipe(HttpApiSchema.status(400)),
-        ContactsBulkUpdateTags401.pipe(HttpApiSchema.status(401)),
-        ContactsBulkUpdateTags403.pipe(HttpApiSchema.status(403)),
-        ContactsBulkUpdateTags422.pipe(HttpApiSchema.status(422)),
-        ContactsBulkUpdateTags500,
-        ContactsBulkUpdateTags504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.bulkUpdateTags")
-      .annotate(OpenApi.Summary, "Bulk update contact tags")
-      .annotate(
-        OpenApi.Description,
-        "Adds, removes, or replaces tags on multiple contacts in one request, returning counts of updated and failed records. One request carries at most 1000 ids.",
-      ),
-    HttpApiEndpoint.post("contactsExport", "/v1/contacts/export", {
-      payload: ContactsExportRequestJson,
-      success: ContactsExport200,
-      error: [
-        ContactsExport400.pipe(HttpApiSchema.status(400)),
-        ContactsExport401.pipe(HttpApiSchema.status(401)),
-        ContactsExport403.pipe(HttpApiSchema.status(403)),
-        ContactsExport422.pipe(HttpApiSchema.status(422)),
-        ContactsExport500,
-        ContactsExport504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.export")
-      .annotate(OpenApi.Summary, "Export contacts")
-      .annotate(
-        OpenApi.Description,
-        "Exports contacts as JSON or CSV, returning the serialized data and a count of exported records. The ids filter takes at most 1000 ids.",
-      ),
-    HttpApiEndpoint.post("contactsFind", "/v1/contacts/find", {
-      payload: ContactsFindRequestJson,
-      success: ContactsFind200,
-      error: [
-        ContactsFind400.pipe(HttpApiSchema.status(400)),
-        ContactsFind401.pipe(HttpApiSchema.status(401)),
-        ContactsFind403.pipe(HttpApiSchema.status(403)),
-        ContactsFind404.pipe(HttpApiSchema.status(404)),
-        ContactsFind409.pipe(HttpApiSchema.status(409)),
-        ContactsFind422.pipe(HttpApiSchema.status(422)),
-        ContactsFind500,
-        ContactsFind504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.find")
-      .annotate(OpenApi.Summary, "Find a contact")
-      .annotate(
-        OpenApi.Description,
-        "Looks up a single contact by exactly one of email address, phone number, or external ID and returns null when no contact matches. A phone number without `+` is read in the organization's default region.",
-      ),
-    HttpApiEndpoint.post("contactsFindOrCreate", "/v1/contacts/find-or-create", {
-      payload: ContactsFindOrCreateRequestJson,
-      success: ContactsFindOrCreate200,
-      error: [
-        ContactsFindOrCreate400.pipe(HttpApiSchema.status(400)),
-        ContactsFindOrCreate401.pipe(HttpApiSchema.status(401)),
-        ContactsFindOrCreate402.pipe(HttpApiSchema.status(402)),
-        ContactsFindOrCreate403.pipe(HttpApiSchema.status(403)),
-        ContactsFindOrCreate404.pipe(HttpApiSchema.status(404)),
-        ContactsFindOrCreate409.pipe(HttpApiSchema.status(409)),
-        ContactsFindOrCreate422.pipe(HttpApiSchema.status(422)),
-        ContactsFindOrCreate500,
-        ContactsFindOrCreate502.pipe(HttpApiSchema.status(502)),
-        ContactsFindOrCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.findOrCreate")
-      .annotate(OpenApi.Summary, "Find or create a contact")
-      .annotate(
-        OpenApi.Description,
-        "Looks up exactly one identifier through `lookup: { type, value }`. Returns `{ contact, created: false }` unchanged when it exists. Otherwise creates the lookup identity (or external ID), applies `create` attributes, and returns `{ contact, created: true }`. Additional addresses belong in `create.identities`, custom fields in `create.profile.customFields`; custom field keys must be defined and values must match their types. An external ID lookup cannot be contradicted by `create.externalId`. Creation returns HTTP 409 ConflictError if an externalId or address belongs to another contact; the conflicting field is named and no contact is created. Use the update endpoint to change an existing contact.",
-      ),
-    HttpApiEndpoint.post("contactsStartImport", "/v1/contacts/imports", {
-      headers: ContactsStartImportHeaders,
-      payload: ContactsStartImportRequestJson,
-      success: ContactsStartImport202.pipe(HttpApiSchema.status(202)),
-      error: [
-        ContactsStartImport400.pipe(HttpApiSchema.status(400)),
-        ContactsStartImport401.pipe(HttpApiSchema.status(401)),
-        ContactsStartImport402.pipe(HttpApiSchema.status(402)),
-        ContactsStartImport403.pipe(HttpApiSchema.status(403)),
-        ContactsStartImport404.pipe(HttpApiSchema.status(404)),
-        ContactsStartImport409.pipe(HttpApiSchema.status(409)),
-        ContactsStartImport422.pipe(HttpApiSchema.status(422)),
-        ContactsStartImport500,
-        ContactsStartImport502.pipe(HttpApiSchema.status(502)),
-        ContactsStartImport504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.startImport")
-      .annotate(OpenApi.Summary, "Start or resume a list migration")
-      .annotate(
-        OpenApi.Description,
-        "The complete encoded JSON request, including new-start metadata, must not exceed 3000000 bytes. Admits a durable import using the preview hash and an Idempotency-Key header, or resumes the same persisted input at its committed cursor. The header is required for mode:new and optional for mode:resume. Only mode:new supports idempotent replay. Resume uses expectedGeneration and must not be automatically retried; read getImportJob after an ambiguous response. Imports never restore an existing unsubscribe, suppression or bounce. Imported suppressions use the contact's namespace. Namespace-scoped credentials import contacts and restrictions only into their own namespace; organization-level suppressions protect every namespace. New active contacts are billable and normal contact events apply.",
-      ),
-    HttpApiEndpoint.get("contactsGetImportJob", "/v1/contacts/imports/:id", {
-      params: ContactsGetImportJobPathParams,
-      success: ContactsGetImportJob200,
-      error: [
-        ContactsGetImportJob400.pipe(HttpApiSchema.status(400)),
-        ContactsGetImportJob401.pipe(HttpApiSchema.status(401)),
-        ContactsGetImportJob403.pipe(HttpApiSchema.status(403)),
-        ContactsGetImportJob404.pipe(HttpApiSchema.status(404)),
-        ContactsGetImportJob422.pipe(HttpApiSchema.status(422)),
-        ContactsGetImportJob500,
-        ContactsGetImportJob504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.getImportJob")
-      .annotate(OpenApi.Summary, "Get list migration progress")
-      .annotate(
-        OpenApi.Description,
-        "Returns the visible import job's committed counts, generation, terminal failure and resumability. The job persists across worker restarts and page reloads.",
-      ),
-    HttpApiEndpoint.post("contactsPlanImport", "/v1/contacts/imports/plan", {
-      payload: ContactsPlanImportRequestJson,
-      success: ContactsPlanImport200,
-      error: [
-        ContactsPlanImport400.pipe(HttpApiSchema.status(400)),
-        ContactsPlanImport401.pipe(HttpApiSchema.status(401)),
-        ContactsPlanImport403.pipe(HttpApiSchema.status(403)),
-        ContactsPlanImport404.pipe(HttpApiSchema.status(404)),
-        ContactsPlanImport422.pipe(HttpApiSchema.status(422)),
-        ContactsPlanImport500,
-        ContactsPlanImport504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contacts.planImport")
-      .annotate(OpenApi.Summary, "Preview a list migration")
-      .annotate(
-        OpenApi.Description,
-        "The complete encoded JSON request must not exceed 3000000 bytes. Reads multiple export files without changing contacts. Readers are assumed opted in where permission evidence is absent or blank. Explicit restrictive evidence wins per address. Returns estimated counts and at most 100 diagnostics; processing rechecks current restrictions. Filenames never establish permission. Missing email columns refuse the file; unrecognized nonblank status values are conflicts and never subscribe a reader.",
-      ),
+    },
   )
-  .annotate(
-    OpenApi.Description,
-    "Contact CRUD, bulk operations, engagement metrics, and activity timeline",
-  ) {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.setConsent")
+    .annotate(OpenApi.Summary, "Record contact consent")
+    .annotate(
+      OpenApi.Description,
+      "Records the contact's consent on one channel at one of its addresses and returns the contact. `opted_out` stops every send on that channel to that address until the contact opts back in; `opted_in` is what channels that require opt-in check for. `source` and `capturedAt` say where and when the contact decided; `proof` keeps your evidence. A decision captured before the recorded one is ignored. A change publishes `contact.consent_changed`.",
+    ))();
+export const ContactsMergeEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsMerge", "/v1/contacts/:id/merge", {
+    params: ContactsMergePathParams,
+    headers: ContactsMergeHeaders,
+    payload: ContactsMergeRequestJson,
+    success: ContactsMerge200,
+    error: [
+      ContactsMerge400.pipe(HttpApiSchema.status(400)),
+      ContactsMerge401.pipe(HttpApiSchema.status(401)),
+      ContactsMerge403.pipe(HttpApiSchema.status(403)),
+      ContactsMerge404.pipe(HttpApiSchema.status(404)),
+      ContactsMerge409.pipe(HttpApiSchema.status(409)),
+      ContactsMerge422.pipe(HttpApiSchema.status(422)),
+      ContactsMerge500,
+      ContactsMerge502.pipe(HttpApiSchema.status(502)),
+      ContactsMerge504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.merge")
+    .annotate(OpenApi.Summary, "Merge contacts")
+    .annotate(
+      OpenApi.Description,
+      "Merges `from` into the contact in the path, within one organization and namespace. The kept contact wins profile and metadata conflicts, blank fields fill, and an explicit topic unsubscribe wins. The absorbed contact remains a record pointing to the kept contact; duplicate campaign recipients and other conflict history stay available. A merge cannot be undone. Agents use the merge-by-connection operation with their own verified connection instead of choosing a source contact.",
+    ))();
+export const ContactsMergeByConnectionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsMergeByConnection", "/v1/contacts/:id/merge-by-connection", {
+    params: ContactsMergeByConnectionPathParams,
+    headers: ContactsMergeByConnectionHeaders,
+    payload: ContactsMergeByConnectionRequestJson,
+    success: ContactsMergeByConnection200,
+    error: [
+      ContactsMergeByConnection400.pipe(HttpApiSchema.status(400)),
+      ContactsMergeByConnection401.pipe(HttpApiSchema.status(401)),
+      ContactsMergeByConnection403.pipe(HttpApiSchema.status(403)),
+      ContactsMergeByConnection404.pipe(HttpApiSchema.status(404)),
+      ContactsMergeByConnection409.pipe(HttpApiSchema.status(409)),
+      ContactsMergeByConnection422.pipe(HttpApiSchema.status(422)),
+      ContactsMergeByConnection500,
+      ContactsMergeByConnection502.pipe(HttpApiSchema.status(502)),
+      ContactsMergeByConnection504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.mergeByConnection")
+    .annotate(OpenApi.Summary, "Merge contacts by verified connection")
+    .annotate(
+      OpenApi.Description,
+      "Uses the conversation's active per-contact connection and a current signed conversation admission to derive the contact holding its verified email. Supply the account ID as `connection`; an unverified address, another contact's connection, or a different organization or namespace is refused. If no contact holds the verified email, attaches that identity instead. The conversation contact is kept, and the merge conflict rules are the same as the merge operation.",
+    ))();
+export const ContactsAddTagsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsAddTags", "/v1/contacts/:id/tags", {
+    params: ContactsAddTagsPathParams,
+    payload: ContactsAddTagsRequestJson,
+    success: ContactsAddTags200,
+    error: [
+      ContactsAddTags400.pipe(HttpApiSchema.status(400)),
+      ContactsAddTags401.pipe(HttpApiSchema.status(401)),
+      ContactsAddTags403.pipe(HttpApiSchema.status(403)),
+      ContactsAddTags404.pipe(HttpApiSchema.status(404)),
+      ContactsAddTags422.pipe(HttpApiSchema.status(422)),
+      ContactsAddTags500,
+      ContactsAddTags504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.addTags")
+    .annotate(OpenApi.Summary, "Add contact tags")
+    .annotate(
+      OpenApi.Description,
+      "Adds the given tags to the contact, keeping the tags it already has, and returns the contact.",
+    ))();
+export const ContactsRemoveTagsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("contactsRemoveTags", "/v1/contacts/:id/tags", {
+    params: ContactsRemoveTagsPathParams,
+    payload: ContactsRemoveTagsRequestJson,
+    success: ContactsRemoveTags200,
+    error: [
+      ContactsRemoveTags400.pipe(HttpApiSchema.status(400)),
+      ContactsRemoveTags401.pipe(HttpApiSchema.status(401)),
+      ContactsRemoveTags403.pipe(HttpApiSchema.status(403)),
+      ContactsRemoveTags404.pipe(HttpApiSchema.status(404)),
+      ContactsRemoveTags422.pipe(HttpApiSchema.status(422)),
+      ContactsRemoveTags500,
+      ContactsRemoveTags504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.removeTags")
+    .annotate(OpenApi.Summary, "Remove contact tags")
+    .annotate(
+      OpenApi.Description,
+      "Removes the given tags from the contact and returns the contact. A tag the contact does not have is ignored.",
+    ))();
+export const ContactsBulkDeleteEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsBulkDelete", "/v1/contacts/bulk-delete", {
+    payload: ContactsBulkDeleteRequestJson,
+    success: ContactsBulkDelete200,
+    error: [
+      ContactsBulkDelete400.pipe(HttpApiSchema.status(400)),
+      ContactsBulkDelete401.pipe(HttpApiSchema.status(401)),
+      ContactsBulkDelete403.pipe(HttpApiSchema.status(403)),
+      ContactsBulkDelete422.pipe(HttpApiSchema.status(422)),
+      ContactsBulkDelete500,
+      ContactsBulkDelete502.pipe(HttpApiSchema.status(502)),
+      ContactsBulkDelete504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.bulkDelete")
+    .annotate(OpenApi.Summary, "Bulk delete contacts")
+    .annotate(
+      OpenApi.Description,
+      "Permanently deletes multiple contacts by ID, returning counts of deleted and failed records. One request carries at most 1000 ids.",
+    ))();
+export const ContactsBulkUpdateStatusEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsBulkUpdateStatus", "/v1/contacts/bulk-update-status", {
+    payload: ContactsBulkUpdateStatusRequestJson,
+    success: ContactsBulkUpdateStatus200,
+    error: [
+      ContactsBulkUpdateStatus400.pipe(HttpApiSchema.status(400)),
+      ContactsBulkUpdateStatus401.pipe(HttpApiSchema.status(401)),
+      ContactsBulkUpdateStatus402.pipe(HttpApiSchema.status(402)),
+      ContactsBulkUpdateStatus403.pipe(HttpApiSchema.status(403)),
+      ContactsBulkUpdateStatus422.pipe(HttpApiSchema.status(422)),
+      ContactsBulkUpdateStatus500,
+      ContactsBulkUpdateStatus502.pipe(HttpApiSchema.status(502)),
+      ContactsBulkUpdateStatus504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.bulkUpdateStatus")
+    .annotate(OpenApi.Summary, "Bulk update contact status")
+    .annotate(
+      OpenApi.Description,
+      "Sets the status on multiple contacts in one request, returning counts of updated and failed records. One request carries at most 1000 ids.",
+    ))();
+export const ContactsBulkUpdateTagsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsBulkUpdateTags", "/v1/contacts/bulk-update-tags", {
+    payload: ContactsBulkUpdateTagsRequestJson,
+    success: ContactsBulkUpdateTags200,
+    error: [
+      ContactsBulkUpdateTags400.pipe(HttpApiSchema.status(400)),
+      ContactsBulkUpdateTags401.pipe(HttpApiSchema.status(401)),
+      ContactsBulkUpdateTags403.pipe(HttpApiSchema.status(403)),
+      ContactsBulkUpdateTags422.pipe(HttpApiSchema.status(422)),
+      ContactsBulkUpdateTags500,
+      ContactsBulkUpdateTags504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.bulkUpdateTags")
+    .annotate(OpenApi.Summary, "Bulk update contact tags")
+    .annotate(
+      OpenApi.Description,
+      "Adds, removes, or replaces tags on multiple contacts in one request, returning counts of updated and failed records. One request carries at most 1000 ids.",
+    ))();
+export const ContactsExportEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsExport", "/v1/contacts/export", {
+    payload: ContactsExportRequestJson,
+    success: ContactsExport200,
+    error: [
+      ContactsExport400.pipe(HttpApiSchema.status(400)),
+      ContactsExport401.pipe(HttpApiSchema.status(401)),
+      ContactsExport403.pipe(HttpApiSchema.status(403)),
+      ContactsExport422.pipe(HttpApiSchema.status(422)),
+      ContactsExport500,
+      ContactsExport504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.export")
+    .annotate(OpenApi.Summary, "Export contacts")
+    .annotate(
+      OpenApi.Description,
+      "Exports contacts as JSON or CSV, returning the serialized data and a count of exported records. The ids filter takes at most 1000 ids.",
+    ))();
+export const ContactsFindEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsFind", "/v1/contacts/find", {
+    payload: ContactsFindRequestJson,
+    success: ContactsFind200,
+    error: [
+      ContactsFind400.pipe(HttpApiSchema.status(400)),
+      ContactsFind401.pipe(HttpApiSchema.status(401)),
+      ContactsFind403.pipe(HttpApiSchema.status(403)),
+      ContactsFind404.pipe(HttpApiSchema.status(404)),
+      ContactsFind409.pipe(HttpApiSchema.status(409)),
+      ContactsFind422.pipe(HttpApiSchema.status(422)),
+      ContactsFind500,
+      ContactsFind504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.find")
+    .annotate(OpenApi.Summary, "Find a contact")
+    .annotate(
+      OpenApi.Description,
+      "Looks up a single contact by exactly one of email address, phone number, or external ID and returns null when no contact matches. A phone number without `+` is read in the organization's default region.",
+    ))();
+export const ContactsFindOrCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsFindOrCreate", "/v1/contacts/find-or-create", {
+    payload: ContactsFindOrCreateRequestJson,
+    success: ContactsFindOrCreate200,
+    error: [
+      ContactsFindOrCreate400.pipe(HttpApiSchema.status(400)),
+      ContactsFindOrCreate401.pipe(HttpApiSchema.status(401)),
+      ContactsFindOrCreate402.pipe(HttpApiSchema.status(402)),
+      ContactsFindOrCreate403.pipe(HttpApiSchema.status(403)),
+      ContactsFindOrCreate404.pipe(HttpApiSchema.status(404)),
+      ContactsFindOrCreate409.pipe(HttpApiSchema.status(409)),
+      ContactsFindOrCreate422.pipe(HttpApiSchema.status(422)),
+      ContactsFindOrCreate500,
+      ContactsFindOrCreate502.pipe(HttpApiSchema.status(502)),
+      ContactsFindOrCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.findOrCreate")
+    .annotate(OpenApi.Summary, "Find or create a contact")
+    .annotate(
+      OpenApi.Description,
+      "Looks up exactly one identifier through `lookup: { type, value }`. Returns `{ contact, created: false }` unchanged when it exists. Otherwise creates the lookup identity (or external ID), applies `create` attributes, and returns `{ contact, created: true }`. Additional addresses belong in `create.identities`, custom fields in `create.profile.customFields`; custom field keys must be defined and values must match their types. An external ID lookup cannot be contradicted by `create.externalId`. Creation returns HTTP 409 ConflictError if an externalId or address belongs to another contact; the conflicting field is named and no contact is created. Use the update endpoint to change an existing contact.",
+    ))();
+export const ContactsStartImportEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsStartImport", "/v1/contacts/imports", {
+    headers: ContactsStartImportHeaders,
+    payload: ContactsStartImportRequestJson,
+    success: ContactsStartImport202.pipe(HttpApiSchema.status(202)),
+    error: [
+      ContactsStartImport400.pipe(HttpApiSchema.status(400)),
+      ContactsStartImport401.pipe(HttpApiSchema.status(401)),
+      ContactsStartImport402.pipe(HttpApiSchema.status(402)),
+      ContactsStartImport403.pipe(HttpApiSchema.status(403)),
+      ContactsStartImport404.pipe(HttpApiSchema.status(404)),
+      ContactsStartImport409.pipe(HttpApiSchema.status(409)),
+      ContactsStartImport422.pipe(HttpApiSchema.status(422)),
+      ContactsStartImport500,
+      ContactsStartImport502.pipe(HttpApiSchema.status(502)),
+      ContactsStartImport504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.startImport")
+    .annotate(OpenApi.Summary, "Start or resume a list migration")
+    .annotate(
+      OpenApi.Description,
+      "The complete encoded JSON request, including new-start metadata, must not exceed 3000000 bytes. Admits a durable import using the preview hash and an Idempotency-Key header, or resumes the same persisted input at its committed cursor. The header is required for mode:new and optional for mode:resume. Only mode:new supports idempotent replay. Resume uses expectedGeneration and must not be automatically retried; read getImportJob after an ambiguous response. Imports never restore an existing unsubscribe, suppression or bounce. Imported suppressions use the contact's namespace. Namespace-scoped credentials import contacts and restrictions only into their own namespace; organization-level suppressions protect every namespace. New active contacts are billable and normal contact events apply.",
+    ))();
+export const ContactsGetImportJobEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("contactsGetImportJob", "/v1/contacts/imports/:id", {
+    params: ContactsGetImportJobPathParams,
+    success: ContactsGetImportJob200,
+    error: [
+      ContactsGetImportJob400.pipe(HttpApiSchema.status(400)),
+      ContactsGetImportJob401.pipe(HttpApiSchema.status(401)),
+      ContactsGetImportJob403.pipe(HttpApiSchema.status(403)),
+      ContactsGetImportJob404.pipe(HttpApiSchema.status(404)),
+      ContactsGetImportJob422.pipe(HttpApiSchema.status(422)),
+      ContactsGetImportJob500,
+      ContactsGetImportJob504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.getImportJob")
+    .annotate(OpenApi.Summary, "Get list migration progress")
+    .annotate(
+      OpenApi.Description,
+      "Returns the visible import job's committed counts, generation, terminal failure and resumability. The job persists across worker restarts and page reloads.",
+    ))();
+export const ContactsPlanImportEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("contactsPlanImport", "/v1/contacts/imports/plan", {
+    payload: ContactsPlanImportRequestJson,
+    success: ContactsPlanImport200,
+    error: [
+      ContactsPlanImport400.pipe(HttpApiSchema.status(400)),
+      ContactsPlanImport401.pipe(HttpApiSchema.status(401)),
+      ContactsPlanImport403.pipe(HttpApiSchema.status(403)),
+      ContactsPlanImport404.pipe(HttpApiSchema.status(404)),
+      ContactsPlanImport422.pipe(HttpApiSchema.status(422)),
+      ContactsPlanImport500,
+      ContactsPlanImport504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contacts.planImport")
+    .annotate(OpenApi.Summary, "Preview a list migration")
+    .annotate(
+      OpenApi.Description,
+      "The complete encoded JSON request must not exceed 3000000 bytes. Reads multiple export files without changing contacts. Readers are assumed opted in where permission evidence is absent or blank. Explicit restrictive evidence wins per address. Returns estimated counts and at most 100 diagnostics; processing rechecks current restrictions. Filenames never establish permission. Missing email columns refuse the file; unrecognized nonblank status values are conflicts and never subscribe a reader.",
+    ))();

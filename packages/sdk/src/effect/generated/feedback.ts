@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -83,26 +83,23 @@ export const FeedbackSend500 = InternalError;
 export type FeedbackSend504 = GatewayTimeoutError;
 export const FeedbackSend504 = GatewayTimeoutError;
 
-export class FeedbackGroup extends HttpApiGroup.make("Feedback")
-  .add(
-    HttpApiEndpoint.post("feedbackSend", "/v1/feedback", {
-      payload: FeedbackSendRequestJson,
-      success: FeedbackSend201.pipe(HttpApiSchema.status(201)),
-      error: [
-        FeedbackSend400.pipe(HttpApiSchema.status(400)),
-        FeedbackSend401.pipe(HttpApiSchema.status(401)),
-        FeedbackSend403.pipe(HttpApiSchema.status(403)),
-        FeedbackSend422.pipe(HttpApiSchema.status(422)),
-        FeedbackSend500,
-        FeedbackSend504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "feedback.send")
-      .annotate(OpenApi.Summary, "Send feedback")
-      .annotate(
-        OpenApi.Description,
-        "Tells Samva what was confusing, broken, or missing in the API. Programs and coding agents can call it the moment something goes wrong, naming the operation and resource involved. Samva's team reads every report; the answer is a receipt, not a reply.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Reports to Samva about the API itself.") {}
+export const FeedbackSendEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("feedbackSend", "/v1/feedback", {
+    payload: FeedbackSendRequestJson,
+    success: FeedbackSend201.pipe(HttpApiSchema.status(201)),
+    error: [
+      FeedbackSend400.pipe(HttpApiSchema.status(400)),
+      FeedbackSend401.pipe(HttpApiSchema.status(401)),
+      FeedbackSend403.pipe(HttpApiSchema.status(403)),
+      FeedbackSend422.pipe(HttpApiSchema.status(422)),
+      FeedbackSend500,
+      FeedbackSend504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "feedback.send")
+    .annotate(OpenApi.Summary, "Send feedback")
+    .annotate(
+      OpenApi.Description,
+      "Tells Samva what was confusing, broken, or missing in the API. Programs and coding agents can call it the moment something goes wrong, naming the operation and resource involved. Samva's team reads every report; the answer is a receipt, not a reply.",
+    ))();

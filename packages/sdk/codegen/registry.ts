@@ -1,6 +1,7 @@
 import {
   effectOperationMetadata,
   type EffectOperationMetadata,
+  endpointBindingName,
   type SamvaOpenApiDocument,
 } from "./driver";
 import { registryOverrides } from "./facade-overrides";
@@ -18,14 +19,15 @@ const descriptorSource = (
   metadata: Readonly<Record<string, EffectOperationMetadata>>,
   calls: Readonly<Record<string, { kind: string; paths?: string[] }>>,
 ): string => {
+  // One binding per operation, never a table: a focused import keeps only the descriptors it uses.
   const entries = [...new Set(Object.values(operations))].map((id) => {
     const operation = metadata[id];
     const call = calls[id];
     if (operation === undefined || call === undefined)
       throw new Error(`Missing generated metadata for ${id}`);
-    return `${JSON.stringify(id)}: ${JSON.stringify({ ...operation, call })}`;
+    return `export const ${id} = ${JSON.stringify({ ...operation, call })} as const;`;
   });
-  return `${registryHeader}export const ${service}Operations = {\n${entries.join(",\n")}\n} as const;\n`;
+  return `${registryHeader}${entries.join("\n")}\n`;
 };
 
 export const generateRegistry = (input: unknown, overrides = registryOverrides) => {
@@ -46,6 +48,8 @@ export const generateRegistry = (input: unknown, overrides = registryOverrides) 
   const services: Record<string, Record<string, string>> = {};
   const serviceFilenames: Record<string, string> = {};
   const calls: Record<string, { kind: string; paths?: string[] }> = {};
+  // The generated module that declares each operation's endpoint, named for its group tag.
+  const endpointFiles: Record<string, string> = {};
   const methods = new Set(["get", "post", "put", "patch", "delete", "options", "head", "trace"]);
   for (const [path, item] of Object.entries(expectRecord(document.paths, "paths"))) {
     for (const [method, value] of Object.entries(expectRecord(item, path))) {
@@ -65,13 +69,14 @@ export const generateRegistry = (input: unknown, overrides = registryOverrides) 
         );
       operations[name] = id;
       if (Object.hasOwn(calls, id)) throw new Error(`Operation ID collision: ${id}`);
+      const tag = expectArray(operation.tags, `${id} tags`)[0];
+      if (typeof tag !== "string") throw new Error(`Missing group tag: ${id}`);
+      const filename = tag
+        .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+        .replace(/[^a-zA-Z0-9]+/g, "-")
+        .toLowerCase();
+      endpointFiles[id] = filename;
       if (group === service) {
-        const tag = expectArray(operation.tags, `${id} tags`)[0];
-        if (typeof tag !== "string") throw new Error(`Missing group tag: ${id}`);
-        const filename = tag
-          .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-          .replace(/[^a-zA-Z0-9]+/g, "-")
-          .toLowerCase();
         if (serviceFilenames[service] !== undefined && serviceFilenames[service] !== filename)
           throw new Error(`Conflicting group tags: ${service}`);
         serviceFilenames[service] = filename;
@@ -145,21 +150,49 @@ export const generateRegistry = (input: unknown, overrides = registryOverrides) 
     const schemaFilename = serviceFilenames[service];
     const filename = useOverride("facadeModuleNames", service) ?? schemaFilename;
     if (filename === undefined) throw new Error(`Missing group filename: ${service}`);
-    const groupName = useOverride("facadeGroupNames", service) ?? toCase(service, "PascalCase");
-    const preamble = `import { ${service}Operations } from "./${descriptorDirectory}/${schemaFilename}";\nimport { ${groupName}Group } from "./generated/${schemaFilename}";\nimport { forGroup } from "./internal/operation";\n${useOverride("facadePreambles", filename) ?? ""}\nconst make = /* @__PURE__ */ forGroup(${groupName}Group, ${service}Operations);`;
+    const preambleOverride = useOverride("facadePreambles", filename) ?? "";
+    // Each wrapper names its own endpoint and descriptor, so a bundler keeps only what a program
+    // imports. No binding here references every operation of the group.
+    const descriptorImports: Array<string> = [];
+    const endpointImports = new Map<string, Array<string>>();
     const declarations = Object.entries(operations).map(([name, id]) => {
-      const expression =
+      const override =
         useOverride(
           "facadeExpressions",
           `${service}${name.charAt(0).toUpperCase()}${name.slice(1)}`,
-        ) ??
-        useOverride("facadeExpressions", id) ??
-        `/* @__PURE__ */ make(${JSON.stringify(id)})`;
+        ) ?? useOverride("facadeExpressions", id);
+      let expression = override;
+      if (expression === undefined) {
+        const endpointFile = endpointFiles[id];
+        if (endpointFile === undefined) throw new Error(`Missing endpoint module: ${id}`);
+        const endpoint = endpointBindingName(id);
+        for (const imported of [id, endpoint]) {
+          if (new RegExp(`\\b${imported}\\b`).test(preambleOverride))
+            throw new Error(`Facade import ${imported} collides with the ${filename} preamble`);
+        }
+        descriptorImports.push(id);
+        endpointImports.set(endpointFile, [...(endpointImports.get(endpointFile) ?? []), endpoint]);
+        expression = `/* @__PURE__ */ operation(${JSON.stringify(id)}, ${endpoint}, ${id})`;
+      }
       const localName = useOverride("reservedOperationNames", id) ?? `${name}Operation`;
       return name === "export" || name === "delete"
         ? `const ${localName} = ${expression};\nexport { ${localName} as ${name} };`
         : `export const ${name} = ${expression};`;
     });
+    const preamble = [
+      ...(descriptorImports.length > 0
+        ? [
+            `import { ${descriptorImports.join(", ")} } from "./${descriptorDirectory}/${schemaFilename}";`,
+          ]
+        : []),
+      ...[...endpointImports].map(
+        ([file, names]) => `import { ${names.join(", ")} } from "./generated/${file}";`,
+      ),
+      ...(descriptorImports.length > 0
+        ? ['import { operation } from "./internal/operation";']
+        : []),
+      preambleOverride,
+    ].join("\n");
     return [filename, `${header}${preamble}\n\n${declarations.join("\n")}\n`] as const;
   });
 

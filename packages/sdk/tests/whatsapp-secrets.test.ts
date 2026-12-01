@@ -101,7 +101,7 @@ describe("public WhatsApp credential protection", () => {
         }
       }
     }
-    expect(operationCount).toBe(29);
+    expect(operationCount).toBe(30);
     expect(observed.sort()).toEqual([
       "whatsapp.connectBusinessAccount.request.code",
       "whatsapp.getMediaDownloadUrl.response.url",

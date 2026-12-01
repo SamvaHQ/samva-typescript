@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -1325,330 +1325,341 @@ export const CampaignsSendTest503 = /* @__PURE__ */ (() =>
 export type CampaignsSendTest504 = GatewayTimeoutError;
 export const CampaignsSendTest504 = GatewayTimeoutError;
 
-export class CampaignsGroup extends HttpApiGroup.make("Campaigns")
-  .add(
-    HttpApiEndpoint.get("campaignsList", "/v1/campaigns", {
-      query: CampaignsListQuery,
-      success: CampaignsList200,
-      error: [
-        CampaignsList400.pipe(HttpApiSchema.status(400)),
-        CampaignsList401.pipe(HttpApiSchema.status(401)),
-        CampaignsList403.pipe(HttpApiSchema.status(403)),
-        CampaignsList422.pipe(HttpApiSchema.status(422)),
-        CampaignsList500,
-        CampaignsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.list")
-      .annotate(OpenApi.Summary, "List campaigns")
-      .annotate(
-        OpenApi.Description,
-        "Returns the organization's campaigns, newest first, optionally filtered by status. Each row carries `series`, the last 14 days of daily email sends the campaign produced, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("campaignsCreate", "/v1/campaigns", {
-      payload: CampaignsCreateRequestJson,
-      success: CampaignsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        CampaignsCreate400.pipe(HttpApiSchema.status(400)),
-        CampaignsCreate401.pipe(HttpApiSchema.status(401)),
-        CampaignsCreate402.pipe(HttpApiSchema.status(402)),
-        CampaignsCreate403.pipe(HttpApiSchema.status(403)),
-        CampaignsCreate404.pipe(HttpApiSchema.status(404)),
-        CampaignsCreate422.pipe(HttpApiSchema.status(422)),
-        CampaignsCreate500,
-        CampaignsCreate502.pipe(HttpApiSchema.status(502)),
-        CampaignsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.create")
-      .annotate(OpenApi.Summary, "Create a campaign")
-      .annotate(
-        OpenApi.Description,
-        "Creates an email campaign draft for the given audience and content, returning the created campaign.",
-      ),
-    HttpApiEndpoint.get("campaignsGet", "/v1/campaigns/:id", {
-      params: CampaignsGetPathParams,
-      success: CampaignsGet200,
-      error: [
-        CampaignsGet400.pipe(HttpApiSchema.status(400)),
-        CampaignsGet401.pipe(HttpApiSchema.status(401)),
-        CampaignsGet403.pipe(HttpApiSchema.status(403)),
-        CampaignsGet404.pipe(HttpApiSchema.status(404)),
-        CampaignsGet422.pipe(HttpApiSchema.status(422)),
-        CampaignsGet500,
-        CampaignsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.get")
-      .annotate(OpenApi.Summary, "Get a campaign")
-      .annotate(
-        OpenApi.Description,
-        "Returns a single campaign, including its content, audience, and policy, by its identifier.",
-      ),
-    HttpApiEndpoint.patch("campaignsUpdate", "/v1/campaigns/:id", {
-      params: CampaignsUpdatePathParams,
-      payload: CampaignsUpdateRequestJson,
-      success: CampaignsUpdate200,
-      error: [
-        CampaignsUpdate400.pipe(HttpApiSchema.status(400)),
-        CampaignsUpdate401.pipe(HttpApiSchema.status(401)),
-        CampaignsUpdate403.pipe(HttpApiSchema.status(403)),
-        CampaignsUpdate404.pipe(HttpApiSchema.status(404)),
-        CampaignsUpdate409.pipe(HttpApiSchema.status(409)),
-        CampaignsUpdate422.pipe(HttpApiSchema.status(422)),
-        CampaignsUpdate500,
-        CampaignsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.update")
-      .annotate(OpenApi.Summary, "Update a campaign")
-      .annotate(
-        OpenApi.Description,
-        "Updates the name, content, audience, or policy of a campaign draft.",
-      ),
-    HttpApiEndpoint.post("campaignsArchive", "/v1/campaigns/:id/archive", {
-      params: CampaignsArchivePathParams,
-      success: CampaignsArchive200,
-      error: [
-        CampaignsArchive400.pipe(HttpApiSchema.status(400)),
-        CampaignsArchive401.pipe(HttpApiSchema.status(401)),
-        CampaignsArchive403.pipe(HttpApiSchema.status(403)),
-        CampaignsArchive404.pipe(HttpApiSchema.status(404)),
-        CampaignsArchive409.pipe(HttpApiSchema.status(409)),
-        CampaignsArchive422.pipe(HttpApiSchema.status(422)),
-        CampaignsArchive500,
-        CampaignsArchive504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.archive")
-      .annotate(OpenApi.Summary, "Archive a campaign")
-      .annotate(
-        OpenApi.Description,
-        "Archives a draft campaign so it can no longer be scheduled, returning the archived campaign.",
-      ),
-    HttpApiEndpoint.get("campaignsListRuns", "/v1/campaigns/:id/runs", {
-      params: CampaignsListRunsPathParams,
-      query: CampaignsListRunsQuery,
-      success: CampaignsListRuns200,
-      error: [
-        CampaignsListRuns400.pipe(HttpApiSchema.status(400)),
-        CampaignsListRuns401.pipe(HttpApiSchema.status(401)),
-        CampaignsListRuns403.pipe(HttpApiSchema.status(403)),
-        CampaignsListRuns404.pipe(HttpApiSchema.status(404)),
-        CampaignsListRuns422.pipe(HttpApiSchema.status(422)),
-        CampaignsListRuns500,
-        CampaignsListRuns504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.listRuns")
-      .annotate(OpenApi.Summary, "List campaign runs")
-      .annotate(
-        OpenApi.Description,
-        "Returns a campaign's runs, newest first, optionally filtered by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("campaignsScheduleRun", "/v1/campaigns/:id/runs", {
-      params: CampaignsScheduleRunPathParams,
-      headers: CampaignsScheduleRunHeaders,
-      payload: CampaignsScheduleRunRequestJson,
-      success: CampaignsScheduleRun201.pipe(HttpApiSchema.status(201)),
-      error: [
-        CampaignsScheduleRun400.pipe(HttpApiSchema.status(400)),
-        CampaignsScheduleRun401.pipe(HttpApiSchema.status(401)),
-        CampaignsScheduleRun402.pipe(HttpApiSchema.status(402)),
-        CampaignsScheduleRun403.pipe(HttpApiSchema.status(403)),
-        CampaignsScheduleRun404.pipe(HttpApiSchema.status(404)),
-        CampaignsScheduleRun409.pipe(HttpApiSchema.status(409)),
-        CampaignsScheduleRun422.pipe(HttpApiSchema.status(422)),
-        CampaignsScheduleRun500,
-        CampaignsScheduleRun502.pipe(HttpApiSchema.status(502)),
-        CampaignsScheduleRun503.pipe(HttpApiSchema.status(503)),
-        CampaignsScheduleRun504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.scheduleRun")
-      .annotate(OpenApi.Summary, "Schedule a campaign run")
-      .annotate(
-        OpenApi.Description,
-        "Schedules an email campaign run at the absolute ISO-8601 instant in scheduledFor, or immediately when omitted. The optional Idempotency-Key header is scoped to the organization and replays return the original run. Scheduling refuses with ValidationError when the sending namespace has no sending setup: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError; retry after setup finishes. An email campaign must carry the brand footer: it is refused with CampaignFooterRequiredError when its footer is off and its template renders no BrandFooter, and with BrandAddressRequiredError when a brand that signs it off has no postal address.",
-      ),
-    HttpApiEndpoint.get("campaignsGetRun", "/v1/campaigns/:id/runs/:runId", {
-      params: CampaignsGetRunPathParams,
-      success: CampaignsGetRun200,
-      error: [
-        CampaignsGetRun400.pipe(HttpApiSchema.status(400)),
-        CampaignsGetRun401.pipe(HttpApiSchema.status(401)),
-        CampaignsGetRun403.pipe(HttpApiSchema.status(403)),
-        CampaignsGetRun404.pipe(HttpApiSchema.status(404)),
-        CampaignsGetRun422.pipe(HttpApiSchema.status(422)),
-        CampaignsGetRun500,
-        CampaignsGetRun504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.getRun")
-      .annotate(OpenApi.Summary, "Get a campaign run")
-      .annotate(OpenApi.Description, "Returns a single run of a campaign by its identifier."),
-    HttpApiEndpoint.post("campaignsCancelRun", "/v1/campaigns/:id/runs/:runId/cancel", {
-      params: CampaignsCancelRunPathParams,
-      success: CampaignsCancelRun200,
-      error: [
-        CampaignsCancelRun400.pipe(HttpApiSchema.status(400)),
-        CampaignsCancelRun401.pipe(HttpApiSchema.status(401)),
-        CampaignsCancelRun403.pipe(HttpApiSchema.status(403)),
-        CampaignsCancelRun404.pipe(HttpApiSchema.status(404)),
-        CampaignsCancelRun409.pipe(HttpApiSchema.status(409)),
-        CampaignsCancelRun422.pipe(HttpApiSchema.status(422)),
-        CampaignsCancelRun500,
-        CampaignsCancelRun502.pipe(HttpApiSchema.status(502)),
-        CampaignsCancelRun504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.cancelRun")
-      .annotate(OpenApi.Summary, "Cancel a campaign run")
-      .annotate(
-        OpenApi.Description,
-        "Best-effort cancellation: pending recipients are skipped, while deliveries already handed off for sending may finish. Returns the updated run.",
-      ),
-    HttpApiEndpoint.post("campaignsPauseRun", "/v1/campaigns/:id/runs/:runId/pause", {
-      params: CampaignsPauseRunPathParams,
-      success: CampaignsPauseRun200,
-      error: [
-        CampaignsPauseRun400.pipe(HttpApiSchema.status(400)),
-        CampaignsPauseRun401.pipe(HttpApiSchema.status(401)),
-        CampaignsPauseRun403.pipe(HttpApiSchema.status(403)),
-        CampaignsPauseRun404.pipe(HttpApiSchema.status(404)),
-        CampaignsPauseRun409.pipe(HttpApiSchema.status(409)),
-        CampaignsPauseRun422.pipe(HttpApiSchema.status(422)),
-        CampaignsPauseRun500,
-        CampaignsPauseRun502.pipe(HttpApiSchema.status(502)),
-        CampaignsPauseRun504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.pauseRun")
-      .annotate(OpenApi.Summary, "Pause a campaign run")
-      .annotate(
-        OpenApi.Description,
-        "Pauses an in-progress campaign run and returns the updated run.",
-      ),
-    HttpApiEndpoint.get("campaignsListRecipients", "/v1/campaigns/:id/runs/:runId/recipients", {
-      params: CampaignsListRecipientsPathParams,
-      query: CampaignsListRecipientsQuery,
-      success: CampaignsListRecipients200,
-      error: [
-        CampaignsListRecipients400.pipe(HttpApiSchema.status(400)),
-        CampaignsListRecipients401.pipe(HttpApiSchema.status(401)),
-        CampaignsListRecipients403.pipe(HttpApiSchema.status(403)),
-        CampaignsListRecipients404.pipe(HttpApiSchema.status(404)),
-        CampaignsListRecipients422.pipe(HttpApiSchema.status(422)),
-        CampaignsListRecipients500,
-        CampaignsListRecipients504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.listRecipients")
-      .annotate(OpenApi.Summary, "List campaign recipients")
-      .annotate(
-        OpenApi.Description,
-        "Returns a campaign run's recipients in the order the run admitted them, optionally filtered by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.get("campaignsGetRunReport", "/v1/campaigns/:id/runs/:runId/report", {
-      params: CampaignsGetRunReportPathParams,
-      success: CampaignsGetRunReport200,
-      error: [
-        CampaignsGetRunReport400.pipe(HttpApiSchema.status(400)),
-        CampaignsGetRunReport401.pipe(HttpApiSchema.status(401)),
-        CampaignsGetRunReport403.pipe(HttpApiSchema.status(403)),
-        CampaignsGetRunReport404.pipe(HttpApiSchema.status(404)),
-        CampaignsGetRunReport422.pipe(HttpApiSchema.status(422)),
-        CampaignsGetRunReport500,
-        CampaignsGetRunReport504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.getRunReport")
-      .annotate(OpenApi.Summary, "Get a campaign run report")
-      .annotate(
-        OpenApi.Description,
-        "Returns delivery outcomes, topic unsubscribes, replies, and skip reasons for an email campaign run. Non-email runs return 404. Namespace-scoped reads require an existing audience topic in that namespace. Opens and clicks are directional counts of unique recipients excluding machine events, not exact measurements.",
-      ),
-    HttpApiEndpoint.post("campaignsResumeRun", "/v1/campaigns/:id/runs/:runId/resume", {
-      params: CampaignsResumeRunPathParams,
-      success: CampaignsResumeRun200,
-      error: [
-        CampaignsResumeRun400.pipe(HttpApiSchema.status(400)),
-        CampaignsResumeRun401.pipe(HttpApiSchema.status(401)),
-        CampaignsResumeRun402.pipe(HttpApiSchema.status(402)),
-        CampaignsResumeRun403.pipe(HttpApiSchema.status(403)),
-        CampaignsResumeRun404.pipe(HttpApiSchema.status(404)),
-        CampaignsResumeRun409.pipe(HttpApiSchema.status(409)),
-        CampaignsResumeRun422.pipe(HttpApiSchema.status(422)),
-        CampaignsResumeRun500,
-        CampaignsResumeRun502.pipe(HttpApiSchema.status(502)),
-        CampaignsResumeRun504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.resumeRun")
-      .annotate(OpenApi.Summary, "Resume a campaign run")
-      .annotate(
-        OpenApi.Description,
-        "Resumes a paused campaign run and returns the updated run. Campaigns need a paid plan: on Free this is refused with PaymentRequiredError.",
-      ),
-    HttpApiEndpoint.post("campaignsPreview", "/v1/campaigns/preview", {
-      payload: CampaignsPreviewRequestJson,
-      success: CampaignsPreview200,
-      error: [
-        CampaignsPreview400.pipe(HttpApiSchema.status(400)),
-        CampaignsPreview401.pipe(HttpApiSchema.status(401)),
-        CampaignsPreview403.pipe(HttpApiSchema.status(403)),
-        CampaignsPreview404.pipe(HttpApiSchema.status(404)),
-        CampaignsPreview409.pipe(HttpApiSchema.status(409)),
-        CampaignsPreview422.pipe(HttpApiSchema.status(422)),
-        CampaignsPreview500,
-        CampaignsPreview503.pipe(HttpApiSchema.status(503)),
-        CampaignsPreview504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.preview")
-      .annotate(OpenApi.Summary, "Preview a campaign email")
-      .annotate(
-        OpenApi.Description,
-        "Renders draft email content using the selected contact's fields and declared templateData fallbacks. Creates no campaign run or message. Omit contactId to preview the fallback data alone.",
-      ),
-    HttpApiEndpoint.post("campaignsSendTest", "/v1/campaigns/test-send", {
-      payload: CampaignsSendTestRequestJson,
-      success: CampaignsSendTest200,
-      error: [
-        CampaignsSendTest400.pipe(HttpApiSchema.status(400)),
-        CampaignsSendTest401.pipe(HttpApiSchema.status(401)),
-        CampaignsSendTest402.pipe(HttpApiSchema.status(402)),
-        CampaignsSendTest403.pipe(HttpApiSchema.status(403)),
-        CampaignsSendTest404.pipe(HttpApiSchema.status(404)),
-        CampaignsSendTest409.pipe(HttpApiSchema.status(409)),
-        CampaignsSendTest422.pipe(HttpApiSchema.status(422)),
-        CampaignsSendTest429.pipe(HttpApiSchema.status(429)),
-        CampaignsSendTest500,
-        CampaignsSendTest502.pipe(HttpApiSchema.status(502)),
-        CampaignsSendTest503.pipe(HttpApiSchema.status(503)),
-        CampaignsSendTest504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "campaigns.sendTest")
-      .annotate(OpenApi.Summary, "Send a campaign test")
-      .annotate(
-        OpenApi.Description,
-        "Sends one rendered draft email to the authenticated actor's email address, using optional contactId only for personalization. Creates no campaign run. Normal sending permissions, billing, and delivery policies apply.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Campaign drafts and scheduled campaign runs") {}
+export const CampaignsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("campaignsList", "/v1/campaigns", {
+    query: CampaignsListQuery,
+    success: CampaignsList200,
+    error: [
+      CampaignsList400.pipe(HttpApiSchema.status(400)),
+      CampaignsList401.pipe(HttpApiSchema.status(401)),
+      CampaignsList403.pipe(HttpApiSchema.status(403)),
+      CampaignsList422.pipe(HttpApiSchema.status(422)),
+      CampaignsList500,
+      CampaignsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.list")
+    .annotate(OpenApi.Summary, "List campaigns")
+    .annotate(
+      OpenApi.Description,
+      "Returns the organization's campaigns, newest first, optionally filtered by status. Each row carries `series`, the last 14 days of daily email sends the campaign produced, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const CampaignsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("campaignsCreate", "/v1/campaigns", {
+    payload: CampaignsCreateRequestJson,
+    success: CampaignsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      CampaignsCreate400.pipe(HttpApiSchema.status(400)),
+      CampaignsCreate401.pipe(HttpApiSchema.status(401)),
+      CampaignsCreate402.pipe(HttpApiSchema.status(402)),
+      CampaignsCreate403.pipe(HttpApiSchema.status(403)),
+      CampaignsCreate404.pipe(HttpApiSchema.status(404)),
+      CampaignsCreate422.pipe(HttpApiSchema.status(422)),
+      CampaignsCreate500,
+      CampaignsCreate502.pipe(HttpApiSchema.status(502)),
+      CampaignsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.create")
+    .annotate(OpenApi.Summary, "Create a campaign")
+    .annotate(
+      OpenApi.Description,
+      "Creates an email campaign draft for the given audience and content, returning the created campaign.",
+    ))();
+export const CampaignsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("campaignsGet", "/v1/campaigns/:id", {
+    params: CampaignsGetPathParams,
+    success: CampaignsGet200,
+    error: [
+      CampaignsGet400.pipe(HttpApiSchema.status(400)),
+      CampaignsGet401.pipe(HttpApiSchema.status(401)),
+      CampaignsGet403.pipe(HttpApiSchema.status(403)),
+      CampaignsGet404.pipe(HttpApiSchema.status(404)),
+      CampaignsGet422.pipe(HttpApiSchema.status(422)),
+      CampaignsGet500,
+      CampaignsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.get")
+    .annotate(OpenApi.Summary, "Get a campaign")
+    .annotate(
+      OpenApi.Description,
+      "Returns a single campaign, including its content, audience, and policy, by its identifier.",
+    ))();
+export const CampaignsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("campaignsUpdate", "/v1/campaigns/:id", {
+    params: CampaignsUpdatePathParams,
+    payload: CampaignsUpdateRequestJson,
+    success: CampaignsUpdate200,
+    error: [
+      CampaignsUpdate400.pipe(HttpApiSchema.status(400)),
+      CampaignsUpdate401.pipe(HttpApiSchema.status(401)),
+      CampaignsUpdate403.pipe(HttpApiSchema.status(403)),
+      CampaignsUpdate404.pipe(HttpApiSchema.status(404)),
+      CampaignsUpdate409.pipe(HttpApiSchema.status(409)),
+      CampaignsUpdate422.pipe(HttpApiSchema.status(422)),
+      CampaignsUpdate500,
+      CampaignsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.update")
+    .annotate(OpenApi.Summary, "Update a campaign")
+    .annotate(
+      OpenApi.Description,
+      "Updates the name, content, audience, or policy of a campaign draft.",
+    ))();
+export const CampaignsArchiveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("campaignsArchive", "/v1/campaigns/:id/archive", {
+    params: CampaignsArchivePathParams,
+    success: CampaignsArchive200,
+    error: [
+      CampaignsArchive400.pipe(HttpApiSchema.status(400)),
+      CampaignsArchive401.pipe(HttpApiSchema.status(401)),
+      CampaignsArchive403.pipe(HttpApiSchema.status(403)),
+      CampaignsArchive404.pipe(HttpApiSchema.status(404)),
+      CampaignsArchive409.pipe(HttpApiSchema.status(409)),
+      CampaignsArchive422.pipe(HttpApiSchema.status(422)),
+      CampaignsArchive500,
+      CampaignsArchive504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.archive")
+    .annotate(OpenApi.Summary, "Archive a campaign")
+    .annotate(
+      OpenApi.Description,
+      "Archives a draft campaign so it can no longer be scheduled, returning the archived campaign.",
+    ))();
+export const CampaignsListRunsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("campaignsListRuns", "/v1/campaigns/:id/runs", {
+    params: CampaignsListRunsPathParams,
+    query: CampaignsListRunsQuery,
+    success: CampaignsListRuns200,
+    error: [
+      CampaignsListRuns400.pipe(HttpApiSchema.status(400)),
+      CampaignsListRuns401.pipe(HttpApiSchema.status(401)),
+      CampaignsListRuns403.pipe(HttpApiSchema.status(403)),
+      CampaignsListRuns404.pipe(HttpApiSchema.status(404)),
+      CampaignsListRuns422.pipe(HttpApiSchema.status(422)),
+      CampaignsListRuns500,
+      CampaignsListRuns504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.listRuns")
+    .annotate(OpenApi.Summary, "List campaign runs")
+    .annotate(
+      OpenApi.Description,
+      "Returns a campaign's runs, newest first, optionally filtered by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const CampaignsScheduleRunEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("campaignsScheduleRun", "/v1/campaigns/:id/runs", {
+    params: CampaignsScheduleRunPathParams,
+    headers: CampaignsScheduleRunHeaders,
+    payload: CampaignsScheduleRunRequestJson,
+    success: CampaignsScheduleRun201.pipe(HttpApiSchema.status(201)),
+    error: [
+      CampaignsScheduleRun400.pipe(HttpApiSchema.status(400)),
+      CampaignsScheduleRun401.pipe(HttpApiSchema.status(401)),
+      CampaignsScheduleRun402.pipe(HttpApiSchema.status(402)),
+      CampaignsScheduleRun403.pipe(HttpApiSchema.status(403)),
+      CampaignsScheduleRun404.pipe(HttpApiSchema.status(404)),
+      CampaignsScheduleRun409.pipe(HttpApiSchema.status(409)),
+      CampaignsScheduleRun422.pipe(HttpApiSchema.status(422)),
+      CampaignsScheduleRun500,
+      CampaignsScheduleRun502.pipe(HttpApiSchema.status(502)),
+      CampaignsScheduleRun503.pipe(HttpApiSchema.status(503)),
+      CampaignsScheduleRun504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.scheduleRun")
+    .annotate(OpenApi.Summary, "Schedule a campaign run")
+    .annotate(
+      OpenApi.Description,
+      "Schedules an email campaign run at the absolute ISO-8601 instant in scheduledFor, or immediately when omitted. The optional Idempotency-Key header is scoped to the organization and replays return the original run. Scheduling refuses with ValidationError when the sending namespace has no sending setup: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError; retry after setup finishes. An email campaign must carry the brand footer: it is refused with CampaignFooterRequiredError when its footer is off and its template renders no BrandFooter, and with BrandAddressRequiredError when a brand that signs it off has no postal address.",
+    ))();
+export const CampaignsGetRunEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("campaignsGetRun", "/v1/campaigns/:id/runs/:runId", {
+    params: CampaignsGetRunPathParams,
+    success: CampaignsGetRun200,
+    error: [
+      CampaignsGetRun400.pipe(HttpApiSchema.status(400)),
+      CampaignsGetRun401.pipe(HttpApiSchema.status(401)),
+      CampaignsGetRun403.pipe(HttpApiSchema.status(403)),
+      CampaignsGetRun404.pipe(HttpApiSchema.status(404)),
+      CampaignsGetRun422.pipe(HttpApiSchema.status(422)),
+      CampaignsGetRun500,
+      CampaignsGetRun504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.getRun")
+    .annotate(OpenApi.Summary, "Get a campaign run")
+    .annotate(OpenApi.Description, "Returns a single run of a campaign by its identifier."))();
+export const CampaignsCancelRunEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("campaignsCancelRun", "/v1/campaigns/:id/runs/:runId/cancel", {
+    params: CampaignsCancelRunPathParams,
+    success: CampaignsCancelRun200,
+    error: [
+      CampaignsCancelRun400.pipe(HttpApiSchema.status(400)),
+      CampaignsCancelRun401.pipe(HttpApiSchema.status(401)),
+      CampaignsCancelRun403.pipe(HttpApiSchema.status(403)),
+      CampaignsCancelRun404.pipe(HttpApiSchema.status(404)),
+      CampaignsCancelRun409.pipe(HttpApiSchema.status(409)),
+      CampaignsCancelRun422.pipe(HttpApiSchema.status(422)),
+      CampaignsCancelRun500,
+      CampaignsCancelRun502.pipe(HttpApiSchema.status(502)),
+      CampaignsCancelRun504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.cancelRun")
+    .annotate(OpenApi.Summary, "Cancel a campaign run")
+    .annotate(
+      OpenApi.Description,
+      "Best-effort cancellation: pending recipients are skipped, while deliveries already handed off for sending may finish. Returns the updated run.",
+    ))();
+export const CampaignsPauseRunEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("campaignsPauseRun", "/v1/campaigns/:id/runs/:runId/pause", {
+    params: CampaignsPauseRunPathParams,
+    success: CampaignsPauseRun200,
+    error: [
+      CampaignsPauseRun400.pipe(HttpApiSchema.status(400)),
+      CampaignsPauseRun401.pipe(HttpApiSchema.status(401)),
+      CampaignsPauseRun403.pipe(HttpApiSchema.status(403)),
+      CampaignsPauseRun404.pipe(HttpApiSchema.status(404)),
+      CampaignsPauseRun409.pipe(HttpApiSchema.status(409)),
+      CampaignsPauseRun422.pipe(HttpApiSchema.status(422)),
+      CampaignsPauseRun500,
+      CampaignsPauseRun502.pipe(HttpApiSchema.status(502)),
+      CampaignsPauseRun504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.pauseRun")
+    .annotate(OpenApi.Summary, "Pause a campaign run")
+    .annotate(
+      OpenApi.Description,
+      "Pauses an in-progress campaign run and returns the updated run.",
+    ))();
+export const CampaignsListRecipientsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("campaignsListRecipients", "/v1/campaigns/:id/runs/:runId/recipients", {
+    params: CampaignsListRecipientsPathParams,
+    query: CampaignsListRecipientsQuery,
+    success: CampaignsListRecipients200,
+    error: [
+      CampaignsListRecipients400.pipe(HttpApiSchema.status(400)),
+      CampaignsListRecipients401.pipe(HttpApiSchema.status(401)),
+      CampaignsListRecipients403.pipe(HttpApiSchema.status(403)),
+      CampaignsListRecipients404.pipe(HttpApiSchema.status(404)),
+      CampaignsListRecipients422.pipe(HttpApiSchema.status(422)),
+      CampaignsListRecipients500,
+      CampaignsListRecipients504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.listRecipients")
+    .annotate(OpenApi.Summary, "List campaign recipients")
+    .annotate(
+      OpenApi.Description,
+      "Returns a campaign run's recipients in the order the run admitted them, optionally filtered by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const CampaignsGetRunReportEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("campaignsGetRunReport", "/v1/campaigns/:id/runs/:runId/report", {
+    params: CampaignsGetRunReportPathParams,
+    success: CampaignsGetRunReport200,
+    error: [
+      CampaignsGetRunReport400.pipe(HttpApiSchema.status(400)),
+      CampaignsGetRunReport401.pipe(HttpApiSchema.status(401)),
+      CampaignsGetRunReport403.pipe(HttpApiSchema.status(403)),
+      CampaignsGetRunReport404.pipe(HttpApiSchema.status(404)),
+      CampaignsGetRunReport422.pipe(HttpApiSchema.status(422)),
+      CampaignsGetRunReport500,
+      CampaignsGetRunReport504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.getRunReport")
+    .annotate(OpenApi.Summary, "Get a campaign run report")
+    .annotate(
+      OpenApi.Description,
+      "Returns delivery outcomes, topic unsubscribes, replies, and skip reasons for an email campaign run. Non-email runs return 404. Namespace-scoped reads require an existing audience topic in that namespace. Opens and clicks are directional counts of unique recipients excluding machine events, not exact measurements.",
+    ))();
+export const CampaignsResumeRunEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("campaignsResumeRun", "/v1/campaigns/:id/runs/:runId/resume", {
+    params: CampaignsResumeRunPathParams,
+    success: CampaignsResumeRun200,
+    error: [
+      CampaignsResumeRun400.pipe(HttpApiSchema.status(400)),
+      CampaignsResumeRun401.pipe(HttpApiSchema.status(401)),
+      CampaignsResumeRun402.pipe(HttpApiSchema.status(402)),
+      CampaignsResumeRun403.pipe(HttpApiSchema.status(403)),
+      CampaignsResumeRun404.pipe(HttpApiSchema.status(404)),
+      CampaignsResumeRun409.pipe(HttpApiSchema.status(409)),
+      CampaignsResumeRun422.pipe(HttpApiSchema.status(422)),
+      CampaignsResumeRun500,
+      CampaignsResumeRun502.pipe(HttpApiSchema.status(502)),
+      CampaignsResumeRun504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.resumeRun")
+    .annotate(OpenApi.Summary, "Resume a campaign run")
+    .annotate(
+      OpenApi.Description,
+      "Resumes a paused campaign run and returns the updated run. Campaigns need a paid plan: on Free this is refused with PaymentRequiredError.",
+    ))();
+export const CampaignsPreviewEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("campaignsPreview", "/v1/campaigns/preview", {
+    payload: CampaignsPreviewRequestJson,
+    success: CampaignsPreview200,
+    error: [
+      CampaignsPreview400.pipe(HttpApiSchema.status(400)),
+      CampaignsPreview401.pipe(HttpApiSchema.status(401)),
+      CampaignsPreview403.pipe(HttpApiSchema.status(403)),
+      CampaignsPreview404.pipe(HttpApiSchema.status(404)),
+      CampaignsPreview409.pipe(HttpApiSchema.status(409)),
+      CampaignsPreview422.pipe(HttpApiSchema.status(422)),
+      CampaignsPreview500,
+      CampaignsPreview503.pipe(HttpApiSchema.status(503)),
+      CampaignsPreview504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.preview")
+    .annotate(OpenApi.Summary, "Preview a campaign email")
+    .annotate(
+      OpenApi.Description,
+      "Renders draft email content using the selected contact's fields and declared templateData fallbacks. Creates no campaign run or message. Omit contactId to preview the fallback data alone.",
+    ))();
+export const CampaignsSendTestEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("campaignsSendTest", "/v1/campaigns/test-send", {
+    payload: CampaignsSendTestRequestJson,
+    success: CampaignsSendTest200,
+    error: [
+      CampaignsSendTest400.pipe(HttpApiSchema.status(400)),
+      CampaignsSendTest401.pipe(HttpApiSchema.status(401)),
+      CampaignsSendTest402.pipe(HttpApiSchema.status(402)),
+      CampaignsSendTest403.pipe(HttpApiSchema.status(403)),
+      CampaignsSendTest404.pipe(HttpApiSchema.status(404)),
+      CampaignsSendTest409.pipe(HttpApiSchema.status(409)),
+      CampaignsSendTest422.pipe(HttpApiSchema.status(422)),
+      CampaignsSendTest429.pipe(HttpApiSchema.status(429)),
+      CampaignsSendTest500,
+      CampaignsSendTest502.pipe(HttpApiSchema.status(502)),
+      CampaignsSendTest503.pipe(HttpApiSchema.status(503)),
+      CampaignsSendTest504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.sendTest")
+    .annotate(OpenApi.Summary, "Send a campaign test")
+    .annotate(
+      OpenApi.Description,
+      "Sends one rendered draft email to the authenticated actor's email address, using optional contactId only for personalization. Creates no campaign run. Normal sending permissions, billing, and delivery policies apply.",
+    ))();

@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -214,88 +214,88 @@ export const AttachmentsDownloadUrl500 = InternalError;
 export type AttachmentsDownloadUrl504 = GatewayTimeoutError;
 export const AttachmentsDownloadUrl504 = GatewayTimeoutError;
 
-export class AttachmentsGroup extends HttpApiGroup.make("Attachments")
-  .add(
-    HttpApiEndpoint.get("attachmentsList", "/v1/attachments", {
-      query: AttachmentsListQuery,
-      success: AttachmentsList200,
-      error: [
-        AttachmentsList400.pipe(HttpApiSchema.status(400)),
-        AttachmentsList401.pipe(HttpApiSchema.status(401)),
-        AttachmentsList403.pipe(HttpApiSchema.status(403)),
-        AttachmentsList404.pipe(HttpApiSchema.status(404)),
-        AttachmentsList422.pipe(HttpApiSchema.status(422)),
-        AttachmentsList500,
-        AttachmentsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "attachments.list")
-      .annotate(OpenApi.Summary, "List message attachments")
-      .annotate(
-        OpenApi.Description,
-        "Returns every attachment of the given message, newest first. A message's attachments all ride that one email, so the list is never paged.",
-      ),
-    HttpApiEndpoint.get("attachmentsGetById", "/v1/attachments/:id", {
-      params: AttachmentsGetByIdPathParams,
-      success: AttachmentsGetById200,
-      error: [
-        AttachmentsGetById400.pipe(HttpApiSchema.status(400)),
-        AttachmentsGetById401.pipe(HttpApiSchema.status(401)),
-        AttachmentsGetById403.pipe(HttpApiSchema.status(403)),
-        AttachmentsGetById404.pipe(HttpApiSchema.status(404)),
-        AttachmentsGetById422.pipe(HttpApiSchema.status(422)),
-        AttachmentsGetById500,
-        AttachmentsGetById504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "attachments.getById")
-      .annotate(OpenApi.Summary, "Get an attachment")
-      .annotate(
-        OpenApi.Description,
-        "Returns metadata for a single attachment, including filename, content type, and size.",
-      ),
-    HttpApiEndpoint.delete("attachmentsRemove", "/v1/attachments/:id", {
-      params: AttachmentsRemovePathParams,
-      success: AttachmentsRemove200,
-      error: [
-        AttachmentsRemove400.pipe(HttpApiSchema.status(400)),
-        AttachmentsRemove401.pipe(HttpApiSchema.status(401)),
-        AttachmentsRemove403.pipe(HttpApiSchema.status(403)),
-        AttachmentsRemove404.pipe(HttpApiSchema.status(404)),
-        AttachmentsRemove422.pipe(HttpApiSchema.status(422)),
-        AttachmentsRemove500,
-        AttachmentsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "attachments.remove")
-      .annotate(OpenApi.Summary, "Delete an attachment")
-      .annotate(
-        OpenApi.Description,
-        "Deletes an attachment and returns the deleted attachment's ID.",
-      ),
-    HttpApiEndpoint.get("attachmentsDownloadUrl", "/v1/attachments/:id/download-url", {
-      params: AttachmentsDownloadUrlPathParams,
-      query: AttachmentsDownloadUrlQuery,
-      success: AttachmentsDownloadUrl200,
-      error: [
-        AttachmentsDownloadUrl400.pipe(HttpApiSchema.status(400)),
-        AttachmentsDownloadUrl401.pipe(HttpApiSchema.status(401)),
-        AttachmentsDownloadUrl403.pipe(HttpApiSchema.status(403)),
-        AttachmentsDownloadUrl404.pipe(HttpApiSchema.status(404)),
-        AttachmentsDownloadUrl422.pipe(HttpApiSchema.status(422)),
-        AttachmentsDownloadUrl500,
-        AttachmentsDownloadUrl504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "attachments.downloadUrl")
-      .annotate(OpenApi.Summary, "Get an attachment download URL")
-      .annotate(
-        OpenApi.Description,
-        "Generates a presigned, time-limited download URL for the attachment. Set `expiresIn` to configure expiry. Returns 404 (`ResourceNotFoundError`) for an inbound email attachment without a passing malware scan.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Email attachment metadata and secure download URLs") {}
+export const AttachmentsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("attachmentsList", "/v1/attachments", {
+    query: AttachmentsListQuery,
+    success: AttachmentsList200,
+    error: [
+      AttachmentsList400.pipe(HttpApiSchema.status(400)),
+      AttachmentsList401.pipe(HttpApiSchema.status(401)),
+      AttachmentsList403.pipe(HttpApiSchema.status(403)),
+      AttachmentsList404.pipe(HttpApiSchema.status(404)),
+      AttachmentsList422.pipe(HttpApiSchema.status(422)),
+      AttachmentsList500,
+      AttachmentsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "attachments.list")
+    .annotate(OpenApi.Summary, "List message attachments")
+    .annotate(
+      OpenApi.Description,
+      "Returns every attachment of the given message, newest first. A message's attachments all ride that one email, so the list is never paged.",
+    ))();
+export const AttachmentsGetByIdEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("attachmentsGetById", "/v1/attachments/:id", {
+    params: AttachmentsGetByIdPathParams,
+    success: AttachmentsGetById200,
+    error: [
+      AttachmentsGetById400.pipe(HttpApiSchema.status(400)),
+      AttachmentsGetById401.pipe(HttpApiSchema.status(401)),
+      AttachmentsGetById403.pipe(HttpApiSchema.status(403)),
+      AttachmentsGetById404.pipe(HttpApiSchema.status(404)),
+      AttachmentsGetById422.pipe(HttpApiSchema.status(422)),
+      AttachmentsGetById500,
+      AttachmentsGetById504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "attachments.getById")
+    .annotate(OpenApi.Summary, "Get an attachment")
+    .annotate(
+      OpenApi.Description,
+      "Returns metadata for a single attachment, including filename, content type, and size.",
+    ))();
+export const AttachmentsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("attachmentsRemove", "/v1/attachments/:id", {
+    params: AttachmentsRemovePathParams,
+    success: AttachmentsRemove200,
+    error: [
+      AttachmentsRemove400.pipe(HttpApiSchema.status(400)),
+      AttachmentsRemove401.pipe(HttpApiSchema.status(401)),
+      AttachmentsRemove403.pipe(HttpApiSchema.status(403)),
+      AttachmentsRemove404.pipe(HttpApiSchema.status(404)),
+      AttachmentsRemove422.pipe(HttpApiSchema.status(422)),
+      AttachmentsRemove500,
+      AttachmentsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "attachments.remove")
+    .annotate(OpenApi.Summary, "Delete an attachment")
+    .annotate(
+      OpenApi.Description,
+      "Deletes an attachment and returns the deleted attachment's ID.",
+    ))();
+export const AttachmentsDownloadUrlEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("attachmentsDownloadUrl", "/v1/attachments/:id/download-url", {
+    params: AttachmentsDownloadUrlPathParams,
+    query: AttachmentsDownloadUrlQuery,
+    success: AttachmentsDownloadUrl200,
+    error: [
+      AttachmentsDownloadUrl400.pipe(HttpApiSchema.status(400)),
+      AttachmentsDownloadUrl401.pipe(HttpApiSchema.status(401)),
+      AttachmentsDownloadUrl403.pipe(HttpApiSchema.status(403)),
+      AttachmentsDownloadUrl404.pipe(HttpApiSchema.status(404)),
+      AttachmentsDownloadUrl422.pipe(HttpApiSchema.status(422)),
+      AttachmentsDownloadUrl500,
+      AttachmentsDownloadUrl504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "attachments.downloadUrl")
+    .annotate(OpenApi.Summary, "Get an attachment download URL")
+    .annotate(
+      OpenApi.Description,
+      "Generates a presigned, time-limited download URL for the attachment. Set `expiresIn` to configure expiry. Returns 404 (`ResourceNotFoundError`) for an inbound email attachment without a passing malware scan.",
+    ))();

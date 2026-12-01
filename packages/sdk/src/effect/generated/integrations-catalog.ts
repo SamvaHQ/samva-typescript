@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -1737,407 +1737,420 @@ export const IntegrationCatalogSearch500 = InternalError;
 export type IntegrationCatalogSearch504 = GatewayTimeoutError;
 export const IntegrationCatalogSearch504 = GatewayTimeoutError;
 
-export class IntegrationsCatalogGroup extends HttpApiGroup.make("Integrations catalog")
-  .add(
-    HttpApiEndpoint.get("integrationCatalogList", "/v1/integrations/catalog", {
-      success: IntegrationCatalogList200,
+export const IntegrationCatalogListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("integrationCatalogList", "/v1/integrations/catalog", {
+    success: IntegrationCatalogList200,
+    error: [
+      IntegrationCatalogList400.pipe(HttpApiSchema.status(400)),
+      IntegrationCatalogList401.pipe(HttpApiSchema.status(401)),
+      IntegrationCatalogList403.pipe(HttpApiSchema.status(403)),
+      IntegrationCatalogList422.pipe(HttpApiSchema.status(422)),
+      IntegrationCatalogList500,
+      IntegrationCatalogList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.list")
+    .annotate(OpenApi.Summary, "List the integrations catalog")
+    .annotate(
+      OpenApi.Description,
+      "Returns the providers this organization can connect, each with its connections and the agents and journeys that use them.",
+    ))();
+export const IntegrationCatalogPrepareEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("integrationCatalogPrepare", "/v1/integrations/catalog/prepare", {
+    payload: IntegrationCatalogPrepareRequestJson,
+    success: IntegrationCatalogPrepare200,
+    error: [
+      IntegrationCatalogPrepare400.pipe(HttpApiSchema.status(400)),
+      IntegrationCatalogPrepare401.pipe(HttpApiSchema.status(401)),
+      IntegrationCatalogPrepare403.pipe(HttpApiSchema.status(403)),
+      IntegrationCatalogPrepare422.pipe(HttpApiSchema.status(422)),
+      IntegrationCatalogPrepare500,
+      IntegrationCatalogPrepare504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.prepare")
+    .annotate(OpenApi.Summary, "Prepare an integration connection")
+    .annotate(
+      OpenApi.Description,
+      "Resolves what connecting a catalog provider needs: the inputs and credentials it asks for, the hosts its API and OAuth credentials reach, and whether it can connect. Pass input for server inputs such as an API description URL. An unavailable provider carries a reason.",
+    ))();
+export const IntegrationCatalogRecipeCatalogEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("integrationCatalogRecipeCatalog", "/v1/integrations/catalog/recipes", {
+    success: IntegrationCatalogRecipeCatalog200,
+    error: [
+      IntegrationCatalogRecipeCatalog400.pipe(HttpApiSchema.status(400)),
+      IntegrationCatalogRecipeCatalog401.pipe(HttpApiSchema.status(401)),
+      IntegrationCatalogRecipeCatalog403.pipe(HttpApiSchema.status(403)),
+      IntegrationCatalogRecipeCatalog422.pipe(HttpApiSchema.status(422)),
+      IntegrationCatalogRecipeCatalog500,
+      IntegrationCatalogRecipeCatalog504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeCatalog")
+    .annotate(OpenApi.Summary, "List Shopify journey recipes and event inputs")
+    .annotate(
+      OpenApi.Description,
+      "Returns recipe defaults, event property schemas and labelled sample payloads.",
+    ))();
+export const IntegrationCatalogRecipeConnectionHandoffEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "integrationCatalogRecipeConnectionHandoff",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/connections/:provider",
+    {
+      params: IntegrationCatalogRecipeConnectionHandoffPathParams,
+      query: IntegrationCatalogRecipeConnectionHandoffQuery,
+      success: IntegrationCatalogRecipeConnectionHandoff200,
       error: [
-        IntegrationCatalogList400.pipe(HttpApiSchema.status(400)),
-        IntegrationCatalogList401.pipe(HttpApiSchema.status(401)),
-        IntegrationCatalogList403.pipe(HttpApiSchema.status(403)),
-        IntegrationCatalogList422.pipe(HttpApiSchema.status(422)),
-        IntegrationCatalogList500,
-        IntegrationCatalogList504.pipe(HttpApiSchema.status(504)),
+        IntegrationCatalogRecipeConnectionHandoff400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeConnectionHandoff401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeConnectionHandoff403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeConnectionHandoff404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipeConnectionHandoff422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeConnectionHandoff500,
+        IntegrationCatalogRecipeConnectionHandoff504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.list")
-      .annotate(OpenApi.Summary, "List the integrations catalog")
-      .annotate(
-        OpenApi.Description,
-        "Returns the providers this organization can connect, each with its connections and the agents and journeys that use them.",
-      ),
-    HttpApiEndpoint.post("integrationCatalogPrepare", "/v1/integrations/catalog/prepare", {
-      payload: IntegrationCatalogPrepareRequestJson,
-      success: IntegrationCatalogPrepare200,
-      error: [
-        IntegrationCatalogPrepare400.pipe(HttpApiSchema.status(400)),
-        IntegrationCatalogPrepare401.pipe(HttpApiSchema.status(401)),
-        IntegrationCatalogPrepare403.pipe(HttpApiSchema.status(403)),
-        IntegrationCatalogPrepare422.pipe(HttpApiSchema.status(422)),
-        IntegrationCatalogPrepare500,
-        IntegrationCatalogPrepare504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.prepare")
-      .annotate(OpenApi.Summary, "Prepare an integration connection")
-      .annotate(
-        OpenApi.Description,
-        "Resolves what connecting a catalog provider needs: the inputs and credentials it asks for, the hosts its API and OAuth credentials reach, and whether it can connect. Pass input for server inputs such as an API description URL. An unavailable provider carries a reason.",
-      ),
-    HttpApiEndpoint.get("integrationCatalogRecipeCatalog", "/v1/integrations/catalog/recipes", {
-      success: IntegrationCatalogRecipeCatalog200,
-      error: [
-        IntegrationCatalogRecipeCatalog400.pipe(HttpApiSchema.status(400)),
-        IntegrationCatalogRecipeCatalog401.pipe(HttpApiSchema.status(401)),
-        IntegrationCatalogRecipeCatalog403.pipe(HttpApiSchema.status(403)),
-        IntegrationCatalogRecipeCatalog422.pipe(HttpApiSchema.status(422)),
-        IntegrationCatalogRecipeCatalog500,
-        IntegrationCatalogRecipeCatalog504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeCatalog")
-      .annotate(OpenApi.Summary, "List Shopify journey recipes and event inputs")
-      .annotate(
-        OpenApi.Description,
-        "Returns recipe defaults, event property schemas and labelled sample payloads.",
-      ),
-    HttpApiEndpoint.get(
-      "integrationCatalogRecipeConnectionHandoff",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/connections/:provider",
-      {
-        params: IntegrationCatalogRecipeConnectionHandoffPathParams,
-        query: IntegrationCatalogRecipeConnectionHandoffQuery,
-        success: IntegrationCatalogRecipeConnectionHandoff200,
-        error: [
-          IntegrationCatalogRecipeConnectionHandoff400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeConnectionHandoff401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeConnectionHandoff403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeConnectionHandoff404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipeConnectionHandoff422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeConnectionHandoff500,
-          IntegrationCatalogRecipeConnectionHandoff504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeConnectionHandoff")
-      .annotate(OpenApi.Summary, "Get a Shopify or WhatsApp browser connection handoff")
-      .annotate(
-        OpenApi.Description,
-        "Returns a browser link for an organization administrator. Shopify opens the saved check-in when setupId is supplied and the Shopify integration page otherwise. WhatsApp opens its settings page with the specified account, if any, even when setupId is supplied. Provider authorization takes place in the browser.",
-      ),
-    HttpApiEndpoint.post(
-      "integrationCatalogRecipeTest",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test",
-      {
-        payload: IntegrationCatalogRecipeTestRequestJson,
-        success: IntegrationCatalogRecipeTest200,
-        error: [
-          IntegrationCatalogRecipeTest400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeTest401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeTest402.pipe(HttpApiSchema.status(402)),
-          IntegrationCatalogRecipeTest403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeTest404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipeTest409.pipe(HttpApiSchema.status(409)),
-          IntegrationCatalogRecipeTest422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeTest429.pipe(HttpApiSchema.status(429)),
-          IntegrationCatalogRecipeTest500,
-          IntegrationCatalogRecipeTest502.pipe(HttpApiSchema.status(502)),
-          IntegrationCatalogRecipeTest503.pipe(HttpApiSchema.status(503)),
-          IntegrationCatalogRecipeTest504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeTest")
-      .annotate(OpenApi.Summary, "Run an owner-only test of a Shopify check-in")
-      .annotate(
-        OpenApi.Description,
-        "Takes no recipient. Samva resolves the acting owner's signed-in verified email or confirmed WhatsApp challenge. Normal send admission, billing, suppression and consent apply. Reuse the same request ID to reconcile an uncertain response.",
-      ),
-    HttpApiEndpoint.get(
-      "integrationCatalogRecipeTestReceipt",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/:requestId",
-      {
-        params: IntegrationCatalogRecipeTestReceiptPathParams,
-        success: IntegrationCatalogRecipeTestReceipt200,
-        error: [
-          IntegrationCatalogRecipeTestReceipt400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeTestReceipt401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeTestReceipt403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeTestReceipt404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipeTestReceipt422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeTestReceipt500,
-          IntegrationCatalogRecipeTestReceipt504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeTestReceipt")
-      .annotate(OpenApi.Summary, "Reconcile an owner test after an uncertain response")
-      .annotate(
-        OpenApi.Description,
-        "Requires messages:read and the signed-in owner in the dashboard or Samva CLI. Returns that owner's test receipt by request ID. Read message deliveries for provider and reply state.",
-      ),
-    HttpApiEndpoint.get(
-      "integrationCatalogRecipeTestHandoff",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/handoff",
-      {
-        query: IntegrationCatalogRecipeTestHandoffQuery,
-        success: IntegrationCatalogRecipeTestHandoff200,
-        error: [
-          IntegrationCatalogRecipeTestHandoff400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeTestHandoff401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeTestHandoff403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeTestHandoff404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipeTestHandoff422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeTestHandoff500,
-          IntegrationCatalogRecipeTestHandoff504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeTestHandoff")
-      .annotate(OpenApi.Summary, "Get a browser handoff for a verified owner test")
-      .annotate(
-        OpenApi.Description,
-        "Opens the owner review screen for the specified publication and reply mailbox endpoint. Creating this link submits no message or provider request.",
-      ),
-    HttpApiEndpoint.post(
-      "integrationCatalogRecipeWhatsAppChallengeBegin",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/:accountId/challenges",
-      {
-        params: IntegrationCatalogRecipeWhatsAppChallengeBeginPathParams,
-        success: IntegrationCatalogRecipeWhatsAppChallengeBegin200,
-        error: [
-          IntegrationCatalogRecipeWhatsAppChallengeBegin400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeWhatsAppChallengeBegin401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeWhatsAppChallengeBegin403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeWhatsAppChallengeBegin404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipeWhatsAppChallengeBegin409.pipe(HttpApiSchema.status(409)),
-          IntegrationCatalogRecipeWhatsAppChallengeBegin422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeWhatsAppChallengeBegin500,
-          IntegrationCatalogRecipeWhatsAppChallengeBegin504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeWhatsAppChallengeBegin")
-      .annotate(OpenApi.Summary, "Open a WhatsApp owner verification challenge")
-      .annotate(
-        OpenApi.Description,
-        "Requires a signed-in owner. The owner sends the returned code directly from their personal WhatsApp to the listed business number before the code expires.",
-      ),
-    HttpApiEndpoint.get(
-      "integrationCatalogRecipeWhatsAppChallengeGet",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/:accountId/challenges/:id",
-      {
-        params: IntegrationCatalogRecipeWhatsAppChallengeGetPathParams,
-        success: IntegrationCatalogRecipeWhatsAppChallengeGet200,
-        error: [
-          IntegrationCatalogRecipeWhatsAppChallengeGet400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeWhatsAppChallengeGet401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeWhatsAppChallengeGet403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeWhatsAppChallengeGet404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipeWhatsAppChallengeGet409.pipe(HttpApiSchema.status(409)),
-          IntegrationCatalogRecipeWhatsAppChallengeGet422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeWhatsAppChallengeGet500,
-          IntegrationCatalogRecipeWhatsAppChallengeGet504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeWhatsAppChallengeGet")
-      .annotate(OpenApi.Summary, "Read the observed sender for a WhatsApp owner challenge")
-      .annotate(
-        OpenApi.Description,
-        "Requires the same signed-in owner. The observed phone is available only after authenticated inbound delivery on the selected business number.",
-      ),
-    HttpApiEndpoint.post(
-      "integrationCatalogRecipeWhatsAppChallengeConfirm",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/:accountId/challenges/:id/confirm",
-      {
-        params: IntegrationCatalogRecipeWhatsAppChallengeConfirmPathParams,
-        payload: IntegrationCatalogRecipeWhatsAppChallengeConfirmRequestJson,
-        success: IntegrationCatalogRecipeWhatsAppChallengeConfirm200,
-        error: [
-          IntegrationCatalogRecipeWhatsAppChallengeConfirm400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeWhatsAppChallengeConfirm401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeWhatsAppChallengeConfirm403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeWhatsAppChallengeConfirm404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipeWhatsAppChallengeConfirm409.pipe(HttpApiSchema.status(409)),
-          IntegrationCatalogRecipeWhatsAppChallengeConfirm422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeWhatsAppChallengeConfirm500,
-          IntegrationCatalogRecipeWhatsAppChallengeConfirm504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeWhatsAppChallengeConfirm")
-      .annotate(OpenApi.Summary, "Confirm the phone observed on a WhatsApp test challenge")
-      .annotate(
-        OpenApi.Description,
-        "Requires the same signed-in owner and an exact match with the number reported by WhatsApp. Confirmation does not record consent.",
-      ),
-    HttpApiEndpoint.post(
-      "integrationCatalogRecipePreview",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/preview",
-      {
-        payload: IntegrationCatalogRecipePreviewRequestJson,
-        success: IntegrationCatalogRecipePreview200,
-        error: [
-          IntegrationCatalogRecipePreview400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipePreview401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipePreview403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipePreview404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipePreview422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipePreview500,
-          IntegrationCatalogRecipePreview504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipePreview")
-      .annotate(OpenApi.Summary, "Render a check-in preview with a labelled sample order")
-      .annotate(
-        OpenApi.Description,
-        "Renders the exact publication without sending, enrolling a recipient, or requiring a verified test destination.",
-      ),
-    HttpApiEndpoint.get(
-      "integrationCatalogRecipeReadiness",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/readiness",
-      {
-        query: IntegrationCatalogRecipeReadinessQuery,
-        success: IntegrationCatalogRecipeReadiness200,
-        error: [
-          IntegrationCatalogRecipeReadiness400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeReadiness401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeReadiness403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeReadiness422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeReadiness500,
-          IntegrationCatalogRecipeReadiness502.pipe(HttpApiSchema.status(502)),
-          IntegrationCatalogRecipeReadiness504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeReadiness")
-      .annotate(OpenApi.Summary, "Read Shopify post-delivery check-in readiness")
-      .annotate(
-        OpenApi.Description,
-        "Checks selected resources and plan access. A namespace caller sees its reachable resources. Shopify account and plan fields are null, and full recipe readiness requires organization-wide access. Omit the email sender or WhatsApp account to see the sender or number selected for the publication and caller scope. Requires email:read and domains:read for email, or whatsappAccounts:read for WhatsApp.",
-      ),
-    HttpApiEndpoint.get(
-      "integrationCatalogRecipeSetupsList",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/setups",
-      {
-        success: IntegrationCatalogRecipeSetupsList200,
-        error: [
-          IntegrationCatalogRecipeSetupsList400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeSetupsList401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeSetupsList403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeSetupsList422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeSetupsList500,
-          IntegrationCatalogRecipeSetupsList504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeSetupsList")
-      .annotate(OpenApi.Summary, "List saved post-delivery check-in setups")
-      .annotate(
-        OpenApi.Description,
-        "Requires organization-wide access. Lists the 100 most recently updated selections the caller can read. Read live readiness separately.",
-      ),
-    HttpApiEndpoint.get(
-      "integrationCatalogRecipeSetupGet",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/:id",
-      {
-        params: IntegrationCatalogRecipeSetupGetPathParams,
-        success: IntegrationCatalogRecipeSetupGet200,
-        error: [
-          IntegrationCatalogRecipeSetupGet400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeSetupGet401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeSetupGet403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeSetupGet404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipeSetupGet422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeSetupGet500,
-          IntegrationCatalogRecipeSetupGet504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeSetupGet")
-      .annotate(OpenApi.Summary, "Read post-delivery check-in setup references")
-      .annotate(
-        OpenApi.Description,
-        "Requires organization-wide access. Returns the saved resource IDs and revision for a setup the caller can read.",
-      ),
-    HttpApiEndpoint.put(
-      "integrationCatalogRecipeSetupReplace",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/:id",
-      {
-        params: IntegrationCatalogRecipeSetupReplacePathParams,
-        payload: IntegrationCatalogRecipeSetupReplaceRequestJson,
-        success: IntegrationCatalogRecipeSetupReplace200,
-        error: [
-          IntegrationCatalogRecipeSetupReplace400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeSetupReplace401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeSetupReplace403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeSetupReplace404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipeSetupReplace409.pipe(HttpApiSchema.status(409)),
-          IntegrationCatalogRecipeSetupReplace422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeSetupReplace500,
-          IntegrationCatalogRecipeSetupReplace504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeSetupReplace")
-      .annotate(OpenApi.Summary, "Save post-delivery check-in setup references")
-      .annotate(
-        OpenApi.Description,
-        "Requires organization-wide access. Creates a setup under a new UUID with a null revision or replaces it with its current revision. Validates references without submitting provider requests.",
-      ),
-    HttpApiEndpoint.post(
-      "integrationCatalogRecipeSetupActivate",
-      "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/:id/activate",
-      {
-        params: IntegrationCatalogRecipeSetupActivatePathParams,
-        payload: IntegrationCatalogRecipeSetupActivateRequestJson,
-        success: IntegrationCatalogRecipeSetupActivate200,
-        error: [
-          IntegrationCatalogRecipeSetupActivate400.pipe(HttpApiSchema.status(400)),
-          IntegrationCatalogRecipeSetupActivate401.pipe(HttpApiSchema.status(401)),
-          IntegrationCatalogRecipeSetupActivate402.pipe(HttpApiSchema.status(402)),
-          IntegrationCatalogRecipeSetupActivate403.pipe(HttpApiSchema.status(403)),
-          IntegrationCatalogRecipeSetupActivate404.pipe(HttpApiSchema.status(404)),
-          IntegrationCatalogRecipeSetupActivate409.pipe(HttpApiSchema.status(409)),
-          IntegrationCatalogRecipeSetupActivate422.pipe(HttpApiSchema.status(422)),
-          IntegrationCatalogRecipeSetupActivate500,
-          IntegrationCatalogRecipeSetupActivate502.pipe(HttpApiSchema.status(502)),
-          IntegrationCatalogRecipeSetupActivate504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.recipeSetupActivate")
-      .annotate(OpenApi.Summary, "Activate the reviewed Shopify post-delivery check-in")
-      .annotate(
-        OpenApi.Description,
-        "Publishes the saved setup's reviewed send selection on its own journey. Reuse the same revision and selection after an interrupted response. A changed setup returns 409. Existing runs keep their published version.",
-      ),
-    HttpApiEndpoint.get("integrationCatalogSearch", "/v1/integrations/catalog/search", {
-      query: IntegrationCatalogSearchQuery,
-      success: IntegrationCatalogSearch200,
-      error: [
-        IntegrationCatalogSearch400.pipe(HttpApiSchema.status(400)),
-        IntegrationCatalogSearch401.pipe(HttpApiSchema.status(401)),
-        IntegrationCatalogSearch403.pipe(HttpApiSchema.status(403)),
-        IntegrationCatalogSearch422.pipe(HttpApiSchema.status(422)),
-        IntegrationCatalogSearch500,
-        IntegrationCatalogSearch504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrationCatalog.search")
-      .annotate(OpenApi.Summary, "Search the integrations catalog")
-      .annotate(
-        OpenApi.Description,
-        "Searches the providers this organization can connect, by key, text or category. Each entry carries its connection requirements and whether it can connect. Pass nextCursor back as cursor until it is null.",
-      ),
+    },
   )
-  .annotate(OpenApi.Description, "Providers an organization can connect") {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeConnectionHandoff")
+    .annotate(OpenApi.Summary, "Get a Shopify or WhatsApp browser connection handoff")
+    .annotate(
+      OpenApi.Description,
+      "Returns a browser link for an organization administrator. Shopify opens the saved check-in when setupId is supplied and the Shopify integration page otherwise. WhatsApp opens its settings page with the specified account, if any, even when setupId is supplied. Provider authorization takes place in the browser.",
+    ))();
+export const IntegrationCatalogRecipeTestEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "integrationCatalogRecipeTest",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test",
+    {
+      payload: IntegrationCatalogRecipeTestRequestJson,
+      success: IntegrationCatalogRecipeTest200,
+      error: [
+        IntegrationCatalogRecipeTest400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeTest401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeTest402.pipe(HttpApiSchema.status(402)),
+        IntegrationCatalogRecipeTest403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeTest404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipeTest409.pipe(HttpApiSchema.status(409)),
+        IntegrationCatalogRecipeTest422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeTest429.pipe(HttpApiSchema.status(429)),
+        IntegrationCatalogRecipeTest500,
+        IntegrationCatalogRecipeTest502.pipe(HttpApiSchema.status(502)),
+        IntegrationCatalogRecipeTest503.pipe(HttpApiSchema.status(503)),
+        IntegrationCatalogRecipeTest504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeTest")
+    .annotate(OpenApi.Summary, "Run an owner-only test of a Shopify check-in")
+    .annotate(
+      OpenApi.Description,
+      "Takes no recipient. Samva resolves the acting owner's signed-in verified email or confirmed WhatsApp challenge. Normal send admission, billing, suppression and consent apply. Reuse the same request ID to reconcile an uncertain response.",
+    ))();
+export const IntegrationCatalogRecipeTestReceiptEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "integrationCatalogRecipeTestReceipt",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/:requestId",
+    {
+      params: IntegrationCatalogRecipeTestReceiptPathParams,
+      success: IntegrationCatalogRecipeTestReceipt200,
+      error: [
+        IntegrationCatalogRecipeTestReceipt400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeTestReceipt401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeTestReceipt403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeTestReceipt404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipeTestReceipt422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeTestReceipt500,
+        IntegrationCatalogRecipeTestReceipt504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeTestReceipt")
+    .annotate(OpenApi.Summary, "Reconcile an owner test after an uncertain response")
+    .annotate(
+      OpenApi.Description,
+      "Requires messages:read and the signed-in owner in the dashboard or Samva CLI. Returns that owner's test receipt by request ID. Read message deliveries for provider and reply state.",
+    ))();
+export const IntegrationCatalogRecipeTestHandoffEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "integrationCatalogRecipeTestHandoff",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/handoff",
+    {
+      query: IntegrationCatalogRecipeTestHandoffQuery,
+      success: IntegrationCatalogRecipeTestHandoff200,
+      error: [
+        IntegrationCatalogRecipeTestHandoff400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeTestHandoff401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeTestHandoff403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeTestHandoff404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipeTestHandoff422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeTestHandoff500,
+        IntegrationCatalogRecipeTestHandoff504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeTestHandoff")
+    .annotate(OpenApi.Summary, "Get a browser handoff for a verified owner test")
+    .annotate(
+      OpenApi.Description,
+      "Opens the owner review screen for the specified publication and reply mailbox endpoint. Creating this link submits no message or provider request.",
+    ))();
+export const IntegrationCatalogRecipeWhatsAppChallengeBeginEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "integrationCatalogRecipeWhatsAppChallengeBegin",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/:accountId/challenges",
+    {
+      params: IntegrationCatalogRecipeWhatsAppChallengeBeginPathParams,
+      success: IntegrationCatalogRecipeWhatsAppChallengeBegin200,
+      error: [
+        IntegrationCatalogRecipeWhatsAppChallengeBegin400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeWhatsAppChallengeBegin401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeWhatsAppChallengeBegin403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeWhatsAppChallengeBegin404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipeWhatsAppChallengeBegin409.pipe(HttpApiSchema.status(409)),
+        IntegrationCatalogRecipeWhatsAppChallengeBegin422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeWhatsAppChallengeBegin500,
+        IntegrationCatalogRecipeWhatsAppChallengeBegin504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeWhatsAppChallengeBegin")
+    .annotate(OpenApi.Summary, "Open a WhatsApp owner verification challenge")
+    .annotate(
+      OpenApi.Description,
+      "Requires a signed-in owner. The owner sends the returned code directly from their personal WhatsApp to the listed business number before the code expires.",
+    ))();
+export const IntegrationCatalogRecipeWhatsAppChallengeGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "integrationCatalogRecipeWhatsAppChallengeGet",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/:accountId/challenges/:id",
+    {
+      params: IntegrationCatalogRecipeWhatsAppChallengeGetPathParams,
+      success: IntegrationCatalogRecipeWhatsAppChallengeGet200,
+      error: [
+        IntegrationCatalogRecipeWhatsAppChallengeGet400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeWhatsAppChallengeGet401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeWhatsAppChallengeGet403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeWhatsAppChallengeGet404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipeWhatsAppChallengeGet409.pipe(HttpApiSchema.status(409)),
+        IntegrationCatalogRecipeWhatsAppChallengeGet422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeWhatsAppChallengeGet500,
+        IntegrationCatalogRecipeWhatsAppChallengeGet504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeWhatsAppChallengeGet")
+    .annotate(OpenApi.Summary, "Read the observed sender for a WhatsApp owner challenge")
+    .annotate(
+      OpenApi.Description,
+      "Requires the same signed-in owner. The observed phone is available only after authenticated inbound delivery on the selected business number.",
+    ))();
+export const IntegrationCatalogRecipeWhatsAppChallengeConfirmEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "integrationCatalogRecipeWhatsAppChallengeConfirm",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/:accountId/challenges/:id/confirm",
+    {
+      params: IntegrationCatalogRecipeWhatsAppChallengeConfirmPathParams,
+      payload: IntegrationCatalogRecipeWhatsAppChallengeConfirmRequestJson,
+      success: IntegrationCatalogRecipeWhatsAppChallengeConfirm200,
+      error: [
+        IntegrationCatalogRecipeWhatsAppChallengeConfirm400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeWhatsAppChallengeConfirm401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeWhatsAppChallengeConfirm403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeWhatsAppChallengeConfirm404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipeWhatsAppChallengeConfirm409.pipe(HttpApiSchema.status(409)),
+        IntegrationCatalogRecipeWhatsAppChallengeConfirm422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeWhatsAppChallengeConfirm500,
+        IntegrationCatalogRecipeWhatsAppChallengeConfirm504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeWhatsAppChallengeConfirm")
+    .annotate(OpenApi.Summary, "Confirm the phone observed on a WhatsApp test challenge")
+    .annotate(
+      OpenApi.Description,
+      "Requires the same signed-in owner and an exact match with the number reported by WhatsApp. Confirmation does not record consent.",
+    ))();
+export const IntegrationCatalogRecipePreviewEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "integrationCatalogRecipePreview",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/preview",
+    {
+      payload: IntegrationCatalogRecipePreviewRequestJson,
+      success: IntegrationCatalogRecipePreview200,
+      error: [
+        IntegrationCatalogRecipePreview400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipePreview401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipePreview403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipePreview404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipePreview422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipePreview500,
+        IntegrationCatalogRecipePreview504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipePreview")
+    .annotate(OpenApi.Summary, "Render a check-in preview with a labelled sample order")
+    .annotate(
+      OpenApi.Description,
+      "Renders the exact publication without sending, enrolling a recipient, or requiring a verified test destination.",
+    ))();
+export const IntegrationCatalogRecipeReadinessEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "integrationCatalogRecipeReadiness",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/readiness",
+    {
+      query: IntegrationCatalogRecipeReadinessQuery,
+      success: IntegrationCatalogRecipeReadiness200,
+      error: [
+        IntegrationCatalogRecipeReadiness400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeReadiness401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeReadiness403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeReadiness422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeReadiness500,
+        IntegrationCatalogRecipeReadiness502.pipe(HttpApiSchema.status(502)),
+        IntegrationCatalogRecipeReadiness504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeReadiness")
+    .annotate(OpenApi.Summary, "Read Shopify post-delivery check-in readiness")
+    .annotate(
+      OpenApi.Description,
+      "Checks selected resources and plan access. A namespace caller sees its reachable resources. Shopify account and plan fields are null, and full recipe readiness requires organization-wide access. Omit the email sender or WhatsApp account to see the sender or number selected for the publication and caller scope. Requires email:read and domains:read for email, or whatsappAccounts:read for WhatsApp.",
+    ))();
+export const IntegrationCatalogRecipeSetupsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "integrationCatalogRecipeSetupsList",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/setups",
+    {
+      success: IntegrationCatalogRecipeSetupsList200,
+      error: [
+        IntegrationCatalogRecipeSetupsList400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeSetupsList401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeSetupsList403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeSetupsList422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeSetupsList500,
+        IntegrationCatalogRecipeSetupsList504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeSetupsList")
+    .annotate(OpenApi.Summary, "List saved post-delivery check-in setups")
+    .annotate(
+      OpenApi.Description,
+      "Requires organization-wide access. Lists the 100 most recently updated selections the caller can read. Read live readiness separately.",
+    ))();
+export const IntegrationCatalogRecipeSetupGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "integrationCatalogRecipeSetupGet",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/:id",
+    {
+      params: IntegrationCatalogRecipeSetupGetPathParams,
+      success: IntegrationCatalogRecipeSetupGet200,
+      error: [
+        IntegrationCatalogRecipeSetupGet400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeSetupGet401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeSetupGet403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeSetupGet404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipeSetupGet422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeSetupGet500,
+        IntegrationCatalogRecipeSetupGet504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeSetupGet")
+    .annotate(OpenApi.Summary, "Read post-delivery check-in setup references")
+    .annotate(
+      OpenApi.Description,
+      "Requires organization-wide access. Returns the saved resource IDs and revision for a setup the caller can read.",
+    ))();
+export const IntegrationCatalogRecipeSetupReplaceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.put(
+    "integrationCatalogRecipeSetupReplace",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/:id",
+    {
+      params: IntegrationCatalogRecipeSetupReplacePathParams,
+      payload: IntegrationCatalogRecipeSetupReplaceRequestJson,
+      success: IntegrationCatalogRecipeSetupReplace200,
+      error: [
+        IntegrationCatalogRecipeSetupReplace400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeSetupReplace401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeSetupReplace403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeSetupReplace404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipeSetupReplace409.pipe(HttpApiSchema.status(409)),
+        IntegrationCatalogRecipeSetupReplace422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeSetupReplace500,
+        IntegrationCatalogRecipeSetupReplace504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeSetupReplace")
+    .annotate(OpenApi.Summary, "Save post-delivery check-in setup references")
+    .annotate(
+      OpenApi.Description,
+      "Requires organization-wide access. Creates a setup under a new UUID with a null revision or replaces it with its current revision. Validates references without submitting provider requests.",
+    ))();
+export const IntegrationCatalogRecipeSetupActivateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "integrationCatalogRecipeSetupActivate",
+    "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/:id/activate",
+    {
+      params: IntegrationCatalogRecipeSetupActivatePathParams,
+      payload: IntegrationCatalogRecipeSetupActivateRequestJson,
+      success: IntegrationCatalogRecipeSetupActivate200,
+      error: [
+        IntegrationCatalogRecipeSetupActivate400.pipe(HttpApiSchema.status(400)),
+        IntegrationCatalogRecipeSetupActivate401.pipe(HttpApiSchema.status(401)),
+        IntegrationCatalogRecipeSetupActivate402.pipe(HttpApiSchema.status(402)),
+        IntegrationCatalogRecipeSetupActivate403.pipe(HttpApiSchema.status(403)),
+        IntegrationCatalogRecipeSetupActivate404.pipe(HttpApiSchema.status(404)),
+        IntegrationCatalogRecipeSetupActivate409.pipe(HttpApiSchema.status(409)),
+        IntegrationCatalogRecipeSetupActivate422.pipe(HttpApiSchema.status(422)),
+        IntegrationCatalogRecipeSetupActivate500,
+        IntegrationCatalogRecipeSetupActivate502.pipe(HttpApiSchema.status(502)),
+        IntegrationCatalogRecipeSetupActivate504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.recipeSetupActivate")
+    .annotate(OpenApi.Summary, "Activate the reviewed Shopify post-delivery check-in")
+    .annotate(
+      OpenApi.Description,
+      "Publishes the saved setup's reviewed send selection on its own journey. Reuse the same revision and selection after an interrupted response. A changed setup returns 409. Existing runs keep their published version.",
+    ))();
+export const IntegrationCatalogSearchEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("integrationCatalogSearch", "/v1/integrations/catalog/search", {
+    query: IntegrationCatalogSearchQuery,
+    success: IntegrationCatalogSearch200,
+    error: [
+      IntegrationCatalogSearch400.pipe(HttpApiSchema.status(400)),
+      IntegrationCatalogSearch401.pipe(HttpApiSchema.status(401)),
+      IntegrationCatalogSearch403.pipe(HttpApiSchema.status(403)),
+      IntegrationCatalogSearch422.pipe(HttpApiSchema.status(422)),
+      IntegrationCatalogSearch500,
+      IntegrationCatalogSearch504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrationCatalog.search")
+    .annotate(OpenApi.Summary, "Search the integrations catalog")
+    .annotate(
+      OpenApi.Description,
+      "Searches the providers this organization can connect, by key, text or category. Each entry carries its connection requirements and whether it can connect. Pass nextCursor back as cursor until it is null.",
+    ))();

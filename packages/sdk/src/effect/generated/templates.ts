@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -8215,866 +8215,884 @@ export const TemplatesSuggestStarters500 = InternalError;
 export type TemplatesSuggestStarters504 = GatewayTimeoutError;
 export const TemplatesSuggestStarters504 = GatewayTimeoutError;
 
-export class TemplatesGroup extends HttpApiGroup.make("Templates")
-  .add(
-    HttpApiEndpoint.get("templatesList", "/v1/templates", {
-      query: TemplatesListQuery,
-      success: TemplatesList200,
+export const TemplatesListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesList", "/v1/templates", {
+    query: TemplatesListQuery,
+    success: TemplatesList200,
+    error: [
+      TemplatesList400.pipe(HttpApiSchema.status(400)),
+      TemplatesList401.pipe(HttpApiSchema.status(401)),
+      TemplatesList403.pipe(HttpApiSchema.status(403)),
+      TemplatesList422.pipe(HttpApiSchema.status(422)),
+      TemplatesList500,
+      TemplatesList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.list")
+    .annotate(OpenApi.Summary, "List templates")
+    .annotate(
+      OpenApi.Description,
+      "Returns template summaries, newest first, filterable by category, channel, status, project, and search. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a template's compiled content, current publication, and input schema with `GET /v1/templates/{id}`.",
+    ))();
+export const TemplatesCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesCreate", "/v1/templates", {
+    headers: TemplatesCreateHeaders,
+    payload: TemplatesCreateRequestJson,
+    success: TemplatesCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      TemplatesCreate400.pipe(HttpApiSchema.status(400)),
+      TemplatesCreate401.pipe(HttpApiSchema.status(401)),
+      TemplatesCreate403.pipe(HttpApiSchema.status(403)),
+      TemplatesCreate404.pipe(HttpApiSchema.status(404)),
+      TemplatesCreate409.pipe(HttpApiSchema.status(409)),
+      TemplatesCreate410.pipe(HttpApiSchema.status(410)),
+      TemplatesCreate422.pipe(HttpApiSchema.status(422)),
+      TemplatesCreate500,
+      TemplatesCreate503.pipe(HttpApiSchema.status(503)),
+      TemplatesCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.create")
+    .annotate(OpenApi.Summary, "Create a template")
+    .annotate(
+      OpenApi.Description,
+      "Creates a named or gallery template project. With only shareLinkSlug, copies every exported email into the caller's organization and returns the first template with its projectId. Repeated opens reuse that organization's existing copy; an unavailable share link returns 410.",
+    ))();
+export const TemplatesGetByIdEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesGetById", "/v1/templates/:id", {
+    params: TemplatesGetByIdPathParams,
+    success: TemplatesGetById200,
+    error: [
+      TemplatesGetById400.pipe(HttpApiSchema.status(400)),
+      TemplatesGetById401.pipe(HttpApiSchema.status(401)),
+      TemplatesGetById403.pipe(HttpApiSchema.status(403)),
+      TemplatesGetById404.pipe(HttpApiSchema.status(404)),
+      TemplatesGetById422.pipe(HttpApiSchema.status(422)),
+      TemplatesGetById500,
+      TemplatesGetById504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.getById")
+    .annotate(OpenApi.Summary, "Get a template")
+    .annotate(
+      OpenApi.Description,
+      "Returns the template with its project entry path, delivery defaults, compiled channel content, current publication, and the input schema that publication validates against. Open live project files through the workspace API.",
+    ))();
+export const TemplatesDeleteEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("templatesDelete", "/v1/templates/:id", {
+    params: TemplatesDeletePathParams,
+    success: TemplatesDelete200,
+    error: [
+      TemplatesDelete400.pipe(HttpApiSchema.status(400)),
+      TemplatesDelete401.pipe(HttpApiSchema.status(401)),
+      TemplatesDelete403.pipe(HttpApiSchema.status(403)),
+      TemplatesDelete404.pipe(HttpApiSchema.status(404)),
+      TemplatesDelete409.pipe(HttpApiSchema.status(409)),
+      TemplatesDelete422.pipe(HttpApiSchema.status(422)),
+      TemplatesDelete500,
+      TemplatesDelete504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.delete")
+    .annotate(OpenApi.Summary, "Delete a template")
+    .annotate(
+      OpenApi.Description,
+      "Permanently deletes a template and its publications, input contracts, variants and preview rasters, freeing its slug. Refuses with 409 and reference kind/id pairs while in use. Sent-message history keeps its snapshots. The project and its Git files remain. External object cleanup retries durably.",
+    ))();
+export const TemplatesUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("templatesUpdate", "/v1/templates/:id", {
+    params: TemplatesUpdatePathParams,
+    payload: TemplatesUpdateRequestJson,
+    success: TemplatesUpdate200,
+    error: [
+      TemplatesUpdate400.pipe(HttpApiSchema.status(400)),
+      TemplatesUpdate401.pipe(HttpApiSchema.status(401)),
+      TemplatesUpdate403.pipe(HttpApiSchema.status(403)),
+      TemplatesUpdate404.pipe(HttpApiSchema.status(404)),
+      TemplatesUpdate409.pipe(HttpApiSchema.status(409)),
+      TemplatesUpdate422.pipe(HttpApiSchema.status(422)),
+      TemplatesUpdate500,
+      TemplatesUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.update")
+    .annotate(OpenApi.Summary, "Update a template")
+    .annotate(
+      OpenApi.Description,
+      "Updates template metadata. Setting `entryPath` points the template at another file in its project and keeps its id, slug, and publications; move the file in Git separately. Source changes use the project workspace API.",
+    ))();
+export const TemplatesListInputContractsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesListInputContracts", "/v1/templates/:id/input-contracts", {
+    params: TemplatesListInputContractsPathParams,
+    query: TemplatesListInputContractsQuery,
+    success: TemplatesListInputContracts200,
+    error: [
+      TemplatesListInputContracts400.pipe(HttpApiSchema.status(400)),
+      TemplatesListInputContracts401.pipe(HttpApiSchema.status(401)),
+      TemplatesListInputContracts403.pipe(HttpApiSchema.status(403)),
+      TemplatesListInputContracts404.pipe(HttpApiSchema.status(404)),
+      TemplatesListInputContracts422.pipe(HttpApiSchema.status(422)),
+      TemplatesListInputContracts500,
+      TemplatesListInputContracts504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.listInputContracts")
+    .annotate(OpenApi.Summary, "List a template's input contracts")
+    .annotate(
+      OpenApi.Description,
+      "Returns the immutable input contracts this template has published under, newest version first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Send against a contract to follow later publications that validate input identically.",
+    ))();
+export const TemplatesGetInputContractEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "templatesGetInputContract",
+    "/v1/templates/:id/input-contracts/:inputContractId",
+    {
+      params: TemplatesGetInputContractPathParams,
+      success: TemplatesGetInputContract200,
       error: [
-        TemplatesList400.pipe(HttpApiSchema.status(400)),
-        TemplatesList401.pipe(HttpApiSchema.status(401)),
-        TemplatesList403.pipe(HttpApiSchema.status(403)),
-        TemplatesList422.pipe(HttpApiSchema.status(422)),
-        TemplatesList500,
-        TemplatesList504.pipe(HttpApiSchema.status(504)),
+        TemplatesGetInputContract400.pipe(HttpApiSchema.status(400)),
+        TemplatesGetInputContract401.pipe(HttpApiSchema.status(401)),
+        TemplatesGetInputContract403.pipe(HttpApiSchema.status(403)),
+        TemplatesGetInputContract404.pipe(HttpApiSchema.status(404)),
+        TemplatesGetInputContract422.pipe(HttpApiSchema.status(422)),
+        TemplatesGetInputContract500,
+        TemplatesGetInputContract504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.list")
-      .annotate(OpenApi.Summary, "List templates")
-      .annotate(
-        OpenApi.Description,
-        "Returns template summaries, newest first, filterable by category, channel, status, project, and search. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a template's compiled content, current publication, and input schema with `GET /v1/templates/{id}`.",
-      ),
-    HttpApiEndpoint.post("templatesCreate", "/v1/templates", {
-      headers: TemplatesCreateHeaders,
-      payload: TemplatesCreateRequestJson,
-      success: TemplatesCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        TemplatesCreate400.pipe(HttpApiSchema.status(400)),
-        TemplatesCreate401.pipe(HttpApiSchema.status(401)),
-        TemplatesCreate403.pipe(HttpApiSchema.status(403)),
-        TemplatesCreate404.pipe(HttpApiSchema.status(404)),
-        TemplatesCreate409.pipe(HttpApiSchema.status(409)),
-        TemplatesCreate410.pipe(HttpApiSchema.status(410)),
-        TemplatesCreate422.pipe(HttpApiSchema.status(422)),
-        TemplatesCreate500,
-        TemplatesCreate503.pipe(HttpApiSchema.status(503)),
-        TemplatesCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.create")
-      .annotate(OpenApi.Summary, "Create a template")
-      .annotate(
-        OpenApi.Description,
-        "Creates a named or gallery template project. With only shareLinkSlug, copies every exported email into the caller's organization and returns the first template with its projectId. Repeated opens reuse that organization's existing copy; an unavailable share link returns 410.",
-      ),
-    HttpApiEndpoint.get("templatesGetById", "/v1/templates/:id", {
-      params: TemplatesGetByIdPathParams,
-      success: TemplatesGetById200,
-      error: [
-        TemplatesGetById400.pipe(HttpApiSchema.status(400)),
-        TemplatesGetById401.pipe(HttpApiSchema.status(401)),
-        TemplatesGetById403.pipe(HttpApiSchema.status(403)),
-        TemplatesGetById404.pipe(HttpApiSchema.status(404)),
-        TemplatesGetById422.pipe(HttpApiSchema.status(422)),
-        TemplatesGetById500,
-        TemplatesGetById504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.getById")
-      .annotate(OpenApi.Summary, "Get a template")
-      .annotate(
-        OpenApi.Description,
-        "Returns the template with its project entry path, delivery defaults, compiled channel content, current publication, and the input schema that publication validates against. Open live project files through the workspace API.",
-      ),
-    HttpApiEndpoint.delete("templatesDelete", "/v1/templates/:id", {
-      params: TemplatesDeletePathParams,
-      success: TemplatesDelete200,
-      error: [
-        TemplatesDelete400.pipe(HttpApiSchema.status(400)),
-        TemplatesDelete401.pipe(HttpApiSchema.status(401)),
-        TemplatesDelete403.pipe(HttpApiSchema.status(403)),
-        TemplatesDelete404.pipe(HttpApiSchema.status(404)),
-        TemplatesDelete409.pipe(HttpApiSchema.status(409)),
-        TemplatesDelete422.pipe(HttpApiSchema.status(422)),
-        TemplatesDelete500,
-        TemplatesDelete504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.delete")
-      .annotate(OpenApi.Summary, "Delete a template")
-      .annotate(
-        OpenApi.Description,
-        "Permanently deletes a template and its publications, input contracts, variants and preview rasters, freeing its slug. Refuses with 409 and reference kind/id pairs while in use. Sent-message history keeps its snapshots. The project and its Git files remain. External object cleanup retries durably.",
-      ),
-    HttpApiEndpoint.patch("templatesUpdate", "/v1/templates/:id", {
-      params: TemplatesUpdatePathParams,
-      payload: TemplatesUpdateRequestJson,
-      success: TemplatesUpdate200,
-      error: [
-        TemplatesUpdate400.pipe(HttpApiSchema.status(400)),
-        TemplatesUpdate401.pipe(HttpApiSchema.status(401)),
-        TemplatesUpdate403.pipe(HttpApiSchema.status(403)),
-        TemplatesUpdate404.pipe(HttpApiSchema.status(404)),
-        TemplatesUpdate409.pipe(HttpApiSchema.status(409)),
-        TemplatesUpdate422.pipe(HttpApiSchema.status(422)),
-        TemplatesUpdate500,
-        TemplatesUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.update")
-      .annotate(OpenApi.Summary, "Update a template")
-      .annotate(
-        OpenApi.Description,
-        "Updates template metadata. Setting `entryPath` points the template at another file in its project and keeps its id, slug, and publications; move the file in Git separately. Source changes use the project workspace API.",
-      ),
-    HttpApiEndpoint.get("templatesListInputContracts", "/v1/templates/:id/input-contracts", {
-      params: TemplatesListInputContractsPathParams,
-      query: TemplatesListInputContractsQuery,
-      success: TemplatesListInputContracts200,
-      error: [
-        TemplatesListInputContracts400.pipe(HttpApiSchema.status(400)),
-        TemplatesListInputContracts401.pipe(HttpApiSchema.status(401)),
-        TemplatesListInputContracts403.pipe(HttpApiSchema.status(403)),
-        TemplatesListInputContracts404.pipe(HttpApiSchema.status(404)),
-        TemplatesListInputContracts422.pipe(HttpApiSchema.status(422)),
-        TemplatesListInputContracts500,
-        TemplatesListInputContracts504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.listInputContracts")
-      .annotate(OpenApi.Summary, "List a template's input contracts")
-      .annotate(
-        OpenApi.Description,
-        "Returns the immutable input contracts this template has published under, newest version first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Send against a contract to follow later publications that validate input identically.",
-      ),
-    HttpApiEndpoint.get(
-      "templatesGetInputContract",
-      "/v1/templates/:id/input-contracts/:inputContractId",
-      {
-        params: TemplatesGetInputContractPathParams,
-        success: TemplatesGetInputContract200,
-        error: [
-          TemplatesGetInputContract400.pipe(HttpApiSchema.status(400)),
-          TemplatesGetInputContract401.pipe(HttpApiSchema.status(401)),
-          TemplatesGetInputContract403.pipe(HttpApiSchema.status(403)),
-          TemplatesGetInputContract404.pipe(HttpApiSchema.status(404)),
-          TemplatesGetInputContract422.pipe(HttpApiSchema.status(422)),
-          TemplatesGetInputContract500,
-          TemplatesGetInputContract504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.getInputContract")
-      .annotate(OpenApi.Summary, "Get a template input contract")
-      .annotate(
-        OpenApi.Description,
-        "Returns one immutable input contract and the published schema it validates against.",
-      ),
-    HttpApiEndpoint.post("templatesPublish", "/v1/templates/:id/publications", {
-      params: TemplatesPublishPathParams,
-      payload: TemplatesPublishRequestJson,
-      success: TemplatesPublish201.pipe(HttpApiSchema.status(201)),
-      error: [
-        TemplatesPublish400.pipe(HttpApiSchema.status(400)),
-        TemplatesPublish401.pipe(HttpApiSchema.status(401)),
-        TemplatesPublish403.pipe(HttpApiSchema.status(403)),
-        TemplatesPublish404.pipe(HttpApiSchema.status(404)),
-        TemplatesPublish409.pipe(HttpApiSchema.status(409)),
-        TemplatesPublish422.pipe(HttpApiSchema.status(422)),
-        TemplatesPublish500,
-        TemplatesPublish503.pipe(HttpApiSchema.status(503)),
-        TemplatesPublish504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.publish")
-      .annotate(OpenApi.Summary, "Publish an exact template commit")
-      .annotate(
-        OpenApi.Description,
-        "Builds an exact Git commit and entry path, stores the immutable compiled template and its assets, records the input contract it validates against, and makes that publication current. A commit that compiles to the same build as an existing publication makes that publication current again instead of recording another.",
-      ),
-    HttpApiEndpoint.get(
-      "templatesGetPublication",
-      "/v1/templates/:id/publications/:publicationId",
-      {
-        params: TemplatesGetPublicationPathParams,
-        success: TemplatesGetPublication200,
-        error: [
-          TemplatesGetPublication400.pipe(HttpApiSchema.status(400)),
-          TemplatesGetPublication401.pipe(HttpApiSchema.status(401)),
-          TemplatesGetPublication403.pipe(HttpApiSchema.status(403)),
-          TemplatesGetPublication404.pipe(HttpApiSchema.status(404)),
-          TemplatesGetPublication422.pipe(HttpApiSchema.status(422)),
-          TemplatesGetPublication500,
-          TemplatesGetPublication504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.getPublication")
-      .annotate(OpenApi.Summary, "Get a template publication")
-      .annotate(
-        OpenApi.Description,
-        "Returns one immutable publication and its exact build receipt.",
-      ),
-    HttpApiEndpoint.post(
-      "templatesRenderPublication",
-      "/v1/templates/:id/publications/:publicationId/render",
-      {
-        params: TemplatesRenderPublicationPathParams,
-        payload: TemplatesRenderPublicationRequestJson,
-        success: TemplatesRenderPublication200,
-        error: [
-          TemplatesRenderPublication400.pipe(HttpApiSchema.status(400)),
-          TemplatesRenderPublication401.pipe(HttpApiSchema.status(401)),
-          TemplatesRenderPublication403.pipe(HttpApiSchema.status(403)),
-          TemplatesRenderPublication404.pipe(HttpApiSchema.status(404)),
-          TemplatesRenderPublication409.pipe(HttpApiSchema.status(409)),
-          TemplatesRenderPublication422.pipe(HttpApiSchema.status(422)),
-          TemplatesRenderPublication500,
-          TemplatesRenderPublication504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.renderPublication")
-      .annotate(OpenApi.Summary, "Render a template publication")
-      .annotate(
-        OpenApi.Description,
-        "Renders one immutable publication against the `data` you pass, formatted in the `locale` and `timeZone` you name as a send formats them, and returns the subject, preheader, HTML and plain text a send would produce. `data` is validated against the publication's input schema exactly as a send validates it; invalid input returns a validation error that names each failing field. Nothing is sent or stored. Unpublished workspace edits are never rendered: only a publication id renders.",
-      ),
-    HttpApiEndpoint.get("templatesGetGitRepository", "/v1/templates/:id/repository", {
-      params: TemplatesGetGitRepositoryPathParams,
-      success: TemplatesGetGitRepository200,
-      error: [
-        TemplatesGetGitRepository400.pipe(HttpApiSchema.status(400)),
-        TemplatesGetGitRepository401.pipe(HttpApiSchema.status(401)),
-        TemplatesGetGitRepository403.pipe(HttpApiSchema.status(403)),
-        TemplatesGetGitRepository404.pipe(HttpApiSchema.status(404)),
-        TemplatesGetGitRepository409.pipe(HttpApiSchema.status(409)),
-        TemplatesGetGitRepository422.pipe(HttpApiSchema.status(422)),
-        TemplatesGetGitRepository500,
-        TemplatesGetGitRepository503.pipe(HttpApiSchema.status(503)),
-        TemplatesGetGitRepository504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.getGitRepository")
-      .annotate(OpenApi.Summary, "Get a template project Git repository")
-      .annotate(
-        OpenApi.Description,
-        "Returns the credential-free HTTPS remote and default branch for the template project repository.",
-      ),
-    HttpApiEndpoint.post(
-      "templatesIssueGitCredential",
-      "/v1/templates/:id/repository/credentials",
-      {
-        params: TemplatesIssueGitCredentialPathParams,
-        payload: TemplatesIssueGitCredentialRequestJson,
-        success: TemplatesIssueGitCredential200,
-        error: [
-          TemplatesIssueGitCredential400.pipe(HttpApiSchema.status(400)),
-          TemplatesIssueGitCredential401.pipe(HttpApiSchema.status(401)),
-          TemplatesIssueGitCredential403.pipe(HttpApiSchema.status(403)),
-          TemplatesIssueGitCredential404.pipe(HttpApiSchema.status(404)),
-          TemplatesIssueGitCredential409.pipe(HttpApiSchema.status(409)),
-          TemplatesIssueGitCredential422.pipe(HttpApiSchema.status(422)),
-          TemplatesIssueGitCredential500,
-          TemplatesIssueGitCredential503.pipe(HttpApiSchema.status(503)),
-          TemplatesIssueGitCredential504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.issueGitCredential")
-      .annotate(OpenApi.Summary, "Issue a template project Git credential")
-      .annotate(
-        OpenApi.Description,
-        "Exchanges the caller's Samva authorization for a one-hour Git credential scoped to the template repository.",
-      ),
-    HttpApiEndpoint.post("templatesOpenWorkspace", "/v1/templates/:id/workspace", {
-      params: TemplatesOpenWorkspacePathParams,
-      success: TemplatesOpenWorkspace200,
-      error: [
-        TemplatesOpenWorkspace400.pipe(HttpApiSchema.status(400)),
-        TemplatesOpenWorkspace401.pipe(HttpApiSchema.status(401)),
-        TemplatesOpenWorkspace403.pipe(HttpApiSchema.status(403)),
-        TemplatesOpenWorkspace404.pipe(HttpApiSchema.status(404)),
-        TemplatesOpenWorkspace409.pipe(HttpApiSchema.status(409)),
-        TemplatesOpenWorkspace422.pipe(HttpApiSchema.status(422)),
-        TemplatesOpenWorkspace500,
-        TemplatesOpenWorkspace503.pipe(HttpApiSchema.status(503)),
-        TemplatesOpenWorkspace504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.openWorkspace")
-      .annotate(OpenApi.Summary, "Open a template project workspace")
-      .annotate(
-        OpenApi.Description,
-        "Creates or opens the shared project workspace at the latest saved version and returns its effective files.",
-      ),
-    HttpApiEndpoint.patch("templatesPatchWorkspace", "/v1/templates/:id/workspace", {
-      params: TemplatesPatchWorkspacePathParams,
-      headers: TemplatesPatchWorkspaceHeaders,
-      payload: TemplatesPatchWorkspaceRequestJson,
-      success: TemplatesPatchWorkspace200,
-      error: [
-        TemplatesPatchWorkspace400.pipe(HttpApiSchema.status(400)),
-        TemplatesPatchWorkspace401.pipe(HttpApiSchema.status(401)),
-        TemplatesPatchWorkspace403.pipe(HttpApiSchema.status(403)),
-        TemplatesPatchWorkspace404.pipe(HttpApiSchema.status(404)),
-        TemplatesPatchWorkspace409.pipe(HttpApiSchema.status(409)),
-        TemplatesPatchWorkspace422.pipe(HttpApiSchema.status(422)),
-        TemplatesPatchWorkspace500,
-        TemplatesPatchWorkspace503.pipe(HttpApiSchema.status(503)),
-        TemplatesPatchWorkspace504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.patchWorkspace")
-      .annotate(OpenApi.Summary, "Patch template project files")
-      .annotate(
-        OpenApi.Description,
-        "Applies revision-checked file patches to the shared project workspace overlay.",
-      ),
-    HttpApiEndpoint.put("templatesPutWorkspaceAsset", "/v1/templates/:id/workspace/assets", {
-      params: TemplatesPutWorkspaceAssetPathParams,
-      headers: TemplatesPutWorkspaceAssetHeaders,
-      payload: TemplatesPutWorkspaceAssetRequestJson,
-      success: TemplatesPutWorkspaceAsset200,
-      error: [
-        TemplatesPutWorkspaceAsset400.pipe(HttpApiSchema.status(400)),
-        TemplatesPutWorkspaceAsset401.pipe(HttpApiSchema.status(401)),
-        TemplatesPutWorkspaceAsset403.pipe(HttpApiSchema.status(403)),
-        TemplatesPutWorkspaceAsset404.pipe(HttpApiSchema.status(404)),
-        TemplatesPutWorkspaceAsset409.pipe(HttpApiSchema.status(409)),
-        TemplatesPutWorkspaceAsset422.pipe(HttpApiSchema.status(422)),
-        TemplatesPutWorkspaceAsset500,
-        TemplatesPutWorkspaceAsset503.pipe(HttpApiSchema.status(503)),
-        TemplatesPutWorkspaceAsset504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.putWorkspaceAsset")
-      .annotate(OpenApi.Summary, "Put a template project asset")
-      .annotate(
-        OpenApi.Description,
-        "Writes one image or font (png, jpg, jpeg, gif, webp, or woff2) into the shared project workspace as an unsaved file; Save commits it. The JSON body carries the file as canonical base64 in `contentBase64`, at most 1 MiB decoded, and the bytes must match the extension in `path`. `replace` must be `false` to add a new file and `true` to change an existing one.",
-      ),
-    HttpApiEndpoint.post("templatesCheckWorkspace", "/v1/templates/:id/workspace/check", {
-      params: TemplatesCheckWorkspacePathParams,
-      payload: TemplatesCheckWorkspaceRequestJson,
-      success: TemplatesCheckWorkspace200,
-      error: [
-        TemplatesCheckWorkspace400.pipe(HttpApiSchema.status(400)),
-        TemplatesCheckWorkspace401.pipe(HttpApiSchema.status(401)),
-        TemplatesCheckWorkspace403.pipe(HttpApiSchema.status(403)),
-        TemplatesCheckWorkspace404.pipe(HttpApiSchema.status(404)),
-        TemplatesCheckWorkspace409.pipe(HttpApiSchema.status(409)),
-        TemplatesCheckWorkspace422.pipe(HttpApiSchema.status(422)),
-        TemplatesCheckWorkspace500,
-        TemplatesCheckWorkspace503.pipe(HttpApiSchema.status(503)),
-        TemplatesCheckWorkspace504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.checkWorkspace")
-      .annotate(OpenApi.Summary, "Check a template project workspace")
-      .annotate(
-        OpenApi.Description,
-        "Builds the template entry from the current effective workspace tree, including unsaved file patches, and returns what the template declares plus every compile and target-client finding. Nothing is written and no message is rendered.",
-      ),
-    HttpApiEndpoint.post(
-      "templatesResolveWorkspaceConflict",
-      "/v1/templates/:id/workspace/conflicts",
-      {
-        params: TemplatesResolveWorkspaceConflictPathParams,
-        headers: TemplatesResolveWorkspaceConflictHeaders,
-        payload: TemplatesResolveWorkspaceConflictRequestJson,
-        success: TemplatesResolveWorkspaceConflict200,
-        error: [
-          TemplatesResolveWorkspaceConflict400.pipe(HttpApiSchema.status(400)),
-          TemplatesResolveWorkspaceConflict401.pipe(HttpApiSchema.status(401)),
-          TemplatesResolveWorkspaceConflict403.pipe(HttpApiSchema.status(403)),
-          TemplatesResolveWorkspaceConflict404.pipe(HttpApiSchema.status(404)),
-          TemplatesResolveWorkspaceConflict409.pipe(HttpApiSchema.status(409)),
-          TemplatesResolveWorkspaceConflict422.pipe(HttpApiSchema.status(422)),
-          TemplatesResolveWorkspaceConflict500,
-          TemplatesResolveWorkspaceConflict503.pipe(HttpApiSchema.status(503)),
-          TemplatesResolveWorkspaceConflict504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.resolveWorkspaceConflict")
-      .annotate(OpenApi.Summary, "Resolve a template workspace conflict")
-      .annotate(
-        OpenApi.Description,
-        "Resolves one conflicted file by keeping the draft, using main, or supplying edited source.",
-      ),
-    HttpApiEndpoint.post("templatesDiffWorkspace", "/v1/templates/:id/workspace/diff", {
-      params: TemplatesDiffWorkspacePathParams,
-      payload: TemplatesDiffWorkspaceRequestJson,
-      success: TemplatesDiffWorkspace200,
-      error: [
-        TemplatesDiffWorkspace400.pipe(HttpApiSchema.status(400)),
-        TemplatesDiffWorkspace401.pipe(HttpApiSchema.status(401)),
-        TemplatesDiffWorkspace403.pipe(HttpApiSchema.status(403)),
-        TemplatesDiffWorkspace404.pipe(HttpApiSchema.status(404)),
-        TemplatesDiffWorkspace409.pipe(HttpApiSchema.status(409)),
-        TemplatesDiffWorkspace422.pipe(HttpApiSchema.status(422)),
-        TemplatesDiffWorkspace500,
-        TemplatesDiffWorkspace503.pipe(HttpApiSchema.status(503)),
-        TemplatesDiffWorkspace504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.diffWorkspace")
-      .annotate(OpenApi.Summary, "Diff a template project workspace")
-      .annotate(
-        OpenApi.Description,
-        "Returns exact added, modified, and deleted project files against the current Git base commit.",
-      ),
-    HttpApiEndpoint.post(
-      "templatesRenderWorkspaceFixture",
-      "/v1/templates/:id/workspace/fixtures",
-      {
-        params: TemplatesRenderWorkspaceFixturePathParams,
-        payload: TemplatesRenderWorkspaceFixtureRequestJson,
-        success: TemplatesRenderWorkspaceFixture200,
-        error: [
-          TemplatesRenderWorkspaceFixture400.pipe(HttpApiSchema.status(400)),
-          TemplatesRenderWorkspaceFixture401.pipe(HttpApiSchema.status(401)),
-          TemplatesRenderWorkspaceFixture403.pipe(HttpApiSchema.status(403)),
-          TemplatesRenderWorkspaceFixture404.pipe(HttpApiSchema.status(404)),
-          TemplatesRenderWorkspaceFixture409.pipe(HttpApiSchema.status(409)),
-          TemplatesRenderWorkspaceFixture422.pipe(HttpApiSchema.status(422)),
-          TemplatesRenderWorkspaceFixture500,
-          TemplatesRenderWorkspaceFixture503.pipe(HttpApiSchema.status(503)),
-          TemplatesRenderWorkspaceFixture504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.renderWorkspaceFixture")
-      .annotate(OpenApi.Summary, "Render a declared template workspace fixture")
-      .annotate(
-        OpenApi.Description,
-        "Renders one of the named inputs the template declares against the current effective workspace tree. Only declared fixtures render here; arbitrary input renders against a publication.",
-      ),
-    HttpApiEndpoint.get("templatesWorkspaceHistory", "/v1/templates/:id/workspace/history", {
-      params: TemplatesWorkspaceHistoryPathParams,
-      query: TemplatesWorkspaceHistoryQuery,
-      success: TemplatesWorkspaceHistory200,
-      error: [
-        TemplatesWorkspaceHistory400.pipe(HttpApiSchema.status(400)),
-        TemplatesWorkspaceHistory401.pipe(HttpApiSchema.status(401)),
-        TemplatesWorkspaceHistory403.pipe(HttpApiSchema.status(403)),
-        TemplatesWorkspaceHistory404.pipe(HttpApiSchema.status(404)),
-        TemplatesWorkspaceHistory409.pipe(HttpApiSchema.status(409)),
-        TemplatesWorkspaceHistory422.pipe(HttpApiSchema.status(422)),
-        TemplatesWorkspaceHistory500,
-        TemplatesWorkspaceHistory503.pipe(HttpApiSchema.status(503)),
-        TemplatesWorkspaceHistory504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.workspaceHistory")
-      .annotate(OpenApi.Summary, "List template project commit history")
-      .annotate(
-        OpenApi.Description,
-        "Returns recent history from the template repository's default branch.",
-      ),
-    HttpApiEndpoint.post(
-      "templatesAttachWorkspaceResource",
-      "/v1/templates/:id/workspace/resources",
-      {
-        params: TemplatesAttachWorkspaceResourcePathParams,
-        headers: TemplatesAttachWorkspaceResourceHeaders,
-        payload: TemplatesAttachWorkspaceResourceRequestJson,
-        success: TemplatesAttachWorkspaceResource200,
-        error: [
-          TemplatesAttachWorkspaceResource400.pipe(HttpApiSchema.status(400)),
-          TemplatesAttachWorkspaceResource401.pipe(HttpApiSchema.status(401)),
-          TemplatesAttachWorkspaceResource403.pipe(HttpApiSchema.status(403)),
-          TemplatesAttachWorkspaceResource404.pipe(HttpApiSchema.status(404)),
-          TemplatesAttachWorkspaceResource409.pipe(HttpApiSchema.status(409)),
-          TemplatesAttachWorkspaceResource422.pipe(HttpApiSchema.status(422)),
-          TemplatesAttachWorkspaceResource500,
-          TemplatesAttachWorkspaceResource503.pipe(HttpApiSchema.status(503)),
-          TemplatesAttachWorkspaceResource504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.attachWorkspaceResource")
-      .annotate(OpenApi.Summary, "Attach a template workspace resource")
-      .annotate(
-        OpenApi.Description,
-        "Adds or replaces one bounded persistent read-only resource and advances the workspace revision.",
-      ),
-    HttpApiEndpoint.post(
-      "templatesRemoveWorkspaceResource",
-      "/v1/templates/:id/workspace/resources/:resourceId/remove",
-      {
-        params: TemplatesRemoveWorkspaceResourcePathParams,
-        headers: TemplatesRemoveWorkspaceResourceHeaders,
-        payload: TemplatesRemoveWorkspaceResourceRequestJson,
-        success: TemplatesRemoveWorkspaceResource200,
-        error: [
-          TemplatesRemoveWorkspaceResource400.pipe(HttpApiSchema.status(400)),
-          TemplatesRemoveWorkspaceResource401.pipe(HttpApiSchema.status(401)),
-          TemplatesRemoveWorkspaceResource403.pipe(HttpApiSchema.status(403)),
-          TemplatesRemoveWorkspaceResource404.pipe(HttpApiSchema.status(404)),
-          TemplatesRemoveWorkspaceResource409.pipe(HttpApiSchema.status(409)),
-          TemplatesRemoveWorkspaceResource422.pipe(HttpApiSchema.status(422)),
-          TemplatesRemoveWorkspaceResource500,
-          TemplatesRemoveWorkspaceResource503.pipe(HttpApiSchema.status(503)),
-          TemplatesRemoveWorkspaceResource504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.removeWorkspaceResource")
-      .annotate(OpenApi.Summary, "Remove a template workspace resource")
-      .annotate(
-        OpenApi.Description,
-        "Removes one persistent resource from mounted context and advances the workspace revision.",
-      ),
-    HttpApiEndpoint.post("templatesRestoreWorkspace", "/v1/templates/:id/workspace/restore", {
-      params: TemplatesRestoreWorkspacePathParams,
-      headers: TemplatesRestoreWorkspaceHeaders,
-      payload: TemplatesRestoreWorkspaceRequestJson,
-      success: TemplatesRestoreWorkspace200,
-      error: [
-        TemplatesRestoreWorkspace400.pipe(HttpApiSchema.status(400)),
-        TemplatesRestoreWorkspace401.pipe(HttpApiSchema.status(401)),
-        TemplatesRestoreWorkspace403.pipe(HttpApiSchema.status(403)),
-        TemplatesRestoreWorkspace404.pipe(HttpApiSchema.status(404)),
-        TemplatesRestoreWorkspace409.pipe(HttpApiSchema.status(409)),
-        TemplatesRestoreWorkspace422.pipe(HttpApiSchema.status(422)),
-        TemplatesRestoreWorkspace500,
-        TemplatesRestoreWorkspace503.pipe(HttpApiSchema.status(503)),
-        TemplatesRestoreWorkspace504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.restoreWorkspace")
-      .annotate(OpenApi.Summary, "Stage a historical template project tree")
-      .annotate(
-        OpenApi.Description,
-        "Builds the template entry before atomically staging a reachable historical commit and its emitted source; a later Save appends a new commit without rewriting branch history.",
-      ),
-    HttpApiEndpoint.post("templatesSaveWorkspace", "/v1/templates/:id/workspace/save", {
-      params: TemplatesSaveWorkspacePathParams,
-      headers: TemplatesSaveWorkspaceHeaders,
-      payload: TemplatesSaveWorkspaceRequestJson,
-      success: TemplatesSaveWorkspace200,
-      error: [
-        TemplatesSaveWorkspace400.pipe(HttpApiSchema.status(400)),
-        TemplatesSaveWorkspace401.pipe(HttpApiSchema.status(401)),
-        TemplatesSaveWorkspace403.pipe(HttpApiSchema.status(403)),
-        TemplatesSaveWorkspace404.pipe(HttpApiSchema.status(404)),
-        TemplatesSaveWorkspace409.pipe(HttpApiSchema.status(409)),
-        TemplatesSaveWorkspace422.pipe(HttpApiSchema.status(422)),
-        TemplatesSaveWorkspace500,
-        TemplatesSaveWorkspace503.pipe(HttpApiSchema.status(503)),
-        TemplatesSaveWorkspace504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.saveWorkspace")
-      .annotate(OpenApi.Summary, "Save a template project workspace")
-      .annotate(
-        OpenApi.Description,
-        "Validates the effective project tree and saves it as one Git commit on the template repository's default branch.",
-      ),
-    HttpApiEndpoint.get("templatesListFamilies", "/v1/templates/families", {
-      query: TemplatesListFamiliesQuery,
-      success: TemplatesListFamilies200,
-      error: [
-        TemplatesListFamilies400.pipe(HttpApiSchema.status(400)),
-        TemplatesListFamilies401.pipe(HttpApiSchema.status(401)),
-        TemplatesListFamilies403.pipe(HttpApiSchema.status(403)),
-        TemplatesListFamilies422.pipe(HttpApiSchema.status(422)),
-        TemplatesListFamilies500,
-        TemplatesListFamilies504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.listFamilies")
-      .annotate(OpenApi.Summary, "List template families")
-      .annotate(
-        OpenApi.Description,
-        "Returns the organization's template families with their members, newest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("templatesCreateFamily", "/v1/templates/families", {
-      payload: TemplatesCreateFamilyRequestJson,
-      success: TemplatesCreateFamily201.pipe(HttpApiSchema.status(201)),
-      error: [
-        TemplatesCreateFamily400.pipe(HttpApiSchema.status(400)),
-        TemplatesCreateFamily401.pipe(HttpApiSchema.status(401)),
-        TemplatesCreateFamily403.pipe(HttpApiSchema.status(403)),
-        TemplatesCreateFamily404.pipe(HttpApiSchema.status(404)),
-        TemplatesCreateFamily422.pipe(HttpApiSchema.status(422)),
-        TemplatesCreateFamily500,
-        TemplatesCreateFamily504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.createFamily")
-      .annotate(OpenApi.Summary, "Create a template family")
-      .annotate(
-        OpenApi.Description,
-        "Creates an empty template family with the supplied name, in `namespaceId` or at organization level, and returns it with status 201.",
-      ),
-    HttpApiEndpoint.get("templatesGetFamily", "/v1/templates/families/:id", {
-      params: TemplatesGetFamilyPathParams,
-      success: TemplatesGetFamily200,
-      error: [
-        TemplatesGetFamily400.pipe(HttpApiSchema.status(400)),
-        TemplatesGetFamily401.pipe(HttpApiSchema.status(401)),
-        TemplatesGetFamily403.pipe(HttpApiSchema.status(403)),
-        TemplatesGetFamily404.pipe(HttpApiSchema.status(404)),
-        TemplatesGetFamily422.pipe(HttpApiSchema.status(422)),
-        TemplatesGetFamily500,
-        TemplatesGetFamily504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.getFamily")
-      .annotate(OpenApi.Summary, "Get a template family")
-      .annotate(
-        OpenApi.Description,
-        "Returns a template family and its channel-specific member templates.",
-      ),
-    HttpApiEndpoint.delete("templatesDeleteFamily", "/v1/templates/families/:id", {
-      params: TemplatesDeleteFamilyPathParams,
-      success: TemplatesDeleteFamily200,
-      error: [
-        TemplatesDeleteFamily400.pipe(HttpApiSchema.status(400)),
-        TemplatesDeleteFamily401.pipe(HttpApiSchema.status(401)),
-        TemplatesDeleteFamily403.pipe(HttpApiSchema.status(403)),
-        TemplatesDeleteFamily404.pipe(HttpApiSchema.status(404)),
-        TemplatesDeleteFamily422.pipe(HttpApiSchema.status(422)),
-        TemplatesDeleteFamily500,
-        TemplatesDeleteFamily504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.deleteFamily")
-      .annotate(OpenApi.Summary, "Delete a template family")
-      .annotate(
-        OpenApi.Description,
-        "Deletes a template family without deleting its member templates.",
-      ),
-    HttpApiEndpoint.patch("templatesRenameFamily", "/v1/templates/families/:id", {
-      params: TemplatesRenameFamilyPathParams,
-      payload: TemplatesRenameFamilyRequestJson,
-      success: TemplatesRenameFamily200,
-      error: [
-        TemplatesRenameFamily400.pipe(HttpApiSchema.status(400)),
-        TemplatesRenameFamily401.pipe(HttpApiSchema.status(401)),
-        TemplatesRenameFamily403.pipe(HttpApiSchema.status(403)),
-        TemplatesRenameFamily404.pipe(HttpApiSchema.status(404)),
-        TemplatesRenameFamily422.pipe(HttpApiSchema.status(422)),
-        TemplatesRenameFamily500,
-        TemplatesRenameFamily504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.renameFamily")
-      .annotate(OpenApi.Summary, "Rename a template family")
-      .annotate(
-        OpenApi.Description,
-        "Changes a template family's name and returns the updated family.",
-      ),
-    HttpApiEndpoint.post(
-      "templatesAttachFamilyMember",
-      "/v1/templates/families/:id/members/:templateId",
-      {
-        params: TemplatesAttachFamilyMemberPathParams,
-        success: TemplatesAttachFamilyMember200,
-        error: [
-          TemplatesAttachFamilyMember400.pipe(HttpApiSchema.status(400)),
-          TemplatesAttachFamilyMember401.pipe(HttpApiSchema.status(401)),
-          TemplatesAttachFamilyMember403.pipe(HttpApiSchema.status(403)),
-          TemplatesAttachFamilyMember404.pipe(HttpApiSchema.status(404)),
-          TemplatesAttachFamilyMember409.pipe(HttpApiSchema.status(409)),
-          TemplatesAttachFamilyMember422.pipe(HttpApiSchema.status(422)),
-          TemplatesAttachFamilyMember500,
-          TemplatesAttachFamilyMember504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.attachFamilyMember")
-      .annotate(OpenApi.Summary, "Attach a template to a family")
-      .annotate(
-        OpenApi.Description,
-        "Adds an existing template as a channel member of the family and returns the updated family. The template must be in the family's namespace; another namespace's template answers 409.",
-      ),
-    HttpApiEndpoint.delete(
-      "templatesDetachFamilyMember",
-      "/v1/templates/families/:id/members/:templateId",
-      {
-        params: TemplatesDetachFamilyMemberPathParams,
-        success: TemplatesDetachFamilyMember200,
-        error: [
-          TemplatesDetachFamilyMember400.pipe(HttpApiSchema.status(400)),
-          TemplatesDetachFamilyMember401.pipe(HttpApiSchema.status(401)),
-          TemplatesDetachFamilyMember403.pipe(HttpApiSchema.status(403)),
-          TemplatesDetachFamilyMember404.pipe(HttpApiSchema.status(404)),
-          TemplatesDetachFamilyMember409.pipe(HttpApiSchema.status(409)),
-          TemplatesDetachFamilyMember422.pipe(HttpApiSchema.status(422)),
-          TemplatesDetachFamilyMember500,
-          TemplatesDetachFamilyMember504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.detachFamilyMember")
-      .annotate(OpenApi.Summary, "Detach a template from a family")
-      .annotate(
-        OpenApi.Description,
-        "Removes a member template from the family without deleting the template.",
-      ),
-    HttpApiEndpoint.post(
-      "templatesCreateFamilyFromTemplate",
-      "/v1/templates/families/from-template/:templateId",
-      {
-        params: TemplatesCreateFamilyFromTemplatePathParams,
-        payload: TemplatesCreateFamilyFromTemplateRequestJson,
-        success: TemplatesCreateFamilyFromTemplate201.pipe(HttpApiSchema.status(201)),
-        error: [
-          TemplatesCreateFamilyFromTemplate400.pipe(HttpApiSchema.status(400)),
-          TemplatesCreateFamilyFromTemplate401.pipe(HttpApiSchema.status(401)),
-          TemplatesCreateFamilyFromTemplate403.pipe(HttpApiSchema.status(403)),
-          TemplatesCreateFamilyFromTemplate404.pipe(HttpApiSchema.status(404)),
-          TemplatesCreateFamilyFromTemplate409.pipe(HttpApiSchema.status(409)),
-          TemplatesCreateFamilyFromTemplate422.pipe(HttpApiSchema.status(422)),
-          TemplatesCreateFamilyFromTemplate500,
-          TemplatesCreateFamilyFromTemplate504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.createFamilyFromTemplate")
-      .annotate(OpenApi.Summary, "Create a family from a template")
-      .annotate(
-        OpenApi.Description,
-        "Creates a template family containing the specified template, in that template's namespace, and returns the new family with status 201.",
-      ),
-    HttpApiEndpoint.post("templatesCreateFromBrief", "/v1/templates/from-brief", {
-      headers: TemplatesCreateFromBriefHeaders,
-      payload: TemplatesCreateFromBriefRequestJson,
-      success: TemplatesCreateFromBrief201.pipe(HttpApiSchema.status(201)),
-      error: [
-        TemplatesCreateFromBrief400.pipe(HttpApiSchema.status(400)),
-        TemplatesCreateFromBrief401.pipe(HttpApiSchema.status(401)),
-        TemplatesCreateFromBrief403.pipe(HttpApiSchema.status(403)),
-        TemplatesCreateFromBrief404.pipe(HttpApiSchema.status(404)),
-        TemplatesCreateFromBrief409.pipe(HttpApiSchema.status(409)),
-        TemplatesCreateFromBrief422.pipe(HttpApiSchema.status(422)),
-        TemplatesCreateFromBrief500,
-        TemplatesCreateFromBrief503.pipe(HttpApiSchema.status(503)),
-        TemplatesCreateFromBrief504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.createFromBrief")
-      .annotate(OpenApi.Summary, "Create a template from a brief")
-      .annotate(
-        OpenApi.Description,
-        'Creates an email template project (or a WhatsApp one, with `channel: "whatsapp"`) from the gallery design that best fits a brief (the first of `POST /v1/templates/suggestions`, or the `galleryTemplateId` you name) and returns it with status 201, the design it started from, the other suggestions, any company email the brief named, and the request that makes the template assistant adapt the design. The assistant runs when that request is sent in the editor; an agent of your own adapts the design through the workspace endpoints instead.',
-      ),
-    HttpApiEndpoint.post("templatesCreateFromWebsite", "/v1/templates/from-website", {
-      headers: TemplatesCreateFromWebsiteHeaders,
-      payload: TemplatesCreateFromWebsiteRequestJson,
-      success: TemplatesCreateFromWebsite201.pipe(HttpApiSchema.status(201)),
-      error: [
-        TemplatesCreateFromWebsite400.pipe(HttpApiSchema.status(400)),
-        TemplatesCreateFromWebsite401.pipe(HttpApiSchema.status(401)),
-        TemplatesCreateFromWebsite403.pipe(HttpApiSchema.status(403)),
-        TemplatesCreateFromWebsite404.pipe(HttpApiSchema.status(404)),
-        TemplatesCreateFromWebsite409.pipe(HttpApiSchema.status(409)),
-        TemplatesCreateFromWebsite422.pipe(HttpApiSchema.status(422)),
-        TemplatesCreateFromWebsite500,
-        TemplatesCreateFromWebsite503.pipe(HttpApiSchema.status(503)),
-        TemplatesCreateFromWebsite504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.createFromWebsite")
-      .annotate(OpenApi.Summary, "Create a template from a website")
-      .annotate(
-        OpenApi.Description,
-        "Checks that the website is a public page Samva can read, creates an email template project from Samva's canonical TSX starter, and returns the template with status 201 and the request that makes the template assistant match the site. The assistant runs when the request is sent in the editor; it rebuilds the project's theme and blocks from the site and proposes a brand that applies only after the customer approves it. A 422 names why the site cannot be matched: not a web address, not public, no answer, a missing page, refused automated visits, or not a web page.",
-      ),
-    HttpApiEndpoint.delete("templatesDeleteProject", "/v1/templates/projects/:id", {
-      params: TemplatesDeleteProjectPathParams,
-      success: TemplatesDeleteProject200,
-      error: [
-        TemplatesDeleteProject400.pipe(HttpApiSchema.status(400)),
-        TemplatesDeleteProject401.pipe(HttpApiSchema.status(401)),
-        TemplatesDeleteProject403.pipe(HttpApiSchema.status(403)),
-        TemplatesDeleteProject404.pipe(HttpApiSchema.status(404)),
-        TemplatesDeleteProject409.pipe(HttpApiSchema.status(409)),
-        TemplatesDeleteProject422.pipe(HttpApiSchema.status(422)),
-        TemplatesDeleteProject500,
-        TemplatesDeleteProject504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.deleteProject")
-      .annotate(OpenApi.Summary, "Permanently delete a template project")
-      .annotate(
-        OpenApi.Description,
-        "Permanently deletes the project and every template in it. Refuses with 409 and reference kind/id pairs while any entry or the project is in use. Repository, workspace, conversations, draft assets, publications and previews are removed through durable cleanup. Sent-message history keeps its snapshots. Newsletter issue projects can only be removed through their topic.",
-      ),
-    HttpApiEndpoint.post("templatesAddEntry", "/v1/templates/projects/:id/entries", {
-      params: TemplatesAddEntryPathParams,
-      payload: TemplatesAddEntryRequestJson,
-      success: TemplatesAddEntry201.pipe(HttpApiSchema.status(201)),
-      error: [
-        TemplatesAddEntry400.pipe(HttpApiSchema.status(400)),
-        TemplatesAddEntry401.pipe(HttpApiSchema.status(401)),
-        TemplatesAddEntry403.pipe(HttpApiSchema.status(403)),
-        TemplatesAddEntry404.pipe(HttpApiSchema.status(404)),
-        TemplatesAddEntry409.pipe(HttpApiSchema.status(409)),
-        TemplatesAddEntry422.pipe(HttpApiSchema.status(422)),
-        TemplatesAddEntry500,
-        TemplatesAddEntry503.pipe(HttpApiSchema.status(503)),
-        TemplatesAddEntry504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.addEntry")
-      .annotate(OpenApi.Summary, "Add a template entry")
-      .annotate(
-        OpenApi.Description,
-        "Registers a `.tsx` file under `templates/` or `emails/` in an existing project as an email or WhatsApp template and returns status 201. The source determines the channel when available. If the entry declares both channels, email is selected unless you pass a channel. For a local or unwritten file, pass its channel or omit it to register email. Publishing checks the channel against the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.",
-      ),
-    HttpApiEndpoint.post("templatesSuggestStarters", "/v1/templates/suggestions", {
-      payload: TemplatesSuggestStartersRequestJson,
-      success: TemplatesSuggestStarters200,
-      error: [
-        TemplatesSuggestStarters400.pipe(HttpApiSchema.status(400)),
-        TemplatesSuggestStarters401.pipe(HttpApiSchema.status(401)),
-        TemplatesSuggestStarters403.pipe(HttpApiSchema.status(403)),
-        TemplatesSuggestStarters422.pipe(HttpApiSchema.status(422)),
-        TemplatesSuggestStarters500,
-        TemplatesSuggestStarters504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templates.suggestStarters")
-      .annotate(OpenApi.Summary, "Suggest designs for a brief")
-      .annotate(
-        OpenApi.Description,
-        "Ranks Samva's gallery designs for a brief and returns the three to start a new email from (or, with `channel: \"whatsapp\"`, Samva's WhatsApp starters), best first, each with the `galleryTemplateId` that creates a template from it. When the brief names a company's email, `recreation` says whether the gallery recreates that kind of email from it, recreates another kind (start from it for the look), or has none. The ranking is deterministic: the same brief returns the same designs.",
-      ),
+    },
   )
-  .annotate(
-    OpenApi.Description,
-    "Git-backed email template projects, workspace editing, immutable publications, and delivery defaults",
-  ) {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.getInputContract")
+    .annotate(OpenApi.Summary, "Get a template input contract")
+    .annotate(
+      OpenApi.Description,
+      "Returns one immutable input contract and the published schema it validates against.",
+    ))();
+export const TemplatesPublishEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesPublish", "/v1/templates/:id/publications", {
+    params: TemplatesPublishPathParams,
+    payload: TemplatesPublishRequestJson,
+    success: TemplatesPublish201.pipe(HttpApiSchema.status(201)),
+    error: [
+      TemplatesPublish400.pipe(HttpApiSchema.status(400)),
+      TemplatesPublish401.pipe(HttpApiSchema.status(401)),
+      TemplatesPublish403.pipe(HttpApiSchema.status(403)),
+      TemplatesPublish404.pipe(HttpApiSchema.status(404)),
+      TemplatesPublish409.pipe(HttpApiSchema.status(409)),
+      TemplatesPublish422.pipe(HttpApiSchema.status(422)),
+      TemplatesPublish500,
+      TemplatesPublish503.pipe(HttpApiSchema.status(503)),
+      TemplatesPublish504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.publish")
+    .annotate(OpenApi.Summary, "Publish an exact template commit")
+    .annotate(
+      OpenApi.Description,
+      "Builds an exact Git commit and entry path, stores the immutable compiled template and its assets, records the input contract it validates against, and makes that publication current. A commit that compiles to the same build as an existing publication makes that publication current again instead of recording another.",
+    ))();
+export const TemplatesGetPublicationEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesGetPublication", "/v1/templates/:id/publications/:publicationId", {
+    params: TemplatesGetPublicationPathParams,
+    success: TemplatesGetPublication200,
+    error: [
+      TemplatesGetPublication400.pipe(HttpApiSchema.status(400)),
+      TemplatesGetPublication401.pipe(HttpApiSchema.status(401)),
+      TemplatesGetPublication403.pipe(HttpApiSchema.status(403)),
+      TemplatesGetPublication404.pipe(HttpApiSchema.status(404)),
+      TemplatesGetPublication422.pipe(HttpApiSchema.status(422)),
+      TemplatesGetPublication500,
+      TemplatesGetPublication504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.getPublication")
+    .annotate(OpenApi.Summary, "Get a template publication")
+    .annotate(
+      OpenApi.Description,
+      "Returns one immutable publication and its exact build receipt.",
+    ))();
+export const TemplatesRenderPublicationEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "templatesRenderPublication",
+    "/v1/templates/:id/publications/:publicationId/render",
+    {
+      params: TemplatesRenderPublicationPathParams,
+      payload: TemplatesRenderPublicationRequestJson,
+      success: TemplatesRenderPublication200,
+      error: [
+        TemplatesRenderPublication400.pipe(HttpApiSchema.status(400)),
+        TemplatesRenderPublication401.pipe(HttpApiSchema.status(401)),
+        TemplatesRenderPublication403.pipe(HttpApiSchema.status(403)),
+        TemplatesRenderPublication404.pipe(HttpApiSchema.status(404)),
+        TemplatesRenderPublication409.pipe(HttpApiSchema.status(409)),
+        TemplatesRenderPublication422.pipe(HttpApiSchema.status(422)),
+        TemplatesRenderPublication500,
+        TemplatesRenderPublication504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.renderPublication")
+    .annotate(OpenApi.Summary, "Render a template publication")
+    .annotate(
+      OpenApi.Description,
+      "Renders one immutable publication against the `data` you pass, formatted in the `locale` and `timeZone` you name as a send formats them, and returns the subject, preheader, HTML and plain text a send would produce. `data` is validated against the publication's input schema exactly as a send validates it; invalid input returns a validation error that names each failing field. Nothing is sent or stored. Unpublished workspace edits are never rendered: only a publication id renders.",
+    ))();
+export const TemplatesGetGitRepositoryEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesGetGitRepository", "/v1/templates/:id/repository", {
+    params: TemplatesGetGitRepositoryPathParams,
+    success: TemplatesGetGitRepository200,
+    error: [
+      TemplatesGetGitRepository400.pipe(HttpApiSchema.status(400)),
+      TemplatesGetGitRepository401.pipe(HttpApiSchema.status(401)),
+      TemplatesGetGitRepository403.pipe(HttpApiSchema.status(403)),
+      TemplatesGetGitRepository404.pipe(HttpApiSchema.status(404)),
+      TemplatesGetGitRepository409.pipe(HttpApiSchema.status(409)),
+      TemplatesGetGitRepository422.pipe(HttpApiSchema.status(422)),
+      TemplatesGetGitRepository500,
+      TemplatesGetGitRepository503.pipe(HttpApiSchema.status(503)),
+      TemplatesGetGitRepository504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.getGitRepository")
+    .annotate(OpenApi.Summary, "Get a template project Git repository")
+    .annotate(
+      OpenApi.Description,
+      "Returns the credential-free HTTPS remote and default branch for the template project repository.",
+    ))();
+export const TemplatesIssueGitCredentialEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesIssueGitCredential", "/v1/templates/:id/repository/credentials", {
+    params: TemplatesIssueGitCredentialPathParams,
+    payload: TemplatesIssueGitCredentialRequestJson,
+    success: TemplatesIssueGitCredential200,
+    error: [
+      TemplatesIssueGitCredential400.pipe(HttpApiSchema.status(400)),
+      TemplatesIssueGitCredential401.pipe(HttpApiSchema.status(401)),
+      TemplatesIssueGitCredential403.pipe(HttpApiSchema.status(403)),
+      TemplatesIssueGitCredential404.pipe(HttpApiSchema.status(404)),
+      TemplatesIssueGitCredential409.pipe(HttpApiSchema.status(409)),
+      TemplatesIssueGitCredential422.pipe(HttpApiSchema.status(422)),
+      TemplatesIssueGitCredential500,
+      TemplatesIssueGitCredential503.pipe(HttpApiSchema.status(503)),
+      TemplatesIssueGitCredential504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.issueGitCredential")
+    .annotate(OpenApi.Summary, "Issue a template project Git credential")
+    .annotate(
+      OpenApi.Description,
+      "Exchanges the caller's Samva authorization for a one-hour Git credential scoped to the template repository.",
+    ))();
+export const TemplatesOpenWorkspaceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesOpenWorkspace", "/v1/templates/:id/workspace", {
+    params: TemplatesOpenWorkspacePathParams,
+    success: TemplatesOpenWorkspace200,
+    error: [
+      TemplatesOpenWorkspace400.pipe(HttpApiSchema.status(400)),
+      TemplatesOpenWorkspace401.pipe(HttpApiSchema.status(401)),
+      TemplatesOpenWorkspace403.pipe(HttpApiSchema.status(403)),
+      TemplatesOpenWorkspace404.pipe(HttpApiSchema.status(404)),
+      TemplatesOpenWorkspace409.pipe(HttpApiSchema.status(409)),
+      TemplatesOpenWorkspace422.pipe(HttpApiSchema.status(422)),
+      TemplatesOpenWorkspace500,
+      TemplatesOpenWorkspace503.pipe(HttpApiSchema.status(503)),
+      TemplatesOpenWorkspace504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.openWorkspace")
+    .annotate(OpenApi.Summary, "Open a template project workspace")
+    .annotate(
+      OpenApi.Description,
+      "Creates or opens the shared project workspace at the latest saved version and returns its effective files.",
+    ))();
+export const TemplatesPatchWorkspaceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("templatesPatchWorkspace", "/v1/templates/:id/workspace", {
+    params: TemplatesPatchWorkspacePathParams,
+    headers: TemplatesPatchWorkspaceHeaders,
+    payload: TemplatesPatchWorkspaceRequestJson,
+    success: TemplatesPatchWorkspace200,
+    error: [
+      TemplatesPatchWorkspace400.pipe(HttpApiSchema.status(400)),
+      TemplatesPatchWorkspace401.pipe(HttpApiSchema.status(401)),
+      TemplatesPatchWorkspace403.pipe(HttpApiSchema.status(403)),
+      TemplatesPatchWorkspace404.pipe(HttpApiSchema.status(404)),
+      TemplatesPatchWorkspace409.pipe(HttpApiSchema.status(409)),
+      TemplatesPatchWorkspace422.pipe(HttpApiSchema.status(422)),
+      TemplatesPatchWorkspace500,
+      TemplatesPatchWorkspace503.pipe(HttpApiSchema.status(503)),
+      TemplatesPatchWorkspace504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.patchWorkspace")
+    .annotate(OpenApi.Summary, "Patch template project files")
+    .annotate(
+      OpenApi.Description,
+      "Applies revision-checked file patches to the shared project workspace overlay.",
+    ))();
+export const TemplatesPutWorkspaceAssetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.put("templatesPutWorkspaceAsset", "/v1/templates/:id/workspace/assets", {
+    params: TemplatesPutWorkspaceAssetPathParams,
+    headers: TemplatesPutWorkspaceAssetHeaders,
+    payload: TemplatesPutWorkspaceAssetRequestJson,
+    success: TemplatesPutWorkspaceAsset200,
+    error: [
+      TemplatesPutWorkspaceAsset400.pipe(HttpApiSchema.status(400)),
+      TemplatesPutWorkspaceAsset401.pipe(HttpApiSchema.status(401)),
+      TemplatesPutWorkspaceAsset403.pipe(HttpApiSchema.status(403)),
+      TemplatesPutWorkspaceAsset404.pipe(HttpApiSchema.status(404)),
+      TemplatesPutWorkspaceAsset409.pipe(HttpApiSchema.status(409)),
+      TemplatesPutWorkspaceAsset422.pipe(HttpApiSchema.status(422)),
+      TemplatesPutWorkspaceAsset500,
+      TemplatesPutWorkspaceAsset503.pipe(HttpApiSchema.status(503)),
+      TemplatesPutWorkspaceAsset504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.putWorkspaceAsset")
+    .annotate(OpenApi.Summary, "Put a template project asset")
+    .annotate(
+      OpenApi.Description,
+      "Writes one image or font (png, jpg, jpeg, gif, webp, or woff2) into the shared project workspace as an unsaved file; Save commits it. The JSON body carries the file as canonical base64 in `contentBase64`, at most 1 MiB decoded, and the bytes must match the extension in `path`. `replace` must be `false` to add a new file and `true` to change an existing one.",
+    ))();
+export const TemplatesCheckWorkspaceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesCheckWorkspace", "/v1/templates/:id/workspace/check", {
+    params: TemplatesCheckWorkspacePathParams,
+    payload: TemplatesCheckWorkspaceRequestJson,
+    success: TemplatesCheckWorkspace200,
+    error: [
+      TemplatesCheckWorkspace400.pipe(HttpApiSchema.status(400)),
+      TemplatesCheckWorkspace401.pipe(HttpApiSchema.status(401)),
+      TemplatesCheckWorkspace403.pipe(HttpApiSchema.status(403)),
+      TemplatesCheckWorkspace404.pipe(HttpApiSchema.status(404)),
+      TemplatesCheckWorkspace409.pipe(HttpApiSchema.status(409)),
+      TemplatesCheckWorkspace422.pipe(HttpApiSchema.status(422)),
+      TemplatesCheckWorkspace500,
+      TemplatesCheckWorkspace503.pipe(HttpApiSchema.status(503)),
+      TemplatesCheckWorkspace504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.checkWorkspace")
+    .annotate(OpenApi.Summary, "Check a template project workspace")
+    .annotate(
+      OpenApi.Description,
+      "Builds the template entry from the current effective workspace tree, including unsaved file patches, and returns what the template declares plus every compile and target-client finding. Nothing is written and no message is rendered.",
+    ))();
+export const TemplatesResolveWorkspaceConflictEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "templatesResolveWorkspaceConflict",
+    "/v1/templates/:id/workspace/conflicts",
+    {
+      params: TemplatesResolveWorkspaceConflictPathParams,
+      headers: TemplatesResolveWorkspaceConflictHeaders,
+      payload: TemplatesResolveWorkspaceConflictRequestJson,
+      success: TemplatesResolveWorkspaceConflict200,
+      error: [
+        TemplatesResolveWorkspaceConflict400.pipe(HttpApiSchema.status(400)),
+        TemplatesResolveWorkspaceConflict401.pipe(HttpApiSchema.status(401)),
+        TemplatesResolveWorkspaceConflict403.pipe(HttpApiSchema.status(403)),
+        TemplatesResolveWorkspaceConflict404.pipe(HttpApiSchema.status(404)),
+        TemplatesResolveWorkspaceConflict409.pipe(HttpApiSchema.status(409)),
+        TemplatesResolveWorkspaceConflict422.pipe(HttpApiSchema.status(422)),
+        TemplatesResolveWorkspaceConflict500,
+        TemplatesResolveWorkspaceConflict503.pipe(HttpApiSchema.status(503)),
+        TemplatesResolveWorkspaceConflict504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.resolveWorkspaceConflict")
+    .annotate(OpenApi.Summary, "Resolve a template workspace conflict")
+    .annotate(
+      OpenApi.Description,
+      "Resolves one conflicted file by keeping the draft, using main, or supplying edited source.",
+    ))();
+export const TemplatesDiffWorkspaceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesDiffWorkspace", "/v1/templates/:id/workspace/diff", {
+    params: TemplatesDiffWorkspacePathParams,
+    payload: TemplatesDiffWorkspaceRequestJson,
+    success: TemplatesDiffWorkspace200,
+    error: [
+      TemplatesDiffWorkspace400.pipe(HttpApiSchema.status(400)),
+      TemplatesDiffWorkspace401.pipe(HttpApiSchema.status(401)),
+      TemplatesDiffWorkspace403.pipe(HttpApiSchema.status(403)),
+      TemplatesDiffWorkspace404.pipe(HttpApiSchema.status(404)),
+      TemplatesDiffWorkspace409.pipe(HttpApiSchema.status(409)),
+      TemplatesDiffWorkspace422.pipe(HttpApiSchema.status(422)),
+      TemplatesDiffWorkspace500,
+      TemplatesDiffWorkspace503.pipe(HttpApiSchema.status(503)),
+      TemplatesDiffWorkspace504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.diffWorkspace")
+    .annotate(OpenApi.Summary, "Diff a template project workspace")
+    .annotate(
+      OpenApi.Description,
+      "Returns exact added, modified, and deleted project files against the current Git base commit.",
+    ))();
+export const TemplatesRenderWorkspaceFixtureEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesRenderWorkspaceFixture", "/v1/templates/:id/workspace/fixtures", {
+    params: TemplatesRenderWorkspaceFixturePathParams,
+    payload: TemplatesRenderWorkspaceFixtureRequestJson,
+    success: TemplatesRenderWorkspaceFixture200,
+    error: [
+      TemplatesRenderWorkspaceFixture400.pipe(HttpApiSchema.status(400)),
+      TemplatesRenderWorkspaceFixture401.pipe(HttpApiSchema.status(401)),
+      TemplatesRenderWorkspaceFixture403.pipe(HttpApiSchema.status(403)),
+      TemplatesRenderWorkspaceFixture404.pipe(HttpApiSchema.status(404)),
+      TemplatesRenderWorkspaceFixture409.pipe(HttpApiSchema.status(409)),
+      TemplatesRenderWorkspaceFixture422.pipe(HttpApiSchema.status(422)),
+      TemplatesRenderWorkspaceFixture500,
+      TemplatesRenderWorkspaceFixture503.pipe(HttpApiSchema.status(503)),
+      TemplatesRenderWorkspaceFixture504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.renderWorkspaceFixture")
+    .annotate(OpenApi.Summary, "Render a declared template workspace fixture")
+    .annotate(
+      OpenApi.Description,
+      "Renders one of the named inputs the template declares against the current effective workspace tree. Only declared fixtures render here; arbitrary input renders against a publication.",
+    ))();
+export const TemplatesWorkspaceHistoryEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesWorkspaceHistory", "/v1/templates/:id/workspace/history", {
+    params: TemplatesWorkspaceHistoryPathParams,
+    query: TemplatesWorkspaceHistoryQuery,
+    success: TemplatesWorkspaceHistory200,
+    error: [
+      TemplatesWorkspaceHistory400.pipe(HttpApiSchema.status(400)),
+      TemplatesWorkspaceHistory401.pipe(HttpApiSchema.status(401)),
+      TemplatesWorkspaceHistory403.pipe(HttpApiSchema.status(403)),
+      TemplatesWorkspaceHistory404.pipe(HttpApiSchema.status(404)),
+      TemplatesWorkspaceHistory409.pipe(HttpApiSchema.status(409)),
+      TemplatesWorkspaceHistory422.pipe(HttpApiSchema.status(422)),
+      TemplatesWorkspaceHistory500,
+      TemplatesWorkspaceHistory503.pipe(HttpApiSchema.status(503)),
+      TemplatesWorkspaceHistory504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.workspaceHistory")
+    .annotate(OpenApi.Summary, "List template project commit history")
+    .annotate(
+      OpenApi.Description,
+      "Returns recent history from the template repository's default branch.",
+    ))();
+export const TemplatesAttachWorkspaceResourceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "templatesAttachWorkspaceResource",
+    "/v1/templates/:id/workspace/resources",
+    {
+      params: TemplatesAttachWorkspaceResourcePathParams,
+      headers: TemplatesAttachWorkspaceResourceHeaders,
+      payload: TemplatesAttachWorkspaceResourceRequestJson,
+      success: TemplatesAttachWorkspaceResource200,
+      error: [
+        TemplatesAttachWorkspaceResource400.pipe(HttpApiSchema.status(400)),
+        TemplatesAttachWorkspaceResource401.pipe(HttpApiSchema.status(401)),
+        TemplatesAttachWorkspaceResource403.pipe(HttpApiSchema.status(403)),
+        TemplatesAttachWorkspaceResource404.pipe(HttpApiSchema.status(404)),
+        TemplatesAttachWorkspaceResource409.pipe(HttpApiSchema.status(409)),
+        TemplatesAttachWorkspaceResource422.pipe(HttpApiSchema.status(422)),
+        TemplatesAttachWorkspaceResource500,
+        TemplatesAttachWorkspaceResource503.pipe(HttpApiSchema.status(503)),
+        TemplatesAttachWorkspaceResource504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.attachWorkspaceResource")
+    .annotate(OpenApi.Summary, "Attach a template workspace resource")
+    .annotate(
+      OpenApi.Description,
+      "Adds or replaces one bounded persistent read-only resource and advances the workspace revision.",
+    ))();
+export const TemplatesRemoveWorkspaceResourceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "templatesRemoveWorkspaceResource",
+    "/v1/templates/:id/workspace/resources/:resourceId/remove",
+    {
+      params: TemplatesRemoveWorkspaceResourcePathParams,
+      headers: TemplatesRemoveWorkspaceResourceHeaders,
+      payload: TemplatesRemoveWorkspaceResourceRequestJson,
+      success: TemplatesRemoveWorkspaceResource200,
+      error: [
+        TemplatesRemoveWorkspaceResource400.pipe(HttpApiSchema.status(400)),
+        TemplatesRemoveWorkspaceResource401.pipe(HttpApiSchema.status(401)),
+        TemplatesRemoveWorkspaceResource403.pipe(HttpApiSchema.status(403)),
+        TemplatesRemoveWorkspaceResource404.pipe(HttpApiSchema.status(404)),
+        TemplatesRemoveWorkspaceResource409.pipe(HttpApiSchema.status(409)),
+        TemplatesRemoveWorkspaceResource422.pipe(HttpApiSchema.status(422)),
+        TemplatesRemoveWorkspaceResource500,
+        TemplatesRemoveWorkspaceResource503.pipe(HttpApiSchema.status(503)),
+        TemplatesRemoveWorkspaceResource504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.removeWorkspaceResource")
+    .annotate(OpenApi.Summary, "Remove a template workspace resource")
+    .annotate(
+      OpenApi.Description,
+      "Removes one persistent resource from mounted context and advances the workspace revision.",
+    ))();
+export const TemplatesRestoreWorkspaceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesRestoreWorkspace", "/v1/templates/:id/workspace/restore", {
+    params: TemplatesRestoreWorkspacePathParams,
+    headers: TemplatesRestoreWorkspaceHeaders,
+    payload: TemplatesRestoreWorkspaceRequestJson,
+    success: TemplatesRestoreWorkspace200,
+    error: [
+      TemplatesRestoreWorkspace400.pipe(HttpApiSchema.status(400)),
+      TemplatesRestoreWorkspace401.pipe(HttpApiSchema.status(401)),
+      TemplatesRestoreWorkspace403.pipe(HttpApiSchema.status(403)),
+      TemplatesRestoreWorkspace404.pipe(HttpApiSchema.status(404)),
+      TemplatesRestoreWorkspace409.pipe(HttpApiSchema.status(409)),
+      TemplatesRestoreWorkspace422.pipe(HttpApiSchema.status(422)),
+      TemplatesRestoreWorkspace500,
+      TemplatesRestoreWorkspace503.pipe(HttpApiSchema.status(503)),
+      TemplatesRestoreWorkspace504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.restoreWorkspace")
+    .annotate(OpenApi.Summary, "Stage a historical template project tree")
+    .annotate(
+      OpenApi.Description,
+      "Builds the template entry before atomically staging a reachable historical commit and its emitted source; a later Save appends a new commit without rewriting branch history.",
+    ))();
+export const TemplatesSaveWorkspaceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesSaveWorkspace", "/v1/templates/:id/workspace/save", {
+    params: TemplatesSaveWorkspacePathParams,
+    headers: TemplatesSaveWorkspaceHeaders,
+    payload: TemplatesSaveWorkspaceRequestJson,
+    success: TemplatesSaveWorkspace200,
+    error: [
+      TemplatesSaveWorkspace400.pipe(HttpApiSchema.status(400)),
+      TemplatesSaveWorkspace401.pipe(HttpApiSchema.status(401)),
+      TemplatesSaveWorkspace403.pipe(HttpApiSchema.status(403)),
+      TemplatesSaveWorkspace404.pipe(HttpApiSchema.status(404)),
+      TemplatesSaveWorkspace409.pipe(HttpApiSchema.status(409)),
+      TemplatesSaveWorkspace422.pipe(HttpApiSchema.status(422)),
+      TemplatesSaveWorkspace500,
+      TemplatesSaveWorkspace503.pipe(HttpApiSchema.status(503)),
+      TemplatesSaveWorkspace504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.saveWorkspace")
+    .annotate(OpenApi.Summary, "Save a template project workspace")
+    .annotate(
+      OpenApi.Description,
+      "Validates the effective project tree and saves it as one Git commit on the template repository's default branch.",
+    ))();
+export const TemplatesListFamiliesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesListFamilies", "/v1/templates/families", {
+    query: TemplatesListFamiliesQuery,
+    success: TemplatesListFamilies200,
+    error: [
+      TemplatesListFamilies400.pipe(HttpApiSchema.status(400)),
+      TemplatesListFamilies401.pipe(HttpApiSchema.status(401)),
+      TemplatesListFamilies403.pipe(HttpApiSchema.status(403)),
+      TemplatesListFamilies422.pipe(HttpApiSchema.status(422)),
+      TemplatesListFamilies500,
+      TemplatesListFamilies504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.listFamilies")
+    .annotate(OpenApi.Summary, "List template families")
+    .annotate(
+      OpenApi.Description,
+      "Returns the organization's template families with their members, newest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const TemplatesCreateFamilyEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesCreateFamily", "/v1/templates/families", {
+    payload: TemplatesCreateFamilyRequestJson,
+    success: TemplatesCreateFamily201.pipe(HttpApiSchema.status(201)),
+    error: [
+      TemplatesCreateFamily400.pipe(HttpApiSchema.status(400)),
+      TemplatesCreateFamily401.pipe(HttpApiSchema.status(401)),
+      TemplatesCreateFamily403.pipe(HttpApiSchema.status(403)),
+      TemplatesCreateFamily404.pipe(HttpApiSchema.status(404)),
+      TemplatesCreateFamily422.pipe(HttpApiSchema.status(422)),
+      TemplatesCreateFamily500,
+      TemplatesCreateFamily504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.createFamily")
+    .annotate(OpenApi.Summary, "Create a template family")
+    .annotate(
+      OpenApi.Description,
+      "Creates an empty template family with the supplied name, in `namespaceId` or at organization level, and returns it with status 201.",
+    ))();
+export const TemplatesGetFamilyEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesGetFamily", "/v1/templates/families/:id", {
+    params: TemplatesGetFamilyPathParams,
+    success: TemplatesGetFamily200,
+    error: [
+      TemplatesGetFamily400.pipe(HttpApiSchema.status(400)),
+      TemplatesGetFamily401.pipe(HttpApiSchema.status(401)),
+      TemplatesGetFamily403.pipe(HttpApiSchema.status(403)),
+      TemplatesGetFamily404.pipe(HttpApiSchema.status(404)),
+      TemplatesGetFamily422.pipe(HttpApiSchema.status(422)),
+      TemplatesGetFamily500,
+      TemplatesGetFamily504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.getFamily")
+    .annotate(OpenApi.Summary, "Get a template family")
+    .annotate(
+      OpenApi.Description,
+      "Returns a template family and its channel-specific member templates.",
+    ))();
+export const TemplatesDeleteFamilyEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("templatesDeleteFamily", "/v1/templates/families/:id", {
+    params: TemplatesDeleteFamilyPathParams,
+    success: TemplatesDeleteFamily200,
+    error: [
+      TemplatesDeleteFamily400.pipe(HttpApiSchema.status(400)),
+      TemplatesDeleteFamily401.pipe(HttpApiSchema.status(401)),
+      TemplatesDeleteFamily403.pipe(HttpApiSchema.status(403)),
+      TemplatesDeleteFamily404.pipe(HttpApiSchema.status(404)),
+      TemplatesDeleteFamily422.pipe(HttpApiSchema.status(422)),
+      TemplatesDeleteFamily500,
+      TemplatesDeleteFamily504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.deleteFamily")
+    .annotate(OpenApi.Summary, "Delete a template family")
+    .annotate(
+      OpenApi.Description,
+      "Deletes a template family without deleting its member templates.",
+    ))();
+export const TemplatesRenameFamilyEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("templatesRenameFamily", "/v1/templates/families/:id", {
+    params: TemplatesRenameFamilyPathParams,
+    payload: TemplatesRenameFamilyRequestJson,
+    success: TemplatesRenameFamily200,
+    error: [
+      TemplatesRenameFamily400.pipe(HttpApiSchema.status(400)),
+      TemplatesRenameFamily401.pipe(HttpApiSchema.status(401)),
+      TemplatesRenameFamily403.pipe(HttpApiSchema.status(403)),
+      TemplatesRenameFamily404.pipe(HttpApiSchema.status(404)),
+      TemplatesRenameFamily422.pipe(HttpApiSchema.status(422)),
+      TemplatesRenameFamily500,
+      TemplatesRenameFamily504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.renameFamily")
+    .annotate(OpenApi.Summary, "Rename a template family")
+    .annotate(
+      OpenApi.Description,
+      "Changes a template family's name and returns the updated family.",
+    ))();
+export const TemplatesAttachFamilyMemberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "templatesAttachFamilyMember",
+    "/v1/templates/families/:id/members/:templateId",
+    {
+      params: TemplatesAttachFamilyMemberPathParams,
+      success: TemplatesAttachFamilyMember200,
+      error: [
+        TemplatesAttachFamilyMember400.pipe(HttpApiSchema.status(400)),
+        TemplatesAttachFamilyMember401.pipe(HttpApiSchema.status(401)),
+        TemplatesAttachFamilyMember403.pipe(HttpApiSchema.status(403)),
+        TemplatesAttachFamilyMember404.pipe(HttpApiSchema.status(404)),
+        TemplatesAttachFamilyMember409.pipe(HttpApiSchema.status(409)),
+        TemplatesAttachFamilyMember422.pipe(HttpApiSchema.status(422)),
+        TemplatesAttachFamilyMember500,
+        TemplatesAttachFamilyMember504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.attachFamilyMember")
+    .annotate(OpenApi.Summary, "Attach a template to a family")
+    .annotate(
+      OpenApi.Description,
+      "Adds an existing template as a channel member of the family and returns the updated family. The template must be in the family's namespace; another namespace's template answers 409.",
+    ))();
+export const TemplatesDetachFamilyMemberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete(
+    "templatesDetachFamilyMember",
+    "/v1/templates/families/:id/members/:templateId",
+    {
+      params: TemplatesDetachFamilyMemberPathParams,
+      success: TemplatesDetachFamilyMember200,
+      error: [
+        TemplatesDetachFamilyMember400.pipe(HttpApiSchema.status(400)),
+        TemplatesDetachFamilyMember401.pipe(HttpApiSchema.status(401)),
+        TemplatesDetachFamilyMember403.pipe(HttpApiSchema.status(403)),
+        TemplatesDetachFamilyMember404.pipe(HttpApiSchema.status(404)),
+        TemplatesDetachFamilyMember409.pipe(HttpApiSchema.status(409)),
+        TemplatesDetachFamilyMember422.pipe(HttpApiSchema.status(422)),
+        TemplatesDetachFamilyMember500,
+        TemplatesDetachFamilyMember504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.detachFamilyMember")
+    .annotate(OpenApi.Summary, "Detach a template from a family")
+    .annotate(
+      OpenApi.Description,
+      "Removes a member template from the family without deleting the template.",
+    ))();
+export const TemplatesCreateFamilyFromTemplateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "templatesCreateFamilyFromTemplate",
+    "/v1/templates/families/from-template/:templateId",
+    {
+      params: TemplatesCreateFamilyFromTemplatePathParams,
+      payload: TemplatesCreateFamilyFromTemplateRequestJson,
+      success: TemplatesCreateFamilyFromTemplate201.pipe(HttpApiSchema.status(201)),
+      error: [
+        TemplatesCreateFamilyFromTemplate400.pipe(HttpApiSchema.status(400)),
+        TemplatesCreateFamilyFromTemplate401.pipe(HttpApiSchema.status(401)),
+        TemplatesCreateFamilyFromTemplate403.pipe(HttpApiSchema.status(403)),
+        TemplatesCreateFamilyFromTemplate404.pipe(HttpApiSchema.status(404)),
+        TemplatesCreateFamilyFromTemplate409.pipe(HttpApiSchema.status(409)),
+        TemplatesCreateFamilyFromTemplate422.pipe(HttpApiSchema.status(422)),
+        TemplatesCreateFamilyFromTemplate500,
+        TemplatesCreateFamilyFromTemplate504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.createFamilyFromTemplate")
+    .annotate(OpenApi.Summary, "Create a family from a template")
+    .annotate(
+      OpenApi.Description,
+      "Creates a template family containing the specified template, in that template's namespace, and returns the new family with status 201.",
+    ))();
+export const TemplatesCreateFromBriefEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesCreateFromBrief", "/v1/templates/from-brief", {
+    headers: TemplatesCreateFromBriefHeaders,
+    payload: TemplatesCreateFromBriefRequestJson,
+    success: TemplatesCreateFromBrief201.pipe(HttpApiSchema.status(201)),
+    error: [
+      TemplatesCreateFromBrief400.pipe(HttpApiSchema.status(400)),
+      TemplatesCreateFromBrief401.pipe(HttpApiSchema.status(401)),
+      TemplatesCreateFromBrief403.pipe(HttpApiSchema.status(403)),
+      TemplatesCreateFromBrief404.pipe(HttpApiSchema.status(404)),
+      TemplatesCreateFromBrief409.pipe(HttpApiSchema.status(409)),
+      TemplatesCreateFromBrief422.pipe(HttpApiSchema.status(422)),
+      TemplatesCreateFromBrief500,
+      TemplatesCreateFromBrief503.pipe(HttpApiSchema.status(503)),
+      TemplatesCreateFromBrief504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.createFromBrief")
+    .annotate(OpenApi.Summary, "Create a template from a brief")
+    .annotate(
+      OpenApi.Description,
+      'Creates an email template project (or a WhatsApp one, with `channel: "whatsapp"`) from the gallery design that best fits a brief (the first of `POST /v1/templates/suggestions`, or the `galleryTemplateId` you name) and returns it with status 201, the design it started from, the other suggestions, any company email the brief named, and the request that makes the template assistant adapt the design. The assistant runs when that request is sent in the editor; an agent of your own adapts the design through the workspace endpoints instead.',
+    ))();
+export const TemplatesCreateFromWebsiteEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesCreateFromWebsite", "/v1/templates/from-website", {
+    headers: TemplatesCreateFromWebsiteHeaders,
+    payload: TemplatesCreateFromWebsiteRequestJson,
+    success: TemplatesCreateFromWebsite201.pipe(HttpApiSchema.status(201)),
+    error: [
+      TemplatesCreateFromWebsite400.pipe(HttpApiSchema.status(400)),
+      TemplatesCreateFromWebsite401.pipe(HttpApiSchema.status(401)),
+      TemplatesCreateFromWebsite403.pipe(HttpApiSchema.status(403)),
+      TemplatesCreateFromWebsite404.pipe(HttpApiSchema.status(404)),
+      TemplatesCreateFromWebsite409.pipe(HttpApiSchema.status(409)),
+      TemplatesCreateFromWebsite422.pipe(HttpApiSchema.status(422)),
+      TemplatesCreateFromWebsite500,
+      TemplatesCreateFromWebsite503.pipe(HttpApiSchema.status(503)),
+      TemplatesCreateFromWebsite504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.createFromWebsite")
+    .annotate(OpenApi.Summary, "Create a template from a website")
+    .annotate(
+      OpenApi.Description,
+      "Checks that the website is a public page Samva can read, creates an email template project from Samva's canonical TSX starter, and returns the template with status 201 and the request that makes the template assistant match the site. The assistant runs when the request is sent in the editor; it rebuilds the project's theme and blocks from the site and proposes a brand that applies only after the customer approves it. A 422 names why the site cannot be matched: not a web address, not public, no answer, a missing page, refused automated visits, or not a web page.",
+    ))();
+export const TemplatesDeleteProjectEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("templatesDeleteProject", "/v1/templates/projects/:id", {
+    params: TemplatesDeleteProjectPathParams,
+    success: TemplatesDeleteProject200,
+    error: [
+      TemplatesDeleteProject400.pipe(HttpApiSchema.status(400)),
+      TemplatesDeleteProject401.pipe(HttpApiSchema.status(401)),
+      TemplatesDeleteProject403.pipe(HttpApiSchema.status(403)),
+      TemplatesDeleteProject404.pipe(HttpApiSchema.status(404)),
+      TemplatesDeleteProject409.pipe(HttpApiSchema.status(409)),
+      TemplatesDeleteProject422.pipe(HttpApiSchema.status(422)),
+      TemplatesDeleteProject500,
+      TemplatesDeleteProject504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.deleteProject")
+    .annotate(OpenApi.Summary, "Permanently delete a template project")
+    .annotate(
+      OpenApi.Description,
+      "Permanently deletes the project and every template in it. Refuses with 409 and reference kind/id pairs while any entry or the project is in use. Repository, workspace, conversations, draft assets, publications and previews are removed through durable cleanup. Sent-message history keeps its snapshots. Newsletter issue projects can only be removed through their topic.",
+    ))();
+export const TemplatesAddEntryEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesAddEntry", "/v1/templates/projects/:id/entries", {
+    params: TemplatesAddEntryPathParams,
+    payload: TemplatesAddEntryRequestJson,
+    success: TemplatesAddEntry201.pipe(HttpApiSchema.status(201)),
+    error: [
+      TemplatesAddEntry400.pipe(HttpApiSchema.status(400)),
+      TemplatesAddEntry401.pipe(HttpApiSchema.status(401)),
+      TemplatesAddEntry403.pipe(HttpApiSchema.status(403)),
+      TemplatesAddEntry404.pipe(HttpApiSchema.status(404)),
+      TemplatesAddEntry409.pipe(HttpApiSchema.status(409)),
+      TemplatesAddEntry422.pipe(HttpApiSchema.status(422)),
+      TemplatesAddEntry500,
+      TemplatesAddEntry503.pipe(HttpApiSchema.status(503)),
+      TemplatesAddEntry504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.addEntry")
+    .annotate(OpenApi.Summary, "Add a template entry")
+    .annotate(
+      OpenApi.Description,
+      "Registers a `.tsx` file under `templates/` or `emails/` in an existing project as an email or WhatsApp template and returns status 201. The source determines the channel when available. If the entry declares both channels, email is selected unless you pass a channel. For a local or unwritten file, pass its channel or omit it to register email. Publishing checks the channel against the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.",
+    ))();
+export const TemplatesSuggestStartersEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesSuggestStarters", "/v1/templates/suggestions", {
+    payload: TemplatesSuggestStartersRequestJson,
+    success: TemplatesSuggestStarters200,
+    error: [
+      TemplatesSuggestStarters400.pipe(HttpApiSchema.status(400)),
+      TemplatesSuggestStarters401.pipe(HttpApiSchema.status(401)),
+      TemplatesSuggestStarters403.pipe(HttpApiSchema.status(403)),
+      TemplatesSuggestStarters422.pipe(HttpApiSchema.status(422)),
+      TemplatesSuggestStarters500,
+      TemplatesSuggestStarters504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.suggestStarters")
+    .annotate(OpenApi.Summary, "Suggest designs for a brief")
+    .annotate(
+      OpenApi.Description,
+      "Ranks Samva's gallery designs for a brief and returns the three to start a new email from (or, with `channel: \"whatsapp\"`, Samva's WhatsApp starters), best first, each with the `galleryTemplateId` that creates a template from it. When the brief names a company's email, `recreation` says whether the gallery recreates that kind of email from it, recreates another kind (start from it for the look), or has none. The ranking is deterministic: the same brief returns the same designs.",
+    ))();

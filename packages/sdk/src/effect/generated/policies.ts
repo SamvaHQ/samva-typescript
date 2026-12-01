@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -169,72 +169,71 @@ export const PoliciesDeletePolicy500 = InternalError;
 export type PoliciesDeletePolicy504 = GatewayTimeoutError;
 export const PoliciesDeletePolicy504 = GatewayTimeoutError;
 
-export class PoliciesGroup extends HttpApiGroup.make("Policies")
-  .add(
-    HttpApiEndpoint.get("policiesGetPolicy", "/v1/policies/:kind/:id", {
-      params: PoliciesGetPolicyPathParams,
-      success: PoliciesGetPolicy200,
-      error: [
-        PoliciesGetPolicy400.pipe(HttpApiSchema.status(400)),
-        PoliciesGetPolicy401.pipe(HttpApiSchema.status(401)),
-        PoliciesGetPolicy403.pipe(HttpApiSchema.status(403)),
-        PoliciesGetPolicy404.pipe(HttpApiSchema.status(404)),
-        PoliciesGetPolicy409.pipe(HttpApiSchema.status(409)),
-        PoliciesGetPolicy422.pipe(HttpApiSchema.status(422)),
-        PoliciesGetPolicy500,
-        PoliciesGetPolicy504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "policies.getPolicy")
-      .annotate(OpenApi.Summary, "Get decision rules")
-      .annotate(
-        OpenApi.Description,
-        "Returns the rules and instructions for an organization, mailbox, API key, or agent in the current organization. An agent scope holds the rules added by approving its actions with `always`; they apply on top of the agent's published rules. An unset policy has version 0 and no rules or presets.",
-      ),
-    HttpApiEndpoint.put("policiesSetPolicy", "/v1/policies/:kind/:id", {
-      params: PoliciesSetPolicyPathParams,
-      payload: PoliciesSetPolicyRequestJson,
-      success: PoliciesSetPolicy200,
-      error: [
-        PoliciesSetPolicy400.pipe(HttpApiSchema.status(400)),
-        PoliciesSetPolicy401.pipe(HttpApiSchema.status(401)),
-        PoliciesSetPolicy403.pipe(HttpApiSchema.status(403)),
-        PoliciesSetPolicy404.pipe(HttpApiSchema.status(404)),
-        PoliciesSetPolicy409.pipe(HttpApiSchema.status(409)),
-        PoliciesSetPolicy422.pipe(HttpApiSchema.status(422)),
-        PoliciesSetPolicy500,
-        PoliciesSetPolicy504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "policies.setPolicy")
-      .annotate(OpenApi.Summary, "Set decision rules")
-      .annotate(
-        OpenApi.Description,
-        "Replaces this scope's rules and instructions only when ifVersion matches its current version. A stale version returns a conflict. More specific scopes replace defaults; atLeast floors remain binding. Identical rule matches in one scope are rejected. An API key changes policy only with organization-wide reach (full access, no namespace, owned by an organization owner or admin): it may set any rule on another key, and on a mailbox it can configure only add atLeast person or never floors or decide: never rules while keeping every existing rule. Its own key, the organization, and agents return 403; a person changes those.",
-      ),
-    HttpApiEndpoint.delete("policiesDeletePolicy", "/v1/policies/:kind/:id", {
-      params: PoliciesDeletePolicyPathParams,
-      query: PoliciesDeletePolicyQuery,
-      success: PoliciesDeletePolicy200,
-      error: [
-        PoliciesDeletePolicy400.pipe(HttpApiSchema.status(400)),
-        PoliciesDeletePolicy401.pipe(HttpApiSchema.status(401)),
-        PoliciesDeletePolicy403.pipe(HttpApiSchema.status(403)),
-        PoliciesDeletePolicy404.pipe(HttpApiSchema.status(404)),
-        PoliciesDeletePolicy409.pipe(HttpApiSchema.status(409)),
-        PoliciesDeletePolicy422.pipe(HttpApiSchema.status(422)),
-        PoliciesDeletePolicy500,
-        PoliciesDeletePolicy504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "policies.deletePolicy")
-      .annotate(OpenApi.Summary, "Clear decision rules")
-      .annotate(
-        OpenApi.Description,
-        "Clears this scope's rules and instructions only when ifVersion matches, and returns the next version. The stored version is retained. Other scopes and subject defaults continue to apply. An API key with organization-wide reach may clear another key's policy; clearing its own key, a mailbox that holds rules, the organization, or an agent returns 403.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Rules governing who decides each gated action.") {}
+export const PoliciesGetPolicyEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("policiesGetPolicy", "/v1/policies/:kind/:id", {
+    params: PoliciesGetPolicyPathParams,
+    success: PoliciesGetPolicy200,
+    error: [
+      PoliciesGetPolicy400.pipe(HttpApiSchema.status(400)),
+      PoliciesGetPolicy401.pipe(HttpApiSchema.status(401)),
+      PoliciesGetPolicy403.pipe(HttpApiSchema.status(403)),
+      PoliciesGetPolicy404.pipe(HttpApiSchema.status(404)),
+      PoliciesGetPolicy409.pipe(HttpApiSchema.status(409)),
+      PoliciesGetPolicy422.pipe(HttpApiSchema.status(422)),
+      PoliciesGetPolicy500,
+      PoliciesGetPolicy504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "policies.getPolicy")
+    .annotate(OpenApi.Summary, "Get decision rules")
+    .annotate(
+      OpenApi.Description,
+      "Returns the rules and instructions for an organization, mailbox, API key, or agent in the current organization. An agent scope holds the rules added by approving its actions with `always`; they apply on top of the agent's published rules. An unset policy has version 0 and no rules or presets.",
+    ))();
+export const PoliciesSetPolicyEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.put("policiesSetPolicy", "/v1/policies/:kind/:id", {
+    params: PoliciesSetPolicyPathParams,
+    payload: PoliciesSetPolicyRequestJson,
+    success: PoliciesSetPolicy200,
+    error: [
+      PoliciesSetPolicy400.pipe(HttpApiSchema.status(400)),
+      PoliciesSetPolicy401.pipe(HttpApiSchema.status(401)),
+      PoliciesSetPolicy403.pipe(HttpApiSchema.status(403)),
+      PoliciesSetPolicy404.pipe(HttpApiSchema.status(404)),
+      PoliciesSetPolicy409.pipe(HttpApiSchema.status(409)),
+      PoliciesSetPolicy422.pipe(HttpApiSchema.status(422)),
+      PoliciesSetPolicy500,
+      PoliciesSetPolicy504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "policies.setPolicy")
+    .annotate(OpenApi.Summary, "Set decision rules")
+    .annotate(
+      OpenApi.Description,
+      "Replaces this scope's rules and instructions only when ifVersion matches its current version. A stale version returns a conflict. More specific scopes replace defaults; atLeast floors remain binding. Identical rule matches in one scope are rejected. An API key changes policy only with organization-wide reach (full access, no namespace, owned by an organization owner or admin): it may set any rule on another key, and on a mailbox it can configure only add atLeast person or never floors or decide: never rules while keeping every existing rule. Its own key, the organization, and agents return 403; a person changes those.",
+    ))();
+export const PoliciesDeletePolicyEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("policiesDeletePolicy", "/v1/policies/:kind/:id", {
+    params: PoliciesDeletePolicyPathParams,
+    query: PoliciesDeletePolicyQuery,
+    success: PoliciesDeletePolicy200,
+    error: [
+      PoliciesDeletePolicy400.pipe(HttpApiSchema.status(400)),
+      PoliciesDeletePolicy401.pipe(HttpApiSchema.status(401)),
+      PoliciesDeletePolicy403.pipe(HttpApiSchema.status(403)),
+      PoliciesDeletePolicy404.pipe(HttpApiSchema.status(404)),
+      PoliciesDeletePolicy409.pipe(HttpApiSchema.status(409)),
+      PoliciesDeletePolicy422.pipe(HttpApiSchema.status(422)),
+      PoliciesDeletePolicy500,
+      PoliciesDeletePolicy504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "policies.deletePolicy")
+    .annotate(OpenApi.Summary, "Clear decision rules")
+    .annotate(
+      OpenApi.Description,
+      "Clears this scope's rules and instructions only when ifVersion matches, and returns the next version. The stored version is retained. Other scopes and subject defaults continue to apply. An API key with organization-wide reach may clear another key's policy; clearing its own key, a mailbox that holds rules, the organization, or an agent returns 403.",
+    ))();

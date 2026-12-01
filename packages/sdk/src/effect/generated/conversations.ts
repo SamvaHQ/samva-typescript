@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -849,278 +849,287 @@ export const ConversationsRemoveTags500 = InternalError;
 export type ConversationsRemoveTags504 = GatewayTimeoutError;
 export const ConversationsRemoveTags504 = GatewayTimeoutError;
 
-export class ConversationsGroup extends HttpApiGroup.make("Conversations")
-  .add(
-    HttpApiEndpoint.get("conversationsList", "/v1/conversations", {
-      query: ConversationsListQuery,
-      success: ConversationsList200,
-      error: [
-        ConversationsList400.pipe(HttpApiSchema.status(400)),
-        ConversationsList401.pipe(HttpApiSchema.status(401)),
-        ConversationsList403.pipe(HttpApiSchema.status(403)),
-        ConversationsList422.pipe(HttpApiSchema.status(422)),
-        ConversationsList500,
-        ConversationsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.list")
-      .annotate(OpenApi.Summary, "List conversations")
-      .annotate(
-        OpenApi.Description,
-        "Returns conversation summaries, most recently active first, filterable by status, channel, contact, mailbox, and creation time (`after`, `before`). Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. A conversation that gains activity while you page moves ahead of the cursor, so a walk lists each conversation at most once. Read a conversation's contacts, metadata, and resolution with `GET /v1/conversations/{id}`.",
-      ),
-    HttpApiEndpoint.post("conversationsCreate", "/v1/conversations", {
-      payload: ConversationsCreateRequestJson,
-      success: ConversationsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        ConversationsCreate400.pipe(HttpApiSchema.status(400)),
-        ConversationsCreate401.pipe(HttpApiSchema.status(401)),
-        ConversationsCreate403.pipe(HttpApiSchema.status(403)),
-        ConversationsCreate404.pipe(HttpApiSchema.status(404)),
-        ConversationsCreate409.pipe(HttpApiSchema.status(409)),
-        ConversationsCreate422.pipe(HttpApiSchema.status(422)),
-        ConversationsCreate500,
-        ConversationsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.create")
-      .annotate(OpenApi.Summary, "Create a conversation")
-      .annotate(
-        OpenApi.Description,
-        "Creates a new conversation with its initial contacts and returns it with a 201 status.",
-      ),
-    HttpApiEndpoint.get("conversationsGetById", "/v1/conversations/:id", {
-      params: ConversationsGetByIdPathParams,
-      success: ConversationsGetById200,
-      error: [
-        ConversationsGetById400.pipe(HttpApiSchema.status(400)),
-        ConversationsGetById401.pipe(HttpApiSchema.status(401)),
-        ConversationsGetById403.pipe(HttpApiSchema.status(403)),
-        ConversationsGetById404.pipe(HttpApiSchema.status(404)),
-        ConversationsGetById422.pipe(HttpApiSchema.status(422)),
-        ConversationsGetById500,
-        ConversationsGetById504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.getById")
-      .annotate(OpenApi.Summary, "Get a conversation")
-      .annotate(
-        OpenApi.Description,
-        "Returns a single conversation with the contacts taking part in it.",
-      ),
-    HttpApiEndpoint.patch("conversationsUpdate", "/v1/conversations/:id", {
-      params: ConversationsUpdatePathParams,
-      payload: ConversationsUpdateRequestJson,
-      success: ConversationsUpdate200,
-      error: [
-        ConversationsUpdate400.pipe(HttpApiSchema.status(400)),
-        ConversationsUpdate401.pipe(HttpApiSchema.status(401)),
-        ConversationsUpdate403.pipe(HttpApiSchema.status(403)),
-        ConversationsUpdate404.pipe(HttpApiSchema.status(404)),
-        ConversationsUpdate409.pipe(HttpApiSchema.status(409)),
-        ConversationsUpdate422.pipe(HttpApiSchema.status(422)),
-        ConversationsUpdate500,
-        ConversationsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.update")
-      .annotate(OpenApi.Summary, "Update a conversation")
-      .annotate(
-        OpenApi.Description,
-        "Updates the fields you name and keeps the rest. `metadata` merges into the stored metadata by key, and a `null` value deletes that key. `primaryChannel` must be one of the conversation's channels. Tags, categories, and channels are not updated here: use `POST` and `DELETE` on `/v1/conversations/{id}/tags`, `/v1/conversations/{id}/categories`, and `/v1/conversations/{id}/channels`.",
-      ),
-    HttpApiEndpoint.post("conversationsAddCategories", "/v1/conversations/:id/categories", {
-      params: ConversationsAddCategoriesPathParams,
-      payload: ConversationsAddCategoriesRequestJson,
-      success: ConversationsAddCategories200,
-      error: [
-        ConversationsAddCategories400.pipe(HttpApiSchema.status(400)),
-        ConversationsAddCategories401.pipe(HttpApiSchema.status(401)),
-        ConversationsAddCategories403.pipe(HttpApiSchema.status(403)),
-        ConversationsAddCategories404.pipe(HttpApiSchema.status(404)),
-        ConversationsAddCategories422.pipe(HttpApiSchema.status(422)),
-        ConversationsAddCategories500,
-        ConversationsAddCategories504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.addCategories")
-      .annotate(OpenApi.Summary, "Add conversation categories")
-      .annotate(
-        OpenApi.Description,
-        "Adds the given categories to the conversation, keeping the ones it already has, and returns the conversation.",
-      ),
-    HttpApiEndpoint.delete("conversationsRemoveCategories", "/v1/conversations/:id/categories", {
-      params: ConversationsRemoveCategoriesPathParams,
-      payload: ConversationsRemoveCategoriesRequestJson,
-      success: ConversationsRemoveCategories200,
-      error: [
-        ConversationsRemoveCategories400.pipe(HttpApiSchema.status(400)),
-        ConversationsRemoveCategories401.pipe(HttpApiSchema.status(401)),
-        ConversationsRemoveCategories403.pipe(HttpApiSchema.status(403)),
-        ConversationsRemoveCategories404.pipe(HttpApiSchema.status(404)),
-        ConversationsRemoveCategories422.pipe(HttpApiSchema.status(422)),
-        ConversationsRemoveCategories500,
-        ConversationsRemoveCategories504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.removeCategories")
-      .annotate(OpenApi.Summary, "Remove conversation categories")
-      .annotate(
-        OpenApi.Description,
-        "Removes the given categories from the conversation and returns the conversation. A category the conversation does not have is ignored.",
-      ),
-    HttpApiEndpoint.post("conversationsAddChannels", "/v1/conversations/:id/channels", {
-      params: ConversationsAddChannelsPathParams,
-      payload: ConversationsAddChannelsRequestJson,
-      success: ConversationsAddChannels200,
-      error: [
-        ConversationsAddChannels400.pipe(HttpApiSchema.status(400)),
-        ConversationsAddChannels401.pipe(HttpApiSchema.status(401)),
-        ConversationsAddChannels403.pipe(HttpApiSchema.status(403)),
-        ConversationsAddChannels404.pipe(HttpApiSchema.status(404)),
-        ConversationsAddChannels422.pipe(HttpApiSchema.status(422)),
-        ConversationsAddChannels500,
-        ConversationsAddChannels504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.addChannels")
-      .annotate(OpenApi.Summary, "Add conversation channels")
-      .annotate(
-        OpenApi.Description,
-        "Adds the given channels to the conversation, keeping the ones it already has, and returns the conversation.",
-      ),
-    HttpApiEndpoint.delete("conversationsRemoveChannels", "/v1/conversations/:id/channels", {
-      params: ConversationsRemoveChannelsPathParams,
-      payload: ConversationsRemoveChannelsRequestJson,
-      success: ConversationsRemoveChannels200,
-      error: [
-        ConversationsRemoveChannels400.pipe(HttpApiSchema.status(400)),
-        ConversationsRemoveChannels401.pipe(HttpApiSchema.status(401)),
-        ConversationsRemoveChannels403.pipe(HttpApiSchema.status(403)),
-        ConversationsRemoveChannels404.pipe(HttpApiSchema.status(404)),
-        ConversationsRemoveChannels422.pipe(HttpApiSchema.status(422)),
-        ConversationsRemoveChannels500,
-        ConversationsRemoveChannels504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.removeChannels")
-      .annotate(OpenApi.Summary, "Remove conversation channels")
-      .annotate(
-        OpenApi.Description,
-        "Removes the given channels from the conversation and returns the conversation. The primary channel cannot be removed; a channel the conversation does not have is ignored.",
-      ),
-    HttpApiEndpoint.post("conversationsAddContacts", "/v1/conversations/:id/contacts", {
-      params: ConversationsAddContactsPathParams,
-      payload: ConversationsAddContactsRequestJson,
-      success: ConversationsAddContacts200,
-      error: [
-        ConversationsAddContacts400.pipe(HttpApiSchema.status(400)),
-        ConversationsAddContacts401.pipe(HttpApiSchema.status(401)),
-        ConversationsAddContacts403.pipe(HttpApiSchema.status(403)),
-        ConversationsAddContacts404.pipe(HttpApiSchema.status(404)),
-        ConversationsAddContacts422.pipe(HttpApiSchema.status(422)),
-        ConversationsAddContacts500,
-        ConversationsAddContacts504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.addContacts")
-      .annotate(OpenApi.Summary, "Add contacts to a conversation")
-      .annotate(
-        OpenApi.Description,
-        "Attaches one or more contacts to a conversation and returns the updated conversation. One request carries at most 1000 ids.",
-      ),
-    HttpApiEndpoint.delete("conversationsRemoveContacts", "/v1/conversations/:id/contacts", {
-      params: ConversationsRemoveContactsPathParams,
-      payload: ConversationsRemoveContactsRequestJson,
-      success: ConversationsRemoveContacts200,
-      error: [
-        ConversationsRemoveContacts400.pipe(HttpApiSchema.status(400)),
-        ConversationsRemoveContacts401.pipe(HttpApiSchema.status(401)),
-        ConversationsRemoveContacts403.pipe(HttpApiSchema.status(403)),
-        ConversationsRemoveContacts404.pipe(HttpApiSchema.status(404)),
-        ConversationsRemoveContacts422.pipe(HttpApiSchema.status(422)),
-        ConversationsRemoveContacts500,
-        ConversationsRemoveContacts504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.removeContacts")
-      .annotate(OpenApi.Summary, "Remove contacts from a conversation")
-      .annotate(
-        OpenApi.Description,
-        "Detaches one or more contacts from a conversation and returns the updated conversation. One request carries at most 1000 ids.",
-      ),
-    HttpApiEndpoint.get("conversationsListMessages", "/v1/conversations/:id/messages", {
-      params: ConversationsListMessagesPathParams,
-      query: ConversationsListMessagesQuery,
-      success: ConversationsListMessages200,
-      error: [
-        ConversationsListMessages400.pipe(HttpApiSchema.status(400)),
-        ConversationsListMessages401.pipe(HttpApiSchema.status(401)),
-        ConversationsListMessages403.pipe(HttpApiSchema.status(403)),
-        ConversationsListMessages404.pipe(HttpApiSchema.status(404)),
-        ConversationsListMessages422.pipe(HttpApiSchema.status(422)),
-        ConversationsListMessages500,
-        ConversationsListMessages504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.listMessages")
-      .annotate(OpenApi.Summary, "List conversation messages")
-      .annotate(
-        OpenApi.Description,
-        "Returns the conversation's message summaries, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a message's content with `GET /v1/messages/{id}/content`.",
-      ),
-    HttpApiEndpoint.post("conversationsAddTags", "/v1/conversations/:id/tags", {
-      params: ConversationsAddTagsPathParams,
-      payload: ConversationsAddTagsRequestJson,
-      success: ConversationsAddTags200,
-      error: [
-        ConversationsAddTags400.pipe(HttpApiSchema.status(400)),
-        ConversationsAddTags401.pipe(HttpApiSchema.status(401)),
-        ConversationsAddTags403.pipe(HttpApiSchema.status(403)),
-        ConversationsAddTags404.pipe(HttpApiSchema.status(404)),
-        ConversationsAddTags422.pipe(HttpApiSchema.status(422)),
-        ConversationsAddTags500,
-        ConversationsAddTags504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.addTags")
-      .annotate(OpenApi.Summary, "Add conversation tags")
-      .annotate(
-        OpenApi.Description,
-        "Adds the given tags to the conversation, keeping the tags it already has, and returns the conversation.",
-      ),
-    HttpApiEndpoint.delete("conversationsRemoveTags", "/v1/conversations/:id/tags", {
-      params: ConversationsRemoveTagsPathParams,
-      payload: ConversationsRemoveTagsRequestJson,
-      success: ConversationsRemoveTags200,
-      error: [
-        ConversationsRemoveTags400.pipe(HttpApiSchema.status(400)),
-        ConversationsRemoveTags401.pipe(HttpApiSchema.status(401)),
-        ConversationsRemoveTags403.pipe(HttpApiSchema.status(403)),
-        ConversationsRemoveTags404.pipe(HttpApiSchema.status(404)),
-        ConversationsRemoveTags422.pipe(HttpApiSchema.status(422)),
-        ConversationsRemoveTags500,
-        ConversationsRemoveTags504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "conversations.removeTags")
-      .annotate(OpenApi.Summary, "Remove conversation tags")
-      .annotate(
-        OpenApi.Description,
-        "Removes the given tags from the conversation and returns the conversation. A tag the conversation does not have is ignored.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Create, update, and list conversations with your contacts.") {}
+export const ConversationsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("conversationsList", "/v1/conversations", {
+    query: ConversationsListQuery,
+    success: ConversationsList200,
+    error: [
+      ConversationsList400.pipe(HttpApiSchema.status(400)),
+      ConversationsList401.pipe(HttpApiSchema.status(401)),
+      ConversationsList403.pipe(HttpApiSchema.status(403)),
+      ConversationsList422.pipe(HttpApiSchema.status(422)),
+      ConversationsList500,
+      ConversationsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.list")
+    .annotate(OpenApi.Summary, "List conversations")
+    .annotate(
+      OpenApi.Description,
+      "Returns conversation summaries, most recently active first, filterable by status, channel, contact, mailbox, and creation time (`after`, `before`). Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. A conversation that gains activity while you page moves ahead of the cursor, so a walk lists each conversation at most once. Read a conversation's contacts, metadata, and resolution with `GET /v1/conversations/{id}`.",
+    ))();
+export const ConversationsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("conversationsCreate", "/v1/conversations", {
+    payload: ConversationsCreateRequestJson,
+    success: ConversationsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      ConversationsCreate400.pipe(HttpApiSchema.status(400)),
+      ConversationsCreate401.pipe(HttpApiSchema.status(401)),
+      ConversationsCreate403.pipe(HttpApiSchema.status(403)),
+      ConversationsCreate404.pipe(HttpApiSchema.status(404)),
+      ConversationsCreate409.pipe(HttpApiSchema.status(409)),
+      ConversationsCreate422.pipe(HttpApiSchema.status(422)),
+      ConversationsCreate500,
+      ConversationsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.create")
+    .annotate(OpenApi.Summary, "Create a conversation")
+    .annotate(
+      OpenApi.Description,
+      "Creates a new conversation with its initial contacts and returns it with a 201 status.",
+    ))();
+export const ConversationsGetByIdEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("conversationsGetById", "/v1/conversations/:id", {
+    params: ConversationsGetByIdPathParams,
+    success: ConversationsGetById200,
+    error: [
+      ConversationsGetById400.pipe(HttpApiSchema.status(400)),
+      ConversationsGetById401.pipe(HttpApiSchema.status(401)),
+      ConversationsGetById403.pipe(HttpApiSchema.status(403)),
+      ConversationsGetById404.pipe(HttpApiSchema.status(404)),
+      ConversationsGetById422.pipe(HttpApiSchema.status(422)),
+      ConversationsGetById500,
+      ConversationsGetById504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.getById")
+    .annotate(OpenApi.Summary, "Get a conversation")
+    .annotate(
+      OpenApi.Description,
+      "Returns a single conversation with the contacts taking part in it.",
+    ))();
+export const ConversationsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("conversationsUpdate", "/v1/conversations/:id", {
+    params: ConversationsUpdatePathParams,
+    payload: ConversationsUpdateRequestJson,
+    success: ConversationsUpdate200,
+    error: [
+      ConversationsUpdate400.pipe(HttpApiSchema.status(400)),
+      ConversationsUpdate401.pipe(HttpApiSchema.status(401)),
+      ConversationsUpdate403.pipe(HttpApiSchema.status(403)),
+      ConversationsUpdate404.pipe(HttpApiSchema.status(404)),
+      ConversationsUpdate409.pipe(HttpApiSchema.status(409)),
+      ConversationsUpdate422.pipe(HttpApiSchema.status(422)),
+      ConversationsUpdate500,
+      ConversationsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.update")
+    .annotate(OpenApi.Summary, "Update a conversation")
+    .annotate(
+      OpenApi.Description,
+      "Updates the fields you name and keeps the rest. `metadata` merges into the stored metadata by key, and a `null` value deletes that key. `primaryChannel` must be one of the conversation's channels. Tags, categories, and channels are not updated here: use `POST` and `DELETE` on `/v1/conversations/{id}/tags`, `/v1/conversations/{id}/categories`, and `/v1/conversations/{id}/channels`.",
+    ))();
+export const ConversationsAddCategoriesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("conversationsAddCategories", "/v1/conversations/:id/categories", {
+    params: ConversationsAddCategoriesPathParams,
+    payload: ConversationsAddCategoriesRequestJson,
+    success: ConversationsAddCategories200,
+    error: [
+      ConversationsAddCategories400.pipe(HttpApiSchema.status(400)),
+      ConversationsAddCategories401.pipe(HttpApiSchema.status(401)),
+      ConversationsAddCategories403.pipe(HttpApiSchema.status(403)),
+      ConversationsAddCategories404.pipe(HttpApiSchema.status(404)),
+      ConversationsAddCategories422.pipe(HttpApiSchema.status(422)),
+      ConversationsAddCategories500,
+      ConversationsAddCategories504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.addCategories")
+    .annotate(OpenApi.Summary, "Add conversation categories")
+    .annotate(
+      OpenApi.Description,
+      "Adds the given categories to the conversation, keeping the ones it already has, and returns the conversation.",
+    ))();
+export const ConversationsRemoveCategoriesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("conversationsRemoveCategories", "/v1/conversations/:id/categories", {
+    params: ConversationsRemoveCategoriesPathParams,
+    payload: ConversationsRemoveCategoriesRequestJson,
+    success: ConversationsRemoveCategories200,
+    error: [
+      ConversationsRemoveCategories400.pipe(HttpApiSchema.status(400)),
+      ConversationsRemoveCategories401.pipe(HttpApiSchema.status(401)),
+      ConversationsRemoveCategories403.pipe(HttpApiSchema.status(403)),
+      ConversationsRemoveCategories404.pipe(HttpApiSchema.status(404)),
+      ConversationsRemoveCategories422.pipe(HttpApiSchema.status(422)),
+      ConversationsRemoveCategories500,
+      ConversationsRemoveCategories504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.removeCategories")
+    .annotate(OpenApi.Summary, "Remove conversation categories")
+    .annotate(
+      OpenApi.Description,
+      "Removes the given categories from the conversation and returns the conversation. A category the conversation does not have is ignored.",
+    ))();
+export const ConversationsAddChannelsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("conversationsAddChannels", "/v1/conversations/:id/channels", {
+    params: ConversationsAddChannelsPathParams,
+    payload: ConversationsAddChannelsRequestJson,
+    success: ConversationsAddChannels200,
+    error: [
+      ConversationsAddChannels400.pipe(HttpApiSchema.status(400)),
+      ConversationsAddChannels401.pipe(HttpApiSchema.status(401)),
+      ConversationsAddChannels403.pipe(HttpApiSchema.status(403)),
+      ConversationsAddChannels404.pipe(HttpApiSchema.status(404)),
+      ConversationsAddChannels422.pipe(HttpApiSchema.status(422)),
+      ConversationsAddChannels500,
+      ConversationsAddChannels504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.addChannels")
+    .annotate(OpenApi.Summary, "Add conversation channels")
+    .annotate(
+      OpenApi.Description,
+      "Adds the given channels to the conversation, keeping the ones it already has, and returns the conversation.",
+    ))();
+export const ConversationsRemoveChannelsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("conversationsRemoveChannels", "/v1/conversations/:id/channels", {
+    params: ConversationsRemoveChannelsPathParams,
+    payload: ConversationsRemoveChannelsRequestJson,
+    success: ConversationsRemoveChannels200,
+    error: [
+      ConversationsRemoveChannels400.pipe(HttpApiSchema.status(400)),
+      ConversationsRemoveChannels401.pipe(HttpApiSchema.status(401)),
+      ConversationsRemoveChannels403.pipe(HttpApiSchema.status(403)),
+      ConversationsRemoveChannels404.pipe(HttpApiSchema.status(404)),
+      ConversationsRemoveChannels422.pipe(HttpApiSchema.status(422)),
+      ConversationsRemoveChannels500,
+      ConversationsRemoveChannels504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.removeChannels")
+    .annotate(OpenApi.Summary, "Remove conversation channels")
+    .annotate(
+      OpenApi.Description,
+      "Removes the given channels from the conversation and returns the conversation. The primary channel cannot be removed; a channel the conversation does not have is ignored.",
+    ))();
+export const ConversationsAddContactsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("conversationsAddContacts", "/v1/conversations/:id/contacts", {
+    params: ConversationsAddContactsPathParams,
+    payload: ConversationsAddContactsRequestJson,
+    success: ConversationsAddContacts200,
+    error: [
+      ConversationsAddContacts400.pipe(HttpApiSchema.status(400)),
+      ConversationsAddContacts401.pipe(HttpApiSchema.status(401)),
+      ConversationsAddContacts403.pipe(HttpApiSchema.status(403)),
+      ConversationsAddContacts404.pipe(HttpApiSchema.status(404)),
+      ConversationsAddContacts422.pipe(HttpApiSchema.status(422)),
+      ConversationsAddContacts500,
+      ConversationsAddContacts504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.addContacts")
+    .annotate(OpenApi.Summary, "Add contacts to a conversation")
+    .annotate(
+      OpenApi.Description,
+      "Attaches one or more contacts to a conversation and returns the updated conversation. One request carries at most 1000 ids.",
+    ))();
+export const ConversationsRemoveContactsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("conversationsRemoveContacts", "/v1/conversations/:id/contacts", {
+    params: ConversationsRemoveContactsPathParams,
+    payload: ConversationsRemoveContactsRequestJson,
+    success: ConversationsRemoveContacts200,
+    error: [
+      ConversationsRemoveContacts400.pipe(HttpApiSchema.status(400)),
+      ConversationsRemoveContacts401.pipe(HttpApiSchema.status(401)),
+      ConversationsRemoveContacts403.pipe(HttpApiSchema.status(403)),
+      ConversationsRemoveContacts404.pipe(HttpApiSchema.status(404)),
+      ConversationsRemoveContacts422.pipe(HttpApiSchema.status(422)),
+      ConversationsRemoveContacts500,
+      ConversationsRemoveContacts504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.removeContacts")
+    .annotate(OpenApi.Summary, "Remove contacts from a conversation")
+    .annotate(
+      OpenApi.Description,
+      "Detaches one or more contacts from a conversation and returns the updated conversation. One request carries at most 1000 ids.",
+    ))();
+export const ConversationsListMessagesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("conversationsListMessages", "/v1/conversations/:id/messages", {
+    params: ConversationsListMessagesPathParams,
+    query: ConversationsListMessagesQuery,
+    success: ConversationsListMessages200,
+    error: [
+      ConversationsListMessages400.pipe(HttpApiSchema.status(400)),
+      ConversationsListMessages401.pipe(HttpApiSchema.status(401)),
+      ConversationsListMessages403.pipe(HttpApiSchema.status(403)),
+      ConversationsListMessages404.pipe(HttpApiSchema.status(404)),
+      ConversationsListMessages422.pipe(HttpApiSchema.status(422)),
+      ConversationsListMessages500,
+      ConversationsListMessages504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.listMessages")
+    .annotate(OpenApi.Summary, "List conversation messages")
+    .annotate(
+      OpenApi.Description,
+      "Returns the conversation's message summaries, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a message's content with `GET /v1/messages/{id}/content`.",
+    ))();
+export const ConversationsAddTagsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("conversationsAddTags", "/v1/conversations/:id/tags", {
+    params: ConversationsAddTagsPathParams,
+    payload: ConversationsAddTagsRequestJson,
+    success: ConversationsAddTags200,
+    error: [
+      ConversationsAddTags400.pipe(HttpApiSchema.status(400)),
+      ConversationsAddTags401.pipe(HttpApiSchema.status(401)),
+      ConversationsAddTags403.pipe(HttpApiSchema.status(403)),
+      ConversationsAddTags404.pipe(HttpApiSchema.status(404)),
+      ConversationsAddTags422.pipe(HttpApiSchema.status(422)),
+      ConversationsAddTags500,
+      ConversationsAddTags504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.addTags")
+    .annotate(OpenApi.Summary, "Add conversation tags")
+    .annotate(
+      OpenApi.Description,
+      "Adds the given tags to the conversation, keeping the tags it already has, and returns the conversation.",
+    ))();
+export const ConversationsRemoveTagsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("conversationsRemoveTags", "/v1/conversations/:id/tags", {
+    params: ConversationsRemoveTagsPathParams,
+    payload: ConversationsRemoveTagsRequestJson,
+    success: ConversationsRemoveTags200,
+    error: [
+      ConversationsRemoveTags400.pipe(HttpApiSchema.status(400)),
+      ConversationsRemoveTags401.pipe(HttpApiSchema.status(401)),
+      ConversationsRemoveTags403.pipe(HttpApiSchema.status(403)),
+      ConversationsRemoveTags404.pipe(HttpApiSchema.status(404)),
+      ConversationsRemoveTags422.pipe(HttpApiSchema.status(422)),
+      ConversationsRemoveTags500,
+      ConversationsRemoveTags504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "conversations.removeTags")
+    .annotate(OpenApi.Summary, "Remove conversation tags")
+    .annotate(
+      OpenApi.Description,
+      "Removes the given tags from the conversation and returns the conversation. A tag the conversation does not have is ignored.",
+    ))();

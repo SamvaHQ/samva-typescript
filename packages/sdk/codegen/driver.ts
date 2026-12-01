@@ -1087,8 +1087,10 @@ const renderTypeAndSchema = (
   return `export type ${name} = ${Type}\nexport const ${name} = ${initializer}`;
 };
 
+// A class whose base is a call counts as a side effect, so a bundler keeps every error class a
+// module declares. A pure base lets an unused error drop while it stays a class for `instanceof`.
 const renderError = (error: ErrorExtension, code: SchemaRepresentation.Code): string =>
-  `export class ${error.name} extends Schema.TaggedError<${error.name}>()(${JSON.stringify(error.tag)}, ${code.runtime}) {}`;
+  `export class ${error.name} extends /* @__PURE__ */ (() => Schema.TaggedError<${error.name}>()(${JSON.stringify(error.tag)}, ${code.runtime}))() {}`;
 
 interface SchemaDeclaration {
   readonly name: string;
@@ -1121,8 +1123,8 @@ const schemaDeclarations = (
     declarations.push({
       name,
       representation: referenceAt(name),
-      source: `export type ${name} = ${code.Type}\nexport const ${name} = Schema.suspend((): Schema.Codec<${name}> => __recursive_${name})`,
-      recursiveSource: `const __recursive_${name} = ${code.runtime}`,
+      source: `export type ${name} = ${code.Type}\nexport const ${name} = /* @__PURE__ */ Schema.suspend((): Schema.Codec<${name}> => __recursive_${name})`,
+      recursiveSource: `const __recursive_${name} = /* @__PURE__ */ (() => ${code.runtime})()`,
     });
     declaredNames.add(name);
   }
@@ -1240,6 +1242,41 @@ const aliasBrandModule = (source: string): string =>
       'import type * as EffectBrand from "effect/Brand"',
     )
     .replace(/\bBrand\.Brand</g, "EffectBrand.Brand<");
+
+/** The generated module binding that holds one operation's endpoint, by its operation id. */
+export const endpointBindingName = (operationId: string): string =>
+  `${operationId.charAt(0).toUpperCase()}${operationId.slice(1)}Endpoint`;
+
+interface RenderedGroup {
+  /** `class XGroup extends HttpApiGroup.make("X")`, without its endpoints. */
+  readonly head: string;
+  /** Group annotations after the endpoints, then the class body. */
+  readonly tail: string;
+  readonly endpoints: ReadonlyArray<{ readonly id: string; readonly source: string }>;
+}
+
+// The renderer emits one class per group: `.add(` with its endpoints separated by `, \n    `, then
+// group annotations at two-space indent. Endpoint chains indent their own calls by six spaces and
+// JSON string literals hold no raw newline, so neither separator occurs inside an endpoint.
+const splitRenderedGroup = (statement: string): RenderedGroup => {
+  const addMarker = "\n  .add(";
+  const addStart = statement.indexOf(addMarker);
+  if (addStart === -1) throw new Error("Rendered group has no endpoints");
+  const head = statement.slice(0, addStart);
+  if (head.includes("topLevel")) throw new Error(`Top-level groups are unsupported: ${head}`);
+  const rest = statement.slice(addStart + addMarker.length);
+  const close = /\)(?=\n  \.annotate\(| \{\}$)/.exec(rest);
+  if (close === null) throw new Error(`Unterminated group endpoints: ${head}`);
+  const endpoints = rest
+    .slice(0, close.index)
+    .split(", \n    ")
+    .map((source) => {
+      const id = /^HttpApiEndpoint\.\w+\("(\w+)"/.exec(source)?.[1];
+      if (id === undefined) throw new Error(`Unrecognized rendered endpoint in ${head}`);
+      return { id, source };
+    });
+  return { head, tail: rest.slice(close.index + 1), endpoints };
+};
 
 const generatedHeader = "// Auto-generated from OpenAPI; do not edit.";
 const generatedWireHeader =
@@ -1371,6 +1408,7 @@ export const generateEffectSources = (input: SamvaOpenApiDocument): GeneratedEff
   );
   schemaCounts.set("shared.ts", declarations.filter(({ name }) => shared.has(name)).length);
   const barrelImports: Array<string> = [];
+  const groupClasses: Array<string> = [];
   const barrelExports = ['export * from "./shared"'];
   const filenames = new Set<string>(["shared", "index"]);
   [...groups.keys()].forEach((group, index) => {
@@ -1389,10 +1427,25 @@ export const generateEffectSources = (input: SamvaOpenApiDocument): GeneratedEff
       ...new Set([...local].flatMap((name) => [...(dependencies.get(name) ?? [])])),
     ].filter((name) => shared.has(name));
     const declarationSource = renderDeclarations(local);
-    const groupSource = `export ${statement}`;
+    const rendered = splitRenderedGroup(statement);
+    const operationCount = groups.get(group)?.length;
+    if (rendered.endpoints.length !== operationCount)
+      throw new Error(
+        `Rendered ${group} has ${rendered.endpoints.length} endpoints; expected ${operationCount}`,
+      );
+    const moduleNames = new Set([...local, ...imported]);
+    // Each endpoint is its own pure binding, and no value in this module references them all, so a
+    // bundler keeps only the endpoints a program imports and the schemas they reach.
+    const endpointBindings = rendered.endpoints.map(({ id, source }) => {
+      const name = endpointBindingName(id);
+      if (moduleNames.has(name)) throw new Error(`Endpoint binding ${name} collides in ${group}`);
+      moduleNames.add(name);
+      return { name, source: `export const ${name} = /* @__PURE__ */ (() => ${source})()` };
+    });
+    const groupSource = endpointBindings.map(({ source }) => source).join("\n");
     const content = `${declarationSource}\n${groupSource}`;
-    const effectImports = ["HttpApiEndpoint", "HttpApiGroup", "HttpApiSchema", "OpenApi"].filter(
-      (name) => content.includes(`${name}.`),
+    const effectImports = ["HttpApiEndpoint", "HttpApiSchema", "OpenApi"].filter((name) =>
+      content.includes(`${name}.`),
     );
     const middlewareImports = securityNames.filter((name) =>
       groupSource.includes(`.middleware(${name})`),
@@ -1412,15 +1465,32 @@ export const generateEffectSources = (input: SamvaOpenApiDocument): GeneratedEff
       ),
     );
     schemaCounts.set(`${filename}.ts`, declarations.filter(({ name }) => local.has(name)).length);
-    barrelImports.push(`import { ${statement.split(" ")[1]} } from "./${filename}"`);
+    barrelImports.push(
+      `import { ${endpointBindings.map(({ name }) => name).join(", ")} } from "./${filename}"`,
+    );
     barrelExports.push(`export * from "./${filename}"`);
+    // The whole group exists for the type-level API and the documentation it carries. Focused
+    // operations bind their own one-endpoint groups, so nothing on their path imports this module.
+    // The annotation names each endpoint by `typeof`, so declarations reference the endpoint types
+    // the group module already declares instead of printing every one again.
+    const groupHead = /^class (\w+) extends (HttpApiGroup\.make\(("[^"]+")\))$/.exec(rendered.head);
+    if (groupHead === null) throw new Error(`Unrecognized rendered group head: ${rendered.head}`);
+    const [, className, make, groupIdentifier] = groupHead;
+    const endpointNames = endpointBindings.map(({ name }) => name);
+    groupClasses.push(
+      [
+        `const ${className}Base: HttpApiGroup.HttpApiGroup<${groupIdentifier}, ${endpointNames.map((name) => `typeof ${name}`).join(" | ")}> = ${make}\n  .add(${endpointNames.join(", ")})${rendered.tail.replace(/ \{\}$/, "")}`,
+        `export class ${className} extends ${className}Base {}`,
+      ].join("\n"),
+    );
   });
   sources.set(
     "index.ts",
     moduleSource(
-      'import { HttpApi, OpenApi } from "effect/http-api"',
+      `import { HttpApi, HttpApiGroup${[...groupClasses, apiStatement].some((source) => source.includes("OpenApi.")) ? ", OpenApi" : ""} } from "effect/http-api"`,
       ...barrelImports,
       ...barrelExports,
+      ...groupClasses,
       apiStatement,
     ),
   );

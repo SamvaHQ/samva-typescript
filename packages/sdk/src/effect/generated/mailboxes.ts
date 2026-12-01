@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -6219,1733 +6219,1797 @@ export const MailboxesListOrganizationThreads500 = InternalError;
 export type MailboxesListOrganizationThreads504 = GatewayTimeoutError;
 export const MailboxesListOrganizationThreads504 = GatewayTimeoutError;
 
-export class MailboxesGroup extends HttpApiGroup.make("Mailboxes")
-  .add(
-    HttpApiEndpoint.get("mailboxesList", "/v1/mailboxes", {
-      query: MailboxesListQuery,
-      success: MailboxesList200,
-      error: [
-        MailboxesList400.pipe(HttpApiSchema.status(400)),
-        MailboxesList401.pipe(HttpApiSchema.status(401)),
-        MailboxesList403.pipe(HttpApiSchema.status(403)),
-        MailboxesList422.pipe(HttpApiSchema.status(422)),
-        MailboxesList500,
-        MailboxesList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.list")
-      .annotate(OpenApi.Summary, "List mailboxes")
-      .annotate(
-        OpenApi.Description,
-        "Returns summaries of the mailboxes the caller can read, newest first, filterable by namespace (`namespaceId`) and creation time (`after`, `before`). Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a mailbox's endpoints and metadata with `GET /v1/mailboxes/{id}`.",
-      ),
-    HttpApiEndpoint.post("mailboxesCreate", "/v1/mailboxes", {
-      headers: MailboxesCreateHeaders,
-      payload: MailboxesCreateRequestJson,
-      success: MailboxesCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        MailboxesCreate400.pipe(HttpApiSchema.status(400)),
-        MailboxesCreate401.pipe(HttpApiSchema.status(401)),
-        MailboxesCreate402.pipe(HttpApiSchema.status(402)),
-        MailboxesCreate403.pipe(HttpApiSchema.status(403)),
-        MailboxesCreate404.pipe(HttpApiSchema.status(404)),
-        MailboxesCreate409.pipe(HttpApiSchema.status(409)),
-        MailboxesCreate422.pipe(HttpApiSchema.status(422)),
-        MailboxesCreate500,
-        MailboxesCreate502.pipe(HttpApiSchema.status(502)),
-        MailboxesCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.create")
-      .annotate(OpenApi.Summary, "Create a mailbox")
-      .annotate(
-        OpenApi.Description,
-        "Creates a mailbox with one endpoint and returns it with status 201; the caller gets an admin grant on it. An email endpoint's address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, and the mailbox sends from it once its sendingStatus is ready. Hosted addresses return pending while sending setup completes. A phone endpoint's address is a number the organization connected on that channel, in E.164 form. The slug defaults to the address's local part, or a phone number's digits. Pass `slug` when that is taken or not a valid slug. The mailbox receives mail from now on; mail that arrived earlier is not added to it. Pass Idempotency-Key to retry safely: the same key and body return the original mailbox in its current state; a changed body returns 409. Conflicts if the address or slug is already in use. Returns 402 when the organization is at its plan's mailbox allowance or at its mailbox storage allowance; incoming mail is still received past the storage allowance.",
-      ),
-    HttpApiEndpoint.get("mailboxesGet", "/v1/mailboxes/:id", {
-      params: MailboxesGetPathParams,
-      success: MailboxesGet200,
-      error: [
-        MailboxesGet400.pipe(HttpApiSchema.status(400)),
-        MailboxesGet401.pipe(HttpApiSchema.status(401)),
-        MailboxesGet403.pipe(HttpApiSchema.status(403)),
-        MailboxesGet404.pipe(HttpApiSchema.status(404)),
-        MailboxesGet422.pipe(HttpApiSchema.status(422)),
-        MailboxesGet500,
-        MailboxesGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.get")
-      .annotate(OpenApi.Summary, "Get a mailbox")
-      .annotate(
-        OpenApi.Description,
-        "Returns a mailbox with its endpoints and metadata; each endpoint says whether it is the mailbox's default on its channel. Its grants are `GET /v1/mailboxes/{id}/grants` and its send policies `GET /v1/mailboxes/{id}/policies`.",
-      ),
-    HttpApiEndpoint.delete("mailboxesRemove", "/v1/mailboxes/:id", {
-      params: MailboxesRemovePathParams,
-      success: MailboxesRemove200,
-      error: [
-        MailboxesRemove400.pipe(HttpApiSchema.status(400)),
-        MailboxesRemove401.pipe(HttpApiSchema.status(401)),
-        MailboxesRemove403.pipe(HttpApiSchema.status(403)),
-        MailboxesRemove404.pipe(HttpApiSchema.status(404)),
-        MailboxesRemove422.pipe(HttpApiSchema.status(422)),
-        MailboxesRemove500,
-        MailboxesRemove502.pipe(HttpApiSchema.status(502)),
-        MailboxesRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.remove")
-      .annotate(OpenApi.Summary, "Delete a mailbox")
-      .annotate(
-        OpenApi.Description,
-        "Deletes a mailbox with its endpoints, threads, drafts, and history. The messages it received retain their privacy. The mailbox leaves every API key scope and webhook endpoint filter that named it; a key or endpoint left with no mailbox is disabled. A signed-in organization owner may delete a former member's personal mailbox without reading it.",
-      ),
-    HttpApiEndpoint.patch("mailboxesUpdate", "/v1/mailboxes/:id", {
-      params: MailboxesUpdatePathParams,
-      payload: MailboxesUpdateRequestJson,
-      success: MailboxesUpdate200,
-      error: [
-        MailboxesUpdate400.pipe(HttpApiSchema.status(400)),
-        MailboxesUpdate401.pipe(HttpApiSchema.status(401)),
-        MailboxesUpdate403.pipe(HttpApiSchema.status(403)),
-        MailboxesUpdate404.pipe(HttpApiSchema.status(404)),
-        MailboxesUpdate422.pipe(HttpApiSchema.status(422)),
-        MailboxesUpdate500,
-        MailboxesUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.update")
-      .annotate(OpenApi.Summary, "Update a mailbox")
-      .annotate(
-        OpenApi.Description,
-        "Updates the fields you name and keeps the rest. `metadata` merges into the stored metadata by key, and a `null` value deletes that key. Change an endpoint's sender name or default with `PATCH /v1/mailboxes/{id}/endpoints/{endpointId}`.",
-      ),
-    HttpApiEndpoint.get("mailboxesListActions", "/v1/mailboxes/:id/actions", {
-      params: MailboxesListActionsPathParams,
-      query: MailboxesListActionsQuery,
-      success: MailboxesListActions200,
-      error: [
-        MailboxesListActions400.pipe(HttpApiSchema.status(400)),
-        MailboxesListActions401.pipe(HttpApiSchema.status(401)),
-        MailboxesListActions403.pipe(HttpApiSchema.status(403)),
-        MailboxesListActions404.pipe(HttpApiSchema.status(404)),
-        MailboxesListActions422.pipe(HttpApiSchema.status(422)),
-        MailboxesListActions500,
-        MailboxesListActions504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listActions")
-      .annotate(OpenApi.Summary, "List mailbox actions")
-      .annotate(
-        OpenApi.Description,
-        "Returns the actions proposed on a mailbox, newest first, filterable by `threadId`, `state` (`approvalRequired` lists the actions waiting for a person), and creation time (`after`, `before`). Filters apply together within the mailbox. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.get("mailboxesGetAction", "/v1/mailboxes/:id/actions/:actionId", {
-      params: MailboxesGetActionPathParams,
-      success: MailboxesGetAction200,
-      error: [
-        MailboxesGetAction400.pipe(HttpApiSchema.status(400)),
-        MailboxesGetAction401.pipe(HttpApiSchema.status(401)),
-        MailboxesGetAction403.pipe(HttpApiSchema.status(403)),
-        MailboxesGetAction404.pipe(HttpApiSchema.status(404)),
-        MailboxesGetAction422.pipe(HttpApiSchema.status(422)),
-        MailboxesGetAction500,
-        MailboxesGetAction504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.getAction")
-      .annotate(OpenApi.Summary, "Get a mailbox action")
-      .annotate(
-        OpenApi.Description,
-        "Returns one action with its current progress. Send actions expose their immutable approved content, deadline, problem, and accepted receipt. A caller with mailbox read access may inspect actions; send-only callers may inspect only their own proposals. Acceptance and mailbox completion do not mean recipient delivery.",
-      ),
-    HttpApiEndpoint.post("mailboxesApproveAction", "/v1/mailboxes/:id/actions/:actionId/approve", {
-      params: MailboxesApproveActionPathParams,
-      payload: MailboxesApproveActionRequestJson,
-      success: [
-        MailboxesApproveAction200,
-        MailboxesApproveAction202.pipe(HttpApiSchema.status(202)),
-      ],
-      error: [
-        MailboxesApproveAction400.pipe(HttpApiSchema.status(400)),
-        MailboxesApproveAction401.pipe(HttpApiSchema.status(401)),
-        MailboxesApproveAction402.pipe(HttpApiSchema.status(402)),
-        MailboxesApproveAction403.pipe(HttpApiSchema.status(403)),
-        MailboxesApproveAction404.pipe(HttpApiSchema.status(404)),
-        MailboxesApproveAction409.pipe(HttpApiSchema.status(409)),
-        MailboxesApproveAction422.pipe(HttpApiSchema.status(422)),
-        MailboxesApproveAction429.pipe(HttpApiSchema.status(429)),
-        MailboxesApproveAction500,
-        MailboxesApproveAction502.pipe(HttpApiSchema.status(502)),
-        MailboxesApproveAction503.pipe(HttpApiSchema.status(503)),
-        MailboxesApproveAction504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.approveAction")
-      .annotate(OpenApi.Summary, "Approve a mailbox action")
-      .annotate(
-        OpenApi.Description,
-        "Records approval of a send and returns 202 while it is pending. A send is queued for automatic retry within 15 minutes of approval; repeating approval does not extend this deadline. Accepted, completed, and notSent replays return 200. No expiry applies before approval. Only a person signed in or through OAuth may approve, and never the proposer; an API key is rejected with `403`. Non-send approvals execute synchronously and return 200 with their own execution states. Set `always: true` to add an actor-specific rule allowing matching future actions, subject to policy floors and guards. Remembering an allowance for a hosted agent or API key requires an organization owner or admin; for a hosted agent's integration tool call it lets that tool run without approval for every agent, which only the organization owner may do. A held action's `alwaysAllow` says who may and whether the caller can. A hand-off cannot be always allowed. The action's `resolution` names the approver; approving a held send publishes one `mailbox.action.resolved` event.",
-      ),
-    HttpApiEndpoint.post("mailboxesCancelAction", "/v1/mailboxes/:id/actions/:actionId/cancel", {
-      params: MailboxesCancelActionPathParams,
-      success: [MailboxesCancelAction200, MailboxesCancelAction202.pipe(HttpApiSchema.status(202))],
-      error: [
-        MailboxesCancelAction400.pipe(HttpApiSchema.status(400)),
-        MailboxesCancelAction401.pipe(HttpApiSchema.status(401)),
-        MailboxesCancelAction402.pipe(HttpApiSchema.status(402)),
-        MailboxesCancelAction403.pipe(HttpApiSchema.status(403)),
-        MailboxesCancelAction404.pipe(HttpApiSchema.status(404)),
-        MailboxesCancelAction409.pipe(HttpApiSchema.status(409)),
-        MailboxesCancelAction422.pipe(HttpApiSchema.status(422)),
-        MailboxesCancelAction429.pipe(HttpApiSchema.status(429)),
-        MailboxesCancelAction500,
-        MailboxesCancelAction502.pipe(HttpApiSchema.status(502)),
-        MailboxesCancelAction503.pipe(HttpApiSchema.status(503)),
-        MailboxesCancelAction504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.cancelAction")
-      .annotate(OpenApi.Summary, "Cancel a mailbox send")
-      .annotate(
-        OpenApi.Description,
-        "Cancels a definitely unsent action and reopens its draft atomically. Only an authorized person who proposed the send or can approve actions may cancel; an API key is rejected with `403`, even one with full access. Accepted sends return 409 with their winning receipt and cannot be withdrawn. An uncertain send requires reconciliation and cannot be cancelled as unsent. Cancelling a send held for approval records `resolution.outcome: cancelled` and publishes one `mailbox.action.resolved` event.",
-      ),
-    HttpApiEndpoint.post("mailboxesDenyAction", "/v1/mailboxes/:id/actions/:actionId/deny", {
-      params: MailboxesDenyActionPathParams,
-      payload: MailboxesDenyActionRequestJson,
-      success: MailboxesDenyAction200,
-      error: [
-        MailboxesDenyAction400.pipe(HttpApiSchema.status(400)),
-        MailboxesDenyAction401.pipe(HttpApiSchema.status(401)),
-        MailboxesDenyAction403.pipe(HttpApiSchema.status(403)),
-        MailboxesDenyAction404.pipe(HttpApiSchema.status(404)),
-        MailboxesDenyAction409.pipe(HttpApiSchema.status(409)),
-        MailboxesDenyAction422.pipe(HttpApiSchema.status(422)),
-        MailboxesDenyAction500,
-        MailboxesDenyAction504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.denyAction")
-      .annotate(OpenApi.Summary, "Deny a mailbox action")
-      .annotate(
-        OpenApi.Description,
-        "Denies an action waiting for approval with a reason and returns it without executing it. Only a person signed in or through OAuth may deny, and never the one who proposed it; an API key is rejected with `403`. The action's `resolution` records the denier and reason; denying a held send publishes one `mailbox.action.resolved` event.",
-      ),
-    HttpApiEndpoint.post("mailboxesRetryAction", "/v1/mailboxes/:id/actions/:actionId/retry", {
-      params: MailboxesRetryActionPathParams,
-      success: [MailboxesRetryAction200, MailboxesRetryAction202.pipe(HttpApiSchema.status(202))],
-      error: [
-        MailboxesRetryAction400.pipe(HttpApiSchema.status(400)),
-        MailboxesRetryAction401.pipe(HttpApiSchema.status(401)),
-        MailboxesRetryAction402.pipe(HttpApiSchema.status(402)),
-        MailboxesRetryAction403.pipe(HttpApiSchema.status(403)),
-        MailboxesRetryAction404.pipe(HttpApiSchema.status(404)),
-        MailboxesRetryAction409.pipe(HttpApiSchema.status(409)),
-        MailboxesRetryAction422.pipe(HttpApiSchema.status(422)),
-        MailboxesRetryAction429.pipe(HttpApiSchema.status(429)),
-        MailboxesRetryAction500,
-        MailboxesRetryAction502.pipe(HttpApiSchema.status(502)),
-        MailboxesRetryAction503.pipe(HttpApiSchema.status(503)),
-        MailboxesRetryAction504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.retryAction")
-      .annotate(OpenApi.Summary, "Resume a mailbox send")
-      .annotate(
-        OpenApi.Description,
-        "Resumes the same eligible action while preserving its content, message identity, existing retry delays and original deadline. A queued action can resume while cleanup from an ended send attempt waits. A send attempt that is still running or whose status is unknown cannot be retried. Only an authorized person who proposed the send or can approve actions may retry; an API key is rejected with `403`, even one with full access. Automatic waits need no manual Retry. This does not grant new approval or resubmit an accepted or uncertain send.",
-      ),
-    HttpApiEndpoint.get("mailboxesListAddresses", "/v1/mailboxes/:id/addresses", {
-      params: MailboxesListAddressesPathParams,
-      query: MailboxesListAddressesQuery,
-      success: MailboxesListAddresses200,
-      error: [
-        MailboxesListAddresses400.pipe(HttpApiSchema.status(400)),
-        MailboxesListAddresses401.pipe(HttpApiSchema.status(401)),
-        MailboxesListAddresses403.pipe(HttpApiSchema.status(403)),
-        MailboxesListAddresses404.pipe(HttpApiSchema.status(404)),
-        MailboxesListAddresses422.pipe(HttpApiSchema.status(422)),
-        MailboxesListAddresses500,
-        MailboxesListAddresses504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listAddresses")
-      .annotate(OpenApi.Summary, "List mailbox addresses")
-      .annotate(
-        OpenApi.Description,
-        "Lists up to 1000 distinct registered and observed email addresses in sorted order, retaining registered endpoints first when the bound applies. With recipient query parameters, resolves only those candidates as this mailbox’s own addresses, including plus fallback but excluding literal tagged endpoints owned by another mailbox. Use this candidate read for reply addressing.",
-      ),
-    HttpApiEndpoint.get("mailboxesGetAgentActivity", "/v1/mailboxes/:id/agent-activity", {
-      params: MailboxesGetAgentActivityPathParams,
-      query: MailboxesGetAgentActivityQuery,
-      success: MailboxesGetAgentActivity200,
-      error: [
-        MailboxesGetAgentActivity400.pipe(HttpApiSchema.status(400)),
-        MailboxesGetAgentActivity401.pipe(HttpApiSchema.status(401)),
-        MailboxesGetAgentActivity403.pipe(HttpApiSchema.status(403)),
-        MailboxesGetAgentActivity404.pipe(HttpApiSchema.status(404)),
-        MailboxesGetAgentActivity422.pipe(HttpApiSchema.status(422)),
-        MailboxesGetAgentActivity500,
-        MailboxesGetAgentActivity504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.getAgentActivity")
-      .annotate(OpenApi.Summary, "Get mailbox activity")
-      .annotate(
-        OpenApi.Description,
-        "Counts the actions proposed and events recorded on a mailbox between `after` and `before` (omit both for all time), and the actions waiting for approval now. List the actions and events themselves with `GET /v1/mailboxes/{id}/actions` and `GET /v1/mailboxes/{id}/events`.",
-      ),
-    HttpApiEndpoint.get("mailboxesListDrafts", "/v1/mailboxes/:id/drafts", {
-      params: MailboxesListDraftsPathParams,
-      query: MailboxesListDraftsQuery,
-      success: MailboxesListDrafts200,
-      error: [
-        MailboxesListDrafts400.pipe(HttpApiSchema.status(400)),
-        MailboxesListDrafts401.pipe(HttpApiSchema.status(401)),
-        MailboxesListDrafts403.pipe(HttpApiSchema.status(403)),
-        MailboxesListDrafts404.pipe(HttpApiSchema.status(404)),
-        MailboxesListDrafts422.pipe(HttpApiSchema.status(422)),
-        MailboxesListDrafts500,
-        MailboxesListDrafts504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listDrafts")
-      .annotate(OpenApi.Summary, "List drafts")
-      .annotate(
-        OpenApi.Description,
-        "Returns summaries of the caller's unsent drafts in the mailbox, newest first, optionally for one thread. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a draft's body with `GET /v1/mailboxes/{id}/drafts/{draftId}`.",
-      ),
-    HttpApiEndpoint.post("mailboxesCreateDraft", "/v1/mailboxes/:id/drafts", {
-      params: MailboxesCreateDraftPathParams,
-      payload: MailboxesCreateDraftRequestJson,
-      success: MailboxesCreateDraft201.pipe(HttpApiSchema.status(201)),
-      error: [
-        MailboxesCreateDraft400.pipe(HttpApiSchema.status(400)),
-        MailboxesCreateDraft401.pipe(HttpApiSchema.status(401)),
-        MailboxesCreateDraft403.pipe(HttpApiSchema.status(403)),
-        MailboxesCreateDraft404.pipe(HttpApiSchema.status(404)),
-        MailboxesCreateDraft422.pipe(HttpApiSchema.status(422)),
-        MailboxesCreateDraft500,
-        MailboxesCreateDraft504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.createDraft")
-      .annotate(OpenApi.Summary, "Create a draft")
-      .annotate(
-        OpenApi.Description,
-        "Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.",
-      ),
-    HttpApiEndpoint.get("mailboxesGetDraft", "/v1/mailboxes/:id/drafts/:draftId", {
-      params: MailboxesGetDraftPathParams,
-      success: MailboxesGetDraft200,
-      error: [
-        MailboxesGetDraft400.pipe(HttpApiSchema.status(400)),
-        MailboxesGetDraft401.pipe(HttpApiSchema.status(401)),
-        MailboxesGetDraft403.pipe(HttpApiSchema.status(403)),
-        MailboxesGetDraft404.pipe(HttpApiSchema.status(404)),
-        MailboxesGetDraft422.pipe(HttpApiSchema.status(422)),
-        MailboxesGetDraft500,
-        MailboxesGetDraft504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.getDraft")
-      .annotate(OpenApi.Summary, "Get a draft")
-      .annotate(
-        OpenApi.Description,
-        "Returns one of the caller's drafts, or the draft of a send waiting for approval when the caller may approve it.",
-      ),
-    HttpApiEndpoint.delete("mailboxesDeleteDraft", "/v1/mailboxes/:id/drafts/:draftId", {
-      params: MailboxesDeleteDraftPathParams,
-      success: MailboxesDeleteDraft200,
-      error: [
-        MailboxesDeleteDraft400.pipe(HttpApiSchema.status(400)),
-        MailboxesDeleteDraft401.pipe(HttpApiSchema.status(401)),
-        MailboxesDeleteDraft403.pipe(HttpApiSchema.status(403)),
-        MailboxesDeleteDraft404.pipe(HttpApiSchema.status(404)),
-        MailboxesDeleteDraft422.pipe(HttpApiSchema.status(422)),
-        MailboxesDeleteDraft500,
-        MailboxesDeleteDraft504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.deleteDraft")
-      .annotate(OpenApi.Summary, "Delete a draft")
-      .annotate(OpenApi.Description, "Discards an unsent draft."),
-    HttpApiEndpoint.patch("mailboxesUpdateDraft", "/v1/mailboxes/:id/drafts/:draftId", {
-      params: MailboxesUpdateDraftPathParams,
-      payload: MailboxesUpdateDraftRequestJson,
-      success: MailboxesUpdateDraft200,
-      error: [
-        MailboxesUpdateDraft400.pipe(HttpApiSchema.status(400)),
-        MailboxesUpdateDraft401.pipe(HttpApiSchema.status(401)),
-        MailboxesUpdateDraft403.pipe(HttpApiSchema.status(403)),
-        MailboxesUpdateDraft404.pipe(HttpApiSchema.status(404)),
-        MailboxesUpdateDraft409.pipe(HttpApiSchema.status(409)),
-        MailboxesUpdateDraft422.pipe(HttpApiSchema.status(422)),
-        MailboxesUpdateDraft500,
-        MailboxesUpdateDraft504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.updateDraft")
-      .annotate(OpenApi.Summary, "Update a draft")
-      .annotate(
-        OpenApi.Description,
-        "Updates the fields you name and keeps the rest; `null` clears an optional field. A draft whose send waits for approval cannot change and conflicts.",
-      ),
-    HttpApiEndpoint.post("mailboxesScheduleDraft", "/v1/mailboxes/:id/drafts/:draftId/schedule", {
-      params: MailboxesScheduleDraftPathParams,
-      payload: MailboxesScheduleDraftRequestJson,
-      success: MailboxesScheduleDraft200,
-      error: [
-        MailboxesScheduleDraft400.pipe(HttpApiSchema.status(400)),
-        MailboxesScheduleDraft401.pipe(HttpApiSchema.status(401)),
-        MailboxesScheduleDraft403.pipe(HttpApiSchema.status(403)),
-        MailboxesScheduleDraft404.pipe(HttpApiSchema.status(404)),
-        MailboxesScheduleDraft409.pipe(HttpApiSchema.status(409)),
-        MailboxesScheduleDraft422.pipe(HttpApiSchema.status(422)),
-        MailboxesScheduleDraft429.pipe(HttpApiSchema.status(429)),
-        MailboxesScheduleDraft500,
-        MailboxesScheduleDraft504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.scheduleDraft")
-      .annotate(OpenApi.Summary, "Schedule a mailbox draft")
-      .annotate(
-        OpenApi.Description,
-        "Changes the caller's private scheduled sends. The revision and idempotency key protect retries and concurrent changes. Sending uses the mailbox's current permissions and policies.",
-      ),
-    HttpApiEndpoint.post("mailboxesSendDraft", "/v1/mailboxes/:id/drafts/:draftId/send", {
-      params: MailboxesSendDraftPathParams,
-      headers: MailboxesSendDraftHeaders,
-      success: [MailboxesSendDraft200, MailboxesSendDraft202.pipe(HttpApiSchema.status(202))],
-      error: [
-        MailboxesSendDraft400.pipe(HttpApiSchema.status(400)),
-        MailboxesSendDraft401.pipe(HttpApiSchema.status(401)),
-        MailboxesSendDraft402.pipe(HttpApiSchema.status(402)),
-        MailboxesSendDraft403.pipe(HttpApiSchema.status(403)),
-        MailboxesSendDraft404.pipe(HttpApiSchema.status(404)),
-        MailboxesSendDraft409.pipe(HttpApiSchema.status(409)),
-        MailboxesSendDraft422.pipe(HttpApiSchema.status(422)),
-        MailboxesSendDraft429.pipe(HttpApiSchema.status(429)),
-        MailboxesSendDraft500,
-        MailboxesSendDraft502.pipe(HttpApiSchema.status(502)),
-        MailboxesSendDraft503.pipe(HttpApiSchema.status(503)),
-        MailboxesSendDraft504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.sendDraft")
-      .annotate(OpenApi.Summary, "Send a draft")
-      .annotate(
-        OpenApi.Description,
-        "Sends one of the caller's drafts: a reply draft in its thread, any other draft as a new conversation. A draft needs recipients, a subject, and a body.",
-      ),
-    HttpApiEndpoint.post("mailboxesCreateEndpoint", "/v1/mailboxes/:id/endpoints", {
-      params: MailboxesCreateEndpointPathParams,
-      payload: MailboxesCreateEndpointRequestJson,
-      success: MailboxesCreateEndpoint201.pipe(HttpApiSchema.status(201)),
-      error: [
-        MailboxesCreateEndpoint400.pipe(HttpApiSchema.status(400)),
-        MailboxesCreateEndpoint401.pipe(HttpApiSchema.status(401)),
-        MailboxesCreateEndpoint403.pipe(HttpApiSchema.status(403)),
-        MailboxesCreateEndpoint404.pipe(HttpApiSchema.status(404)),
-        MailboxesCreateEndpoint409.pipe(HttpApiSchema.status(409)),
-        MailboxesCreateEndpoint422.pipe(HttpApiSchema.status(422)),
-        MailboxesCreateEndpoint500,
-        MailboxesCreateEndpoint504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.createEndpoint")
-      .annotate(OpenApi.Summary, "Add an endpoint to a mailbox")
-      .annotate(
-        OpenApi.Description,
-        "Adds an endpoint to a mailbox and returns the mailbox with status 201. It follows the same rules as the endpoint of a new mailbox: an email address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, a phone number must be one the organization connected on that channel, and no mailbox may already hold it (409). Messages sent to it reach the mailbox from now on. It becomes the default on its channel only when the mailbox has no endpoint there yet.",
-      ),
-    HttpApiEndpoint.delete("mailboxesRemoveEndpoint", "/v1/mailboxes/:id/endpoints/:endpointId", {
-      params: MailboxesRemoveEndpointPathParams,
-      success: MailboxesRemoveEndpoint200,
-      error: [
-        MailboxesRemoveEndpoint400.pipe(HttpApiSchema.status(400)),
-        MailboxesRemoveEndpoint401.pipe(HttpApiSchema.status(401)),
-        MailboxesRemoveEndpoint403.pipe(HttpApiSchema.status(403)),
-        MailboxesRemoveEndpoint404.pipe(HttpApiSchema.status(404)),
-        MailboxesRemoveEndpoint422.pipe(HttpApiSchema.status(422)),
-        MailboxesRemoveEndpoint500,
-        MailboxesRemoveEndpoint504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.removeEndpoint")
-      .annotate(OpenApi.Summary, "Remove an endpoint from a mailbox")
-      .annotate(
-        OpenApi.Description,
-        "Removes an endpoint from a mailbox and returns the mailbox. Messages sent to it stop reaching the mailbox; its existing threads and messages stay, and replies in them leave from the mailbox's default endpoint on their channel. A mailbox keeps at least one endpoint, so removing the last one is refused (422). When the removed endpoint was the default on its channel, the oldest remaining endpoint there becomes the default.",
-      ),
-    HttpApiEndpoint.patch("mailboxesUpdateEndpoint", "/v1/mailboxes/:id/endpoints/:endpointId", {
-      params: MailboxesUpdateEndpointPathParams,
-      payload: MailboxesUpdateEndpointRequestJson,
-      success: MailboxesUpdateEndpoint200,
-      error: [
-        MailboxesUpdateEndpoint400.pipe(HttpApiSchema.status(400)),
-        MailboxesUpdateEndpoint401.pipe(HttpApiSchema.status(401)),
-        MailboxesUpdateEndpoint403.pipe(HttpApiSchema.status(403)),
-        MailboxesUpdateEndpoint404.pipe(HttpApiSchema.status(404)),
-        MailboxesUpdateEndpoint422.pipe(HttpApiSchema.status(422)),
-        MailboxesUpdateEndpoint500,
-        MailboxesUpdateEndpoint504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.updateEndpoint")
-      .annotate(OpenApi.Summary, "Update a mailbox endpoint")
-      .annotate(
-        OpenApi.Description,
-        "Updates the fields you name and keeps the rest, and returns the mailbox. `displayName` is the name messages sent from the endpoint carry; null falls back to the mailbox's name. `default: true` makes the endpoint the one the mailbox starts new conversations from on its channel; replies always leave from the endpoint of their thread.",
-      ),
-    HttpApiEndpoint.get("mailboxesListEvents", "/v1/mailboxes/:id/events", {
-      params: MailboxesListEventsPathParams,
-      query: MailboxesListEventsQuery,
-      success: MailboxesListEvents200,
-      error: [
-        MailboxesListEvents400.pipe(HttpApiSchema.status(400)),
-        MailboxesListEvents401.pipe(HttpApiSchema.status(401)),
-        MailboxesListEvents403.pipe(HttpApiSchema.status(403)),
-        MailboxesListEvents404.pipe(HttpApiSchema.status(404)),
-        MailboxesListEvents422.pipe(HttpApiSchema.status(422)),
-        MailboxesListEvents500,
-        MailboxesListEvents504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listEvents")
-      .annotate(OpenApi.Summary, "List mailbox events")
-      .annotate(
-        OpenApi.Description,
-        "Returns mailbox audit records, newest first, filterable by when they happened (`after`, `before`). Audit event types: `mailbox.created`, `endpoint.attached`, `endpoint.detached`, `message.received`, `message.released`, `message.sent`, `thread.created`, `action.proposed`, `action.policy_decided`, `action.approval_requested`, `action.approval_resolved`, `action.accepted`, `action.executed`, `action.failed`. Thread and draft changes have no dedicated audit event types. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.get("mailboxesListFolders", "/v1/mailboxes/:id/folders", {
-      params: MailboxesListFoldersPathParams,
-      success: MailboxesListFolders200,
-      error: [
-        MailboxesListFolders400.pipe(HttpApiSchema.status(400)),
-        MailboxesListFolders401.pipe(HttpApiSchema.status(401)),
-        MailboxesListFolders403.pipe(HttpApiSchema.status(403)),
-        MailboxesListFolders404.pipe(HttpApiSchema.status(404)),
-        MailboxesListFolders422.pipe(HttpApiSchema.status(422)),
-        MailboxesListFolders500,
-        MailboxesListFolders504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listFolders")
-      .annotate(OpenApi.Summary, "List mailbox folders")
-      .annotate(
-        OpenApi.Description,
-        "Returns each folder that holds a thread with its thread count and the caller's unread count. The folder set is fixed, so the list is never paged.",
-      ),
-    HttpApiEndpoint.get("mailboxesListGrants", "/v1/mailboxes/:id/grants", {
-      params: MailboxesListGrantsPathParams,
-      query: MailboxesListGrantsQuery,
-      success: MailboxesListGrants200,
-      error: [
-        MailboxesListGrants400.pipe(HttpApiSchema.status(400)),
-        MailboxesListGrants401.pipe(HttpApiSchema.status(401)),
-        MailboxesListGrants403.pipe(HttpApiSchema.status(403)),
-        MailboxesListGrants404.pipe(HttpApiSchema.status(404)),
-        MailboxesListGrants422.pipe(HttpApiSchema.status(422)),
-        MailboxesListGrants500,
-        MailboxesListGrants504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listGrants")
-      .annotate(OpenApi.Summary, "List mailbox grants")
-      .annotate(
-        OpenApi.Description,
-        "Returns who can use the mailbox, what each grant allows, newest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("mailboxesCreateGrant", "/v1/mailboxes/:id/grants", {
-      params: MailboxesCreateGrantPathParams,
-      payload: MailboxesCreateGrantRequestJson,
-      success: MailboxesCreateGrant201.pipe(HttpApiSchema.status(201)),
-      error: [
-        MailboxesCreateGrant400.pipe(HttpApiSchema.status(400)),
-        MailboxesCreateGrant401.pipe(HttpApiSchema.status(401)),
-        MailboxesCreateGrant403.pipe(HttpApiSchema.status(403)),
-        MailboxesCreateGrant404.pipe(HttpApiSchema.status(404)),
-        MailboxesCreateGrant409.pipe(HttpApiSchema.status(409)),
-        MailboxesCreateGrant422.pipe(HttpApiSchema.status(422)),
-        MailboxesCreateGrant500,
-        MailboxesCreateGrant504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.createGrant")
-      .annotate(OpenApi.Summary, "Grant a member access to a mailbox")
-      .annotate(
-        OpenApi.Description,
-        "Shares a mailbox with an organization member and returns the grant with status 201. The member must already belong to the organization. A member who already holds a grant conflicts rather than being rewritten: change an existing grant with `PATCH /v1/mailboxes/{id}/grants/{grantId}`, so a grant is never widened as a side effect of granting. List the current grants with `GET /v1/mailboxes/{id}/grants`.",
-      ),
-    HttpApiEndpoint.delete("mailboxesRevokeGrant", "/v1/mailboxes/:id/grants/:grantId", {
-      params: MailboxesRevokeGrantPathParams,
-      success: MailboxesRevokeGrant200,
-      error: [
-        MailboxesRevokeGrant400.pipe(HttpApiSchema.status(400)),
-        MailboxesRevokeGrant401.pipe(HttpApiSchema.status(401)),
-        MailboxesRevokeGrant403.pipe(HttpApiSchema.status(403)),
-        MailboxesRevokeGrant404.pipe(HttpApiSchema.status(404)),
-        MailboxesRevokeGrant409.pipe(HttpApiSchema.status(409)),
-        MailboxesRevokeGrant422.pipe(HttpApiSchema.status(422)),
-        MailboxesRevokeGrant500,
-        MailboxesRevokeGrant504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.revokeGrant")
-      .annotate(OpenApi.Summary, "Revoke a mailbox grant")
-      .annotate(
-        OpenApi.Description,
-        "Removes a member's access to a mailbox. The last grant that can configure the mailbox cannot be revoked, so a mailbox is never left with nobody able to administer it: grant a teammate the admin role before removing your own.",
-      ),
-    HttpApiEndpoint.patch("mailboxesUpdateGrant", "/v1/mailboxes/:id/grants/:grantId", {
-      params: MailboxesUpdateGrantPathParams,
-      payload: MailboxesUpdateGrantRequestJson,
-      success: MailboxesUpdateGrant200,
-      error: [
-        MailboxesUpdateGrant400.pipe(HttpApiSchema.status(400)),
-        MailboxesUpdateGrant401.pipe(HttpApiSchema.status(401)),
-        MailboxesUpdateGrant403.pipe(HttpApiSchema.status(403)),
-        MailboxesUpdateGrant404.pipe(HttpApiSchema.status(404)),
-        MailboxesUpdateGrant409.pipe(HttpApiSchema.status(409)),
-        MailboxesUpdateGrant422.pipe(HttpApiSchema.status(422)),
-        MailboxesUpdateGrant500,
-        MailboxesUpdateGrant504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.updateGrant")
-      .annotate(OpenApi.Summary, "Update a mailbox grant")
-      .annotate(
-        OpenApi.Description,
-        "Changes a member's role on a mailbox and returns the updated grant. A field left out keeps its value; naming neither is a validation error. Taking admin from the last grant that can configure the mailbox conflicts, as revoking it does. The change applies to the member's next request on every surface.",
-      ),
-    HttpApiEndpoint.get("mailboxesListImports", "/v1/mailboxes/:id/imports", {
-      params: MailboxesListImportsPathParams,
-      success: MailboxesListImports200,
-      error: [
-        MailboxesListImports400.pipe(HttpApiSchema.status(400)),
-        MailboxesListImports401.pipe(HttpApiSchema.status(401)),
-        MailboxesListImports403.pipe(HttpApiSchema.status(403)),
-        MailboxesListImports404.pipe(HttpApiSchema.status(404)),
-        MailboxesListImports422.pipe(HttpApiSchema.status(422)),
-        MailboxesListImports500,
-        MailboxesListImports504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listImports")
-      .annotate(OpenApi.Summary, "List mail history imports")
-      .annotate(OpenApi.Description, "Lists the most recent history imports for a mailbox."),
-    HttpApiEndpoint.get("mailboxesGetImport", "/v1/mailboxes/:id/imports/:importId", {
-      params: MailboxesGetImportPathParams,
-      success: MailboxesGetImport200,
-      error: [
-        MailboxesGetImport400.pipe(HttpApiSchema.status(400)),
-        MailboxesGetImport401.pipe(HttpApiSchema.status(401)),
-        MailboxesGetImport403.pipe(HttpApiSchema.status(403)),
-        MailboxesGetImport404.pipe(HttpApiSchema.status(404)),
-        MailboxesGetImport422.pipe(HttpApiSchema.status(422)),
-        MailboxesGetImport500,
-        MailboxesGetImport504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.getImport")
-      .annotate(OpenApi.Summary, "Read mail history import progress")
-      .annotate(OpenApi.Description, "Returns import status, counts, and bounded failure reasons."),
-    HttpApiEndpoint.delete("mailboxesDiscardImport", "/v1/mailboxes/:id/imports/:importId", {
-      params: MailboxesDiscardImportPathParams,
-      success: MailboxesDiscardImport200,
-      error: [
-        MailboxesDiscardImport400.pipe(HttpApiSchema.status(400)),
-        MailboxesDiscardImport401.pipe(HttpApiSchema.status(401)),
-        MailboxesDiscardImport403.pipe(HttpApiSchema.status(403)),
-        MailboxesDiscardImport404.pipe(HttpApiSchema.status(404)),
-        MailboxesDiscardImport409.pipe(HttpApiSchema.status(409)),
-        MailboxesDiscardImport422.pipe(HttpApiSchema.status(422)),
-        MailboxesDiscardImport500,
-        MailboxesDiscardImport504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.discardImport")
-      .annotate(OpenApi.Summary, "Discard a queued mail history import")
-      .annotate(
-        OpenApi.Description,
-        "Discards a queued import and releases all its archive uploads.",
-      ),
-    HttpApiEndpoint.post("mailboxesStartImport", "/v1/mailboxes/:id/imports/:importId/start", {
-      params: MailboxesStartImportPathParams,
-      success: MailboxesStartImport200,
-      error: [
-        MailboxesStartImport400.pipe(HttpApiSchema.status(400)),
-        MailboxesStartImport401.pipe(HttpApiSchema.status(401)),
-        MailboxesStartImport403.pipe(HttpApiSchema.status(403)),
-        MailboxesStartImport404.pipe(HttpApiSchema.status(404)),
-        MailboxesStartImport409.pipe(HttpApiSchema.status(409)),
-        MailboxesStartImport422.pipe(HttpApiSchema.status(422)),
-        MailboxesStartImport500,
-        MailboxesStartImport504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.startImport")
-      .annotate(OpenApi.Summary, "Start or resume a mail history import")
-      .annotate(
-        OpenApi.Description,
-        "Starts all archives uploaded to the job, or resumes a failed job at its committed byte cursor across those archives. History emits no inbound events or agent triggers.",
-      ),
-    HttpApiEndpoint.delete(
-      "mailboxesDiscardImportUpload",
-      "/v1/mailboxes/:id/imports/:importId/uploads/:archiveId",
-      {
-        params: MailboxesDiscardImportUploadPathParams,
-        success: MailboxesDiscardImportUpload200,
-        error: [
-          MailboxesDiscardImportUpload400.pipe(HttpApiSchema.status(400)),
-          MailboxesDiscardImportUpload401.pipe(HttpApiSchema.status(401)),
-          MailboxesDiscardImportUpload403.pipe(HttpApiSchema.status(403)),
-          MailboxesDiscardImportUpload404.pipe(HttpApiSchema.status(404)),
-          MailboxesDiscardImportUpload409.pipe(HttpApiSchema.status(409)),
-          MailboxesDiscardImportUpload422.pipe(HttpApiSchema.status(422)),
-          MailboxesDiscardImportUpload500,
-          MailboxesDiscardImportUpload504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.discardImportUpload")
-      .annotate(OpenApi.Summary, "Discard a mail history upload")
-      .annotate(
-        OpenApi.Description,
-        "Removes an archive from a queued import and releases its upload.",
-      ),
-    HttpApiEndpoint.post(
-      "mailboxesCompleteImportUpload",
-      "/v1/mailboxes/:id/imports/:importId/uploads/:archiveId/complete",
-      {
-        params: MailboxesCompleteImportUploadPathParams,
-        payload: MailboxesCompleteImportUploadRequestJson,
-        success: MailboxesCompleteImportUpload200,
-        error: [
-          MailboxesCompleteImportUpload400.pipe(HttpApiSchema.status(400)),
-          MailboxesCompleteImportUpload401.pipe(HttpApiSchema.status(401)),
-          MailboxesCompleteImportUpload403.pipe(HttpApiSchema.status(403)),
-          MailboxesCompleteImportUpload404.pipe(HttpApiSchema.status(404)),
-          MailboxesCompleteImportUpload409.pipe(HttpApiSchema.status(409)),
-          MailboxesCompleteImportUpload422.pipe(HttpApiSchema.status(422)),
-          MailboxesCompleteImportUpload500,
-          MailboxesCompleteImportUpload504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.completeImportUpload")
-      .annotate(OpenApi.Summary, "Complete a mail history upload")
-      .annotate(
-        OpenApi.Description,
-        "Assembles the archive using every part number and its ETag as returned by storage. A successful completion can be retried. Complete every archive before starting the import.",
-      ),
-    HttpApiEndpoint.post(
-      "mailboxesSignImportUploadParts",
-      "/v1/mailboxes/:id/imports/:importId/uploads/:archiveId/parts",
-      {
-        params: MailboxesSignImportUploadPartsPathParams,
-        payload: MailboxesSignImportUploadPartsRequestJson,
-        success: MailboxesSignImportUploadParts200,
-        error: [
-          MailboxesSignImportUploadParts400.pipe(HttpApiSchema.status(400)),
-          MailboxesSignImportUploadParts401.pipe(HttpApiSchema.status(401)),
-          MailboxesSignImportUploadParts403.pipe(HttpApiSchema.status(403)),
-          MailboxesSignImportUploadParts404.pipe(HttpApiSchema.status(404)),
-          MailboxesSignImportUploadParts409.pipe(HttpApiSchema.status(409)),
-          MailboxesSignImportUploadParts422.pipe(HttpApiSchema.status(422)),
-          MailboxesSignImportUploadParts500,
-          MailboxesSignImportUploadParts504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.signImportUploadParts")
-      .annotate(OpenApi.Summary, "Sign mail history upload parts")
-      .annotate(
-        OpenApi.Description,
-        "Returns ten-minute presigned PUT URLs for up to 16 distinct, one-based part numbers. Send each contiguous part with the returned sizeBytes as Content-Length and keep its ETag response header. Request fresh URLs as needed.",
-      ),
-    HttpApiEndpoint.post("mailboxesCreateImportUpload", "/v1/mailboxes/:id/imports/uploads", {
-      params: MailboxesCreateImportUploadPathParams,
-      payload: MailboxesCreateImportUploadRequestJson,
-      success: MailboxesCreateImportUpload200,
-      error: [
-        MailboxesCreateImportUpload400.pipe(HttpApiSchema.status(400)),
-        MailboxesCreateImportUpload401.pipe(HttpApiSchema.status(401)),
-        MailboxesCreateImportUpload402.pipe(HttpApiSchema.status(402)),
-        MailboxesCreateImportUpload403.pipe(HttpApiSchema.status(403)),
-        MailboxesCreateImportUpload404.pipe(HttpApiSchema.status(404)),
-        MailboxesCreateImportUpload409.pipe(HttpApiSchema.status(409)),
-        MailboxesCreateImportUpload422.pipe(HttpApiSchema.status(422)),
-        MailboxesCreateImportUpload500,
-        MailboxesCreateImportUpload502.pipe(HttpApiSchema.status(502)),
-        MailboxesCreateImportUpload504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.createImportUpload")
-      .annotate(OpenApi.Summary, "Create a mail history upload")
-      .annotate(
-        OpenApi.Description,
-        "Registers an mbox archive and returns the import ID, archive ID, and part size. Pass importId to append to a queued import. Request presigned URLs for the parts, upload them, then complete every archive before starting the import. Returns 402 when the import's archives total more than twice the organization's remaining mailbox storage.",
-      ),
-    HttpApiEndpoint.get("mailboxesListLabels", "/v1/mailboxes/:id/labels", {
-      params: MailboxesListLabelsPathParams,
-      success: MailboxesListLabels200,
-      error: [
-        MailboxesListLabels400.pipe(HttpApiSchema.status(400)),
-        MailboxesListLabels401.pipe(HttpApiSchema.status(401)),
-        MailboxesListLabels403.pipe(HttpApiSchema.status(403)),
-        MailboxesListLabels404.pipe(HttpApiSchema.status(404)),
-        MailboxesListLabels422.pipe(HttpApiSchema.status(422)),
-        MailboxesListLabels500,
-        MailboxesListLabels504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listLabels")
-      .annotate(OpenApi.Summary, "List mailbox labels")
-      .annotate(
-        OpenApi.Description,
-        "Returns every label defined on a mailbox, ordered by name. A mailbox holds at most 100 labels, so the list is never paged.",
-      ),
-    HttpApiEndpoint.post("mailboxesCreateLabel", "/v1/mailboxes/:id/labels", {
-      params: MailboxesCreateLabelPathParams,
-      payload: MailboxesCreateLabelRequestJson,
-      success: MailboxesCreateLabel201.pipe(HttpApiSchema.status(201)),
-      error: [
-        MailboxesCreateLabel400.pipe(HttpApiSchema.status(400)),
-        MailboxesCreateLabel401.pipe(HttpApiSchema.status(401)),
-        MailboxesCreateLabel403.pipe(HttpApiSchema.status(403)),
-        MailboxesCreateLabel404.pipe(HttpApiSchema.status(404)),
-        MailboxesCreateLabel409.pipe(HttpApiSchema.status(409)),
-        MailboxesCreateLabel422.pipe(HttpApiSchema.status(422)),
-        MailboxesCreateLabel500,
-        MailboxesCreateLabel504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.createLabel")
-      .annotate(OpenApi.Summary, "Create a mailbox label")
-      .annotate(
-        OpenApi.Description,
-        "Creates a label on a mailbox and returns it with status 201. Slugs are unique within the mailbox, and a mailbox holds at most 100 labels; either limit conflicts.",
-      ),
-    HttpApiEndpoint.delete("mailboxesDeleteLabel", "/v1/mailboxes/:id/labels/:labelId", {
-      params: MailboxesDeleteLabelPathParams,
-      success: MailboxesDeleteLabel200,
-      error: [
-        MailboxesDeleteLabel400.pipe(HttpApiSchema.status(400)),
-        MailboxesDeleteLabel401.pipe(HttpApiSchema.status(401)),
-        MailboxesDeleteLabel403.pipe(HttpApiSchema.status(403)),
-        MailboxesDeleteLabel404.pipe(HttpApiSchema.status(404)),
-        MailboxesDeleteLabel422.pipe(HttpApiSchema.status(422)),
-        MailboxesDeleteLabel500,
-        MailboxesDeleteLabel504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.deleteLabel")
-      .annotate(OpenApi.Summary, "Delete a mailbox label")
-      .annotate(
-        OpenApi.Description,
-        "Deletes a label and removes it from every thread that carries it.",
-      ),
-    HttpApiEndpoint.patch("mailboxesUpdateLabel", "/v1/mailboxes/:id/labels/:labelId", {
-      params: MailboxesUpdateLabelPathParams,
-      payload: MailboxesUpdateLabelRequestJson,
-      success: MailboxesUpdateLabel200,
-      error: [
-        MailboxesUpdateLabel400.pipe(HttpApiSchema.status(400)),
-        MailboxesUpdateLabel401.pipe(HttpApiSchema.status(401)),
-        MailboxesUpdateLabel403.pipe(HttpApiSchema.status(403)),
-        MailboxesUpdateLabel404.pipe(HttpApiSchema.status(404)),
-        MailboxesUpdateLabel422.pipe(HttpApiSchema.status(422)),
-        MailboxesUpdateLabel500,
-        MailboxesUpdateLabel504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.updateLabel")
-      .annotate(OpenApi.Summary, "Update a mailbox label")
-      .annotate(OpenApi.Description, "Updates the fields you name and keeps the rest."),
-    HttpApiEndpoint.post("mailboxesSendMessage", "/v1/mailboxes/:id/messages", {
-      params: MailboxesSendMessagePathParams,
-      headers: MailboxesSendMessageHeaders,
-      payload: MailboxesSendMessageRequestJson,
-      success: [MailboxesSendMessage200, MailboxesSendMessage202.pipe(HttpApiSchema.status(202))],
-      error: [
-        MailboxesSendMessage400.pipe(HttpApiSchema.status(400)),
-        MailboxesSendMessage401.pipe(HttpApiSchema.status(401)),
-        MailboxesSendMessage402.pipe(HttpApiSchema.status(402)),
-        MailboxesSendMessage403.pipe(HttpApiSchema.status(403)),
-        MailboxesSendMessage404.pipe(HttpApiSchema.status(404)),
-        MailboxesSendMessage409.pipe(HttpApiSchema.status(409)),
-        MailboxesSendMessage422.pipe(HttpApiSchema.status(422)),
-        MailboxesSendMessage429.pipe(HttpApiSchema.status(429)),
-        MailboxesSendMessage500,
-        MailboxesSendMessage502.pipe(HttpApiSchema.status(502)),
-        MailboxesSendMessage503.pipe(HttpApiSchema.status(503)),
-        MailboxesSendMessage504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.sendMessage")
-      .annotate(OpenApi.Summary, "Send a new message")
-      .annotate(
-        OpenApi.Description,
-        "Starts a new conversation from the mailbox's default endpoint on the channel the body names (email when omitted); a mailbox with no endpoint on that channel is refused (422). A message to a number joins the mailbox's thread with that number when it has one. Records a send action and returns 202 with its current receipt and a Location for action status. An installation, grant, or policy may require approval; otherwise the send is queued. Observe the same action through acceptance and mailbox completion. A policy refusal returns 403 with the recorded receipt.",
-      ),
-    HttpApiEndpoint.get("mailboxesGetMessage", "/v1/mailboxes/:id/messages/:messageId", {
-      params: MailboxesGetMessagePathParams,
-      success: MailboxesGetMessage200,
-      error: [
-        MailboxesGetMessage400.pipe(HttpApiSchema.status(400)),
-        MailboxesGetMessage401.pipe(HttpApiSchema.status(401)),
-        MailboxesGetMessage403.pipe(HttpApiSchema.status(403)),
-        MailboxesGetMessage404.pipe(HttpApiSchema.status(404)),
-        MailboxesGetMessage422.pipe(HttpApiSchema.status(422)),
-        MailboxesGetMessage500,
-        MailboxesGetMessage504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.getMessage")
-      .annotate(OpenApi.Summary, "Get a mailbox message")
-      .annotate(
-        OpenApi.Description,
-        "Returns a message in the mailbox, discriminated by `channel`. An email has its text, sanitized HTML, `replyText` (what the sender wrote, without quoted history), authentication verdicts, and attachments.",
-      ),
-    HttpApiEndpoint.get(
-      "mailboxesGetMessageAttachment",
-      "/v1/mailboxes/:id/messages/:messageId/attachments/:attachmentId",
-      {
-        params: MailboxesGetMessageAttachmentPathParams,
-        success: MailboxesGetMessageAttachment200,
-        error: [
-          MailboxesGetMessageAttachment400.pipe(HttpApiSchema.status(400)),
-          MailboxesGetMessageAttachment401.pipe(HttpApiSchema.status(401)),
-          MailboxesGetMessageAttachment403.pipe(HttpApiSchema.status(403)),
-          MailboxesGetMessageAttachment404.pipe(HttpApiSchema.status(404)),
-          MailboxesGetMessageAttachment422.pipe(HttpApiSchema.status(422)),
-          MailboxesGetMessageAttachment500,
-          MailboxesGetMessageAttachment504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.getMessageAttachment")
-      .annotate(OpenApi.Summary, "Get a message attachment")
-      .annotate(
-        OpenApi.Description,
-        "Returns a short-lived download URL for one of the message's attachments. Inbound email without a passing malware scan returns 404 (`ResourceNotFoundError`).",
-      ),
-    HttpApiEndpoint.post(
-      "mailboxesCopyMessageAttachment",
-      "/v1/mailboxes/:id/messages/:messageId/attachments/:attachmentId/copy",
-      {
-        params: MailboxesCopyMessageAttachmentPathParams,
-        success: MailboxesCopyMessageAttachment201.pipe(HttpApiSchema.status(201)),
-        error: [
-          MailboxesCopyMessageAttachment400.pipe(HttpApiSchema.status(400)),
-          MailboxesCopyMessageAttachment401.pipe(HttpApiSchema.status(401)),
-          MailboxesCopyMessageAttachment403.pipe(HttpApiSchema.status(403)),
-          MailboxesCopyMessageAttachment404.pipe(HttpApiSchema.status(404)),
-          MailboxesCopyMessageAttachment409.pipe(HttpApiSchema.status(409)),
-          MailboxesCopyMessageAttachment422.pipe(HttpApiSchema.status(422)),
-          MailboxesCopyMessageAttachment500,
-          MailboxesCopyMessageAttachment504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.copyMessageAttachment")
-      .annotate(OpenApi.Summary, "Copy a message attachment")
-      .annotate(
-        OpenApi.Description,
-        "Copies one of a received message's attachments into the organization's media and returns it as a draft attachment (`mediaId`), so a draft can carry it. A draft that forwards a message saves each original attachment this way. Inbound email without a passing malware scan returns 404 (`ResourceNotFoundError`).",
-      ),
-    HttpApiEndpoint.post("mailboxesForward", "/v1/mailboxes/:id/messages/:messageId/forward", {
-      params: MailboxesForwardPathParams,
-      headers: MailboxesForwardHeaders,
-      payload: MailboxesForwardRequestJson,
-      success: [MailboxesForward200, MailboxesForward202.pipe(HttpApiSchema.status(202))],
-      error: [
-        MailboxesForward400.pipe(HttpApiSchema.status(400)),
-        MailboxesForward401.pipe(HttpApiSchema.status(401)),
-        MailboxesForward402.pipe(HttpApiSchema.status(402)),
-        MailboxesForward403.pipe(HttpApiSchema.status(403)),
-        MailboxesForward404.pipe(HttpApiSchema.status(404)),
-        MailboxesForward409.pipe(HttpApiSchema.status(409)),
-        MailboxesForward422.pipe(HttpApiSchema.status(422)),
-        MailboxesForward429.pipe(HttpApiSchema.status(429)),
-        MailboxesForward500,
-        MailboxesForward502.pipe(HttpApiSchema.status(502)),
-        MailboxesForward503.pipe(HttpApiSchema.status(503)),
-        MailboxesForward504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.forward")
-      .annotate(OpenApi.Summary, "Forward a message")
-      .annotate(
-        OpenApi.Description,
-        "Forwards an email to new recipients as a new conversation from the thread's endpoint, with the original quoted below the caller's text and its attachments attached ahead of any the caller adds. The combined attachments must fit the email attachment limits. Forwarding an inbound email with attachments and without a passing malware scan returns 404 (`ResourceNotFoundError`).",
-      ),
-    HttpApiEndpoint.get("mailboxesGetMessageRaw", "/v1/mailboxes/:id/messages/:messageId/raw", {
-      params: MailboxesGetMessageRawPathParams,
-      success: MailboxesGetMessageRaw200,
-      error: [
-        MailboxesGetMessageRaw400.pipe(HttpApiSchema.status(400)),
-        MailboxesGetMessageRaw401.pipe(HttpApiSchema.status(401)),
-        MailboxesGetMessageRaw403.pipe(HttpApiSchema.status(403)),
-        MailboxesGetMessageRaw404.pipe(HttpApiSchema.status(404)),
-        MailboxesGetMessageRaw422.pipe(HttpApiSchema.status(422)),
-        MailboxesGetMessageRaw500,
-        MailboxesGetMessageRaw504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.getMessageRaw")
-      .annotate(OpenApi.Summary, "Get a message's raw MIME")
-      .annotate(
-        OpenApi.Description,
-        "Returns a short-lived URL for the message exactly as it was received (`message/rfc822`). Sent messages have no stored MIME. Inbound email without a passing malware scan returns 404 (`ResourceNotFoundError`).",
-      ),
-    HttpApiEndpoint.post("mailboxesReply", "/v1/mailboxes/:id/messages/:messageId/reply", {
-      params: MailboxesReplyPathParams,
-      headers: MailboxesReplyHeaders,
-      payload: MailboxesReplyRequestJson,
-      success: [MailboxesReply200, MailboxesReply202.pipe(HttpApiSchema.status(202))],
-      error: [
-        MailboxesReply400.pipe(HttpApiSchema.status(400)),
-        MailboxesReply401.pipe(HttpApiSchema.status(401)),
-        MailboxesReply402.pipe(HttpApiSchema.status(402)),
-        MailboxesReply403.pipe(HttpApiSchema.status(403)),
-        MailboxesReply404.pipe(HttpApiSchema.status(404)),
-        MailboxesReply409.pipe(HttpApiSchema.status(409)),
-        MailboxesReply422.pipe(HttpApiSchema.status(422)),
-        MailboxesReply429.pipe(HttpApiSchema.status(429)),
-        MailboxesReply500,
-        MailboxesReply502.pipe(HttpApiSchema.status(502)),
-        MailboxesReply503.pipe(HttpApiSchema.status(503)),
-        MailboxesReply504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.reply")
-      .annotate(OpenApi.Summary, "Reply to a message")
-      .annotate(
-        OpenApi.Description,
-        "Replies to the message's Reply-To address, or its sender, in the same thread and from the thread's endpoint. The server sets the recipients, subject, and threading headers. The body's `channel` must match the thread's. On a phone channel the reply goes to the number on the other side of the thread. On WhatsApp, free-form `text` needs the customer's 24-hour service window to be open, and a closed window is refused (422, `WhatsAppServiceWindowClosedError`) rather than converted; send an approved template with `templateId` instead.",
-      ),
-    HttpApiEndpoint.post("mailboxesReplyAll", "/v1/mailboxes/:id/messages/:messageId/reply-all", {
-      params: MailboxesReplyAllPathParams,
-      headers: MailboxesReplyAllHeaders,
-      payload: MailboxesReplyAllRequestJson,
-      success: [MailboxesReplyAll200, MailboxesReplyAll202.pipe(HttpApiSchema.status(202))],
-      error: [
-        MailboxesReplyAll400.pipe(HttpApiSchema.status(400)),
-        MailboxesReplyAll401.pipe(HttpApiSchema.status(401)),
-        MailboxesReplyAll402.pipe(HttpApiSchema.status(402)),
-        MailboxesReplyAll403.pipe(HttpApiSchema.status(403)),
-        MailboxesReplyAll404.pipe(HttpApiSchema.status(404)),
-        MailboxesReplyAll409.pipe(HttpApiSchema.status(409)),
-        MailboxesReplyAll422.pipe(HttpApiSchema.status(422)),
-        MailboxesReplyAll429.pipe(HttpApiSchema.status(429)),
-        MailboxesReplyAll500,
-        MailboxesReplyAll502.pipe(HttpApiSchema.status(502)),
-        MailboxesReplyAll503.pipe(HttpApiSchema.status(503)),
-        MailboxesReplyAll504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.replyAll")
-      .annotate(OpenApi.Summary, "Reply to all recipients of a message")
-      .annotate(
-        OpenApi.Description,
-        "Replies to the sender and every other recipient of the message except the mailbox itself, in the same thread and from the thread's endpoint. A phone thread has one other side, so it answers like a reply.",
-      ),
-    HttpApiEndpoint.post("mailboxesPause", "/v1/mailboxes/:id/pause", {
-      params: MailboxesPausePathParams,
-      success: MailboxesPause200,
-      error: [
-        MailboxesPause400.pipe(HttpApiSchema.status(400)),
-        MailboxesPause401.pipe(HttpApiSchema.status(401)),
-        MailboxesPause403.pipe(HttpApiSchema.status(403)),
-        MailboxesPause404.pipe(HttpApiSchema.status(404)),
-        MailboxesPause422.pipe(HttpApiSchema.status(422)),
-        MailboxesPause500,
-        MailboxesPause504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.pause")
-      .annotate(OpenApi.Summary, "Pause a mailbox")
-      .annotate(
-        OpenApi.Description,
-        "Stops the mailbox sending and stops new inbound mail reaching it. Mail that arrives while it is paused is not added when it resumes. Resume it with `POST /v1/mailboxes/{id}/resume`.",
-      ),
-    HttpApiEndpoint.post("mailboxesResume", "/v1/mailboxes/:id/resume", {
-      params: MailboxesResumePathParams,
-      success: MailboxesResume200,
-      error: [
-        MailboxesResume400.pipe(HttpApiSchema.status(400)),
-        MailboxesResume401.pipe(HttpApiSchema.status(401)),
-        MailboxesResume403.pipe(HttpApiSchema.status(403)),
-        MailboxesResume404.pipe(HttpApiSchema.status(404)),
-        MailboxesResume422.pipe(HttpApiSchema.status(422)),
-        MailboxesResume500,
-        MailboxesResume504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.resume")
-      .annotate(OpenApi.Summary, "Resume a mailbox")
-      .annotate(OpenApi.Description, "Lets a paused mailbox send and receive again."),
-    HttpApiEndpoint.get("mailboxesListScheduledSends", "/v1/mailboxes/:id/scheduled", {
-      params: MailboxesListScheduledSendsPathParams,
-      query: MailboxesListScheduledSendsQuery,
-      success: MailboxesListScheduledSends200,
-      error: [
-        MailboxesListScheduledSends400.pipe(HttpApiSchema.status(400)),
-        MailboxesListScheduledSends401.pipe(HttpApiSchema.status(401)),
-        MailboxesListScheduledSends403.pipe(HttpApiSchema.status(403)),
-        MailboxesListScheduledSends404.pipe(HttpApiSchema.status(404)),
-        MailboxesListScheduledSends422.pipe(HttpApiSchema.status(422)),
-        MailboxesListScheduledSends500,
-        MailboxesListScheduledSends504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listScheduledSends")
-      .annotate(OpenApi.Summary, "List scheduled mailbox sends")
-      .annotate(
-        OpenApi.Description,
-        "Lists the caller's private scheduled sends in this mailbox. Items leave this list when sent, held, failed, or returned to Drafts.",
-      ),
-    HttpApiEndpoint.delete("mailboxesUnscheduleSend", "/v1/mailboxes/:id/scheduled/:outboxId", {
-      params: MailboxesUnscheduleSendPathParams,
-      payload: MailboxesUnscheduleSendRequestJson,
-      success: MailboxesUnscheduleSend200,
-      error: [
-        MailboxesUnscheduleSend400.pipe(HttpApiSchema.status(400)),
-        MailboxesUnscheduleSend401.pipe(HttpApiSchema.status(401)),
-        MailboxesUnscheduleSend403.pipe(HttpApiSchema.status(403)),
-        MailboxesUnscheduleSend404.pipe(HttpApiSchema.status(404)),
-        MailboxesUnscheduleSend409.pipe(HttpApiSchema.status(409)),
-        MailboxesUnscheduleSend422.pipe(HttpApiSchema.status(422)),
-        MailboxesUnscheduleSend429.pipe(HttpApiSchema.status(429)),
-        MailboxesUnscheduleSend500,
-        MailboxesUnscheduleSend504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.unscheduleSend")
-      .annotate(OpenApi.Summary, "Return a scheduled send to Drafts")
-      .annotate(
-        OpenApi.Description,
-        "Changes the caller's private scheduled sends. The revision and idempotency key protect retries and concurrent changes. Sending uses the mailbox's current permissions and policies.",
-      ),
-    HttpApiEndpoint.patch("mailboxesRescheduleSend", "/v1/mailboxes/:id/scheduled/:outboxId", {
-      params: MailboxesRescheduleSendPathParams,
-      payload: MailboxesRescheduleSendRequestJson,
-      success: MailboxesRescheduleSend200,
-      error: [
-        MailboxesRescheduleSend400.pipe(HttpApiSchema.status(400)),
-        MailboxesRescheduleSend401.pipe(HttpApiSchema.status(401)),
-        MailboxesRescheduleSend403.pipe(HttpApiSchema.status(403)),
-        MailboxesRescheduleSend404.pipe(HttpApiSchema.status(404)),
-        MailboxesRescheduleSend409.pipe(HttpApiSchema.status(409)),
-        MailboxesRescheduleSend422.pipe(HttpApiSchema.status(422)),
-        MailboxesRescheduleSend429.pipe(HttpApiSchema.status(429)),
-        MailboxesRescheduleSend500,
-        MailboxesRescheduleSend504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.rescheduleSend")
-      .annotate(OpenApi.Summary, "Reschedule a mailbox send")
-      .annotate(
-        OpenApi.Description,
-        "Changes the caller's private scheduled sends. The revision and idempotency key protect retries and concurrent changes. Sending uses the mailbox's current permissions and policies.",
-      ),
-    HttpApiEndpoint.post(
-      "mailboxesSendScheduledNow",
-      "/v1/mailboxes/:id/scheduled/:outboxId/send",
-      {
-        params: MailboxesSendScheduledNowPathParams,
-        payload: MailboxesSendScheduledNowRequestJson,
-        success: MailboxesSendScheduledNow200,
-        error: [
-          MailboxesSendScheduledNow400.pipe(HttpApiSchema.status(400)),
-          MailboxesSendScheduledNow401.pipe(HttpApiSchema.status(401)),
-          MailboxesSendScheduledNow403.pipe(HttpApiSchema.status(403)),
-          MailboxesSendScheduledNow404.pipe(HttpApiSchema.status(404)),
-          MailboxesSendScheduledNow409.pipe(HttpApiSchema.status(409)),
-          MailboxesSendScheduledNow422.pipe(HttpApiSchema.status(422)),
-          MailboxesSendScheduledNow429.pipe(HttpApiSchema.status(429)),
-          MailboxesSendScheduledNow500,
-          MailboxesSendScheduledNow504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.sendScheduledNow")
-      .annotate(OpenApi.Summary, "Send a scheduled message now")
-      .annotate(
-        OpenApi.Description,
-        "Changes the caller's private scheduled sends. The revision and idempotency key protect retries and concurrent changes. Sending uses the mailbox's current permissions and policies.",
-      ),
-    HttpApiEndpoint.post("mailboxesEmptySpam", "/v1/mailboxes/:id/spam/empty", {
-      params: MailboxesEmptySpamPathParams,
-      success: MailboxesEmptySpam202.pipe(HttpApiSchema.status(202)),
-      error: [
-        MailboxesEmptySpam400.pipe(HttpApiSchema.status(400)),
-        MailboxesEmptySpam401.pipe(HttpApiSchema.status(401)),
-        MailboxesEmptySpam403.pipe(HttpApiSchema.status(403)),
-        MailboxesEmptySpam404.pipe(HttpApiSchema.status(404)),
-        MailboxesEmptySpam422.pipe(HttpApiSchema.status(422)),
-        MailboxesEmptySpam500,
-        MailboxesEmptySpam504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.emptySpam")
-      .annotate(OpenApi.Summary, "Empty a mailbox's Spam")
-      .annotate(
-        OpenApi.Description,
-        "Queues permanent deletion of the threads currently in Spam and returns their count. Requires thread:write. A thread restored before processing is skipped.",
-      ),
-    HttpApiEndpoint.get("mailboxesListSpamHeld", "/v1/mailboxes/:id/spam/held", {
-      params: MailboxesListSpamHeldPathParams,
-      query: MailboxesListSpamHeldQuery,
-      success: MailboxesListSpamHeld200,
-      error: [
-        MailboxesListSpamHeld400.pipe(HttpApiSchema.status(400)),
-        MailboxesListSpamHeld401.pipe(HttpApiSchema.status(401)),
-        MailboxesListSpamHeld403.pipe(HttpApiSchema.status(403)),
-        MailboxesListSpamHeld404.pipe(HttpApiSchema.status(404)),
-        MailboxesListSpamHeld422.pipe(HttpApiSchema.status(422)),
-        MailboxesListSpamHeld500,
-        MailboxesListSpamHeld504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listSpamHeld")
-      .annotate(OpenApi.Summary, "List malware held outside Spam threads")
-      .annotate(
-        OpenApi.Description,
-        "Lists isolated messages, newest first. Only metadata is stored. Use the thread list with folder=spam to read Spam. The after and before filters apply to when the message was held.",
-      ),
-    HttpApiEndpoint.post(
-      "mailboxesDiscardSpamHeld",
-      "/v1/mailboxes/:id/spam/held/:messageId/discard",
-      {
-        params: MailboxesDiscardSpamHeldPathParams,
-        success: MailboxesDiscardSpamHeld200,
-        error: [
-          MailboxesDiscardSpamHeld400.pipe(HttpApiSchema.status(400)),
-          MailboxesDiscardSpamHeld401.pipe(HttpApiSchema.status(401)),
-          MailboxesDiscardSpamHeld403.pipe(HttpApiSchema.status(403)),
-          MailboxesDiscardSpamHeld404.pipe(HttpApiSchema.status(404)),
-          MailboxesDiscardSpamHeld422.pipe(HttpApiSchema.status(422)),
-          MailboxesDiscardSpamHeld500,
-          MailboxesDiscardSpamHeld502.pipe(HttpApiSchema.status(502)),
-          MailboxesDiscardSpamHeld504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.discardSpamHeld")
-      .annotate(OpenApi.Summary, "Discard held malware")
-      .annotate(
-        OpenApi.Description,
-        "Permanently removes isolated malware from the mailbox's held list. Publishes one `mailbox.message.discarded` event. Retrying returns the same result and publishes nothing. Delete readable Spam through the thread delete endpoint. Only a person signed in to Samva with `spam.discard` can discard held mail; an API key is rejected with `403`.",
-      ),
-    HttpApiEndpoint.get("mailboxesListThreads", "/v1/mailboxes/:id/threads", {
-      params: MailboxesListThreadsPathParams,
-      query: MailboxesListThreadsQuery,
-      success: MailboxesListThreads200,
-      error: [
-        MailboxesListThreads400.pipe(HttpApiSchema.status(400)),
-        MailboxesListThreads401.pipe(HttpApiSchema.status(401)),
-        MailboxesListThreads403.pipe(HttpApiSchema.status(403)),
-        MailboxesListThreads404.pipe(HttpApiSchema.status(404)),
-        MailboxesListThreads422.pipe(HttpApiSchema.status(422)),
-        MailboxesListThreads500,
-        MailboxesListThreads504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listThreads")
-      .annotate(OpenApi.Summary, "List threads in a mailbox")
-      .annotate(
-        OpenApi.Description,
-        "Returns thread summaries. With `q`, semantic and keyword search returns up to 100 best-matching threads in relevance order across cursor pages. It searches subjects, participants, message text including quoted history, and attachment filenames, not attachment contents. New mail can take a few seconds to become searchable. Other filters narrow the searchable set. Without `q`, threads use most recent activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. The `after` and `before` filters always use last activity. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. In an activity-ordered list, a thread that gains activity while you page moves ahead of the cursor, so a walk lists each thread at most once. Omit `folder` to list every folder. A thread's folder is set when it is created and does not move on later replies: a thread a send started stays in `sent`, so find replies with `unread: true` and no `folder`.",
-      ),
-    HttpApiEndpoint.get("mailboxesGetThread", "/v1/mailboxes/:id/threads/:threadId", {
-      params: MailboxesGetThreadPathParams,
-      success: MailboxesGetThread200,
-      error: [
-        MailboxesGetThread400.pipe(HttpApiSchema.status(400)),
-        MailboxesGetThread401.pipe(HttpApiSchema.status(401)),
-        MailboxesGetThread403.pipe(HttpApiSchema.status(403)),
-        MailboxesGetThread404.pipe(HttpApiSchema.status(404)),
-        MailboxesGetThread422.pipe(HttpApiSchema.status(422)),
-        MailboxesGetThread500,
-        MailboxesGetThread504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.getThread")
-      .annotate(OpenApi.Summary, "Get a mailbox thread")
-      .annotate(
-        OpenApi.Description,
-        "Returns a thread with its participants and where it stands. Read its messages with `GET .../threads/{threadId}/messages` and their bodies with `GET .../threads/{threadId}/content`.",
-      ),
-    HttpApiEndpoint.delete("mailboxesDeleteThread", "/v1/mailboxes/:id/threads/:threadId", {
-      params: MailboxesDeleteThreadPathParams,
-      success: MailboxesDeleteThread200,
-      error: [
-        MailboxesDeleteThread400.pipe(HttpApiSchema.status(400)),
-        MailboxesDeleteThread401.pipe(HttpApiSchema.status(401)),
-        MailboxesDeleteThread403.pipe(HttpApiSchema.status(403)),
-        MailboxesDeleteThread404.pipe(HttpApiSchema.status(404)),
-        MailboxesDeleteThread409.pipe(HttpApiSchema.status(409)),
-        MailboxesDeleteThread422.pipe(HttpApiSchema.status(422)),
-        MailboxesDeleteThread500,
-        MailboxesDeleteThread504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.deleteThread")
-      .annotate(OpenApi.Summary, "Permanently delete a mailbox thread")
-      .annotate(
-        OpenApi.Description,
-        "Deletes a thread from Trash or Spam. Requires thread:write. Returns 409 if the thread is outside those folders. Publishes mailbox.thread.deleted. Cleanup of stored files runs after the deletion commits.",
-      ),
-    HttpApiEndpoint.patch("mailboxesUpdateThread", "/v1/mailboxes/:id/threads/:threadId", {
-      params: MailboxesUpdateThreadPathParams,
-      payload: MailboxesUpdateThreadRequestJson,
-      success: MailboxesUpdateThread200,
-      error: [
-        MailboxesUpdateThread400.pipe(HttpApiSchema.status(400)),
-        MailboxesUpdateThread401.pipe(HttpApiSchema.status(401)),
-        MailboxesUpdateThread403.pipe(HttpApiSchema.status(403)),
-        MailboxesUpdateThread404.pipe(HttpApiSchema.status(404)),
-        MailboxesUpdateThread422.pipe(HttpApiSchema.status(422)),
-        MailboxesUpdateThread500,
-        MailboxesUpdateThread504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.updateThread")
-      .annotate(OpenApi.Summary, "Update a mailbox thread")
-      .annotate(
-        OpenApi.Description,
-        "Updates the fields you name and keeps the rest. `folder`, `priority`, and `closed` are shared with everyone on the mailbox; `done`, `read`, `starred`, and `snoozedUntil` are the caller's own. The Done list includes the caller's Done and shared closed conversations; changing `done` does not reopen Close. Personal mailboxes refuse `closed`; archive them with `folder: archived`. Neither Done nor Close publishes webhook or event-stream events. A new live message clears Done for all readers and reopens Close. Labels are not updated here: use `POST` and `DELETE` on `/v1/mailboxes/{id}/threads/{threadId}/labels`. Returns where the thread stands, not its messages: read those with `GET .../threads/{threadId}`.",
-      ),
-    HttpApiEndpoint.get(
-      "mailboxesGetThreadContent",
-      "/v1/mailboxes/:id/threads/:threadId/content",
-      {
-        params: MailboxesGetThreadContentPathParams,
-        query: MailboxesGetThreadContentQuery,
-        success: MailboxesGetThreadContent200,
-        error: [
-          MailboxesGetThreadContent400.pipe(HttpApiSchema.status(400)),
-          MailboxesGetThreadContent401.pipe(HttpApiSchema.status(401)),
-          MailboxesGetThreadContent403.pipe(HttpApiSchema.status(403)),
-          MailboxesGetThreadContent404.pipe(HttpApiSchema.status(404)),
-          MailboxesGetThreadContent422.pipe(HttpApiSchema.status(422)),
-          MailboxesGetThreadContent500,
-          MailboxesGetThreadContent504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.getThreadContent")
-      .annotate(OpenApi.Summary, "Read a mailbox thread")
-      .annotate(
-        OpenApi.Description,
-        "Returns the thread's messages with their text, sanitized HTML, `replyText` (what each sender wrote, without quoted history), authentication verdicts, and attachments, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("mailboxesAddThreadLabels", "/v1/mailboxes/:id/threads/:threadId/labels", {
-      params: MailboxesAddThreadLabelsPathParams,
-      payload: MailboxesAddThreadLabelsRequestJson,
-      success: MailboxesAddThreadLabels200,
-      error: [
-        MailboxesAddThreadLabels400.pipe(HttpApiSchema.status(400)),
-        MailboxesAddThreadLabels401.pipe(HttpApiSchema.status(401)),
-        MailboxesAddThreadLabels403.pipe(HttpApiSchema.status(403)),
-        MailboxesAddThreadLabels404.pipe(HttpApiSchema.status(404)),
-        MailboxesAddThreadLabels422.pipe(HttpApiSchema.status(422)),
-        MailboxesAddThreadLabels500,
-        MailboxesAddThreadLabels504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.addThreadLabels")
-      .annotate(OpenApi.Summary, "Add thread labels")
-      .annotate(
-        OpenApi.Description,
-        "Adds the given mailbox labels to the thread, keeping the labels it already has, and returns where the thread stands. Every id must be one of the mailbox's labels.",
-      ),
-    HttpApiEndpoint.delete(
-      "mailboxesRemoveThreadLabels",
-      "/v1/mailboxes/:id/threads/:threadId/labels",
-      {
-        params: MailboxesRemoveThreadLabelsPathParams,
-        payload: MailboxesRemoveThreadLabelsRequestJson,
-        success: MailboxesRemoveThreadLabels200,
-        error: [
-          MailboxesRemoveThreadLabels400.pipe(HttpApiSchema.status(400)),
-          MailboxesRemoveThreadLabels401.pipe(HttpApiSchema.status(401)),
-          MailboxesRemoveThreadLabels403.pipe(HttpApiSchema.status(403)),
-          MailboxesRemoveThreadLabels404.pipe(HttpApiSchema.status(404)),
-          MailboxesRemoveThreadLabels422.pipe(HttpApiSchema.status(422)),
-          MailboxesRemoveThreadLabels500,
-          MailboxesRemoveThreadLabels504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.removeThreadLabels")
-      .annotate(OpenApi.Summary, "Remove thread labels")
-      .annotate(
-        OpenApi.Description,
-        "Removes the given labels from the thread and returns where the thread stands. A label the thread does not carry is ignored.",
-      ),
-    HttpApiEndpoint.get(
-      "mailboxesListThreadMessages",
-      "/v1/mailboxes/:id/threads/:threadId/messages",
-      {
-        params: MailboxesListThreadMessagesPathParams,
-        query: MailboxesListThreadMessagesQuery,
-        success: MailboxesListThreadMessages200,
-        error: [
-          MailboxesListThreadMessages400.pipe(HttpApiSchema.status(400)),
-          MailboxesListThreadMessages401.pipe(HttpApiSchema.status(401)),
-          MailboxesListThreadMessages403.pipe(HttpApiSchema.status(403)),
-          MailboxesListThreadMessages404.pipe(HttpApiSchema.status(404)),
-          MailboxesListThreadMessages422.pipe(HttpApiSchema.status(422)),
-          MailboxesListThreadMessages500,
-          MailboxesListThreadMessages504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listThreadMessages")
-      .annotate(OpenApi.Summary, "List messages in a mailbox thread")
-      .annotate(
-        OpenApi.Description,
-        "Returns the thread's message summaries, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read the bodies with `GET .../threads/{threadId}/content` or one message with `GET /v1/mailboxes/{id}/messages/{messageId}`.",
-      ),
-    HttpApiEndpoint.get("mailboxesListThreadNotes", "/v1/mailboxes/:id/threads/:threadId/notes", {
-      params: MailboxesListThreadNotesPathParams,
-      query: MailboxesListThreadNotesQuery,
-      success: MailboxesListThreadNotes200,
-      error: [
-        MailboxesListThreadNotes400.pipe(HttpApiSchema.status(400)),
-        MailboxesListThreadNotes401.pipe(HttpApiSchema.status(401)),
-        MailboxesListThreadNotes403.pipe(HttpApiSchema.status(403)),
-        MailboxesListThreadNotes404.pipe(HttpApiSchema.status(404)),
-        MailboxesListThreadNotes422.pipe(HttpApiSchema.status(422)),
-        MailboxesListThreadNotes500,
-        MailboxesListThreadNotes504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listThreadNotes")
-      .annotate(OpenApi.Summary, "List notes in a mailbox thread")
-      .annotate(
-        OpenApi.Description,
-        "Returns the internal notes on a thread with their bodies, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("mailboxesCreateNote", "/v1/mailboxes/:id/threads/:threadId/notes", {
-      params: MailboxesCreateNotePathParams,
-      payload: MailboxesCreateNoteRequestJson,
-      success: MailboxesCreateNote201.pipe(HttpApiSchema.status(201)),
-      error: [
-        MailboxesCreateNote400.pipe(HttpApiSchema.status(400)),
-        MailboxesCreateNote401.pipe(HttpApiSchema.status(401)),
-        MailboxesCreateNote403.pipe(HttpApiSchema.status(403)),
-        MailboxesCreateNote404.pipe(HttpApiSchema.status(404)),
-        MailboxesCreateNote422.pipe(HttpApiSchema.status(422)),
-        MailboxesCreateNote500,
-        MailboxesCreateNote504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.createNote")
-      .annotate(OpenApi.Summary, "Create a mailbox note")
-      .annotate(
-        OpenApi.Description,
-        "Adds an internal note to a thread and returns it with status 201. Notes are visible to everyone on the mailbox and never sent.",
-      ),
-    HttpApiEndpoint.delete(
-      "mailboxesDeleteNote",
-      "/v1/mailboxes/:id/threads/:threadId/notes/:noteId",
-      {
-        params: MailboxesDeleteNotePathParams,
-        success: MailboxesDeleteNote200,
-        error: [
-          MailboxesDeleteNote400.pipe(HttpApiSchema.status(400)),
-          MailboxesDeleteNote401.pipe(HttpApiSchema.status(401)),
-          MailboxesDeleteNote403.pipe(HttpApiSchema.status(403)),
-          MailboxesDeleteNote404.pipe(HttpApiSchema.status(404)),
-          MailboxesDeleteNote422.pipe(HttpApiSchema.status(422)),
-          MailboxesDeleteNote500,
-          MailboxesDeleteNote504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.deleteNote")
-      .annotate(OpenApi.Summary, "Delete a mailbox note")
-      .annotate(OpenApi.Description, "Deletes a note. Only the note's author may."),
-    HttpApiEndpoint.patch(
-      "mailboxesUpdateNote",
-      "/v1/mailboxes/:id/threads/:threadId/notes/:noteId",
-      {
-        params: MailboxesUpdateNotePathParams,
-        payload: MailboxesUpdateNoteRequestJson,
-        success: MailboxesUpdateNote200,
-        error: [
-          MailboxesUpdateNote400.pipe(HttpApiSchema.status(400)),
-          MailboxesUpdateNote401.pipe(HttpApiSchema.status(401)),
-          MailboxesUpdateNote403.pipe(HttpApiSchema.status(403)),
-          MailboxesUpdateNote404.pipe(HttpApiSchema.status(404)),
-          MailboxesUpdateNote422.pipe(HttpApiSchema.status(422)),
-          MailboxesUpdateNote500,
-          MailboxesUpdateNote504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.updateNote")
-      .annotate(OpenApi.Summary, "Update a mailbox note")
-      .annotate(
-        OpenApi.Description,
-        "Updates the fields you name and keeps the rest. Only the note's author may.",
-      ),
-    HttpApiEndpoint.post("mailboxesEmptyTrash", "/v1/mailboxes/:id/trash/empty", {
-      params: MailboxesEmptyTrashPathParams,
-      success: MailboxesEmptyTrash202.pipe(HttpApiSchema.status(202)),
-      error: [
-        MailboxesEmptyTrash400.pipe(HttpApiSchema.status(400)),
-        MailboxesEmptyTrash401.pipe(HttpApiSchema.status(401)),
-        MailboxesEmptyTrash403.pipe(HttpApiSchema.status(403)),
-        MailboxesEmptyTrash404.pipe(HttpApiSchema.status(404)),
-        MailboxesEmptyTrash422.pipe(HttpApiSchema.status(422)),
-        MailboxesEmptyTrash500,
-        MailboxesEmptyTrash504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.emptyTrash")
-      .annotate(OpenApi.Summary, "Empty a mailbox's Trash")
-      .annotate(
-        OpenApi.Description,
-        "Queues permanent deletion of the threads currently in Trash and returns their count. Requires thread:write. A thread restored before processing is skipped.",
-      ),
-    HttpApiEndpoint.get("mailboxesListOrganizationDrafts", "/v1/mailboxes/drafts", {
-      query: MailboxesListOrganizationDraftsQuery,
-      success: MailboxesListOrganizationDrafts200,
-      error: [
-        MailboxesListOrganizationDrafts400.pipe(HttpApiSchema.status(400)),
-        MailboxesListOrganizationDrafts401.pipe(HttpApiSchema.status(401)),
-        MailboxesListOrganizationDrafts403.pipe(HttpApiSchema.status(403)),
-        MailboxesListOrganizationDrafts404.pipe(HttpApiSchema.status(404)),
-        MailboxesListOrganizationDrafts422.pipe(HttpApiSchema.status(422)),
-        MailboxesListOrganizationDrafts500,
-        MailboxesListOrganizationDrafts504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listOrganizationDrafts")
-      .annotate(OpenApi.Summary, "List your drafts across mailboxes")
-      .annotate(
-        OpenApi.Description,
-        "Lists only the caller's own unsent drafts in mailboxes where they may write drafts, newest first. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes and threadId narrows to one thread. Each row carries its mailbox identity. Teammates' and agents' drafts are excluded. Pass nextCursor as cursor for the next page.",
-      ),
-    HttpApiEndpoint.get("mailboxesGetNeedsYou", "/v1/mailboxes/needs-you", {
-      query: MailboxesGetNeedsYouQuery,
-      success: MailboxesGetNeedsYou200,
-      error: [
-        MailboxesGetNeedsYou400.pipe(HttpApiSchema.status(400)),
-        MailboxesGetNeedsYou401.pipe(HttpApiSchema.status(401)),
-        MailboxesGetNeedsYou403.pipe(HttpApiSchema.status(403)),
-        MailboxesGetNeedsYou422.pipe(HttpApiSchema.status(422)),
-        MailboxesGetNeedsYou500,
-        MailboxesGetNeedsYou504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.getNeedsYou")
-      .annotate(OpenApi.Summary, "List mailbox decisions awaiting you")
-      .annotate(
-        OpenApi.Description,
-        "Returns held actions this caller can approve across their visible mailboxes. Counts cover all actionable items across pages. The queue excludes the caller’s own proposals. Read Spam through the thread list and use the held-mail endpoint for malware metadata.",
-      ),
-    HttpApiEndpoint.get("mailboxesListSplits", "/v1/mailboxes/splits", {
-      success: MailboxesListSplits200,
-      error: [
-        MailboxesListSplits400.pipe(HttpApiSchema.status(400)),
-        MailboxesListSplits401.pipe(HttpApiSchema.status(401)),
-        MailboxesListSplits403.pipe(HttpApiSchema.status(403)),
-        MailboxesListSplits422.pipe(HttpApiSchema.status(422)),
-        MailboxesListSplits500,
-        MailboxesListSplits504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listSplits")
-      .annotate(OpenApi.Summary, "List Mail splits")
-      .annotate(
-        OpenApi.Description,
-        "Returns the signed-in reader’s saved filters in sidebar order. Splits are private to this user and organization. Requires a person signed in through Mail or the CLI.",
-      ),
-    HttpApiEndpoint.post("mailboxesCreateSplit", "/v1/mailboxes/splits", {
-      payload: MailboxesCreateSplitRequestJson,
-      success: MailboxesCreateSplit200,
-      error: [
-        MailboxesCreateSplit400.pipe(HttpApiSchema.status(400)),
-        MailboxesCreateSplit401.pipe(HttpApiSchema.status(401)),
-        MailboxesCreateSplit403.pipe(HttpApiSchema.status(403)),
-        MailboxesCreateSplit404.pipe(HttpApiSchema.status(404)),
-        MailboxesCreateSplit422.pipe(HttpApiSchema.status(422)),
-        MailboxesCreateSplit500,
-        MailboxesCreateSplit504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.createSplit")
-      .annotate(OpenApi.Summary, "Create a Mail split")
-      .annotate(
-        OpenApi.Description,
-        "Saves a named query, recipient address, or VIP sender list for the signed-in reader. Requires a person signed in through Mail or the CLI.",
-      ),
-    HttpApiEndpoint.put("mailboxesUpdateSplit", "/v1/mailboxes/splits/:splitId", {
-      params: MailboxesUpdateSplitPathParams,
-      payload: MailboxesUpdateSplitRequestJson,
-      success: MailboxesUpdateSplit200,
-      error: [
-        MailboxesUpdateSplit400.pipe(HttpApiSchema.status(400)),
-        MailboxesUpdateSplit401.pipe(HttpApiSchema.status(401)),
-        MailboxesUpdateSplit403.pipe(HttpApiSchema.status(403)),
-        MailboxesUpdateSplit404.pipe(HttpApiSchema.status(404)),
-        MailboxesUpdateSplit422.pipe(HttpApiSchema.status(422)),
-        MailboxesUpdateSplit500,
-        MailboxesUpdateSplit504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.updateSplit")
-      .annotate(OpenApi.Summary, "Update a Mail split")
-      .annotate(
-        OpenApi.Description,
-        "Replaces the name, filter, mailbox scope and sidebar position of a split owned by the signed-in reader. Requires a person signed in through Mail or the CLI.",
-      ),
-    HttpApiEndpoint.delete("mailboxesDeleteSplit", "/v1/mailboxes/splits/:splitId", {
-      params: MailboxesDeleteSplitPathParams,
-      success: MailboxesDeleteSplit200,
-      error: [
-        MailboxesDeleteSplit400.pipe(HttpApiSchema.status(400)),
-        MailboxesDeleteSplit401.pipe(HttpApiSchema.status(401)),
-        MailboxesDeleteSplit403.pipe(HttpApiSchema.status(403)),
-        MailboxesDeleteSplit404.pipe(HttpApiSchema.status(404)),
-        MailboxesDeleteSplit422.pipe(HttpApiSchema.status(422)),
-        MailboxesDeleteSplit500,
-        MailboxesDeleteSplit504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.deleteSplit")
-      .annotate(OpenApi.Summary, "Delete a Mail split")
-      .annotate(
-        OpenApi.Description,
-        "Deletes the signed-in reader’s saved split and returns it. Requires a person signed in through Mail or the CLI.",
-      ),
-    HttpApiEndpoint.get("mailboxesCountSplits", "/v1/mailboxes/splits/counts", {
-      success: MailboxesCountSplits200,
-      error: [
-        MailboxesCountSplits400.pipe(HttpApiSchema.status(400)),
-        MailboxesCountSplits401.pipe(HttpApiSchema.status(401)),
-        MailboxesCountSplits403.pipe(HttpApiSchema.status(403)),
-        MailboxesCountSplits422.pipe(HttpApiSchema.status(422)),
-        MailboxesCountSplits500,
-        MailboxesCountSplits504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.countSplits")
-      .annotate(OpenApi.Summary, "Count unread Mail split threads")
-      .annotate(
-        OpenApi.Description,
-        "Returns each saved split’s unread actionable Inbox threads: not Done, not snoozed, and not Closed in shared mailboxes. Query splits use bounded search results; capped is true when search reaches its candidate limit, so unread is a lower bound. Requires a person signed in through Mail or the CLI.",
-      ),
-    HttpApiEndpoint.get("mailboxesListOrganizationThreads", "/v1/mailboxes/threads", {
-      query: MailboxesListOrganizationThreadsQuery,
-      success: MailboxesListOrganizationThreads200,
-      error: [
-        MailboxesListOrganizationThreads400.pipe(HttpApiSchema.status(400)),
-        MailboxesListOrganizationThreads401.pipe(HttpApiSchema.status(401)),
-        MailboxesListOrganizationThreads403.pipe(HttpApiSchema.status(403)),
-        MailboxesListOrganizationThreads404.pipe(HttpApiSchema.status(404)),
-        MailboxesListOrganizationThreads422.pipe(HttpApiSchema.status(422)),
-        MailboxesListOrganizationThreads500,
-        MailboxesListOrganizationThreads504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "mailboxes.listOrganizationThreads")
-      .annotate(OpenApi.Summary, "List threads across your mailboxes")
-      .annotate(
-        OpenApi.Description,
-        "Lists only threads in mailboxes the caller can read. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
-      ),
+export const MailboxesListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesList", "/v1/mailboxes", {
+    query: MailboxesListQuery,
+    success: MailboxesList200,
+    error: [
+      MailboxesList400.pipe(HttpApiSchema.status(400)),
+      MailboxesList401.pipe(HttpApiSchema.status(401)),
+      MailboxesList403.pipe(HttpApiSchema.status(403)),
+      MailboxesList422.pipe(HttpApiSchema.status(422)),
+      MailboxesList500,
+      MailboxesList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.list")
+    .annotate(OpenApi.Summary, "List mailboxes")
+    .annotate(
+      OpenApi.Description,
+      "Returns summaries of the mailboxes the caller can read, newest first, filterable by namespace (`namespaceId`) and creation time (`after`, `before`). Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a mailbox's endpoints and metadata with `GET /v1/mailboxes/{id}`.",
+    ))();
+export const MailboxesCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesCreate", "/v1/mailboxes", {
+    headers: MailboxesCreateHeaders,
+    payload: MailboxesCreateRequestJson,
+    success: MailboxesCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      MailboxesCreate400.pipe(HttpApiSchema.status(400)),
+      MailboxesCreate401.pipe(HttpApiSchema.status(401)),
+      MailboxesCreate402.pipe(HttpApiSchema.status(402)),
+      MailboxesCreate403.pipe(HttpApiSchema.status(403)),
+      MailboxesCreate404.pipe(HttpApiSchema.status(404)),
+      MailboxesCreate409.pipe(HttpApiSchema.status(409)),
+      MailboxesCreate422.pipe(HttpApiSchema.status(422)),
+      MailboxesCreate500,
+      MailboxesCreate502.pipe(HttpApiSchema.status(502)),
+      MailboxesCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.create")
+    .annotate(OpenApi.Summary, "Create a mailbox")
+    .annotate(
+      OpenApi.Description,
+      "Creates a mailbox with one endpoint and returns it with status 201; the caller gets an admin grant on it. An email endpoint's address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, and the mailbox sends from it once its sendingStatus is ready. Hosted addresses return pending while sending setup completes. A phone endpoint's address is a number the organization connected on that channel, in E.164 form. The slug defaults to the address's local part, or a phone number's digits. Pass `slug` when that is taken or not a valid slug. The mailbox receives mail from now on; mail that arrived earlier is not added to it. Pass Idempotency-Key to retry safely: the same key and body return the original mailbox in its current state; a changed body returns 409. Conflicts if the address or slug is already in use. Returns 402 when the organization is at its plan's mailbox allowance or at its mailbox storage allowance; incoming mail is still received past the storage allowance.",
+    ))();
+export const MailboxesGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGet", "/v1/mailboxes/:id", {
+    params: MailboxesGetPathParams,
+    success: MailboxesGet200,
+    error: [
+      MailboxesGet400.pipe(HttpApiSchema.status(400)),
+      MailboxesGet401.pipe(HttpApiSchema.status(401)),
+      MailboxesGet403.pipe(HttpApiSchema.status(403)),
+      MailboxesGet404.pipe(HttpApiSchema.status(404)),
+      MailboxesGet422.pipe(HttpApiSchema.status(422)),
+      MailboxesGet500,
+      MailboxesGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.get")
+    .annotate(OpenApi.Summary, "Get a mailbox")
+    .annotate(
+      OpenApi.Description,
+      "Returns a mailbox with its endpoints and metadata; each endpoint says whether it is the mailbox's default on its channel. Its grants are `GET /v1/mailboxes/{id}/grants` and its send policies `GET /v1/mailboxes/{id}/policies`.",
+    ))();
+export const MailboxesRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("mailboxesRemove", "/v1/mailboxes/:id", {
+    params: MailboxesRemovePathParams,
+    success: MailboxesRemove200,
+    error: [
+      MailboxesRemove400.pipe(HttpApiSchema.status(400)),
+      MailboxesRemove401.pipe(HttpApiSchema.status(401)),
+      MailboxesRemove403.pipe(HttpApiSchema.status(403)),
+      MailboxesRemove404.pipe(HttpApiSchema.status(404)),
+      MailboxesRemove422.pipe(HttpApiSchema.status(422)),
+      MailboxesRemove500,
+      MailboxesRemove502.pipe(HttpApiSchema.status(502)),
+      MailboxesRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.remove")
+    .annotate(OpenApi.Summary, "Delete a mailbox")
+    .annotate(
+      OpenApi.Description,
+      "Deletes a mailbox with its endpoints, threads, drafts, and history. The messages it received retain their privacy. The mailbox leaves every API key scope and webhook endpoint filter that named it; a key or endpoint left with no mailbox is disabled. A signed-in organization owner may delete a former member's personal mailbox without reading it.",
+    ))();
+export const MailboxesUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("mailboxesUpdate", "/v1/mailboxes/:id", {
+    params: MailboxesUpdatePathParams,
+    payload: MailboxesUpdateRequestJson,
+    success: MailboxesUpdate200,
+    error: [
+      MailboxesUpdate400.pipe(HttpApiSchema.status(400)),
+      MailboxesUpdate401.pipe(HttpApiSchema.status(401)),
+      MailboxesUpdate403.pipe(HttpApiSchema.status(403)),
+      MailboxesUpdate404.pipe(HttpApiSchema.status(404)),
+      MailboxesUpdate422.pipe(HttpApiSchema.status(422)),
+      MailboxesUpdate500,
+      MailboxesUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.update")
+    .annotate(OpenApi.Summary, "Update a mailbox")
+    .annotate(
+      OpenApi.Description,
+      "Updates the fields you name and keeps the rest. `metadata` merges into the stored metadata by key, and a `null` value deletes that key. Change an endpoint's sender name or default with `PATCH /v1/mailboxes/{id}/endpoints/{endpointId}`.",
+    ))();
+export const MailboxesListActionsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListActions", "/v1/mailboxes/:id/actions", {
+    params: MailboxesListActionsPathParams,
+    query: MailboxesListActionsQuery,
+    success: MailboxesListActions200,
+    error: [
+      MailboxesListActions400.pipe(HttpApiSchema.status(400)),
+      MailboxesListActions401.pipe(HttpApiSchema.status(401)),
+      MailboxesListActions403.pipe(HttpApiSchema.status(403)),
+      MailboxesListActions404.pipe(HttpApiSchema.status(404)),
+      MailboxesListActions422.pipe(HttpApiSchema.status(422)),
+      MailboxesListActions500,
+      MailboxesListActions504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listActions")
+    .annotate(OpenApi.Summary, "List mailbox actions")
+    .annotate(
+      OpenApi.Description,
+      "Returns the actions proposed on a mailbox, newest first, filterable by `threadId`, `state` (`approvalRequired` lists the actions waiting for a person), and creation time (`after`, `before`). Filters apply together within the mailbox. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const MailboxesGetActionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetAction", "/v1/mailboxes/:id/actions/:actionId", {
+    params: MailboxesGetActionPathParams,
+    success: MailboxesGetAction200,
+    error: [
+      MailboxesGetAction400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetAction401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetAction403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetAction404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetAction422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetAction500,
+      MailboxesGetAction504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getAction")
+    .annotate(OpenApi.Summary, "Get a mailbox action")
+    .annotate(
+      OpenApi.Description,
+      "Returns one action with its current progress. Send actions expose their immutable approved content, deadline, problem, and accepted receipt. A caller with mailbox read access may inspect actions; send-only callers may inspect only their own proposals. Acceptance and mailbox completion do not mean recipient delivery.",
+    ))();
+export const MailboxesApproveActionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesApproveAction", "/v1/mailboxes/:id/actions/:actionId/approve", {
+    params: MailboxesApproveActionPathParams,
+    payload: MailboxesApproveActionRequestJson,
+    success: [MailboxesApproveAction200, MailboxesApproveAction202.pipe(HttpApiSchema.status(202))],
+    error: [
+      MailboxesApproveAction400.pipe(HttpApiSchema.status(400)),
+      MailboxesApproveAction401.pipe(HttpApiSchema.status(401)),
+      MailboxesApproveAction402.pipe(HttpApiSchema.status(402)),
+      MailboxesApproveAction403.pipe(HttpApiSchema.status(403)),
+      MailboxesApproveAction404.pipe(HttpApiSchema.status(404)),
+      MailboxesApproveAction409.pipe(HttpApiSchema.status(409)),
+      MailboxesApproveAction422.pipe(HttpApiSchema.status(422)),
+      MailboxesApproveAction429.pipe(HttpApiSchema.status(429)),
+      MailboxesApproveAction500,
+      MailboxesApproveAction502.pipe(HttpApiSchema.status(502)),
+      MailboxesApproveAction503.pipe(HttpApiSchema.status(503)),
+      MailboxesApproveAction504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.approveAction")
+    .annotate(OpenApi.Summary, "Approve a mailbox action")
+    .annotate(
+      OpenApi.Description,
+      "Records approval of a send and returns 202 while it is pending. A send is queued for automatic retry within 15 minutes of approval; repeating approval does not extend this deadline. Accepted, completed, and notSent replays return 200. No expiry applies before approval. Only a person signed in or through OAuth may approve, and never the proposer; an API key is rejected with `403`. Non-send approvals execute synchronously and return 200 with their own execution states. Set `always: true` to add an actor-specific rule allowing matching future actions, subject to policy floors and guards. Remembering an allowance for a hosted agent or API key requires an organization owner or admin; for a hosted agent's integration tool call it lets that tool run without approval for every agent, which only the organization owner may do. A held action's `alwaysAllow` says who may and whether the caller can. A hand-off cannot be always allowed. The action's `resolution` names the approver; approving a held send publishes one `mailbox.action.resolved` event.",
+    ))();
+export const MailboxesCancelActionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesCancelAction", "/v1/mailboxes/:id/actions/:actionId/cancel", {
+    params: MailboxesCancelActionPathParams,
+    success: [MailboxesCancelAction200, MailboxesCancelAction202.pipe(HttpApiSchema.status(202))],
+    error: [
+      MailboxesCancelAction400.pipe(HttpApiSchema.status(400)),
+      MailboxesCancelAction401.pipe(HttpApiSchema.status(401)),
+      MailboxesCancelAction402.pipe(HttpApiSchema.status(402)),
+      MailboxesCancelAction403.pipe(HttpApiSchema.status(403)),
+      MailboxesCancelAction404.pipe(HttpApiSchema.status(404)),
+      MailboxesCancelAction409.pipe(HttpApiSchema.status(409)),
+      MailboxesCancelAction422.pipe(HttpApiSchema.status(422)),
+      MailboxesCancelAction429.pipe(HttpApiSchema.status(429)),
+      MailboxesCancelAction500,
+      MailboxesCancelAction502.pipe(HttpApiSchema.status(502)),
+      MailboxesCancelAction503.pipe(HttpApiSchema.status(503)),
+      MailboxesCancelAction504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.cancelAction")
+    .annotate(OpenApi.Summary, "Cancel a mailbox send")
+    .annotate(
+      OpenApi.Description,
+      "Cancels a definitely unsent action and reopens its draft atomically. Only an authorized person who proposed the send or can approve actions may cancel; an API key is rejected with `403`, even one with full access. Accepted sends return 409 with their winning receipt and cannot be withdrawn. An uncertain send requires reconciliation and cannot be cancelled as unsent. Cancelling a send held for approval records `resolution.outcome: cancelled` and publishes one `mailbox.action.resolved` event.",
+    ))();
+export const MailboxesDenyActionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesDenyAction", "/v1/mailboxes/:id/actions/:actionId/deny", {
+    params: MailboxesDenyActionPathParams,
+    payload: MailboxesDenyActionRequestJson,
+    success: MailboxesDenyAction200,
+    error: [
+      MailboxesDenyAction400.pipe(HttpApiSchema.status(400)),
+      MailboxesDenyAction401.pipe(HttpApiSchema.status(401)),
+      MailboxesDenyAction403.pipe(HttpApiSchema.status(403)),
+      MailboxesDenyAction404.pipe(HttpApiSchema.status(404)),
+      MailboxesDenyAction409.pipe(HttpApiSchema.status(409)),
+      MailboxesDenyAction422.pipe(HttpApiSchema.status(422)),
+      MailboxesDenyAction500,
+      MailboxesDenyAction504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.denyAction")
+    .annotate(OpenApi.Summary, "Deny a mailbox action")
+    .annotate(
+      OpenApi.Description,
+      "Denies an action waiting for approval with a reason and returns it without executing it. Only a person signed in or through OAuth may deny, and never the one who proposed it; an API key is rejected with `403`. The action's `resolution` records the denier and reason; denying a held send publishes one `mailbox.action.resolved` event.",
+    ))();
+export const MailboxesRetryActionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesRetryAction", "/v1/mailboxes/:id/actions/:actionId/retry", {
+    params: MailboxesRetryActionPathParams,
+    success: [MailboxesRetryAction200, MailboxesRetryAction202.pipe(HttpApiSchema.status(202))],
+    error: [
+      MailboxesRetryAction400.pipe(HttpApiSchema.status(400)),
+      MailboxesRetryAction401.pipe(HttpApiSchema.status(401)),
+      MailboxesRetryAction402.pipe(HttpApiSchema.status(402)),
+      MailboxesRetryAction403.pipe(HttpApiSchema.status(403)),
+      MailboxesRetryAction404.pipe(HttpApiSchema.status(404)),
+      MailboxesRetryAction409.pipe(HttpApiSchema.status(409)),
+      MailboxesRetryAction422.pipe(HttpApiSchema.status(422)),
+      MailboxesRetryAction429.pipe(HttpApiSchema.status(429)),
+      MailboxesRetryAction500,
+      MailboxesRetryAction502.pipe(HttpApiSchema.status(502)),
+      MailboxesRetryAction503.pipe(HttpApiSchema.status(503)),
+      MailboxesRetryAction504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.retryAction")
+    .annotate(OpenApi.Summary, "Resume a mailbox send")
+    .annotate(
+      OpenApi.Description,
+      "Resumes the same eligible action while preserving its content, message identity, existing retry delays and original deadline. A queued action can resume while cleanup from an ended send attempt waits. A send attempt that is still running or whose status is unknown cannot be retried. Only an authorized person who proposed the send or can approve actions may retry; an API key is rejected with `403`, even one with full access. Automatic waits need no manual Retry. This does not grant new approval or resubmit an accepted or uncertain send.",
+    ))();
+export const MailboxesListAddressesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListAddresses", "/v1/mailboxes/:id/addresses", {
+    params: MailboxesListAddressesPathParams,
+    query: MailboxesListAddressesQuery,
+    success: MailboxesListAddresses200,
+    error: [
+      MailboxesListAddresses400.pipe(HttpApiSchema.status(400)),
+      MailboxesListAddresses401.pipe(HttpApiSchema.status(401)),
+      MailboxesListAddresses403.pipe(HttpApiSchema.status(403)),
+      MailboxesListAddresses404.pipe(HttpApiSchema.status(404)),
+      MailboxesListAddresses422.pipe(HttpApiSchema.status(422)),
+      MailboxesListAddresses500,
+      MailboxesListAddresses504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listAddresses")
+    .annotate(OpenApi.Summary, "List mailbox addresses")
+    .annotate(
+      OpenApi.Description,
+      "Lists up to 1000 distinct registered and observed email addresses in sorted order, retaining registered endpoints first when the bound applies. With recipient query parameters, resolves only those candidates as this mailbox’s own addresses, including plus fallback but excluding literal tagged endpoints owned by another mailbox. Use this candidate read for reply addressing.",
+    ))();
+export const MailboxesGetAgentActivityEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetAgentActivity", "/v1/mailboxes/:id/agent-activity", {
+    params: MailboxesGetAgentActivityPathParams,
+    query: MailboxesGetAgentActivityQuery,
+    success: MailboxesGetAgentActivity200,
+    error: [
+      MailboxesGetAgentActivity400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetAgentActivity401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetAgentActivity403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetAgentActivity404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetAgentActivity422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetAgentActivity500,
+      MailboxesGetAgentActivity504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getAgentActivity")
+    .annotate(OpenApi.Summary, "Get mailbox activity")
+    .annotate(
+      OpenApi.Description,
+      "Counts the actions proposed and events recorded on a mailbox between `after` and `before` (omit both for all time), and the actions waiting for approval now. List the actions and events themselves with `GET /v1/mailboxes/{id}/actions` and `GET /v1/mailboxes/{id}/events`.",
+    ))();
+export const MailboxesListDraftsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListDrafts", "/v1/mailboxes/:id/drafts", {
+    params: MailboxesListDraftsPathParams,
+    query: MailboxesListDraftsQuery,
+    success: MailboxesListDrafts200,
+    error: [
+      MailboxesListDrafts400.pipe(HttpApiSchema.status(400)),
+      MailboxesListDrafts401.pipe(HttpApiSchema.status(401)),
+      MailboxesListDrafts403.pipe(HttpApiSchema.status(403)),
+      MailboxesListDrafts404.pipe(HttpApiSchema.status(404)),
+      MailboxesListDrafts422.pipe(HttpApiSchema.status(422)),
+      MailboxesListDrafts500,
+      MailboxesListDrafts504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listDrafts")
+    .annotate(OpenApi.Summary, "List drafts")
+    .annotate(
+      OpenApi.Description,
+      "Returns summaries of the caller's unsent drafts in the mailbox, newest first, optionally for one thread. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a draft's body with `GET /v1/mailboxes/{id}/drafts/{draftId}`.",
+    ))();
+export const MailboxesCreateDraftEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesCreateDraft", "/v1/mailboxes/:id/drafts", {
+    params: MailboxesCreateDraftPathParams,
+    payload: MailboxesCreateDraftRequestJson,
+    success: MailboxesCreateDraft201.pipe(HttpApiSchema.status(201)),
+    error: [
+      MailboxesCreateDraft400.pipe(HttpApiSchema.status(400)),
+      MailboxesCreateDraft401.pipe(HttpApiSchema.status(401)),
+      MailboxesCreateDraft403.pipe(HttpApiSchema.status(403)),
+      MailboxesCreateDraft404.pipe(HttpApiSchema.status(404)),
+      MailboxesCreateDraft422.pipe(HttpApiSchema.status(422)),
+      MailboxesCreateDraft500,
+      MailboxesCreateDraft504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.createDraft")
+    .annotate(OpenApi.Summary, "Create a draft")
+    .annotate(
+      OpenApi.Description,
+      "Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.",
+    ))();
+export const MailboxesGetDraftEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetDraft", "/v1/mailboxes/:id/drafts/:draftId", {
+    params: MailboxesGetDraftPathParams,
+    success: MailboxesGetDraft200,
+    error: [
+      MailboxesGetDraft400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetDraft401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetDraft403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetDraft404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetDraft422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetDraft500,
+      MailboxesGetDraft504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getDraft")
+    .annotate(OpenApi.Summary, "Get a draft")
+    .annotate(
+      OpenApi.Description,
+      "Returns one of the caller's drafts, or the draft of a send waiting for approval when the caller may approve it.",
+    ))();
+export const MailboxesDeleteDraftEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("mailboxesDeleteDraft", "/v1/mailboxes/:id/drafts/:draftId", {
+    params: MailboxesDeleteDraftPathParams,
+    success: MailboxesDeleteDraft200,
+    error: [
+      MailboxesDeleteDraft400.pipe(HttpApiSchema.status(400)),
+      MailboxesDeleteDraft401.pipe(HttpApiSchema.status(401)),
+      MailboxesDeleteDraft403.pipe(HttpApiSchema.status(403)),
+      MailboxesDeleteDraft404.pipe(HttpApiSchema.status(404)),
+      MailboxesDeleteDraft422.pipe(HttpApiSchema.status(422)),
+      MailboxesDeleteDraft500,
+      MailboxesDeleteDraft504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.deleteDraft")
+    .annotate(OpenApi.Summary, "Delete a draft")
+    .annotate(OpenApi.Description, "Discards an unsent draft."))();
+export const MailboxesUpdateDraftEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("mailboxesUpdateDraft", "/v1/mailboxes/:id/drafts/:draftId", {
+    params: MailboxesUpdateDraftPathParams,
+    payload: MailboxesUpdateDraftRequestJson,
+    success: MailboxesUpdateDraft200,
+    error: [
+      MailboxesUpdateDraft400.pipe(HttpApiSchema.status(400)),
+      MailboxesUpdateDraft401.pipe(HttpApiSchema.status(401)),
+      MailboxesUpdateDraft403.pipe(HttpApiSchema.status(403)),
+      MailboxesUpdateDraft404.pipe(HttpApiSchema.status(404)),
+      MailboxesUpdateDraft409.pipe(HttpApiSchema.status(409)),
+      MailboxesUpdateDraft422.pipe(HttpApiSchema.status(422)),
+      MailboxesUpdateDraft500,
+      MailboxesUpdateDraft504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.updateDraft")
+    .annotate(OpenApi.Summary, "Update a draft")
+    .annotate(
+      OpenApi.Description,
+      "Updates the fields you name and keeps the rest; `null` clears an optional field. A draft whose send waits for approval cannot change and conflicts.",
+    ))();
+export const MailboxesScheduleDraftEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesScheduleDraft", "/v1/mailboxes/:id/drafts/:draftId/schedule", {
+    params: MailboxesScheduleDraftPathParams,
+    payload: MailboxesScheduleDraftRequestJson,
+    success: MailboxesScheduleDraft200,
+    error: [
+      MailboxesScheduleDraft400.pipe(HttpApiSchema.status(400)),
+      MailboxesScheduleDraft401.pipe(HttpApiSchema.status(401)),
+      MailboxesScheduleDraft403.pipe(HttpApiSchema.status(403)),
+      MailboxesScheduleDraft404.pipe(HttpApiSchema.status(404)),
+      MailboxesScheduleDraft409.pipe(HttpApiSchema.status(409)),
+      MailboxesScheduleDraft422.pipe(HttpApiSchema.status(422)),
+      MailboxesScheduleDraft429.pipe(HttpApiSchema.status(429)),
+      MailboxesScheduleDraft500,
+      MailboxesScheduleDraft504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.scheduleDraft")
+    .annotate(OpenApi.Summary, "Schedule a mailbox draft")
+    .annotate(
+      OpenApi.Description,
+      "Changes the caller's private scheduled sends. The revision and idempotency key protect retries and concurrent changes. Sending uses the mailbox's current permissions and policies.",
+    ))();
+export const MailboxesSendDraftEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesSendDraft", "/v1/mailboxes/:id/drafts/:draftId/send", {
+    params: MailboxesSendDraftPathParams,
+    headers: MailboxesSendDraftHeaders,
+    success: [MailboxesSendDraft200, MailboxesSendDraft202.pipe(HttpApiSchema.status(202))],
+    error: [
+      MailboxesSendDraft400.pipe(HttpApiSchema.status(400)),
+      MailboxesSendDraft401.pipe(HttpApiSchema.status(401)),
+      MailboxesSendDraft402.pipe(HttpApiSchema.status(402)),
+      MailboxesSendDraft403.pipe(HttpApiSchema.status(403)),
+      MailboxesSendDraft404.pipe(HttpApiSchema.status(404)),
+      MailboxesSendDraft409.pipe(HttpApiSchema.status(409)),
+      MailboxesSendDraft422.pipe(HttpApiSchema.status(422)),
+      MailboxesSendDraft429.pipe(HttpApiSchema.status(429)),
+      MailboxesSendDraft500,
+      MailboxesSendDraft502.pipe(HttpApiSchema.status(502)),
+      MailboxesSendDraft503.pipe(HttpApiSchema.status(503)),
+      MailboxesSendDraft504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.sendDraft")
+    .annotate(OpenApi.Summary, "Send a draft")
+    .annotate(
+      OpenApi.Description,
+      "Sends one of the caller's drafts: a reply draft in its thread, any other draft as a new conversation. A draft needs recipients, a subject, and a body.",
+    ))();
+export const MailboxesCreateEndpointEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesCreateEndpoint", "/v1/mailboxes/:id/endpoints", {
+    params: MailboxesCreateEndpointPathParams,
+    payload: MailboxesCreateEndpointRequestJson,
+    success: MailboxesCreateEndpoint201.pipe(HttpApiSchema.status(201)),
+    error: [
+      MailboxesCreateEndpoint400.pipe(HttpApiSchema.status(400)),
+      MailboxesCreateEndpoint401.pipe(HttpApiSchema.status(401)),
+      MailboxesCreateEndpoint403.pipe(HttpApiSchema.status(403)),
+      MailboxesCreateEndpoint404.pipe(HttpApiSchema.status(404)),
+      MailboxesCreateEndpoint409.pipe(HttpApiSchema.status(409)),
+      MailboxesCreateEndpoint422.pipe(HttpApiSchema.status(422)),
+      MailboxesCreateEndpoint500,
+      MailboxesCreateEndpoint504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.createEndpoint")
+    .annotate(OpenApi.Summary, "Add an endpoint to a mailbox")
+    .annotate(
+      OpenApi.Description,
+      "Adds an endpoint to a mailbox and returns the mailbox with status 201. It follows the same rules as the endpoint of a new mailbox: an email address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, a phone number must be one the organization connected on that channel, and no mailbox may already hold it (409). Messages sent to it reach the mailbox from now on. It becomes the default on its channel only when the mailbox has no endpoint there yet.",
+    ))();
+export const MailboxesRemoveEndpointEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("mailboxesRemoveEndpoint", "/v1/mailboxes/:id/endpoints/:endpointId", {
+    params: MailboxesRemoveEndpointPathParams,
+    success: MailboxesRemoveEndpoint200,
+    error: [
+      MailboxesRemoveEndpoint400.pipe(HttpApiSchema.status(400)),
+      MailboxesRemoveEndpoint401.pipe(HttpApiSchema.status(401)),
+      MailboxesRemoveEndpoint403.pipe(HttpApiSchema.status(403)),
+      MailboxesRemoveEndpoint404.pipe(HttpApiSchema.status(404)),
+      MailboxesRemoveEndpoint422.pipe(HttpApiSchema.status(422)),
+      MailboxesRemoveEndpoint500,
+      MailboxesRemoveEndpoint504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.removeEndpoint")
+    .annotate(OpenApi.Summary, "Remove an endpoint from a mailbox")
+    .annotate(
+      OpenApi.Description,
+      "Removes an endpoint from a mailbox and returns the mailbox. Messages sent to it stop reaching the mailbox; its existing threads and messages stay, and replies in them leave from the mailbox's default endpoint on their channel. A mailbox keeps at least one endpoint, so removing the last one is refused (422). When the removed endpoint was the default on its channel, the oldest remaining endpoint there becomes the default.",
+    ))();
+export const MailboxesUpdateEndpointEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("mailboxesUpdateEndpoint", "/v1/mailboxes/:id/endpoints/:endpointId", {
+    params: MailboxesUpdateEndpointPathParams,
+    payload: MailboxesUpdateEndpointRequestJson,
+    success: MailboxesUpdateEndpoint200,
+    error: [
+      MailboxesUpdateEndpoint400.pipe(HttpApiSchema.status(400)),
+      MailboxesUpdateEndpoint401.pipe(HttpApiSchema.status(401)),
+      MailboxesUpdateEndpoint403.pipe(HttpApiSchema.status(403)),
+      MailboxesUpdateEndpoint404.pipe(HttpApiSchema.status(404)),
+      MailboxesUpdateEndpoint422.pipe(HttpApiSchema.status(422)),
+      MailboxesUpdateEndpoint500,
+      MailboxesUpdateEndpoint504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.updateEndpoint")
+    .annotate(OpenApi.Summary, "Update a mailbox endpoint")
+    .annotate(
+      OpenApi.Description,
+      "Updates the fields you name and keeps the rest, and returns the mailbox. `displayName` is the name messages sent from the endpoint carry; null falls back to the mailbox's name. `default: true` makes the endpoint the one the mailbox starts new conversations from on its channel; replies always leave from the endpoint of their thread.",
+    ))();
+export const MailboxesListEventsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListEvents", "/v1/mailboxes/:id/events", {
+    params: MailboxesListEventsPathParams,
+    query: MailboxesListEventsQuery,
+    success: MailboxesListEvents200,
+    error: [
+      MailboxesListEvents400.pipe(HttpApiSchema.status(400)),
+      MailboxesListEvents401.pipe(HttpApiSchema.status(401)),
+      MailboxesListEvents403.pipe(HttpApiSchema.status(403)),
+      MailboxesListEvents404.pipe(HttpApiSchema.status(404)),
+      MailboxesListEvents422.pipe(HttpApiSchema.status(422)),
+      MailboxesListEvents500,
+      MailboxesListEvents504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listEvents")
+    .annotate(OpenApi.Summary, "List mailbox events")
+    .annotate(
+      OpenApi.Description,
+      "Returns mailbox audit records, newest first, filterable by when they happened (`after`, `before`). Audit event types: `mailbox.created`, `endpoint.attached`, `endpoint.detached`, `message.received`, `message.released`, `message.sent`, `thread.created`, `action.proposed`, `action.policy_decided`, `action.approval_requested`, `action.approval_resolved`, `action.accepted`, `action.executed`, `action.failed`. Thread and draft changes have no dedicated audit event types. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const MailboxesListFoldersEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListFolders", "/v1/mailboxes/:id/folders", {
+    params: MailboxesListFoldersPathParams,
+    success: MailboxesListFolders200,
+    error: [
+      MailboxesListFolders400.pipe(HttpApiSchema.status(400)),
+      MailboxesListFolders401.pipe(HttpApiSchema.status(401)),
+      MailboxesListFolders403.pipe(HttpApiSchema.status(403)),
+      MailboxesListFolders404.pipe(HttpApiSchema.status(404)),
+      MailboxesListFolders422.pipe(HttpApiSchema.status(422)),
+      MailboxesListFolders500,
+      MailboxesListFolders504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listFolders")
+    .annotate(OpenApi.Summary, "List mailbox folders")
+    .annotate(
+      OpenApi.Description,
+      "Returns each folder that holds a thread with its thread count and the caller's unread count. The folder set is fixed, so the list is never paged.",
+    ))();
+export const MailboxesListGrantsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListGrants", "/v1/mailboxes/:id/grants", {
+    params: MailboxesListGrantsPathParams,
+    query: MailboxesListGrantsQuery,
+    success: MailboxesListGrants200,
+    error: [
+      MailboxesListGrants400.pipe(HttpApiSchema.status(400)),
+      MailboxesListGrants401.pipe(HttpApiSchema.status(401)),
+      MailboxesListGrants403.pipe(HttpApiSchema.status(403)),
+      MailboxesListGrants404.pipe(HttpApiSchema.status(404)),
+      MailboxesListGrants422.pipe(HttpApiSchema.status(422)),
+      MailboxesListGrants500,
+      MailboxesListGrants504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listGrants")
+    .annotate(OpenApi.Summary, "List mailbox grants")
+    .annotate(
+      OpenApi.Description,
+      "Returns who can use the mailbox, what each grant allows, newest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const MailboxesCreateGrantEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesCreateGrant", "/v1/mailboxes/:id/grants", {
+    params: MailboxesCreateGrantPathParams,
+    payload: MailboxesCreateGrantRequestJson,
+    success: MailboxesCreateGrant201.pipe(HttpApiSchema.status(201)),
+    error: [
+      MailboxesCreateGrant400.pipe(HttpApiSchema.status(400)),
+      MailboxesCreateGrant401.pipe(HttpApiSchema.status(401)),
+      MailboxesCreateGrant403.pipe(HttpApiSchema.status(403)),
+      MailboxesCreateGrant404.pipe(HttpApiSchema.status(404)),
+      MailboxesCreateGrant409.pipe(HttpApiSchema.status(409)),
+      MailboxesCreateGrant422.pipe(HttpApiSchema.status(422)),
+      MailboxesCreateGrant500,
+      MailboxesCreateGrant504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.createGrant")
+    .annotate(OpenApi.Summary, "Grant a member access to a mailbox")
+    .annotate(
+      OpenApi.Description,
+      "Shares a mailbox with an organization member and returns the grant with status 201. The member must already belong to the organization. A member who already holds a grant conflicts rather than being rewritten: change an existing grant with `PATCH /v1/mailboxes/{id}/grants/{grantId}`, so a grant is never widened as a side effect of granting. List the current grants with `GET /v1/mailboxes/{id}/grants`.",
+    ))();
+export const MailboxesRevokeGrantEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("mailboxesRevokeGrant", "/v1/mailboxes/:id/grants/:grantId", {
+    params: MailboxesRevokeGrantPathParams,
+    success: MailboxesRevokeGrant200,
+    error: [
+      MailboxesRevokeGrant400.pipe(HttpApiSchema.status(400)),
+      MailboxesRevokeGrant401.pipe(HttpApiSchema.status(401)),
+      MailboxesRevokeGrant403.pipe(HttpApiSchema.status(403)),
+      MailboxesRevokeGrant404.pipe(HttpApiSchema.status(404)),
+      MailboxesRevokeGrant409.pipe(HttpApiSchema.status(409)),
+      MailboxesRevokeGrant422.pipe(HttpApiSchema.status(422)),
+      MailboxesRevokeGrant500,
+      MailboxesRevokeGrant504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.revokeGrant")
+    .annotate(OpenApi.Summary, "Revoke a mailbox grant")
+    .annotate(
+      OpenApi.Description,
+      "Removes a member's access to a mailbox. The last grant that can configure the mailbox cannot be revoked, so a mailbox is never left with nobody able to administer it: grant a teammate the admin role before removing your own.",
+    ))();
+export const MailboxesUpdateGrantEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("mailboxesUpdateGrant", "/v1/mailboxes/:id/grants/:grantId", {
+    params: MailboxesUpdateGrantPathParams,
+    payload: MailboxesUpdateGrantRequestJson,
+    success: MailboxesUpdateGrant200,
+    error: [
+      MailboxesUpdateGrant400.pipe(HttpApiSchema.status(400)),
+      MailboxesUpdateGrant401.pipe(HttpApiSchema.status(401)),
+      MailboxesUpdateGrant403.pipe(HttpApiSchema.status(403)),
+      MailboxesUpdateGrant404.pipe(HttpApiSchema.status(404)),
+      MailboxesUpdateGrant409.pipe(HttpApiSchema.status(409)),
+      MailboxesUpdateGrant422.pipe(HttpApiSchema.status(422)),
+      MailboxesUpdateGrant500,
+      MailboxesUpdateGrant504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.updateGrant")
+    .annotate(OpenApi.Summary, "Update a mailbox grant")
+    .annotate(
+      OpenApi.Description,
+      "Changes a member's role on a mailbox and returns the updated grant. A field left out keeps its value; naming neither is a validation error. Taking admin from the last grant that can configure the mailbox conflicts, as revoking it does. The change applies to the member's next request on every surface.",
+    ))();
+export const MailboxesListImportsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListImports", "/v1/mailboxes/:id/imports", {
+    params: MailboxesListImportsPathParams,
+    success: MailboxesListImports200,
+    error: [
+      MailboxesListImports400.pipe(HttpApiSchema.status(400)),
+      MailboxesListImports401.pipe(HttpApiSchema.status(401)),
+      MailboxesListImports403.pipe(HttpApiSchema.status(403)),
+      MailboxesListImports404.pipe(HttpApiSchema.status(404)),
+      MailboxesListImports422.pipe(HttpApiSchema.status(422)),
+      MailboxesListImports500,
+      MailboxesListImports504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listImports")
+    .annotate(OpenApi.Summary, "List mail history imports")
+    .annotate(OpenApi.Description, "Lists the most recent history imports for a mailbox."))();
+export const MailboxesGetImportEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetImport", "/v1/mailboxes/:id/imports/:importId", {
+    params: MailboxesGetImportPathParams,
+    success: MailboxesGetImport200,
+    error: [
+      MailboxesGetImport400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetImport401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetImport403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetImport404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetImport422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetImport500,
+      MailboxesGetImport504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getImport")
+    .annotate(OpenApi.Summary, "Read mail history import progress")
+    .annotate(
+      OpenApi.Description,
+      "Returns import status, counts, and bounded failure reasons.",
+    ))();
+export const MailboxesDiscardImportEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("mailboxesDiscardImport", "/v1/mailboxes/:id/imports/:importId", {
+    params: MailboxesDiscardImportPathParams,
+    success: MailboxesDiscardImport200,
+    error: [
+      MailboxesDiscardImport400.pipe(HttpApiSchema.status(400)),
+      MailboxesDiscardImport401.pipe(HttpApiSchema.status(401)),
+      MailboxesDiscardImport403.pipe(HttpApiSchema.status(403)),
+      MailboxesDiscardImport404.pipe(HttpApiSchema.status(404)),
+      MailboxesDiscardImport409.pipe(HttpApiSchema.status(409)),
+      MailboxesDiscardImport422.pipe(HttpApiSchema.status(422)),
+      MailboxesDiscardImport500,
+      MailboxesDiscardImport504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.discardImport")
+    .annotate(OpenApi.Summary, "Discard a queued mail history import")
+    .annotate(
+      OpenApi.Description,
+      "Discards a queued import and releases all its archive uploads.",
+    ))();
+export const MailboxesStartImportEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesStartImport", "/v1/mailboxes/:id/imports/:importId/start", {
+    params: MailboxesStartImportPathParams,
+    success: MailboxesStartImport200,
+    error: [
+      MailboxesStartImport400.pipe(HttpApiSchema.status(400)),
+      MailboxesStartImport401.pipe(HttpApiSchema.status(401)),
+      MailboxesStartImport403.pipe(HttpApiSchema.status(403)),
+      MailboxesStartImport404.pipe(HttpApiSchema.status(404)),
+      MailboxesStartImport409.pipe(HttpApiSchema.status(409)),
+      MailboxesStartImport422.pipe(HttpApiSchema.status(422)),
+      MailboxesStartImport500,
+      MailboxesStartImport504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.startImport")
+    .annotate(OpenApi.Summary, "Start or resume a mail history import")
+    .annotate(
+      OpenApi.Description,
+      "Starts all archives uploaded to the job, or resumes a failed job at its committed byte cursor across those archives. History emits no inbound events or agent triggers.",
+    ))();
+export const MailboxesDiscardImportUploadEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete(
+    "mailboxesDiscardImportUpload",
+    "/v1/mailboxes/:id/imports/:importId/uploads/:archiveId",
+    {
+      params: MailboxesDiscardImportUploadPathParams,
+      success: MailboxesDiscardImportUpload200,
+      error: [
+        MailboxesDiscardImportUpload400.pipe(HttpApiSchema.status(400)),
+        MailboxesDiscardImportUpload401.pipe(HttpApiSchema.status(401)),
+        MailboxesDiscardImportUpload403.pipe(HttpApiSchema.status(403)),
+        MailboxesDiscardImportUpload404.pipe(HttpApiSchema.status(404)),
+        MailboxesDiscardImportUpload409.pipe(HttpApiSchema.status(409)),
+        MailboxesDiscardImportUpload422.pipe(HttpApiSchema.status(422)),
+        MailboxesDiscardImportUpload500,
+        MailboxesDiscardImportUpload504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
   )
-  .annotate(
-    OpenApi.Description,
-    "Mailboxes: endpoints, threads, messages, drafts, and governed sends",
-  ) {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.discardImportUpload")
+    .annotate(OpenApi.Summary, "Discard a mail history upload")
+    .annotate(
+      OpenApi.Description,
+      "Removes an archive from a queued import and releases its upload.",
+    ))();
+export const MailboxesCompleteImportUploadEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "mailboxesCompleteImportUpload",
+    "/v1/mailboxes/:id/imports/:importId/uploads/:archiveId/complete",
+    {
+      params: MailboxesCompleteImportUploadPathParams,
+      payload: MailboxesCompleteImportUploadRequestJson,
+      success: MailboxesCompleteImportUpload200,
+      error: [
+        MailboxesCompleteImportUpload400.pipe(HttpApiSchema.status(400)),
+        MailboxesCompleteImportUpload401.pipe(HttpApiSchema.status(401)),
+        MailboxesCompleteImportUpload403.pipe(HttpApiSchema.status(403)),
+        MailboxesCompleteImportUpload404.pipe(HttpApiSchema.status(404)),
+        MailboxesCompleteImportUpload409.pipe(HttpApiSchema.status(409)),
+        MailboxesCompleteImportUpload422.pipe(HttpApiSchema.status(422)),
+        MailboxesCompleteImportUpload500,
+        MailboxesCompleteImportUpload504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.completeImportUpload")
+    .annotate(OpenApi.Summary, "Complete a mail history upload")
+    .annotate(
+      OpenApi.Description,
+      "Assembles the archive using every part number and its ETag as returned by storage. A successful completion can be retried. Complete every archive before starting the import.",
+    ))();
+export const MailboxesSignImportUploadPartsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "mailboxesSignImportUploadParts",
+    "/v1/mailboxes/:id/imports/:importId/uploads/:archiveId/parts",
+    {
+      params: MailboxesSignImportUploadPartsPathParams,
+      payload: MailboxesSignImportUploadPartsRequestJson,
+      success: MailboxesSignImportUploadParts200,
+      error: [
+        MailboxesSignImportUploadParts400.pipe(HttpApiSchema.status(400)),
+        MailboxesSignImportUploadParts401.pipe(HttpApiSchema.status(401)),
+        MailboxesSignImportUploadParts403.pipe(HttpApiSchema.status(403)),
+        MailboxesSignImportUploadParts404.pipe(HttpApiSchema.status(404)),
+        MailboxesSignImportUploadParts409.pipe(HttpApiSchema.status(409)),
+        MailboxesSignImportUploadParts422.pipe(HttpApiSchema.status(422)),
+        MailboxesSignImportUploadParts500,
+        MailboxesSignImportUploadParts504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.signImportUploadParts")
+    .annotate(OpenApi.Summary, "Sign mail history upload parts")
+    .annotate(
+      OpenApi.Description,
+      "Returns ten-minute presigned PUT URLs for up to 16 distinct, one-based part numbers. Send each contiguous part with the returned sizeBytes as Content-Length and keep its ETag response header. Request fresh URLs as needed.",
+    ))();
+export const MailboxesCreateImportUploadEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesCreateImportUpload", "/v1/mailboxes/:id/imports/uploads", {
+    params: MailboxesCreateImportUploadPathParams,
+    payload: MailboxesCreateImportUploadRequestJson,
+    success: MailboxesCreateImportUpload200,
+    error: [
+      MailboxesCreateImportUpload400.pipe(HttpApiSchema.status(400)),
+      MailboxesCreateImportUpload401.pipe(HttpApiSchema.status(401)),
+      MailboxesCreateImportUpload402.pipe(HttpApiSchema.status(402)),
+      MailboxesCreateImportUpload403.pipe(HttpApiSchema.status(403)),
+      MailboxesCreateImportUpload404.pipe(HttpApiSchema.status(404)),
+      MailboxesCreateImportUpload409.pipe(HttpApiSchema.status(409)),
+      MailboxesCreateImportUpload422.pipe(HttpApiSchema.status(422)),
+      MailboxesCreateImportUpload500,
+      MailboxesCreateImportUpload502.pipe(HttpApiSchema.status(502)),
+      MailboxesCreateImportUpload504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.createImportUpload")
+    .annotate(OpenApi.Summary, "Create a mail history upload")
+    .annotate(
+      OpenApi.Description,
+      "Registers an mbox archive and returns the import ID, archive ID, and part size. Pass importId to append to a queued import. Request presigned URLs for the parts, upload them, then complete every archive before starting the import. Returns 402 when the import's archives total more than twice the organization's remaining mailbox storage.",
+    ))();
+export const MailboxesListLabelsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListLabels", "/v1/mailboxes/:id/labels", {
+    params: MailboxesListLabelsPathParams,
+    success: MailboxesListLabels200,
+    error: [
+      MailboxesListLabels400.pipe(HttpApiSchema.status(400)),
+      MailboxesListLabels401.pipe(HttpApiSchema.status(401)),
+      MailboxesListLabels403.pipe(HttpApiSchema.status(403)),
+      MailboxesListLabels404.pipe(HttpApiSchema.status(404)),
+      MailboxesListLabels422.pipe(HttpApiSchema.status(422)),
+      MailboxesListLabels500,
+      MailboxesListLabels504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listLabels")
+    .annotate(OpenApi.Summary, "List mailbox labels")
+    .annotate(
+      OpenApi.Description,
+      "Returns every label defined on a mailbox, ordered by name. A mailbox holds at most 100 labels, so the list is never paged.",
+    ))();
+export const MailboxesCreateLabelEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesCreateLabel", "/v1/mailboxes/:id/labels", {
+    params: MailboxesCreateLabelPathParams,
+    payload: MailboxesCreateLabelRequestJson,
+    success: MailboxesCreateLabel201.pipe(HttpApiSchema.status(201)),
+    error: [
+      MailboxesCreateLabel400.pipe(HttpApiSchema.status(400)),
+      MailboxesCreateLabel401.pipe(HttpApiSchema.status(401)),
+      MailboxesCreateLabel403.pipe(HttpApiSchema.status(403)),
+      MailboxesCreateLabel404.pipe(HttpApiSchema.status(404)),
+      MailboxesCreateLabel409.pipe(HttpApiSchema.status(409)),
+      MailboxesCreateLabel422.pipe(HttpApiSchema.status(422)),
+      MailboxesCreateLabel500,
+      MailboxesCreateLabel504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.createLabel")
+    .annotate(OpenApi.Summary, "Create a mailbox label")
+    .annotate(
+      OpenApi.Description,
+      "Creates a label on a mailbox and returns it with status 201. Slugs are unique within the mailbox, and a mailbox holds at most 100 labels; either limit conflicts.",
+    ))();
+export const MailboxesDeleteLabelEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("mailboxesDeleteLabel", "/v1/mailboxes/:id/labels/:labelId", {
+    params: MailboxesDeleteLabelPathParams,
+    success: MailboxesDeleteLabel200,
+    error: [
+      MailboxesDeleteLabel400.pipe(HttpApiSchema.status(400)),
+      MailboxesDeleteLabel401.pipe(HttpApiSchema.status(401)),
+      MailboxesDeleteLabel403.pipe(HttpApiSchema.status(403)),
+      MailboxesDeleteLabel404.pipe(HttpApiSchema.status(404)),
+      MailboxesDeleteLabel422.pipe(HttpApiSchema.status(422)),
+      MailboxesDeleteLabel500,
+      MailboxesDeleteLabel504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.deleteLabel")
+    .annotate(OpenApi.Summary, "Delete a mailbox label")
+    .annotate(
+      OpenApi.Description,
+      "Deletes a label and removes it from every thread that carries it.",
+    ))();
+export const MailboxesUpdateLabelEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("mailboxesUpdateLabel", "/v1/mailboxes/:id/labels/:labelId", {
+    params: MailboxesUpdateLabelPathParams,
+    payload: MailboxesUpdateLabelRequestJson,
+    success: MailboxesUpdateLabel200,
+    error: [
+      MailboxesUpdateLabel400.pipe(HttpApiSchema.status(400)),
+      MailboxesUpdateLabel401.pipe(HttpApiSchema.status(401)),
+      MailboxesUpdateLabel403.pipe(HttpApiSchema.status(403)),
+      MailboxesUpdateLabel404.pipe(HttpApiSchema.status(404)),
+      MailboxesUpdateLabel422.pipe(HttpApiSchema.status(422)),
+      MailboxesUpdateLabel500,
+      MailboxesUpdateLabel504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.updateLabel")
+    .annotate(OpenApi.Summary, "Update a mailbox label")
+    .annotate(OpenApi.Description, "Updates the fields you name and keeps the rest."))();
+export const MailboxesSendMessageEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesSendMessage", "/v1/mailboxes/:id/messages", {
+    params: MailboxesSendMessagePathParams,
+    headers: MailboxesSendMessageHeaders,
+    payload: MailboxesSendMessageRequestJson,
+    success: [MailboxesSendMessage200, MailboxesSendMessage202.pipe(HttpApiSchema.status(202))],
+    error: [
+      MailboxesSendMessage400.pipe(HttpApiSchema.status(400)),
+      MailboxesSendMessage401.pipe(HttpApiSchema.status(401)),
+      MailboxesSendMessage402.pipe(HttpApiSchema.status(402)),
+      MailboxesSendMessage403.pipe(HttpApiSchema.status(403)),
+      MailboxesSendMessage404.pipe(HttpApiSchema.status(404)),
+      MailboxesSendMessage409.pipe(HttpApiSchema.status(409)),
+      MailboxesSendMessage422.pipe(HttpApiSchema.status(422)),
+      MailboxesSendMessage429.pipe(HttpApiSchema.status(429)),
+      MailboxesSendMessage500,
+      MailboxesSendMessage502.pipe(HttpApiSchema.status(502)),
+      MailboxesSendMessage503.pipe(HttpApiSchema.status(503)),
+      MailboxesSendMessage504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.sendMessage")
+    .annotate(OpenApi.Summary, "Send a new message")
+    .annotate(
+      OpenApi.Description,
+      "Starts a new conversation from the mailbox's default endpoint on the channel the body names (email when omitted); a mailbox with no endpoint on that channel is refused (422). A message to a number joins the mailbox's thread with that number when it has one. Records a send action and returns 202 with its current receipt and a Location for action status. An installation, grant, or policy may require approval; otherwise the send is queued. Observe the same action through acceptance and mailbox completion. A policy refusal returns 403 with the recorded receipt.",
+    ))();
+export const MailboxesGetMessageEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetMessage", "/v1/mailboxes/:id/messages/:messageId", {
+    params: MailboxesGetMessagePathParams,
+    success: MailboxesGetMessage200,
+    error: [
+      MailboxesGetMessage400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetMessage401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetMessage403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetMessage404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetMessage422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetMessage500,
+      MailboxesGetMessage504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getMessage")
+    .annotate(OpenApi.Summary, "Get a mailbox message")
+    .annotate(
+      OpenApi.Description,
+      "Returns a message in the mailbox, discriminated by `channel`. An email has its text, sanitized HTML, `replyText` (what the sender wrote, without quoted history), authentication verdicts, and attachments.",
+    ))();
+export const MailboxesGetMessageAttachmentEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "mailboxesGetMessageAttachment",
+    "/v1/mailboxes/:id/messages/:messageId/attachments/:attachmentId",
+    {
+      params: MailboxesGetMessageAttachmentPathParams,
+      success: MailboxesGetMessageAttachment200,
+      error: [
+        MailboxesGetMessageAttachment400.pipe(HttpApiSchema.status(400)),
+        MailboxesGetMessageAttachment401.pipe(HttpApiSchema.status(401)),
+        MailboxesGetMessageAttachment403.pipe(HttpApiSchema.status(403)),
+        MailboxesGetMessageAttachment404.pipe(HttpApiSchema.status(404)),
+        MailboxesGetMessageAttachment422.pipe(HttpApiSchema.status(422)),
+        MailboxesGetMessageAttachment500,
+        MailboxesGetMessageAttachment504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getMessageAttachment")
+    .annotate(OpenApi.Summary, "Get a message attachment")
+    .annotate(
+      OpenApi.Description,
+      "Returns a short-lived download URL for one of the message's attachments. Inbound email without a passing malware scan returns 404 (`ResourceNotFoundError`).",
+    ))();
+export const MailboxesCopyMessageAttachmentEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "mailboxesCopyMessageAttachment",
+    "/v1/mailboxes/:id/messages/:messageId/attachments/:attachmentId/copy",
+    {
+      params: MailboxesCopyMessageAttachmentPathParams,
+      success: MailboxesCopyMessageAttachment201.pipe(HttpApiSchema.status(201)),
+      error: [
+        MailboxesCopyMessageAttachment400.pipe(HttpApiSchema.status(400)),
+        MailboxesCopyMessageAttachment401.pipe(HttpApiSchema.status(401)),
+        MailboxesCopyMessageAttachment403.pipe(HttpApiSchema.status(403)),
+        MailboxesCopyMessageAttachment404.pipe(HttpApiSchema.status(404)),
+        MailboxesCopyMessageAttachment409.pipe(HttpApiSchema.status(409)),
+        MailboxesCopyMessageAttachment422.pipe(HttpApiSchema.status(422)),
+        MailboxesCopyMessageAttachment500,
+        MailboxesCopyMessageAttachment504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.copyMessageAttachment")
+    .annotate(OpenApi.Summary, "Copy a message attachment")
+    .annotate(
+      OpenApi.Description,
+      "Copies one of a received message's attachments into the organization's media and returns it as a draft attachment (`mediaId`), so a draft can carry it. A draft that forwards a message saves each original attachment this way. Inbound email without a passing malware scan returns 404 (`ResourceNotFoundError`).",
+    ))();
+export const MailboxesForwardEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesForward", "/v1/mailboxes/:id/messages/:messageId/forward", {
+    params: MailboxesForwardPathParams,
+    headers: MailboxesForwardHeaders,
+    payload: MailboxesForwardRequestJson,
+    success: [MailboxesForward200, MailboxesForward202.pipe(HttpApiSchema.status(202))],
+    error: [
+      MailboxesForward400.pipe(HttpApiSchema.status(400)),
+      MailboxesForward401.pipe(HttpApiSchema.status(401)),
+      MailboxesForward402.pipe(HttpApiSchema.status(402)),
+      MailboxesForward403.pipe(HttpApiSchema.status(403)),
+      MailboxesForward404.pipe(HttpApiSchema.status(404)),
+      MailboxesForward409.pipe(HttpApiSchema.status(409)),
+      MailboxesForward422.pipe(HttpApiSchema.status(422)),
+      MailboxesForward429.pipe(HttpApiSchema.status(429)),
+      MailboxesForward500,
+      MailboxesForward502.pipe(HttpApiSchema.status(502)),
+      MailboxesForward503.pipe(HttpApiSchema.status(503)),
+      MailboxesForward504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.forward")
+    .annotate(OpenApi.Summary, "Forward a message")
+    .annotate(
+      OpenApi.Description,
+      "Forwards an email to new recipients as a new conversation from the thread's endpoint, with the original quoted below the caller's text and its attachments attached ahead of any the caller adds. The combined attachments must fit the email attachment limits. Forwarding an inbound email with attachments and without a passing malware scan returns 404 (`ResourceNotFoundError`).",
+    ))();
+export const MailboxesGetMessageRawEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetMessageRaw", "/v1/mailboxes/:id/messages/:messageId/raw", {
+    params: MailboxesGetMessageRawPathParams,
+    success: MailboxesGetMessageRaw200,
+    error: [
+      MailboxesGetMessageRaw400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetMessageRaw401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetMessageRaw403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetMessageRaw404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetMessageRaw422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetMessageRaw500,
+      MailboxesGetMessageRaw504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getMessageRaw")
+    .annotate(OpenApi.Summary, "Get a message's raw MIME")
+    .annotate(
+      OpenApi.Description,
+      "Returns a short-lived URL for the message exactly as it was received (`message/rfc822`). Sent messages have no stored MIME. Inbound email without a passing malware scan returns 404 (`ResourceNotFoundError`).",
+    ))();
+export const MailboxesReplyEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesReply", "/v1/mailboxes/:id/messages/:messageId/reply", {
+    params: MailboxesReplyPathParams,
+    headers: MailboxesReplyHeaders,
+    payload: MailboxesReplyRequestJson,
+    success: [MailboxesReply200, MailboxesReply202.pipe(HttpApiSchema.status(202))],
+    error: [
+      MailboxesReply400.pipe(HttpApiSchema.status(400)),
+      MailboxesReply401.pipe(HttpApiSchema.status(401)),
+      MailboxesReply402.pipe(HttpApiSchema.status(402)),
+      MailboxesReply403.pipe(HttpApiSchema.status(403)),
+      MailboxesReply404.pipe(HttpApiSchema.status(404)),
+      MailboxesReply409.pipe(HttpApiSchema.status(409)),
+      MailboxesReply422.pipe(HttpApiSchema.status(422)),
+      MailboxesReply429.pipe(HttpApiSchema.status(429)),
+      MailboxesReply500,
+      MailboxesReply502.pipe(HttpApiSchema.status(502)),
+      MailboxesReply503.pipe(HttpApiSchema.status(503)),
+      MailboxesReply504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.reply")
+    .annotate(OpenApi.Summary, "Reply to a message")
+    .annotate(
+      OpenApi.Description,
+      "Replies to the message's Reply-To address, or its sender, in the same thread and from the thread's endpoint. The server sets the recipients, subject, and threading headers. The body's `channel` must match the thread's. On a phone channel the reply goes to the number on the other side of the thread. On WhatsApp, free-form `text` needs the customer's 24-hour service window to be open, and a closed window is refused (422, `WhatsAppServiceWindowClosedError`) rather than converted; send an approved template with `templateId` instead.",
+    ))();
+export const MailboxesReplyAllEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesReplyAll", "/v1/mailboxes/:id/messages/:messageId/reply-all", {
+    params: MailboxesReplyAllPathParams,
+    headers: MailboxesReplyAllHeaders,
+    payload: MailboxesReplyAllRequestJson,
+    success: [MailboxesReplyAll200, MailboxesReplyAll202.pipe(HttpApiSchema.status(202))],
+    error: [
+      MailboxesReplyAll400.pipe(HttpApiSchema.status(400)),
+      MailboxesReplyAll401.pipe(HttpApiSchema.status(401)),
+      MailboxesReplyAll402.pipe(HttpApiSchema.status(402)),
+      MailboxesReplyAll403.pipe(HttpApiSchema.status(403)),
+      MailboxesReplyAll404.pipe(HttpApiSchema.status(404)),
+      MailboxesReplyAll409.pipe(HttpApiSchema.status(409)),
+      MailboxesReplyAll422.pipe(HttpApiSchema.status(422)),
+      MailboxesReplyAll429.pipe(HttpApiSchema.status(429)),
+      MailboxesReplyAll500,
+      MailboxesReplyAll502.pipe(HttpApiSchema.status(502)),
+      MailboxesReplyAll503.pipe(HttpApiSchema.status(503)),
+      MailboxesReplyAll504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.replyAll")
+    .annotate(OpenApi.Summary, "Reply to all recipients of a message")
+    .annotate(
+      OpenApi.Description,
+      "Replies to the sender and every other recipient of the message except the mailbox itself, in the same thread and from the thread's endpoint. A phone thread has one other side, so it answers like a reply.",
+    ))();
+export const MailboxesPauseEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesPause", "/v1/mailboxes/:id/pause", {
+    params: MailboxesPausePathParams,
+    success: MailboxesPause200,
+    error: [
+      MailboxesPause400.pipe(HttpApiSchema.status(400)),
+      MailboxesPause401.pipe(HttpApiSchema.status(401)),
+      MailboxesPause403.pipe(HttpApiSchema.status(403)),
+      MailboxesPause404.pipe(HttpApiSchema.status(404)),
+      MailboxesPause422.pipe(HttpApiSchema.status(422)),
+      MailboxesPause500,
+      MailboxesPause504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.pause")
+    .annotate(OpenApi.Summary, "Pause a mailbox")
+    .annotate(
+      OpenApi.Description,
+      "Stops the mailbox sending and stops new inbound mail reaching it. Mail that arrives while it is paused is not added when it resumes. Resume it with `POST /v1/mailboxes/{id}/resume`.",
+    ))();
+export const MailboxesResumeEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesResume", "/v1/mailboxes/:id/resume", {
+    params: MailboxesResumePathParams,
+    success: MailboxesResume200,
+    error: [
+      MailboxesResume400.pipe(HttpApiSchema.status(400)),
+      MailboxesResume401.pipe(HttpApiSchema.status(401)),
+      MailboxesResume403.pipe(HttpApiSchema.status(403)),
+      MailboxesResume404.pipe(HttpApiSchema.status(404)),
+      MailboxesResume422.pipe(HttpApiSchema.status(422)),
+      MailboxesResume500,
+      MailboxesResume504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.resume")
+    .annotate(OpenApi.Summary, "Resume a mailbox")
+    .annotate(OpenApi.Description, "Lets a paused mailbox send and receive again."))();
+export const MailboxesListScheduledSendsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListScheduledSends", "/v1/mailboxes/:id/scheduled", {
+    params: MailboxesListScheduledSendsPathParams,
+    query: MailboxesListScheduledSendsQuery,
+    success: MailboxesListScheduledSends200,
+    error: [
+      MailboxesListScheduledSends400.pipe(HttpApiSchema.status(400)),
+      MailboxesListScheduledSends401.pipe(HttpApiSchema.status(401)),
+      MailboxesListScheduledSends403.pipe(HttpApiSchema.status(403)),
+      MailboxesListScheduledSends404.pipe(HttpApiSchema.status(404)),
+      MailboxesListScheduledSends422.pipe(HttpApiSchema.status(422)),
+      MailboxesListScheduledSends500,
+      MailboxesListScheduledSends504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listScheduledSends")
+    .annotate(OpenApi.Summary, "List scheduled mailbox sends")
+    .annotate(
+      OpenApi.Description,
+      "Lists the caller's private scheduled sends in this mailbox. Items leave this list when sent, held, failed, or returned to Drafts.",
+    ))();
+export const MailboxesUnscheduleSendEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("mailboxesUnscheduleSend", "/v1/mailboxes/:id/scheduled/:outboxId", {
+    params: MailboxesUnscheduleSendPathParams,
+    payload: MailboxesUnscheduleSendRequestJson,
+    success: MailboxesUnscheduleSend200,
+    error: [
+      MailboxesUnscheduleSend400.pipe(HttpApiSchema.status(400)),
+      MailboxesUnscheduleSend401.pipe(HttpApiSchema.status(401)),
+      MailboxesUnscheduleSend403.pipe(HttpApiSchema.status(403)),
+      MailboxesUnscheduleSend404.pipe(HttpApiSchema.status(404)),
+      MailboxesUnscheduleSend409.pipe(HttpApiSchema.status(409)),
+      MailboxesUnscheduleSend422.pipe(HttpApiSchema.status(422)),
+      MailboxesUnscheduleSend429.pipe(HttpApiSchema.status(429)),
+      MailboxesUnscheduleSend500,
+      MailboxesUnscheduleSend504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.unscheduleSend")
+    .annotate(OpenApi.Summary, "Return a scheduled send to Drafts")
+    .annotate(
+      OpenApi.Description,
+      "Changes the caller's private scheduled sends. The revision and idempotency key protect retries and concurrent changes. Sending uses the mailbox's current permissions and policies.",
+    ))();
+export const MailboxesRescheduleSendEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("mailboxesRescheduleSend", "/v1/mailboxes/:id/scheduled/:outboxId", {
+    params: MailboxesRescheduleSendPathParams,
+    payload: MailboxesRescheduleSendRequestJson,
+    success: MailboxesRescheduleSend200,
+    error: [
+      MailboxesRescheduleSend400.pipe(HttpApiSchema.status(400)),
+      MailboxesRescheduleSend401.pipe(HttpApiSchema.status(401)),
+      MailboxesRescheduleSend403.pipe(HttpApiSchema.status(403)),
+      MailboxesRescheduleSend404.pipe(HttpApiSchema.status(404)),
+      MailboxesRescheduleSend409.pipe(HttpApiSchema.status(409)),
+      MailboxesRescheduleSend422.pipe(HttpApiSchema.status(422)),
+      MailboxesRescheduleSend429.pipe(HttpApiSchema.status(429)),
+      MailboxesRescheduleSend500,
+      MailboxesRescheduleSend504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.rescheduleSend")
+    .annotate(OpenApi.Summary, "Reschedule a mailbox send")
+    .annotate(
+      OpenApi.Description,
+      "Changes the caller's private scheduled sends. The revision and idempotency key protect retries and concurrent changes. Sending uses the mailbox's current permissions and policies.",
+    ))();
+export const MailboxesSendScheduledNowEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesSendScheduledNow", "/v1/mailboxes/:id/scheduled/:outboxId/send", {
+    params: MailboxesSendScheduledNowPathParams,
+    payload: MailboxesSendScheduledNowRequestJson,
+    success: MailboxesSendScheduledNow200,
+    error: [
+      MailboxesSendScheduledNow400.pipe(HttpApiSchema.status(400)),
+      MailboxesSendScheduledNow401.pipe(HttpApiSchema.status(401)),
+      MailboxesSendScheduledNow403.pipe(HttpApiSchema.status(403)),
+      MailboxesSendScheduledNow404.pipe(HttpApiSchema.status(404)),
+      MailboxesSendScheduledNow409.pipe(HttpApiSchema.status(409)),
+      MailboxesSendScheduledNow422.pipe(HttpApiSchema.status(422)),
+      MailboxesSendScheduledNow429.pipe(HttpApiSchema.status(429)),
+      MailboxesSendScheduledNow500,
+      MailboxesSendScheduledNow504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.sendScheduledNow")
+    .annotate(OpenApi.Summary, "Send a scheduled message now")
+    .annotate(
+      OpenApi.Description,
+      "Changes the caller's private scheduled sends. The revision and idempotency key protect retries and concurrent changes. Sending uses the mailbox's current permissions and policies.",
+    ))();
+export const MailboxesEmptySpamEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesEmptySpam", "/v1/mailboxes/:id/spam/empty", {
+    params: MailboxesEmptySpamPathParams,
+    success: MailboxesEmptySpam202.pipe(HttpApiSchema.status(202)),
+    error: [
+      MailboxesEmptySpam400.pipe(HttpApiSchema.status(400)),
+      MailboxesEmptySpam401.pipe(HttpApiSchema.status(401)),
+      MailboxesEmptySpam403.pipe(HttpApiSchema.status(403)),
+      MailboxesEmptySpam404.pipe(HttpApiSchema.status(404)),
+      MailboxesEmptySpam422.pipe(HttpApiSchema.status(422)),
+      MailboxesEmptySpam500,
+      MailboxesEmptySpam504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.emptySpam")
+    .annotate(OpenApi.Summary, "Empty a mailbox's Spam")
+    .annotate(
+      OpenApi.Description,
+      "Queues permanent deletion of the threads currently in Spam and returns their count. Requires thread:write. A thread restored before processing is skipped.",
+    ))();
+export const MailboxesListSpamHeldEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListSpamHeld", "/v1/mailboxes/:id/spam/held", {
+    params: MailboxesListSpamHeldPathParams,
+    query: MailboxesListSpamHeldQuery,
+    success: MailboxesListSpamHeld200,
+    error: [
+      MailboxesListSpamHeld400.pipe(HttpApiSchema.status(400)),
+      MailboxesListSpamHeld401.pipe(HttpApiSchema.status(401)),
+      MailboxesListSpamHeld403.pipe(HttpApiSchema.status(403)),
+      MailboxesListSpamHeld404.pipe(HttpApiSchema.status(404)),
+      MailboxesListSpamHeld422.pipe(HttpApiSchema.status(422)),
+      MailboxesListSpamHeld500,
+      MailboxesListSpamHeld504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listSpamHeld")
+    .annotate(OpenApi.Summary, "List malware held outside Spam threads")
+    .annotate(
+      OpenApi.Description,
+      "Lists isolated messages, newest first. Only metadata is stored. Use the thread list with folder=spam to read Spam. The after and before filters apply to when the message was held.",
+    ))();
+export const MailboxesDiscardSpamHeldEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "mailboxesDiscardSpamHeld",
+    "/v1/mailboxes/:id/spam/held/:messageId/discard",
+    {
+      params: MailboxesDiscardSpamHeldPathParams,
+      success: MailboxesDiscardSpamHeld200,
+      error: [
+        MailboxesDiscardSpamHeld400.pipe(HttpApiSchema.status(400)),
+        MailboxesDiscardSpamHeld401.pipe(HttpApiSchema.status(401)),
+        MailboxesDiscardSpamHeld403.pipe(HttpApiSchema.status(403)),
+        MailboxesDiscardSpamHeld404.pipe(HttpApiSchema.status(404)),
+        MailboxesDiscardSpamHeld422.pipe(HttpApiSchema.status(422)),
+        MailboxesDiscardSpamHeld500,
+        MailboxesDiscardSpamHeld502.pipe(HttpApiSchema.status(502)),
+        MailboxesDiscardSpamHeld504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.discardSpamHeld")
+    .annotate(OpenApi.Summary, "Discard held malware")
+    .annotate(
+      OpenApi.Description,
+      "Permanently removes isolated malware from the mailbox's held list. Publishes one `mailbox.message.discarded` event. Retrying returns the same result and publishes nothing. Delete readable Spam through the thread delete endpoint. Only a person signed in to Samva with `spam.discard` can discard held mail; an API key is rejected with `403`.",
+    ))();
+export const MailboxesListThreadsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListThreads", "/v1/mailboxes/:id/threads", {
+    params: MailboxesListThreadsPathParams,
+    query: MailboxesListThreadsQuery,
+    success: MailboxesListThreads200,
+    error: [
+      MailboxesListThreads400.pipe(HttpApiSchema.status(400)),
+      MailboxesListThreads401.pipe(HttpApiSchema.status(401)),
+      MailboxesListThreads403.pipe(HttpApiSchema.status(403)),
+      MailboxesListThreads404.pipe(HttpApiSchema.status(404)),
+      MailboxesListThreads422.pipe(HttpApiSchema.status(422)),
+      MailboxesListThreads500,
+      MailboxesListThreads504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listThreads")
+    .annotate(OpenApi.Summary, "List threads in a mailbox")
+    .annotate(
+      OpenApi.Description,
+      "Returns thread summaries. With `q`, semantic and keyword search returns up to 100 best-matching threads in relevance order across cursor pages. It searches subjects, participants, message text including quoted history, and attachment filenames, not attachment contents. New mail can take a few seconds to become searchable. Other filters narrow the searchable set. Without `q`, threads use most recent activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. The `after` and `before` filters always use last activity. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. In an activity-ordered list, a thread that gains activity while you page moves ahead of the cursor, so a walk lists each thread at most once. Omit `folder` to list every folder. A thread's folder is set when it is created and does not move on later replies: a thread a send started stays in `sent`, so find replies with `unread: true` and no `folder`.",
+    ))();
+export const MailboxesGetThreadEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetThread", "/v1/mailboxes/:id/threads/:threadId", {
+    params: MailboxesGetThreadPathParams,
+    success: MailboxesGetThread200,
+    error: [
+      MailboxesGetThread400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetThread401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetThread403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetThread404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetThread422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetThread500,
+      MailboxesGetThread504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getThread")
+    .annotate(OpenApi.Summary, "Get a mailbox thread")
+    .annotate(
+      OpenApi.Description,
+      "Returns a thread with its participants and where it stands. Read its messages with `GET .../threads/{threadId}/messages` and their bodies with `GET .../threads/{threadId}/content`.",
+    ))();
+export const MailboxesDeleteThreadEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("mailboxesDeleteThread", "/v1/mailboxes/:id/threads/:threadId", {
+    params: MailboxesDeleteThreadPathParams,
+    success: MailboxesDeleteThread200,
+    error: [
+      MailboxesDeleteThread400.pipe(HttpApiSchema.status(400)),
+      MailboxesDeleteThread401.pipe(HttpApiSchema.status(401)),
+      MailboxesDeleteThread403.pipe(HttpApiSchema.status(403)),
+      MailboxesDeleteThread404.pipe(HttpApiSchema.status(404)),
+      MailboxesDeleteThread409.pipe(HttpApiSchema.status(409)),
+      MailboxesDeleteThread422.pipe(HttpApiSchema.status(422)),
+      MailboxesDeleteThread500,
+      MailboxesDeleteThread504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.deleteThread")
+    .annotate(OpenApi.Summary, "Permanently delete a mailbox thread")
+    .annotate(
+      OpenApi.Description,
+      "Deletes a thread from Trash or Spam. Requires thread:write. Returns 409 if the thread is outside those folders. Publishes mailbox.thread.deleted. Cleanup of stored files runs after the deletion commits.",
+    ))();
+export const MailboxesUpdateThreadEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("mailboxesUpdateThread", "/v1/mailboxes/:id/threads/:threadId", {
+    params: MailboxesUpdateThreadPathParams,
+    payload: MailboxesUpdateThreadRequestJson,
+    success: MailboxesUpdateThread200,
+    error: [
+      MailboxesUpdateThread400.pipe(HttpApiSchema.status(400)),
+      MailboxesUpdateThread401.pipe(HttpApiSchema.status(401)),
+      MailboxesUpdateThread403.pipe(HttpApiSchema.status(403)),
+      MailboxesUpdateThread404.pipe(HttpApiSchema.status(404)),
+      MailboxesUpdateThread422.pipe(HttpApiSchema.status(422)),
+      MailboxesUpdateThread500,
+      MailboxesUpdateThread504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.updateThread")
+    .annotate(OpenApi.Summary, "Update a mailbox thread")
+    .annotate(
+      OpenApi.Description,
+      "Updates the fields you name and keeps the rest. `folder`, `priority`, and `closed` are shared with everyone on the mailbox; `done`, `read`, `starred`, and `snoozedUntil` are the caller's own. The Done list includes the caller's Done and shared closed conversations; changing `done` does not reopen Close. Personal mailboxes refuse `closed`; archive them with `folder: archived`. Neither Done nor Close publishes webhook or event-stream events. A new live message clears Done for all readers and reopens Close. Labels are not updated here: use `POST` and `DELETE` on `/v1/mailboxes/{id}/threads/{threadId}/labels`. Returns where the thread stands, not its messages: read those with `GET .../threads/{threadId}`.",
+    ))();
+export const MailboxesGetThreadContentEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetThreadContent", "/v1/mailboxes/:id/threads/:threadId/content", {
+    params: MailboxesGetThreadContentPathParams,
+    query: MailboxesGetThreadContentQuery,
+    success: MailboxesGetThreadContent200,
+    error: [
+      MailboxesGetThreadContent400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetThreadContent401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetThreadContent403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetThreadContent404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetThreadContent422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetThreadContent500,
+      MailboxesGetThreadContent504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getThreadContent")
+    .annotate(OpenApi.Summary, "Read a mailbox thread")
+    .annotate(
+      OpenApi.Description,
+      "Returns the thread's messages with their text, sanitized HTML, `replyText` (what each sender wrote, without quoted history), authentication verdicts, and attachments, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const MailboxesAddThreadLabelsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesAddThreadLabels", "/v1/mailboxes/:id/threads/:threadId/labels", {
+    params: MailboxesAddThreadLabelsPathParams,
+    payload: MailboxesAddThreadLabelsRequestJson,
+    success: MailboxesAddThreadLabels200,
+    error: [
+      MailboxesAddThreadLabels400.pipe(HttpApiSchema.status(400)),
+      MailboxesAddThreadLabels401.pipe(HttpApiSchema.status(401)),
+      MailboxesAddThreadLabels403.pipe(HttpApiSchema.status(403)),
+      MailboxesAddThreadLabels404.pipe(HttpApiSchema.status(404)),
+      MailboxesAddThreadLabels422.pipe(HttpApiSchema.status(422)),
+      MailboxesAddThreadLabels500,
+      MailboxesAddThreadLabels504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.addThreadLabels")
+    .annotate(OpenApi.Summary, "Add thread labels")
+    .annotate(
+      OpenApi.Description,
+      "Adds the given mailbox labels to the thread, keeping the labels it already has, and returns where the thread stands. Every id must be one of the mailbox's labels.",
+    ))();
+export const MailboxesRemoveThreadLabelsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete(
+    "mailboxesRemoveThreadLabels",
+    "/v1/mailboxes/:id/threads/:threadId/labels",
+    {
+      params: MailboxesRemoveThreadLabelsPathParams,
+      payload: MailboxesRemoveThreadLabelsRequestJson,
+      success: MailboxesRemoveThreadLabels200,
+      error: [
+        MailboxesRemoveThreadLabels400.pipe(HttpApiSchema.status(400)),
+        MailboxesRemoveThreadLabels401.pipe(HttpApiSchema.status(401)),
+        MailboxesRemoveThreadLabels403.pipe(HttpApiSchema.status(403)),
+        MailboxesRemoveThreadLabels404.pipe(HttpApiSchema.status(404)),
+        MailboxesRemoveThreadLabels422.pipe(HttpApiSchema.status(422)),
+        MailboxesRemoveThreadLabels500,
+        MailboxesRemoveThreadLabels504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.removeThreadLabels")
+    .annotate(OpenApi.Summary, "Remove thread labels")
+    .annotate(
+      OpenApi.Description,
+      "Removes the given labels from the thread and returns where the thread stands. A label the thread does not carry is ignored.",
+    ))();
+export const MailboxesListThreadMessagesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "mailboxesListThreadMessages",
+    "/v1/mailboxes/:id/threads/:threadId/messages",
+    {
+      params: MailboxesListThreadMessagesPathParams,
+      query: MailboxesListThreadMessagesQuery,
+      success: MailboxesListThreadMessages200,
+      error: [
+        MailboxesListThreadMessages400.pipe(HttpApiSchema.status(400)),
+        MailboxesListThreadMessages401.pipe(HttpApiSchema.status(401)),
+        MailboxesListThreadMessages403.pipe(HttpApiSchema.status(403)),
+        MailboxesListThreadMessages404.pipe(HttpApiSchema.status(404)),
+        MailboxesListThreadMessages422.pipe(HttpApiSchema.status(422)),
+        MailboxesListThreadMessages500,
+        MailboxesListThreadMessages504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listThreadMessages")
+    .annotate(OpenApi.Summary, "List messages in a mailbox thread")
+    .annotate(
+      OpenApi.Description,
+      "Returns the thread's message summaries, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read the bodies with `GET .../threads/{threadId}/content` or one message with `GET /v1/mailboxes/{id}/messages/{messageId}`.",
+    ))();
+export const MailboxesListThreadNotesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListThreadNotes", "/v1/mailboxes/:id/threads/:threadId/notes", {
+    params: MailboxesListThreadNotesPathParams,
+    query: MailboxesListThreadNotesQuery,
+    success: MailboxesListThreadNotes200,
+    error: [
+      MailboxesListThreadNotes400.pipe(HttpApiSchema.status(400)),
+      MailboxesListThreadNotes401.pipe(HttpApiSchema.status(401)),
+      MailboxesListThreadNotes403.pipe(HttpApiSchema.status(403)),
+      MailboxesListThreadNotes404.pipe(HttpApiSchema.status(404)),
+      MailboxesListThreadNotes422.pipe(HttpApiSchema.status(422)),
+      MailboxesListThreadNotes500,
+      MailboxesListThreadNotes504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listThreadNotes")
+    .annotate(OpenApi.Summary, "List notes in a mailbox thread")
+    .annotate(
+      OpenApi.Description,
+      "Returns the internal notes on a thread with their bodies, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const MailboxesCreateNoteEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesCreateNote", "/v1/mailboxes/:id/threads/:threadId/notes", {
+    params: MailboxesCreateNotePathParams,
+    payload: MailboxesCreateNoteRequestJson,
+    success: MailboxesCreateNote201.pipe(HttpApiSchema.status(201)),
+    error: [
+      MailboxesCreateNote400.pipe(HttpApiSchema.status(400)),
+      MailboxesCreateNote401.pipe(HttpApiSchema.status(401)),
+      MailboxesCreateNote403.pipe(HttpApiSchema.status(403)),
+      MailboxesCreateNote404.pipe(HttpApiSchema.status(404)),
+      MailboxesCreateNote422.pipe(HttpApiSchema.status(422)),
+      MailboxesCreateNote500,
+      MailboxesCreateNote504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.createNote")
+    .annotate(OpenApi.Summary, "Create a mailbox note")
+    .annotate(
+      OpenApi.Description,
+      "Adds an internal note to a thread and returns it with status 201. Notes are visible to everyone on the mailbox and never sent.",
+    ))();
+export const MailboxesDeleteNoteEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete(
+    "mailboxesDeleteNote",
+    "/v1/mailboxes/:id/threads/:threadId/notes/:noteId",
+    {
+      params: MailboxesDeleteNotePathParams,
+      success: MailboxesDeleteNote200,
+      error: [
+        MailboxesDeleteNote400.pipe(HttpApiSchema.status(400)),
+        MailboxesDeleteNote401.pipe(HttpApiSchema.status(401)),
+        MailboxesDeleteNote403.pipe(HttpApiSchema.status(403)),
+        MailboxesDeleteNote404.pipe(HttpApiSchema.status(404)),
+        MailboxesDeleteNote422.pipe(HttpApiSchema.status(422)),
+        MailboxesDeleteNote500,
+        MailboxesDeleteNote504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.deleteNote")
+    .annotate(OpenApi.Summary, "Delete a mailbox note")
+    .annotate(OpenApi.Description, "Deletes a note. Only the note's author may."))();
+export const MailboxesUpdateNoteEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch(
+    "mailboxesUpdateNote",
+    "/v1/mailboxes/:id/threads/:threadId/notes/:noteId",
+    {
+      params: MailboxesUpdateNotePathParams,
+      payload: MailboxesUpdateNoteRequestJson,
+      success: MailboxesUpdateNote200,
+      error: [
+        MailboxesUpdateNote400.pipe(HttpApiSchema.status(400)),
+        MailboxesUpdateNote401.pipe(HttpApiSchema.status(401)),
+        MailboxesUpdateNote403.pipe(HttpApiSchema.status(403)),
+        MailboxesUpdateNote404.pipe(HttpApiSchema.status(404)),
+        MailboxesUpdateNote422.pipe(HttpApiSchema.status(422)),
+        MailboxesUpdateNote500,
+        MailboxesUpdateNote504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.updateNote")
+    .annotate(OpenApi.Summary, "Update a mailbox note")
+    .annotate(
+      OpenApi.Description,
+      "Updates the fields you name and keeps the rest. Only the note's author may.",
+    ))();
+export const MailboxesEmptyTrashEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesEmptyTrash", "/v1/mailboxes/:id/trash/empty", {
+    params: MailboxesEmptyTrashPathParams,
+    success: MailboxesEmptyTrash202.pipe(HttpApiSchema.status(202)),
+    error: [
+      MailboxesEmptyTrash400.pipe(HttpApiSchema.status(400)),
+      MailboxesEmptyTrash401.pipe(HttpApiSchema.status(401)),
+      MailboxesEmptyTrash403.pipe(HttpApiSchema.status(403)),
+      MailboxesEmptyTrash404.pipe(HttpApiSchema.status(404)),
+      MailboxesEmptyTrash422.pipe(HttpApiSchema.status(422)),
+      MailboxesEmptyTrash500,
+      MailboxesEmptyTrash504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.emptyTrash")
+    .annotate(OpenApi.Summary, "Empty a mailbox's Trash")
+    .annotate(
+      OpenApi.Description,
+      "Queues permanent deletion of the threads currently in Trash and returns their count. Requires thread:write. A thread restored before processing is skipped.",
+    ))();
+export const MailboxesListOrganizationDraftsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListOrganizationDrafts", "/v1/mailboxes/drafts", {
+    query: MailboxesListOrganizationDraftsQuery,
+    success: MailboxesListOrganizationDrafts200,
+    error: [
+      MailboxesListOrganizationDrafts400.pipe(HttpApiSchema.status(400)),
+      MailboxesListOrganizationDrafts401.pipe(HttpApiSchema.status(401)),
+      MailboxesListOrganizationDrafts403.pipe(HttpApiSchema.status(403)),
+      MailboxesListOrganizationDrafts404.pipe(HttpApiSchema.status(404)),
+      MailboxesListOrganizationDrafts422.pipe(HttpApiSchema.status(422)),
+      MailboxesListOrganizationDrafts500,
+      MailboxesListOrganizationDrafts504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listOrganizationDrafts")
+    .annotate(OpenApi.Summary, "List your drafts across mailboxes")
+    .annotate(
+      OpenApi.Description,
+      "Lists only the caller's own unsent drafts in mailboxes where they may write drafts, newest first. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes and threadId narrows to one thread. Each row carries its mailbox identity. Teammates' and agents' drafts are excluded. Pass nextCursor as cursor for the next page.",
+    ))();
+export const MailboxesGetNeedsYouEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetNeedsYou", "/v1/mailboxes/needs-you", {
+    query: MailboxesGetNeedsYouQuery,
+    success: MailboxesGetNeedsYou200,
+    error: [
+      MailboxesGetNeedsYou400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetNeedsYou401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetNeedsYou403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetNeedsYou422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetNeedsYou500,
+      MailboxesGetNeedsYou504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getNeedsYou")
+    .annotate(OpenApi.Summary, "List mailbox decisions awaiting you")
+    .annotate(
+      OpenApi.Description,
+      "Returns held actions this caller can approve across their visible mailboxes. Counts cover all actionable items across pages. The queue excludes the caller’s own proposals. Read Spam through the thread list and use the held-mail endpoint for malware metadata.",
+    ))();
+export const MailboxesListSplitsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListSplits", "/v1/mailboxes/splits", {
+    success: MailboxesListSplits200,
+    error: [
+      MailboxesListSplits400.pipe(HttpApiSchema.status(400)),
+      MailboxesListSplits401.pipe(HttpApiSchema.status(401)),
+      MailboxesListSplits403.pipe(HttpApiSchema.status(403)),
+      MailboxesListSplits422.pipe(HttpApiSchema.status(422)),
+      MailboxesListSplits500,
+      MailboxesListSplits504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listSplits")
+    .annotate(OpenApi.Summary, "List Mail splits")
+    .annotate(
+      OpenApi.Description,
+      "Returns the signed-in reader’s saved filters in sidebar order. Splits are private to this user and organization. Requires a person signed in through Mail or the CLI.",
+    ))();
+export const MailboxesCreateSplitEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesCreateSplit", "/v1/mailboxes/splits", {
+    payload: MailboxesCreateSplitRequestJson,
+    success: MailboxesCreateSplit200,
+    error: [
+      MailboxesCreateSplit400.pipe(HttpApiSchema.status(400)),
+      MailboxesCreateSplit401.pipe(HttpApiSchema.status(401)),
+      MailboxesCreateSplit403.pipe(HttpApiSchema.status(403)),
+      MailboxesCreateSplit404.pipe(HttpApiSchema.status(404)),
+      MailboxesCreateSplit422.pipe(HttpApiSchema.status(422)),
+      MailboxesCreateSplit500,
+      MailboxesCreateSplit504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.createSplit")
+    .annotate(OpenApi.Summary, "Create a Mail split")
+    .annotate(
+      OpenApi.Description,
+      "Saves a named query, recipient address, or VIP sender list for the signed-in reader. Requires a person signed in through Mail or the CLI.",
+    ))();
+export const MailboxesUpdateSplitEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.put("mailboxesUpdateSplit", "/v1/mailboxes/splits/:splitId", {
+    params: MailboxesUpdateSplitPathParams,
+    payload: MailboxesUpdateSplitRequestJson,
+    success: MailboxesUpdateSplit200,
+    error: [
+      MailboxesUpdateSplit400.pipe(HttpApiSchema.status(400)),
+      MailboxesUpdateSplit401.pipe(HttpApiSchema.status(401)),
+      MailboxesUpdateSplit403.pipe(HttpApiSchema.status(403)),
+      MailboxesUpdateSplit404.pipe(HttpApiSchema.status(404)),
+      MailboxesUpdateSplit422.pipe(HttpApiSchema.status(422)),
+      MailboxesUpdateSplit500,
+      MailboxesUpdateSplit504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.updateSplit")
+    .annotate(OpenApi.Summary, "Update a Mail split")
+    .annotate(
+      OpenApi.Description,
+      "Replaces the name, filter, mailbox scope and sidebar position of a split owned by the signed-in reader. Requires a person signed in through Mail or the CLI.",
+    ))();
+export const MailboxesDeleteSplitEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("mailboxesDeleteSplit", "/v1/mailboxes/splits/:splitId", {
+    params: MailboxesDeleteSplitPathParams,
+    success: MailboxesDeleteSplit200,
+    error: [
+      MailboxesDeleteSplit400.pipe(HttpApiSchema.status(400)),
+      MailboxesDeleteSplit401.pipe(HttpApiSchema.status(401)),
+      MailboxesDeleteSplit403.pipe(HttpApiSchema.status(403)),
+      MailboxesDeleteSplit404.pipe(HttpApiSchema.status(404)),
+      MailboxesDeleteSplit422.pipe(HttpApiSchema.status(422)),
+      MailboxesDeleteSplit500,
+      MailboxesDeleteSplit504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.deleteSplit")
+    .annotate(OpenApi.Summary, "Delete a Mail split")
+    .annotate(
+      OpenApi.Description,
+      "Deletes the signed-in reader’s saved split and returns it. Requires a person signed in through Mail or the CLI.",
+    ))();
+export const MailboxesCountSplitsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesCountSplits", "/v1/mailboxes/splits/counts", {
+    success: MailboxesCountSplits200,
+    error: [
+      MailboxesCountSplits400.pipe(HttpApiSchema.status(400)),
+      MailboxesCountSplits401.pipe(HttpApiSchema.status(401)),
+      MailboxesCountSplits403.pipe(HttpApiSchema.status(403)),
+      MailboxesCountSplits422.pipe(HttpApiSchema.status(422)),
+      MailboxesCountSplits500,
+      MailboxesCountSplits504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.countSplits")
+    .annotate(OpenApi.Summary, "Count unread Mail split threads")
+    .annotate(
+      OpenApi.Description,
+      "Returns each saved split’s unread actionable Inbox threads: not Done, not snoozed, and not Closed in shared mailboxes. Query splits use bounded search results; capped is true when search reaches its candidate limit, so unread is a lower bound. Requires a person signed in through Mail or the CLI.",
+    ))();
+export const MailboxesListOrganizationThreadsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListOrganizationThreads", "/v1/mailboxes/threads", {
+    query: MailboxesListOrganizationThreadsQuery,
+    success: MailboxesListOrganizationThreads200,
+    error: [
+      MailboxesListOrganizationThreads400.pipe(HttpApiSchema.status(400)),
+      MailboxesListOrganizationThreads401.pipe(HttpApiSchema.status(401)),
+      MailboxesListOrganizationThreads403.pipe(HttpApiSchema.status(403)),
+      MailboxesListOrganizationThreads404.pipe(HttpApiSchema.status(404)),
+      MailboxesListOrganizationThreads422.pipe(HttpApiSchema.status(422)),
+      MailboxesListOrganizationThreads500,
+      MailboxesListOrganizationThreads504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listOrganizationThreads")
+    .annotate(OpenApi.Summary, "List threads across your mailboxes")
+    .annotate(
+      OpenApi.Description,
+      "Lists only threads in mailboxes the caller can read. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
+    ))();

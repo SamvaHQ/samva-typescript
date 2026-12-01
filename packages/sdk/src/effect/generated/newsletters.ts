@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -272,116 +272,117 @@ export const NewslettersUpdate500 = InternalError;
 export type NewslettersUpdate504 = GatewayTimeoutError;
 export const NewslettersUpdate504 = GatewayTimeoutError;
 
-export class NewslettersGroup extends HttpApiGroup.make("Newsletters")
-  .add(
-    HttpApiEndpoint.get("newslettersList", "/v1/newsletters", {
-      query: NewslettersListQuery,
-      success: NewslettersList200,
-      error: [
-        NewslettersList400.pipe(HttpApiSchema.status(400)),
-        NewslettersList401.pipe(HttpApiSchema.status(401)),
-        NewslettersList403.pipe(HttpApiSchema.status(403)),
-        NewslettersList404.pipe(HttpApiSchema.status(404)),
-        NewslettersList409.pipe(HttpApiSchema.status(409)),
-        NewslettersList422.pipe(HttpApiSchema.status(422)),
-        NewslettersList500,
-        NewslettersList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletters.list")
-      .annotate(OpenApi.Summary, "List newsletters")
-      .annotate(
-        OpenApi.Description,
-        "List visible newsletters and their consent topics and publishing settings. The topic namespace bounds access.",
-      ),
-    HttpApiEndpoint.post("newslettersCreate", "/v1/newsletters", {
-      headers: NewslettersCreateHeaders,
-      payload: NewslettersCreateRequestJson,
-      success: NewslettersCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        NewslettersCreate400.pipe(HttpApiSchema.status(400)),
-        NewslettersCreate401.pipe(HttpApiSchema.status(401)),
-        NewslettersCreate403.pipe(HttpApiSchema.status(403)),
-        NewslettersCreate404.pipe(HttpApiSchema.status(404)),
-        NewslettersCreate409.pipe(HttpApiSchema.status(409)),
-        NewslettersCreate422.pipe(HttpApiSchema.status(422)),
-        NewslettersCreate500,
-        NewslettersCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletters.create")
-      .annotate(OpenApi.Summary, "Create a newsletter")
-      .annotate(
-        OpenApi.Description,
-        "Creates an opt-in topic, or adopts topicId. Name is required when creating a topic. A topic belongs to at most one newsletter. Sending defaults and subscriptions belong to the topic.",
-      ),
-    HttpApiEndpoint.get("newslettersGet", "/v1/newsletters/:id", {
-      params: NewslettersGetPathParams,
-      success: NewslettersGet200,
-      error: [
-        NewslettersGet400.pipe(HttpApiSchema.status(400)),
-        NewslettersGet401.pipe(HttpApiSchema.status(401)),
-        NewslettersGet403.pipe(HttpApiSchema.status(403)),
-        NewslettersGet404.pipe(HttpApiSchema.status(404)),
-        NewslettersGet409.pipe(HttpApiSchema.status(409)),
-        NewslettersGet422.pipe(HttpApiSchema.status(422)),
-        NewslettersGet500,
-        NewslettersGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletters.get")
-      .annotate(OpenApi.Summary, "Get a newsletter")
-      .annotate(
-        OpenApi.Description,
-        "Read one newsletter, including its consent topic ID, issue project, archive status, and hosted slug.",
-      ),
-    HttpApiEndpoint.delete("newslettersRemove", "/v1/newsletters/:id", {
-      params: NewslettersRemovePathParams,
-      headers: NewslettersRemoveHeaders,
-      success: NewslettersRemove200,
-      error: [
-        NewslettersRemove400.pipe(HttpApiSchema.status(400)),
-        NewslettersRemove401.pipe(HttpApiSchema.status(401)),
-        NewslettersRemove403.pipe(HttpApiSchema.status(403)),
-        NewslettersRemove404.pipe(HttpApiSchema.status(404)),
-        NewslettersRemove409.pipe(HttpApiSchema.status(409)),
-        NewslettersRemove422.pipe(HttpApiSchema.status(422)),
-        NewslettersRemove500,
-        NewslettersRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletters.remove")
-      .annotate(OpenApi.Summary, "Delete a newsletter")
-      .annotate(
-        OpenApi.Description,
-        "Withdraws the public archive and removes the issue repository. The consent topic and its subscriptions remain.",
-      ),
-    HttpApiEndpoint.patch("newslettersUpdate", "/v1/newsletters/:id", {
-      params: NewslettersUpdatePathParams,
-      headers: NewslettersUpdateHeaders,
-      payload: NewslettersUpdateRequestJson,
-      success: NewslettersUpdate200,
-      error: [
-        NewslettersUpdate400.pipe(HttpApiSchema.status(400)),
-        NewslettersUpdate401.pipe(HttpApiSchema.status(401)),
-        NewslettersUpdate403.pipe(HttpApiSchema.status(403)),
-        NewslettersUpdate404.pipe(HttpApiSchema.status(404)),
-        NewslettersUpdate409.pipe(HttpApiSchema.status(409)),
-        NewslettersUpdate422.pipe(HttpApiSchema.status(422)),
-        NewslettersUpdate500,
-        NewslettersUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "newsletters.update")
-      .annotate(OpenApi.Summary, "Update a newsletter")
-      .annotate(
-        OpenApi.Description,
-        "Update named publishing settings. An enabled archive requires an opt-in topic and a hosted slug. Null clears the slug when the archive is disabled.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Newsletters, their consent topics, and publishing settings") {}
+export const NewslettersListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("newslettersList", "/v1/newsletters", {
+    query: NewslettersListQuery,
+    success: NewslettersList200,
+    error: [
+      NewslettersList400.pipe(HttpApiSchema.status(400)),
+      NewslettersList401.pipe(HttpApiSchema.status(401)),
+      NewslettersList403.pipe(HttpApiSchema.status(403)),
+      NewslettersList404.pipe(HttpApiSchema.status(404)),
+      NewslettersList409.pipe(HttpApiSchema.status(409)),
+      NewslettersList422.pipe(HttpApiSchema.status(422)),
+      NewslettersList500,
+      NewslettersList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletters.list")
+    .annotate(OpenApi.Summary, "List newsletters")
+    .annotate(
+      OpenApi.Description,
+      "List visible newsletters and their consent topics and publishing settings. The topic namespace bounds access.",
+    ))();
+export const NewslettersCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("newslettersCreate", "/v1/newsletters", {
+    headers: NewslettersCreateHeaders,
+    payload: NewslettersCreateRequestJson,
+    success: NewslettersCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      NewslettersCreate400.pipe(HttpApiSchema.status(400)),
+      NewslettersCreate401.pipe(HttpApiSchema.status(401)),
+      NewslettersCreate403.pipe(HttpApiSchema.status(403)),
+      NewslettersCreate404.pipe(HttpApiSchema.status(404)),
+      NewslettersCreate409.pipe(HttpApiSchema.status(409)),
+      NewslettersCreate422.pipe(HttpApiSchema.status(422)),
+      NewslettersCreate500,
+      NewslettersCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletters.create")
+    .annotate(OpenApi.Summary, "Create a newsletter")
+    .annotate(
+      OpenApi.Description,
+      "Creates an opt-in topic, or adopts topicId. Name is required when creating a topic. A topic belongs to at most one newsletter. Sending defaults and subscriptions belong to the topic.",
+    ))();
+export const NewslettersGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("newslettersGet", "/v1/newsletters/:id", {
+    params: NewslettersGetPathParams,
+    success: NewslettersGet200,
+    error: [
+      NewslettersGet400.pipe(HttpApiSchema.status(400)),
+      NewslettersGet401.pipe(HttpApiSchema.status(401)),
+      NewslettersGet403.pipe(HttpApiSchema.status(403)),
+      NewslettersGet404.pipe(HttpApiSchema.status(404)),
+      NewslettersGet409.pipe(HttpApiSchema.status(409)),
+      NewslettersGet422.pipe(HttpApiSchema.status(422)),
+      NewslettersGet500,
+      NewslettersGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletters.get")
+    .annotate(OpenApi.Summary, "Get a newsletter")
+    .annotate(
+      OpenApi.Description,
+      "Read one newsletter, including its consent topic ID, issue project, archive status, and hosted slug.",
+    ))();
+export const NewslettersRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("newslettersRemove", "/v1/newsletters/:id", {
+    params: NewslettersRemovePathParams,
+    headers: NewslettersRemoveHeaders,
+    success: NewslettersRemove200,
+    error: [
+      NewslettersRemove400.pipe(HttpApiSchema.status(400)),
+      NewslettersRemove401.pipe(HttpApiSchema.status(401)),
+      NewslettersRemove403.pipe(HttpApiSchema.status(403)),
+      NewslettersRemove404.pipe(HttpApiSchema.status(404)),
+      NewslettersRemove409.pipe(HttpApiSchema.status(409)),
+      NewslettersRemove422.pipe(HttpApiSchema.status(422)),
+      NewslettersRemove500,
+      NewslettersRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletters.remove")
+    .annotate(OpenApi.Summary, "Delete a newsletter")
+    .annotate(
+      OpenApi.Description,
+      "Withdraws the public archive and removes the issue repository. The consent topic and its subscriptions remain.",
+    ))();
+export const NewslettersUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("newslettersUpdate", "/v1/newsletters/:id", {
+    params: NewslettersUpdatePathParams,
+    headers: NewslettersUpdateHeaders,
+    payload: NewslettersUpdateRequestJson,
+    success: NewslettersUpdate200,
+    error: [
+      NewslettersUpdate400.pipe(HttpApiSchema.status(400)),
+      NewslettersUpdate401.pipe(HttpApiSchema.status(401)),
+      NewslettersUpdate403.pipe(HttpApiSchema.status(403)),
+      NewslettersUpdate404.pipe(HttpApiSchema.status(404)),
+      NewslettersUpdate409.pipe(HttpApiSchema.status(409)),
+      NewslettersUpdate422.pipe(HttpApiSchema.status(422)),
+      NewslettersUpdate500,
+      NewslettersUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "newsletters.update")
+    .annotate(OpenApi.Summary, "Update a newsletter")
+    .annotate(
+      OpenApi.Description,
+      "Update named publishing settings. An enabled archive requires an opt-in topic and a hosted slug. Null clears the slug when the archive is disabled.",
+    ))();

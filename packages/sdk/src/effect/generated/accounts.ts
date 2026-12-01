@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -329,124 +329,126 @@ export const AccountsListContactConnections500 = InternalError;
 export type AccountsListContactConnections504 = GatewayTimeoutError;
 export const AccountsListContactConnections504 = GatewayTimeoutError;
 
-export class AccountsGroup extends HttpApiGroup.make("Accounts")
-  .add(
-    HttpApiEndpoint.get("accountsList", "/v1/accounts", {
-      success: AccountsList200,
-      error: [
-        AccountsList400.pipe(HttpApiSchema.status(400)),
-        AccountsList401.pipe(HttpApiSchema.status(401)),
-        AccountsList403.pipe(HttpApiSchema.status(403)),
-        AccountsList422.pipe(HttpApiSchema.status(422)),
-        AccountsList500,
-        AccountsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "accounts.list")
-      .annotate(OpenApi.Summary, "List accounts")
-      .annotate(
-        OpenApi.Description,
-        "Returns the organization's connected provider accounts, newest first.",
-      ),
-    HttpApiEndpoint.get("accountsGet", "/v1/accounts/:accountId", {
-      params: AccountsGetPathParams,
-      success: AccountsGet200,
-      error: [
-        AccountsGet400.pipe(HttpApiSchema.status(400)),
-        AccountsGet401.pipe(HttpApiSchema.status(401)),
-        AccountsGet403.pipe(HttpApiSchema.status(403)),
-        AccountsGet404.pipe(HttpApiSchema.status(404)),
-        AccountsGet422.pipe(HttpApiSchema.status(422)),
-        AccountsGet500,
-        AccountsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "accounts.get")
-      .annotate(OpenApi.Summary, "Get an account")
-      .annotate(
-        OpenApi.Description,
-        "Returns one account with its status and granted scopes. A Shopify account missing requested scopes, including read_products and read_legal_policies, needs reconnecting.",
-      ),
-    HttpApiEndpoint.delete("accountsRemove", "/v1/accounts/:accountId", {
-      params: AccountsRemovePathParams,
-      success: AccountsRemove200,
-      error: [
-        AccountsRemove400.pipe(HttpApiSchema.status(400)),
-        AccountsRemove401.pipe(HttpApiSchema.status(401)),
-        AccountsRemove403.pipe(HttpApiSchema.status(403)),
-        AccountsRemove404.pipe(HttpApiSchema.status(404)),
-        AccountsRemove422.pipe(HttpApiSchema.status(422)),
-        AccountsRemove500,
-        AccountsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "accounts.remove")
-      .annotate(OpenApi.Summary, "Disconnect an account")
-      .annotate(
-        OpenApi.Description,
-        "Revokes Samva's access at the provider and deletes the account with the integrations that link it, and their grants from every agent's draft. A published agent version that granted them can no longer use them; publish the agent to drop the grants.",
-      ),
-    HttpApiEndpoint.post("accountsCheck", "/v1/accounts/:accountId/check", {
-      params: AccountsCheckPathParams,
-      success: AccountsCheck200,
-      error: [
-        AccountsCheck400.pipe(HttpApiSchema.status(400)),
-        AccountsCheck401.pipe(HttpApiSchema.status(401)),
-        AccountsCheck403.pipe(HttpApiSchema.status(403)),
-        AccountsCheck404.pipe(HttpApiSchema.status(404)),
-        AccountsCheck422.pipe(HttpApiSchema.status(422)),
-        AccountsCheck500,
-        AccountsCheck504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "accounts.check")
-      .annotate(OpenApi.Summary, "Check an account")
-      .annotate(
-        OpenApi.Description,
-        "Checks the saved credential on demand. A provider outage does not require reconnecting; refused access or missing requested scopes does.",
-      ),
-    HttpApiEndpoint.post("accountsConnect", "/v1/accounts/connect", {
-      payload: AccountsConnectRequestJson,
-      success: AccountsConnect201.pipe(HttpApiSchema.status(201)),
-      error: [
-        AccountsConnect400.pipe(HttpApiSchema.status(400)),
-        AccountsConnect401.pipe(HttpApiSchema.status(401)),
-        AccountsConnect403.pipe(HttpApiSchema.status(403)),
-        AccountsConnect404.pipe(HttpApiSchema.status(404)),
-        AccountsConnect422.pipe(HttpApiSchema.status(422)),
-        AccountsConnect500,
-        AccountsConnect504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "accounts.connect")
-      .annotate(OpenApi.Summary, "Connect an account")
-      .annotate(
-        OpenApi.Description,
-        "Connects a provider account. OAuth returns an authorization URL; credential connections return null after validation. Name an app to ask for its scopes and install it when the connection finishes. Pass accountId to reconnect an account for renewed access or additional scopes. Connecting or reconnecting Shopify with read_products and read_legal_policies creates its Shopify store knowledge source.",
-      ),
-    HttpApiEndpoint.get("accountsListContactConnections", "/v1/accounts/contact-connections", {
-      query: AccountsListContactConnectionsQuery,
-      success: AccountsListContactConnections200,
-      error: [
-        AccountsListContactConnections400.pipe(HttpApiSchema.status(400)),
-        AccountsListContactConnections401.pipe(HttpApiSchema.status(401)),
-        AccountsListContactConnections403.pipe(HttpApiSchema.status(403)),
-        AccountsListContactConnections422.pipe(HttpApiSchema.status(422)),
-        AccountsListContactConnections500,
-        AccountsListContactConnections504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "accounts.listContactConnections")
-      .annotate(OpenApi.Summary, "List contact connections")
-      .annotate(
-        OpenApi.Description,
-        "Lists the contact credentials connected for this organization. An administrator can disconnect each account by accountId.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Provider accounts connected for integrations") {}
+export const AccountsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("accountsList", "/v1/accounts", {
+    success: AccountsList200,
+    error: [
+      AccountsList400.pipe(HttpApiSchema.status(400)),
+      AccountsList401.pipe(HttpApiSchema.status(401)),
+      AccountsList403.pipe(HttpApiSchema.status(403)),
+      AccountsList422.pipe(HttpApiSchema.status(422)),
+      AccountsList500,
+      AccountsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "accounts.list")
+    .annotate(OpenApi.Summary, "List accounts")
+    .annotate(
+      OpenApi.Description,
+      "Returns the organization's connected provider accounts, newest first.",
+    ))();
+export const AccountsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("accountsGet", "/v1/accounts/:accountId", {
+    params: AccountsGetPathParams,
+    success: AccountsGet200,
+    error: [
+      AccountsGet400.pipe(HttpApiSchema.status(400)),
+      AccountsGet401.pipe(HttpApiSchema.status(401)),
+      AccountsGet403.pipe(HttpApiSchema.status(403)),
+      AccountsGet404.pipe(HttpApiSchema.status(404)),
+      AccountsGet422.pipe(HttpApiSchema.status(422)),
+      AccountsGet500,
+      AccountsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "accounts.get")
+    .annotate(OpenApi.Summary, "Get an account")
+    .annotate(
+      OpenApi.Description,
+      "Returns one account with its status and granted scopes. A Shopify account missing requested scopes, including read_products and read_legal_policies, needs reconnecting.",
+    ))();
+export const AccountsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("accountsRemove", "/v1/accounts/:accountId", {
+    params: AccountsRemovePathParams,
+    success: AccountsRemove200,
+    error: [
+      AccountsRemove400.pipe(HttpApiSchema.status(400)),
+      AccountsRemove401.pipe(HttpApiSchema.status(401)),
+      AccountsRemove403.pipe(HttpApiSchema.status(403)),
+      AccountsRemove404.pipe(HttpApiSchema.status(404)),
+      AccountsRemove422.pipe(HttpApiSchema.status(422)),
+      AccountsRemove500,
+      AccountsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "accounts.remove")
+    .annotate(OpenApi.Summary, "Disconnect an account")
+    .annotate(
+      OpenApi.Description,
+      "Revokes Samva's access at the provider and deletes the account with the integrations that link it, and their grants from every agent's draft. A published agent version that granted them can no longer use them; publish the agent to drop the grants.",
+    ))();
+export const AccountsCheckEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("accountsCheck", "/v1/accounts/:accountId/check", {
+    params: AccountsCheckPathParams,
+    success: AccountsCheck200,
+    error: [
+      AccountsCheck400.pipe(HttpApiSchema.status(400)),
+      AccountsCheck401.pipe(HttpApiSchema.status(401)),
+      AccountsCheck403.pipe(HttpApiSchema.status(403)),
+      AccountsCheck404.pipe(HttpApiSchema.status(404)),
+      AccountsCheck422.pipe(HttpApiSchema.status(422)),
+      AccountsCheck500,
+      AccountsCheck504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "accounts.check")
+    .annotate(OpenApi.Summary, "Check an account")
+    .annotate(
+      OpenApi.Description,
+      "Checks the saved credential on demand. A provider outage does not require reconnecting; refused access or missing requested scopes does.",
+    ))();
+export const AccountsConnectEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("accountsConnect", "/v1/accounts/connect", {
+    payload: AccountsConnectRequestJson,
+    success: AccountsConnect201.pipe(HttpApiSchema.status(201)),
+    error: [
+      AccountsConnect400.pipe(HttpApiSchema.status(400)),
+      AccountsConnect401.pipe(HttpApiSchema.status(401)),
+      AccountsConnect403.pipe(HttpApiSchema.status(403)),
+      AccountsConnect404.pipe(HttpApiSchema.status(404)),
+      AccountsConnect422.pipe(HttpApiSchema.status(422)),
+      AccountsConnect500,
+      AccountsConnect504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "accounts.connect")
+    .annotate(OpenApi.Summary, "Connect an account")
+    .annotate(
+      OpenApi.Description,
+      "Connects a provider account. OAuth returns an authorization URL; credential connections return null after validation. Name an app to ask for its scopes and install it when the connection finishes. Pass accountId to reconnect an account for renewed access or additional scopes. Connecting or reconnecting Shopify with read_products and read_legal_policies creates its Shopify store knowledge source.",
+    ))();
+export const AccountsListContactConnectionsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("accountsListContactConnections", "/v1/accounts/contact-connections", {
+    query: AccountsListContactConnectionsQuery,
+    success: AccountsListContactConnections200,
+    error: [
+      AccountsListContactConnections400.pipe(HttpApiSchema.status(400)),
+      AccountsListContactConnections401.pipe(HttpApiSchema.status(401)),
+      AccountsListContactConnections403.pipe(HttpApiSchema.status(403)),
+      AccountsListContactConnections422.pipe(HttpApiSchema.status(422)),
+      AccountsListContactConnections500,
+      AccountsListContactConnections504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "accounts.listContactConnections")
+    .annotate(OpenApi.Summary, "List contact connections")
+    .annotate(
+      OpenApi.Description,
+      "Lists the contact credentials connected for this organization. An administrator can disconnect each account by accountId.",
+    ))();

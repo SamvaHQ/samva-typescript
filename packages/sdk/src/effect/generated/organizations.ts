@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -664,261 +664,269 @@ export const OrganizationsGetUsage500 = InternalError;
 export type OrganizationsGetUsage504 = GatewayTimeoutError;
 export const OrganizationsGetUsage504 = GatewayTimeoutError;
 
-export class OrganizationsGroup extends HttpApiGroup.make("Organizations")
-  .add(
-    HttpApiEndpoint.post("organizationsCreate", "/v1/organizations", {
-      payload: OrganizationsCreateRequestJson,
-      success: OrganizationsCreate200,
+export const OrganizationsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("organizationsCreate", "/v1/organizations", {
+    payload: OrganizationsCreateRequestJson,
+    success: OrganizationsCreate200,
+    error: [
+      OrganizationsCreate400.pipe(HttpApiSchema.status(400)),
+      OrganizationsCreate401.pipe(HttpApiSchema.status(401)),
+      OrganizationsCreate402.pipe(HttpApiSchema.status(402)),
+      OrganizationsCreate403.pipe(HttpApiSchema.status(403)),
+      OrganizationsCreate422.pipe(HttpApiSchema.status(422)),
+      OrganizationsCreate500,
+      OrganizationsCreate502.pipe(HttpApiSchema.status(502)),
+      OrganizationsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.create")
+    .annotate(OpenApi.Summary, "Create an organization")
+    .annotate(
+      OpenApi.Description,
+      "Creates a new organization under the current billing account and returns it.",
+    ))();
+export const OrganizationsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("organizationsGet", "/v1/organizations/current", {
+    success: OrganizationsGet200,
+    error: [
+      OrganizationsGet400.pipe(HttpApiSchema.status(400)),
+      OrganizationsGet401.pipe(HttpApiSchema.status(401)),
+      OrganizationsGet403.pipe(HttpApiSchema.status(403)),
+      OrganizationsGet404.pipe(HttpApiSchema.status(404)),
+      OrganizationsGet422.pipe(HttpApiSchema.status(422)),
+      OrganizationsGet500,
+      OrganizationsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.get")
+    .annotate(OpenApi.Summary, "Get the current organization")
+    .annotate(OpenApi.Description, "Returns the organization for the current billing account."))();
+export const OrganizationsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("organizationsUpdate", "/v1/organizations/current", {
+    payload: OrganizationsUpdateRequestJson,
+    success: OrganizationsUpdate200,
+    error: [
+      OrganizationsUpdate400.pipe(HttpApiSchema.status(400)),
+      OrganizationsUpdate401.pipe(HttpApiSchema.status(401)),
+      OrganizationsUpdate403.pipe(HttpApiSchema.status(403)),
+      OrganizationsUpdate404.pipe(HttpApiSchema.status(404)),
+      OrganizationsUpdate422.pipe(HttpApiSchema.status(422)),
+      OrganizationsUpdate500,
+      OrganizationsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.update")
+    .annotate(OpenApi.Summary, "Update the current organization")
+    .annotate(
+      OpenApi.Description,
+      "Updates the current organization's profile, avatar, regional defaults, and reply-to default and returns the saved organization. `avatarUrl` accepts only the `src` returned by an avatar upload, and null removes the avatar. `metadata` is merged into the stored value; every other field is replaced.",
+    ))();
+export const OrganizationsCreateAvatarUploadEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "organizationsCreateAvatarUpload",
+    "/v1/organizations/current/avatar-upload",
+    {
+      success: OrganizationsCreateAvatarUpload200,
       error: [
-        OrganizationsCreate400.pipe(HttpApiSchema.status(400)),
-        OrganizationsCreate401.pipe(HttpApiSchema.status(401)),
-        OrganizationsCreate402.pipe(HttpApiSchema.status(402)),
-        OrganizationsCreate403.pipe(HttpApiSchema.status(403)),
-        OrganizationsCreate422.pipe(HttpApiSchema.status(422)),
-        OrganizationsCreate500,
-        OrganizationsCreate502.pipe(HttpApiSchema.status(502)),
-        OrganizationsCreate504.pipe(HttpApiSchema.status(504)),
+        OrganizationsCreateAvatarUpload400.pipe(HttpApiSchema.status(400)),
+        OrganizationsCreateAvatarUpload401.pipe(HttpApiSchema.status(401)),
+        OrganizationsCreateAvatarUpload403.pipe(HttpApiSchema.status(403)),
+        OrganizationsCreateAvatarUpload422.pipe(HttpApiSchema.status(422)),
+        OrganizationsCreateAvatarUpload500,
+        OrganizationsCreateAvatarUpload504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.create")
-      .annotate(OpenApi.Summary, "Create an organization")
-      .annotate(
-        OpenApi.Description,
-        "Creates a new organization under the current billing account and returns it.",
-      ),
-    HttpApiEndpoint.get("organizationsGet", "/v1/organizations/current", {
-      success: OrganizationsGet200,
-      error: [
-        OrganizationsGet400.pipe(HttpApiSchema.status(400)),
-        OrganizationsGet401.pipe(HttpApiSchema.status(401)),
-        OrganizationsGet403.pipe(HttpApiSchema.status(403)),
-        OrganizationsGet404.pipe(HttpApiSchema.status(404)),
-        OrganizationsGet422.pipe(HttpApiSchema.status(422)),
-        OrganizationsGet500,
-        OrganizationsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.get")
-      .annotate(OpenApi.Summary, "Get the current organization")
-      .annotate(OpenApi.Description, "Returns the organization for the current billing account."),
-    HttpApiEndpoint.patch("organizationsUpdate", "/v1/organizations/current", {
-      payload: OrganizationsUpdateRequestJson,
-      success: OrganizationsUpdate200,
-      error: [
-        OrganizationsUpdate400.pipe(HttpApiSchema.status(400)),
-        OrganizationsUpdate401.pipe(HttpApiSchema.status(401)),
-        OrganizationsUpdate403.pipe(HttpApiSchema.status(403)),
-        OrganizationsUpdate404.pipe(HttpApiSchema.status(404)),
-        OrganizationsUpdate422.pipe(HttpApiSchema.status(422)),
-        OrganizationsUpdate500,
-        OrganizationsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.update")
-      .annotate(OpenApi.Summary, "Update the current organization")
-      .annotate(
-        OpenApi.Description,
-        "Updates the current organization's profile, avatar, regional defaults, and reply-to default and returns the saved organization. `avatarUrl` accepts only the `src` returned by an avatar upload, and null removes the avatar. `metadata` is merged into the stored value; every other field is replaced.",
-      ),
-    HttpApiEndpoint.post(
-      "organizationsCreateAvatarUpload",
-      "/v1/organizations/current/avatar-upload",
-      {
-        success: OrganizationsCreateAvatarUpload200,
-        error: [
-          OrganizationsCreateAvatarUpload400.pipe(HttpApiSchema.status(400)),
-          OrganizationsCreateAvatarUpload401.pipe(HttpApiSchema.status(401)),
-          OrganizationsCreateAvatarUpload403.pipe(HttpApiSchema.status(403)),
-          OrganizationsCreateAvatarUpload422.pipe(HttpApiSchema.status(422)),
-          OrganizationsCreateAvatarUpload500,
-          OrganizationsCreateAvatarUpload504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.createAvatarUpload")
-      .annotate(OpenApi.Summary, "Get the organization avatar upload URL")
-      .annotate(
-        OpenApi.Description,
-        "Returns where to upload the organization avatar. PUT the png, jpeg, or webp bytes (at most `maxBytes`) to `uploadUrl` with the same credential and a matching `Content-Type`; the response is `{ src }`. Then send `PATCH /v1/organizations/current` with `{ avatarUrl: src }`.",
-      ),
-    HttpApiEndpoint.get("organizationsGetProfile", "/v1/organizations/current/profile", {
-      success: OrganizationsGetProfile200,
-      error: [
-        OrganizationsGetProfile400.pipe(HttpApiSchema.status(400)),
-        OrganizationsGetProfile401.pipe(HttpApiSchema.status(401)),
-        OrganizationsGetProfile403.pipe(HttpApiSchema.status(403)),
-        OrganizationsGetProfile422.pipe(HttpApiSchema.status(422)),
-        OrganizationsGetProfile500,
-        OrganizationsGetProfile504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.getProfile")
-      .annotate(OpenApi.Summary, "Get the current account profile")
-      .annotate(
-        OpenApi.Description,
-        "Returns your identity in the organization authorized by your credential. The ID remains stable across reconnects and display-name changes. Removing and re-adding your membership creates a new ID.",
-      ),
-    HttpApiEndpoint.post("organizationsDelete", "/v1/organizations/deletion-operations", {
-      headers: OrganizationsDeleteHeaders,
-      payload: OrganizationsDeleteRequestJson,
-      success: OrganizationsDelete202.pipe(HttpApiSchema.status(202)),
-      error: [
-        OrganizationsDelete400.pipe(HttpApiSchema.status(400)),
-        OrganizationsDelete401.pipe(HttpApiSchema.status(401)),
-        OrganizationsDelete403.pipe(HttpApiSchema.status(403)),
-        OrganizationsDelete409.pipe(HttpApiSchema.status(409)),
-        OrganizationsDelete422.pipe(HttpApiSchema.status(422)),
-        OrganizationsDelete500,
-        OrganizationsDelete504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.delete")
-      .annotate(OpenApi.Summary, "Delete the current organization")
-      .annotate(
-        OpenApi.Description,
-        "Starts an owner-authorized organization deletion operation, confirming the organization name in the request. Repeating the same request with the same Idempotency-Key returns the existing organization-scoped operation.",
-      ),
-    HttpApiEndpoint.post(
-      "organizationsAssignPersonalMailbox",
-      "/v1/organizations/members/:userId/personal-mailbox",
-      {
-        params: OrganizationsAssignPersonalMailboxPathParams,
-        payload: OrganizationsAssignPersonalMailboxRequestJson,
-        success: OrganizationsAssignPersonalMailbox200,
-        error: [
-          OrganizationsAssignPersonalMailbox400.pipe(HttpApiSchema.status(400)),
-          OrganizationsAssignPersonalMailbox401.pipe(HttpApiSchema.status(401)),
-          OrganizationsAssignPersonalMailbox402.pipe(HttpApiSchema.status(402)),
-          OrganizationsAssignPersonalMailbox403.pipe(HttpApiSchema.status(403)),
-          OrganizationsAssignPersonalMailbox404.pipe(HttpApiSchema.status(404)),
-          OrganizationsAssignPersonalMailbox409.pipe(HttpApiSchema.status(409)),
-          OrganizationsAssignPersonalMailbox422.pipe(HttpApiSchema.status(422)),
-          OrganizationsAssignPersonalMailbox500,
-          OrganizationsAssignPersonalMailbox502.pipe(HttpApiSchema.status(502)),
-          OrganizationsAssignPersonalMailbox504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.assignPersonalMailbox")
-      .annotate(OpenApi.Summary, "Assign a personal mailbox")
-      .annotate(
-        OpenApi.Description,
-        "Assigns a personal address to an existing member. Only organization owners and admins may assign it; the member receives the sole user grant. Returns the mailbox ID without granting the assigner access.",
-      ),
-    HttpApiEndpoint.post("organizationsInviteMember", "/v1/organizations/members/invitations", {
-      payload: OrganizationsInviteMemberRequestJson,
-      success: OrganizationsInviteMember200,
-      error: [
-        OrganizationsInviteMember400.pipe(HttpApiSchema.status(400)),
-        OrganizationsInviteMember401.pipe(HttpApiSchema.status(401)),
-        OrganizationsInviteMember402.pipe(HttpApiSchema.status(402)),
-        OrganizationsInviteMember403.pipe(HttpApiSchema.status(403)),
-        OrganizationsInviteMember404.pipe(HttpApiSchema.status(404)),
-        OrganizationsInviteMember409.pipe(HttpApiSchema.status(409)),
-        OrganizationsInviteMember422.pipe(HttpApiSchema.status(422)),
-        OrganizationsInviteMember500,
-        OrganizationsInviteMember502.pipe(HttpApiSchema.status(502)),
-        OrganizationsInviteMember504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.inviteMember")
-      .annotate(OpenApi.Summary, "Invite an organization member")
-      .annotate(
-        OpenApi.Description,
-        "Invites a member with a personal mailbox address. A namespace confines the member and their credentials to its resources and requires a verified receiving domain in that namespace.",
-      ),
-    HttpApiEndpoint.get(
-      "organizationsGetPersonalMailboxAddressOptions",
-      "/v1/organizations/personal-mailboxes/address-options",
-      {
-        query: OrganizationsGetPersonalMailboxAddressOptionsQuery,
-        success: OrganizationsGetPersonalMailboxAddressOptions200,
-        error: [
-          OrganizationsGetPersonalMailboxAddressOptions400.pipe(HttpApiSchema.status(400)),
-          OrganizationsGetPersonalMailboxAddressOptions401.pipe(HttpApiSchema.status(401)),
-          OrganizationsGetPersonalMailboxAddressOptions403.pipe(HttpApiSchema.status(403)),
-          OrganizationsGetPersonalMailboxAddressOptions404.pipe(HttpApiSchema.status(404)),
-          OrganizationsGetPersonalMailboxAddressOptions422.pipe(HttpApiSchema.status(422)),
-          OrganizationsGetPersonalMailboxAddressOptions500,
-          OrganizationsGetPersonalMailboxAddressOptions504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.getPersonalMailboxAddressOptions")
-      .annotate(OpenApi.Summary, "Get personal address domains")
-      .annotate(
-        OpenApi.Description,
-        "Returns this organization's verified active receiving domains and a default domain. When none are available, returns the organization's hosted mail domain. Only organization owners and admins may read these options.",
-      ),
-    HttpApiEndpoint.get(
-      "organizationsListPersonalMailboxAssignments",
-      "/v1/organizations/personal-mailboxes/assignments",
-      {
-        success: OrganizationsListPersonalMailboxAssignments200,
-        error: [
-          OrganizationsListPersonalMailboxAssignments400.pipe(HttpApiSchema.status(400)),
-          OrganizationsListPersonalMailboxAssignments401.pipe(HttpApiSchema.status(401)),
-          OrganizationsListPersonalMailboxAssignments403.pipe(HttpApiSchema.status(403)),
-          OrganizationsListPersonalMailboxAssignments422.pipe(HttpApiSchema.status(422)),
-          OrganizationsListPersonalMailboxAssignments500,
-          OrganizationsListPersonalMailboxAssignments504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.listPersonalMailboxAssignments")
-      .annotate(OpenApi.Summary, "List members with personal mailboxes")
-      .annotate(
-        OpenApi.Description,
-        "Returns the user IDs with a personal mailbox in this organization, including paused mailboxes. Only organization owners and admins may list assignments. This grants no mailbox access.",
-      ),
-    HttpApiEndpoint.get("organizationsGetTrustTier", "/v1/organizations/trust-tier", {
-      success: OrganizationsGetTrustTier200,
-      error: [
-        OrganizationsGetTrustTier400.pipe(HttpApiSchema.status(400)),
-        OrganizationsGetTrustTier401.pipe(HttpApiSchema.status(401)),
-        OrganizationsGetTrustTier403.pipe(HttpApiSchema.status(403)),
-        OrganizationsGetTrustTier404.pipe(HttpApiSchema.status(404)),
-        OrganizationsGetTrustTier422.pipe(HttpApiSchema.status(422)),
-        OrganizationsGetTrustTier500,
-        OrganizationsGetTrustTier502.pipe(HttpApiSchema.status(502)),
-        OrganizationsGetTrustTier504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.getTrustTier")
-      .annotate(OpenApi.Summary, "Get the organization's sending limits")
-      .annotate(
-        OpenApi.Description,
-        "Returns which sending limits apply to the organization and its progress toward the plan's limits. `tier` is `screened` while the organization waits for Samva's review before its first email, `probation` while a new organization sends on starting limits (`sendingLimits.probation`), and `established` once it sends on its plan's limits. `graduation` measures the delivery record a new organization needs before it moves to its plan's limits, and is checked as deliveries arrive. Billing allowance, domain readiness, and sending pauses apply as well.",
-      ),
-    HttpApiEndpoint.get("organizationsGetUsage", "/v1/organizations/usage", {
-      query: OrganizationsGetUsageQuery,
-      success: OrganizationsGetUsage200,
-      error: [
-        OrganizationsGetUsage400.pipe(HttpApiSchema.status(400)),
-        OrganizationsGetUsage401.pipe(HttpApiSchema.status(401)),
-        OrganizationsGetUsage403.pipe(HttpApiSchema.status(403)),
-        OrganizationsGetUsage422.pipe(HttpApiSchema.status(422)),
-        OrganizationsGetUsage500,
-        OrganizationsGetUsage504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "organizations.getUsage")
-      .annotate(OpenApi.Summary, "Get organization usage")
-      .annotate(
-        OpenApi.Description,
-        "Returns usage statistics for the current organization between `after` and `before`, which default to the current calendar month so far. `usage.periodStart` and `usage.periodEnd` echo the window counted.",
-      ),
+    },
   )
-  .annotate(OpenApi.Description, "Organization management and usage statistics") {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.createAvatarUpload")
+    .annotate(OpenApi.Summary, "Get the organization avatar upload URL")
+    .annotate(
+      OpenApi.Description,
+      "Returns where to upload the organization avatar. PUT the png, jpeg, or webp bytes (at most `maxBytes`) to `uploadUrl` with the same credential and a matching `Content-Type`; the response is `{ src }`. Then send `PATCH /v1/organizations/current` with `{ avatarUrl: src }`.",
+    ))();
+export const OrganizationsGetProfileEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("organizationsGetProfile", "/v1/organizations/current/profile", {
+    success: OrganizationsGetProfile200,
+    error: [
+      OrganizationsGetProfile400.pipe(HttpApiSchema.status(400)),
+      OrganizationsGetProfile401.pipe(HttpApiSchema.status(401)),
+      OrganizationsGetProfile403.pipe(HttpApiSchema.status(403)),
+      OrganizationsGetProfile422.pipe(HttpApiSchema.status(422)),
+      OrganizationsGetProfile500,
+      OrganizationsGetProfile504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.getProfile")
+    .annotate(OpenApi.Summary, "Get the current account profile")
+    .annotate(
+      OpenApi.Description,
+      "Returns your identity in the organization authorized by your credential. The ID remains stable across reconnects and display-name changes. Removing and re-adding your membership creates a new ID.",
+    ))();
+export const OrganizationsDeleteEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("organizationsDelete", "/v1/organizations/deletion-operations", {
+    headers: OrganizationsDeleteHeaders,
+    payload: OrganizationsDeleteRequestJson,
+    success: OrganizationsDelete202.pipe(HttpApiSchema.status(202)),
+    error: [
+      OrganizationsDelete400.pipe(HttpApiSchema.status(400)),
+      OrganizationsDelete401.pipe(HttpApiSchema.status(401)),
+      OrganizationsDelete403.pipe(HttpApiSchema.status(403)),
+      OrganizationsDelete409.pipe(HttpApiSchema.status(409)),
+      OrganizationsDelete422.pipe(HttpApiSchema.status(422)),
+      OrganizationsDelete500,
+      OrganizationsDelete504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.delete")
+    .annotate(OpenApi.Summary, "Delete the current organization")
+    .annotate(
+      OpenApi.Description,
+      "Starts an owner-authorized organization deletion operation, confirming the organization name in the request. Repeating the same request with the same Idempotency-Key returns the existing organization-scoped operation.",
+    ))();
+export const OrganizationsAssignPersonalMailboxEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "organizationsAssignPersonalMailbox",
+    "/v1/organizations/members/:userId/personal-mailbox",
+    {
+      params: OrganizationsAssignPersonalMailboxPathParams,
+      payload: OrganizationsAssignPersonalMailboxRequestJson,
+      success: OrganizationsAssignPersonalMailbox200,
+      error: [
+        OrganizationsAssignPersonalMailbox400.pipe(HttpApiSchema.status(400)),
+        OrganizationsAssignPersonalMailbox401.pipe(HttpApiSchema.status(401)),
+        OrganizationsAssignPersonalMailbox402.pipe(HttpApiSchema.status(402)),
+        OrganizationsAssignPersonalMailbox403.pipe(HttpApiSchema.status(403)),
+        OrganizationsAssignPersonalMailbox404.pipe(HttpApiSchema.status(404)),
+        OrganizationsAssignPersonalMailbox409.pipe(HttpApiSchema.status(409)),
+        OrganizationsAssignPersonalMailbox422.pipe(HttpApiSchema.status(422)),
+        OrganizationsAssignPersonalMailbox500,
+        OrganizationsAssignPersonalMailbox502.pipe(HttpApiSchema.status(502)),
+        OrganizationsAssignPersonalMailbox504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.assignPersonalMailbox")
+    .annotate(OpenApi.Summary, "Assign a personal mailbox")
+    .annotate(
+      OpenApi.Description,
+      "Assigns a personal address to an existing member. Only organization owners and admins may assign it; the member receives the sole user grant. Returns the mailbox ID without granting the assigner access.",
+    ))();
+export const OrganizationsInviteMemberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("organizationsInviteMember", "/v1/organizations/members/invitations", {
+    payload: OrganizationsInviteMemberRequestJson,
+    success: OrganizationsInviteMember200,
+    error: [
+      OrganizationsInviteMember400.pipe(HttpApiSchema.status(400)),
+      OrganizationsInviteMember401.pipe(HttpApiSchema.status(401)),
+      OrganizationsInviteMember402.pipe(HttpApiSchema.status(402)),
+      OrganizationsInviteMember403.pipe(HttpApiSchema.status(403)),
+      OrganizationsInviteMember404.pipe(HttpApiSchema.status(404)),
+      OrganizationsInviteMember409.pipe(HttpApiSchema.status(409)),
+      OrganizationsInviteMember422.pipe(HttpApiSchema.status(422)),
+      OrganizationsInviteMember500,
+      OrganizationsInviteMember502.pipe(HttpApiSchema.status(502)),
+      OrganizationsInviteMember504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.inviteMember")
+    .annotate(OpenApi.Summary, "Invite an organization member")
+    .annotate(
+      OpenApi.Description,
+      "Invites a member with a personal mailbox address. A namespace confines the member and their credentials to its resources and requires a verified receiving domain in that namespace.",
+    ))();
+export const OrganizationsGetPersonalMailboxAddressOptionsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "organizationsGetPersonalMailboxAddressOptions",
+    "/v1/organizations/personal-mailboxes/address-options",
+    {
+      query: OrganizationsGetPersonalMailboxAddressOptionsQuery,
+      success: OrganizationsGetPersonalMailboxAddressOptions200,
+      error: [
+        OrganizationsGetPersonalMailboxAddressOptions400.pipe(HttpApiSchema.status(400)),
+        OrganizationsGetPersonalMailboxAddressOptions401.pipe(HttpApiSchema.status(401)),
+        OrganizationsGetPersonalMailboxAddressOptions403.pipe(HttpApiSchema.status(403)),
+        OrganizationsGetPersonalMailboxAddressOptions404.pipe(HttpApiSchema.status(404)),
+        OrganizationsGetPersonalMailboxAddressOptions422.pipe(HttpApiSchema.status(422)),
+        OrganizationsGetPersonalMailboxAddressOptions500,
+        OrganizationsGetPersonalMailboxAddressOptions504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.getPersonalMailboxAddressOptions")
+    .annotate(OpenApi.Summary, "Get personal address domains")
+    .annotate(
+      OpenApi.Description,
+      "Returns this organization's verified active receiving domains and a default domain. When none are available, returns the organization's hosted mail domain. Only organization owners and admins may read these options.",
+    ))();
+export const OrganizationsListPersonalMailboxAssignmentsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "organizationsListPersonalMailboxAssignments",
+    "/v1/organizations/personal-mailboxes/assignments",
+    {
+      success: OrganizationsListPersonalMailboxAssignments200,
+      error: [
+        OrganizationsListPersonalMailboxAssignments400.pipe(HttpApiSchema.status(400)),
+        OrganizationsListPersonalMailboxAssignments401.pipe(HttpApiSchema.status(401)),
+        OrganizationsListPersonalMailboxAssignments403.pipe(HttpApiSchema.status(403)),
+        OrganizationsListPersonalMailboxAssignments422.pipe(HttpApiSchema.status(422)),
+        OrganizationsListPersonalMailboxAssignments500,
+        OrganizationsListPersonalMailboxAssignments504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.listPersonalMailboxAssignments")
+    .annotate(OpenApi.Summary, "List members with personal mailboxes")
+    .annotate(
+      OpenApi.Description,
+      "Returns the user IDs with a personal mailbox in this organization, including paused mailboxes. Only organization owners and admins may list assignments. This grants no mailbox access.",
+    ))();
+export const OrganizationsGetTrustTierEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("organizationsGetTrustTier", "/v1/organizations/trust-tier", {
+    success: OrganizationsGetTrustTier200,
+    error: [
+      OrganizationsGetTrustTier400.pipe(HttpApiSchema.status(400)),
+      OrganizationsGetTrustTier401.pipe(HttpApiSchema.status(401)),
+      OrganizationsGetTrustTier403.pipe(HttpApiSchema.status(403)),
+      OrganizationsGetTrustTier404.pipe(HttpApiSchema.status(404)),
+      OrganizationsGetTrustTier422.pipe(HttpApiSchema.status(422)),
+      OrganizationsGetTrustTier500,
+      OrganizationsGetTrustTier502.pipe(HttpApiSchema.status(502)),
+      OrganizationsGetTrustTier504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.getTrustTier")
+    .annotate(OpenApi.Summary, "Get the organization's sending limits")
+    .annotate(
+      OpenApi.Description,
+      "Returns which sending limits apply to the organization and its progress toward the plan's limits. `tier` is `screened` while the organization waits for Samva's review before its first email, `probation` while a new organization sends on starting limits (`sendingLimits.probation`), and `established` once it sends on its plan's limits. `graduation` measures the delivery record a new organization needs before it moves to its plan's limits, and is checked as deliveries arrive. Billing allowance, domain readiness, and sending pauses apply as well.",
+    ))();
+export const OrganizationsGetUsageEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("organizationsGetUsage", "/v1/organizations/usage", {
+    query: OrganizationsGetUsageQuery,
+    success: OrganizationsGetUsage200,
+    error: [
+      OrganizationsGetUsage400.pipe(HttpApiSchema.status(400)),
+      OrganizationsGetUsage401.pipe(HttpApiSchema.status(401)),
+      OrganizationsGetUsage403.pipe(HttpApiSchema.status(403)),
+      OrganizationsGetUsage422.pipe(HttpApiSchema.status(422)),
+      OrganizationsGetUsage500,
+      OrganizationsGetUsage504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "organizations.getUsage")
+    .annotate(OpenApi.Summary, "Get organization usage")
+    .annotate(
+      OpenApi.Description,
+      "Returns usage statistics for the current organization between `after` and `before`, which default to the current calendar month so far. `usage.periodStart` and `usage.periodEnd` echo the window counted.",
+    ))();

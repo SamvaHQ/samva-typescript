@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -91,25 +91,22 @@ export const WhoamiGet500 = InternalError;
 export type WhoamiGet504 = GatewayTimeoutError;
 export const WhoamiGet504 = GatewayTimeoutError;
 
-export class WhoamiGroup extends HttpApiGroup.make("Whoami")
-  .add(
-    HttpApiEndpoint.get("whoamiGet", "/v1/whoami", {
-      success: WhoamiGet200,
-      error: [
-        WhoamiGet400.pipe(HttpApiSchema.status(400)),
-        WhoamiGet401.pipe(HttpApiSchema.status(401)),
-        WhoamiGet403.pipe(HttpApiSchema.status(403)),
-        WhoamiGet422.pipe(HttpApiSchema.status(422)),
-        WhoamiGet500,
-        WhoamiGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whoami.get")
-      .annotate(OpenApi.Summary, "Get the calling credential")
-      .annotate(
-        OpenApi.Description,
-        "Returns the organization the request acts in and the credential it presents: an API key with its name, prefix, and access, or a signed-in user with their role. Any valid credential may call it, whatever its grants.",
-      ),
-  )
-  .annotate(OpenApi.Description, "The organization and credential behind the request.") {}
+export const WhoamiGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whoamiGet", "/v1/whoami", {
+    success: WhoamiGet200,
+    error: [
+      WhoamiGet400.pipe(HttpApiSchema.status(400)),
+      WhoamiGet401.pipe(HttpApiSchema.status(401)),
+      WhoamiGet403.pipe(HttpApiSchema.status(403)),
+      WhoamiGet422.pipe(HttpApiSchema.status(422)),
+      WhoamiGet500,
+      WhoamiGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whoami.get")
+    .annotate(OpenApi.Summary, "Get the calling credential")
+    .annotate(
+      OpenApi.Description,
+      "Returns the organization the request acts in and the credential it presents: an API key with its name, prefix, and access, or a signed-in user with their role. Any valid credential may call it, whatever its grants.",
+    ))();

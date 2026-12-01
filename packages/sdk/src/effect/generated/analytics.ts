@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -513,124 +513,123 @@ export const AnalyticsGetTopContacts500 = InternalError;
 export type AnalyticsGetTopContacts504 = GatewayTimeoutError;
 export const AnalyticsGetTopContacts504 = GatewayTimeoutError;
 
-export class AnalyticsGroup extends HttpApiGroup.make("Analytics")
-  .add(
-    HttpApiEndpoint.get("analyticsGetChannelStats", "/v1/analytics/channel-stats", {
-      query: AnalyticsGetChannelStatsQuery,
-      success: AnalyticsGetChannelStats200,
-      error: [
-        AnalyticsGetChannelStats400.pipe(HttpApiSchema.status(400)),
-        AnalyticsGetChannelStats401.pipe(HttpApiSchema.status(401)),
-        AnalyticsGetChannelStats403.pipe(HttpApiSchema.status(403)),
-        AnalyticsGetChannelStats422.pipe(HttpApiSchema.status(422)),
-        AnalyticsGetChannelStats500,
-        AnalyticsGetChannelStats504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "analytics.getChannelStats")
-      .annotate(OpenApi.Summary, "Get channel performance analytics")
-      .annotate(
-        OpenApi.Description,
-        "Returns aggregate delivery metrics plus unique-message email Open and Click rates over the selected date range. `sent` counts every outbound message accepted in the range; each rate is taken over the messages the channel actually attempted, so one still waiting to be sent neither helps nor hurts it. Each engagement rate uses the corresponding tracking-eligible delivered-message cohort; repeated provider observations do not inflate the numerator.",
-      ),
-    HttpApiEndpoint.get("analyticsGetDeliveryMetrics", "/v1/analytics/delivery-metrics", {
-      query: AnalyticsGetDeliveryMetricsQuery,
-      success: AnalyticsGetDeliveryMetrics200,
-      error: [
-        AnalyticsGetDeliveryMetrics400.pipe(HttpApiSchema.status(400)),
-        AnalyticsGetDeliveryMetrics401.pipe(HttpApiSchema.status(401)),
-        AnalyticsGetDeliveryMetrics403.pipe(HttpApiSchema.status(403)),
-        AnalyticsGetDeliveryMetrics422.pipe(HttpApiSchema.status(422)),
-        AnalyticsGetDeliveryMetrics500,
-        AnalyticsGetDeliveryMetrics504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "analytics.getDeliveryMetrics")
-      .annotate(OpenApi.Summary, "Get message delivery metrics")
-      .annotate(
-        OpenApi.Description,
-        "Returns delivered, failed, and pending rates plus average delivery time for the outbound messages accepted in the selected date range, optionally filtered by channel. Every accepted message falls into exactly one of the three, so they always sum to 100%: a complaint counts as delivered because the message arrived, a bounce counts as failed, and anything the provider has not resolved yet counts as pending. Mail your organization received is not rated here.",
-      ),
-    HttpApiEndpoint.post("analyticsExportData", "/v1/analytics/export", {
-      payload: AnalyticsExportDataRequestJson,
-      success: AnalyticsExportData200,
-      error: [
-        AnalyticsExportData400.pipe(HttpApiSchema.status(400)),
-        AnalyticsExportData401.pipe(HttpApiSchema.status(401)),
-        AnalyticsExportData403.pipe(HttpApiSchema.status(403)),
-        AnalyticsExportData422.pipe(HttpApiSchema.status(422)),
-        AnalyticsExportData500,
-        AnalyticsExportData504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "analytics.exportData")
-      .annotate(OpenApi.Summary, "Export messaging analytics data")
-      .annotate(
-        OpenApi.Description,
-        "Exports one record per outbound message accepted in the given date range as CSV or JSON and returns the file content inline. CSV follows RFC 4180: fields containing a quote, comma, or line break are quoted with embedded quotes doubled, and records are separated by CRLF. At most 10,000 records are returned, newest first.",
-      ),
-    HttpApiEndpoint.get("analyticsGetHourlyDistribution", "/v1/analytics/hourly-distribution", {
-      query: AnalyticsGetHourlyDistributionQuery,
-      success: AnalyticsGetHourlyDistribution200,
-      error: [
-        AnalyticsGetHourlyDistribution400.pipe(HttpApiSchema.status(400)),
-        AnalyticsGetHourlyDistribution401.pipe(HttpApiSchema.status(401)),
-        AnalyticsGetHourlyDistribution403.pipe(HttpApiSchema.status(403)),
-        AnalyticsGetHourlyDistribution422.pipe(HttpApiSchema.status(422)),
-        AnalyticsGetHourlyDistribution500,
-        AnalyticsGetHourlyDistribution504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "analytics.getHourlyDistribution")
-      .annotate(OpenApi.Summary, "Get hourly message distribution")
-      .annotate(
-        OpenApi.Description,
-        "Returns outbound message counts over the half-open selected instant range, bucketed by organization-local hour. Empty ranges return no rows; non-empty ranges include all 24 hours.",
-      ),
-    HttpApiEndpoint.get("analyticsGetStats", "/v1/analytics/stats", {
-      query: AnalyticsGetStatsQuery,
-      success: AnalyticsGetStats200,
-      error: [
-        AnalyticsGetStats400.pipe(HttpApiSchema.status(400)),
-        AnalyticsGetStats401.pipe(HttpApiSchema.status(401)),
-        AnalyticsGetStats403.pipe(HttpApiSchema.status(403)),
-        AnalyticsGetStats422.pipe(HttpApiSchema.status(422)),
-        AnalyticsGetStats500,
-        AnalyticsGetStats504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "analytics.getStats")
-      .annotate(OpenApi.Summary, "Get message volume analytics")
-      .annotate(
-        OpenApi.Description,
-        "Returns outbound message counts over the half-open selected instant range, grouped by organization-local calendar day, week, or month. A range with traffic returns every bucket in it, including the ones that saw none; a range with no outbound traffic at all returns no buckets. A range with no `before` runs through the current instant, so its quiet trailing buckets are reported as zero.",
-      ),
-    HttpApiEndpoint.get("analyticsGetTopContacts", "/v1/analytics/top-contacts", {
-      query: AnalyticsGetTopContactsQuery,
-      success: AnalyticsGetTopContacts200,
-      error: [
-        AnalyticsGetTopContacts400.pipe(HttpApiSchema.status(400)),
-        AnalyticsGetTopContacts401.pipe(HttpApiSchema.status(401)),
-        AnalyticsGetTopContacts403.pipe(HttpApiSchema.status(403)),
-        AnalyticsGetTopContacts422.pipe(HttpApiSchema.status(422)),
-        AnalyticsGetTopContacts500,
-        AnalyticsGetTopContacts504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "analytics.getTopContacts")
-      .annotate(OpenApi.Summary, "List top contacts by message volume")
-      .annotate(
-        OpenApi.Description,
-        "Returns the contacts your organization exchanged the most messages with over the selected date range. `sortBy` chooses the traffic `messageCount` reports and ranks by: `sent` counts outbound messages addressed to the contact, `received` counts inbound messages the contact sent you, and `total` (the default) counts both. Contacts with no traffic in the range are omitted, and at most 100 are returned.",
-      ),
-  )
-  .annotate(
-    OpenApi.Description,
-    "Messaging analytics, channel stats, and data export. Namespace keys read only their own traffic; organization callers can narrow results with namespaceId. Every date range is half-open — `after` inclusive, `before` exclusive — and may span at most 366 days. Both bounds are absolute ISO-8601 instants carrying `Z` or a numeric offset; a bare calendar date is rejected, because reading it as UTC midnight would shift every bucket for an organization outside UTC. `AnalyticsQueryError` refuses a longer span and a `before` sent without an `after`, which bounds nothing. Omitting both bounds reports the organization's whole history. Calendar buckets follow the organization's timezone.",
-  ) {}
+export const AnalyticsGetChannelStatsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("analyticsGetChannelStats", "/v1/analytics/channel-stats", {
+    query: AnalyticsGetChannelStatsQuery,
+    success: AnalyticsGetChannelStats200,
+    error: [
+      AnalyticsGetChannelStats400.pipe(HttpApiSchema.status(400)),
+      AnalyticsGetChannelStats401.pipe(HttpApiSchema.status(401)),
+      AnalyticsGetChannelStats403.pipe(HttpApiSchema.status(403)),
+      AnalyticsGetChannelStats422.pipe(HttpApiSchema.status(422)),
+      AnalyticsGetChannelStats500,
+      AnalyticsGetChannelStats504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "analytics.getChannelStats")
+    .annotate(OpenApi.Summary, "Get channel performance analytics")
+    .annotate(
+      OpenApi.Description,
+      "Returns aggregate delivery metrics plus unique-message email Open and Click rates over the selected date range. `sent` counts every outbound message accepted in the range; each rate is taken over the messages the channel actually attempted, so one still waiting to be sent neither helps nor hurts it. Each engagement rate uses the corresponding tracking-eligible delivered-message cohort; repeated provider observations do not inflate the numerator.",
+    ))();
+export const AnalyticsGetDeliveryMetricsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("analyticsGetDeliveryMetrics", "/v1/analytics/delivery-metrics", {
+    query: AnalyticsGetDeliveryMetricsQuery,
+    success: AnalyticsGetDeliveryMetrics200,
+    error: [
+      AnalyticsGetDeliveryMetrics400.pipe(HttpApiSchema.status(400)),
+      AnalyticsGetDeliveryMetrics401.pipe(HttpApiSchema.status(401)),
+      AnalyticsGetDeliveryMetrics403.pipe(HttpApiSchema.status(403)),
+      AnalyticsGetDeliveryMetrics422.pipe(HttpApiSchema.status(422)),
+      AnalyticsGetDeliveryMetrics500,
+      AnalyticsGetDeliveryMetrics504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "analytics.getDeliveryMetrics")
+    .annotate(OpenApi.Summary, "Get message delivery metrics")
+    .annotate(
+      OpenApi.Description,
+      "Returns delivered, failed, and pending rates plus average delivery time for the outbound messages accepted in the selected date range, optionally filtered by channel. Every accepted message falls into exactly one of the three, so they always sum to 100%: a complaint counts as delivered because the message arrived, a bounce counts as failed, and anything the provider has not resolved yet counts as pending. Mail your organization received is not rated here.",
+    ))();
+export const AnalyticsExportDataEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("analyticsExportData", "/v1/analytics/export", {
+    payload: AnalyticsExportDataRequestJson,
+    success: AnalyticsExportData200,
+    error: [
+      AnalyticsExportData400.pipe(HttpApiSchema.status(400)),
+      AnalyticsExportData401.pipe(HttpApiSchema.status(401)),
+      AnalyticsExportData403.pipe(HttpApiSchema.status(403)),
+      AnalyticsExportData422.pipe(HttpApiSchema.status(422)),
+      AnalyticsExportData500,
+      AnalyticsExportData504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "analytics.exportData")
+    .annotate(OpenApi.Summary, "Export messaging analytics data")
+    .annotate(
+      OpenApi.Description,
+      "Exports one record per outbound message accepted in the given date range as CSV or JSON and returns the file content inline. CSV follows RFC 4180: fields containing a quote, comma, or line break are quoted with embedded quotes doubled, and records are separated by CRLF. At most 10,000 records are returned, newest first.",
+    ))();
+export const AnalyticsGetHourlyDistributionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("analyticsGetHourlyDistribution", "/v1/analytics/hourly-distribution", {
+    query: AnalyticsGetHourlyDistributionQuery,
+    success: AnalyticsGetHourlyDistribution200,
+    error: [
+      AnalyticsGetHourlyDistribution400.pipe(HttpApiSchema.status(400)),
+      AnalyticsGetHourlyDistribution401.pipe(HttpApiSchema.status(401)),
+      AnalyticsGetHourlyDistribution403.pipe(HttpApiSchema.status(403)),
+      AnalyticsGetHourlyDistribution422.pipe(HttpApiSchema.status(422)),
+      AnalyticsGetHourlyDistribution500,
+      AnalyticsGetHourlyDistribution504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "analytics.getHourlyDistribution")
+    .annotate(OpenApi.Summary, "Get hourly message distribution")
+    .annotate(
+      OpenApi.Description,
+      "Returns outbound message counts over the half-open selected instant range, bucketed by organization-local hour. Empty ranges return no rows; non-empty ranges include all 24 hours.",
+    ))();
+export const AnalyticsGetStatsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("analyticsGetStats", "/v1/analytics/stats", {
+    query: AnalyticsGetStatsQuery,
+    success: AnalyticsGetStats200,
+    error: [
+      AnalyticsGetStats400.pipe(HttpApiSchema.status(400)),
+      AnalyticsGetStats401.pipe(HttpApiSchema.status(401)),
+      AnalyticsGetStats403.pipe(HttpApiSchema.status(403)),
+      AnalyticsGetStats422.pipe(HttpApiSchema.status(422)),
+      AnalyticsGetStats500,
+      AnalyticsGetStats504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "analytics.getStats")
+    .annotate(OpenApi.Summary, "Get message volume analytics")
+    .annotate(
+      OpenApi.Description,
+      "Returns outbound message counts over the half-open selected instant range, grouped by organization-local calendar day, week, or month. A range with traffic returns every bucket in it, including the ones that saw none; a range with no outbound traffic at all returns no buckets. A range with no `before` runs through the current instant, so its quiet trailing buckets are reported as zero.",
+    ))();
+export const AnalyticsGetTopContactsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("analyticsGetTopContacts", "/v1/analytics/top-contacts", {
+    query: AnalyticsGetTopContactsQuery,
+    success: AnalyticsGetTopContacts200,
+    error: [
+      AnalyticsGetTopContacts400.pipe(HttpApiSchema.status(400)),
+      AnalyticsGetTopContacts401.pipe(HttpApiSchema.status(401)),
+      AnalyticsGetTopContacts403.pipe(HttpApiSchema.status(403)),
+      AnalyticsGetTopContacts422.pipe(HttpApiSchema.status(422)),
+      AnalyticsGetTopContacts500,
+      AnalyticsGetTopContacts504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "analytics.getTopContacts")
+    .annotate(OpenApi.Summary, "List top contacts by message volume")
+    .annotate(
+      OpenApi.Description,
+      "Returns the contacts your organization exchanged the most messages with over the selected date range. `sortBy` chooses the traffic `messageCount` reports and ranks by: `sent` counts outbound messages addressed to the contact, `received` counts inbound messages the contact sent you, and `total` (the default) counts both. Contacts with no traffic in the range are omitted, and at most 100 are returned.",
+    ))();

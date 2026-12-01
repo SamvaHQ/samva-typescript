@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -576,194 +576,199 @@ export const TopicsCheckSubscription500 = InternalError;
 export type TopicsCheckSubscription504 = GatewayTimeoutError;
 export const TopicsCheckSubscription504 = GatewayTimeoutError;
 
-export class TopicsGroup extends HttpApiGroup.make("Topics")
-  .add(
-    HttpApiEndpoint.get("topicsList", "/v1/topics", {
-      query: TopicsListQuery,
-      success: TopicsList200,
-      error: [
-        TopicsList400.pipe(HttpApiSchema.status(400)),
-        TopicsList401.pipe(HttpApiSchema.status(401)),
-        TopicsList403.pipe(HttpApiSchema.status(403)),
-        TopicsList422.pipe(HttpApiSchema.status(422)),
-        TopicsList500,
-        TopicsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topics.list")
-      .annotate(OpenApi.Summary, "List topics")
-      .annotate(
-        OpenApi.Description,
-        "Lists one page of visible topics, default topics first, then by name and ID. Optionally filter by namespaceId. Pass nextCursor as cursor with the same filters to continue.",
-      ),
-    HttpApiEndpoint.post("topicsCreate", "/v1/topics", {
-      payload: TopicsCreateRequestJson,
-      success: TopicsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        TopicsCreate400.pipe(HttpApiSchema.status(400)),
-        TopicsCreate401.pipe(HttpApiSchema.status(401)),
-        TopicsCreate403.pipe(HttpApiSchema.status(403)),
-        TopicsCreate404.pipe(HttpApiSchema.status(404)),
-        TopicsCreate409.pipe(HttpApiSchema.status(409)),
-        TopicsCreate422.pipe(HttpApiSchema.status(422)),
-        TopicsCreate500,
-        TopicsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topics.create")
-      .annotate(OpenApi.Summary, "Create a topic")
-      .annotate(
-        OpenApi.Description,
-        "Creates a topic in the caller's or requested namespace. The subscription default is opt_out when omitted. Sending defaults must be compatible with that namespace. Each namespace and the organization level can each hold up to 200 topics. An organization can hold up to 20,000 topics in total.",
-      ),
-    HttpApiEndpoint.get("topicsGet", "/v1/topics/:id", {
-      params: TopicsGetPathParams,
-      success: TopicsGet200,
-      error: [
-        TopicsGet400.pipe(HttpApiSchema.status(400)),
-        TopicsGet401.pipe(HttpApiSchema.status(401)),
-        TopicsGet403.pipe(HttpApiSchema.status(403)),
-        TopicsGet404.pipe(HttpApiSchema.status(404)),
-        TopicsGet422.pipe(HttpApiSchema.status(422)),
-        TopicsGet500,
-        TopicsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topics.get")
-      .annotate(OpenApi.Summary, "Get a topic")
-      .annotate(
-        OpenApi.Description,
-        "Returns a visible topic, its sending defaults, and explicit subscription counts by channel and status. Individual subscriptions are read through listSubscriptions.",
-      ),
-    HttpApiEndpoint.delete("topicsRemove", "/v1/topics/:id", {
-      params: TopicsRemovePathParams,
-      success: TopicsRemove200,
-      error: [
-        TopicsRemove400.pipe(HttpApiSchema.status(400)),
-        TopicsRemove401.pipe(HttpApiSchema.status(401)),
-        TopicsRemove403.pipe(HttpApiSchema.status(403)),
-        TopicsRemove404.pipe(HttpApiSchema.status(404)),
-        TopicsRemove409.pipe(HttpApiSchema.status(409)),
-        TopicsRemove422.pipe(HttpApiSchema.status(422)),
-        TopicsRemove500,
-        TopicsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topics.remove")
-      .annotate(OpenApi.Summary, "Delete a topic")
-      .annotate(
-        OpenApi.Description,
-        "Refuses the default topic and any topic a scheduled or running campaign uses.",
-      ),
-    HttpApiEndpoint.patch("topicsUpdate", "/v1/topics/:id", {
-      params: TopicsUpdatePathParams,
-      payload: TopicsUpdateRequestJson,
-      success: TopicsUpdate200,
-      error: [
-        TopicsUpdate400.pipe(HttpApiSchema.status(400)),
-        TopicsUpdate401.pipe(HttpApiSchema.status(401)),
-        TopicsUpdate403.pipe(HttpApiSchema.status(403)),
-        TopicsUpdate404.pipe(HttpApiSchema.status(404)),
-        TopicsUpdate409.pipe(HttpApiSchema.status(409)),
-        TopicsUpdate422.pipe(HttpApiSchema.status(422)),
-        TopicsUpdate500,
-        TopicsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topics.update")
-      .annotate(OpenApi.Summary, "Update a topic")
-      .annotate(
-        OpenApi.Description,
-        "Updates named fields. Changing the default does not change any explicit subscription status. Null clears a sending default.",
-      ),
-    HttpApiEndpoint.post("topicsSetDefault", "/v1/topics/:id/default", {
-      params: TopicsSetDefaultPathParams,
-      success: TopicsSetDefault200,
-      error: [
-        TopicsSetDefault400.pipe(HttpApiSchema.status(400)),
-        TopicsSetDefault401.pipe(HttpApiSchema.status(401)),
-        TopicsSetDefault403.pipe(HttpApiSchema.status(403)),
-        TopicsSetDefault404.pipe(HttpApiSchema.status(404)),
-        TopicsSetDefault422.pipe(HttpApiSchema.status(422)),
-        TopicsSetDefault500,
-        TopicsSetDefault504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topics.setDefault")
-      .annotate(OpenApi.Summary, "Make a topic the default")
-      .annotate(
-        OpenApi.Description,
-        "Makes this the default category of messages in its namespace. Existing explicit subscription statuses remain unchanged.",
-      ),
-    HttpApiEndpoint.get("topicsListSubscriptions", "/v1/topics/:id/subscriptions", {
-      params: TopicsListSubscriptionsPathParams,
-      query: TopicsListSubscriptionsQuery,
-      success: TopicsListSubscriptions200,
-      error: [
-        TopicsListSubscriptions400.pipe(HttpApiSchema.status(400)),
-        TopicsListSubscriptions401.pipe(HttpApiSchema.status(401)),
-        TopicsListSubscriptions403.pipe(HttpApiSchema.status(403)),
-        TopicsListSubscriptions404.pipe(HttpApiSchema.status(404)),
-        TopicsListSubscriptions422.pipe(HttpApiSchema.status(422)),
-        TopicsListSubscriptions500,
-        TopicsListSubscriptions504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topics.listSubscriptions")
-      .annotate(OpenApi.Summary, "List topic subscriptions")
-      .annotate(
-        OpenApi.Description,
-        "Returns explicit per-channel subscriptions, newest first, optionally filtered by channel and status. Pass nextCursor as cursor to continue; nextCursor is null on the last page. Contacts without an explicit subscription are absent from this list.",
-      ),
-    HttpApiEndpoint.post("topicsSetSubscriptions", "/v1/topics/:id/subscriptions", {
-      params: TopicsSetSubscriptionsPathParams,
-      payload: TopicsSetSubscriptionsRequestJson,
-      success: TopicsSetSubscriptions200,
-      error: [
-        TopicsSetSubscriptions400.pipe(HttpApiSchema.status(400)),
-        TopicsSetSubscriptions401.pipe(HttpApiSchema.status(401)),
-        TopicsSetSubscriptions402.pipe(HttpApiSchema.status(402)),
-        TopicsSetSubscriptions403.pipe(HttpApiSchema.status(403)),
-        TopicsSetSubscriptions404.pipe(HttpApiSchema.status(404)),
-        TopicsSetSubscriptions422.pipe(HttpApiSchema.status(422)),
-        TopicsSetSubscriptions500,
-        TopicsSetSubscriptions502.pipe(HttpApiSchema.status(502)),
-        TopicsSetSubscriptions504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topics.setSubscriptions")
-      .annotate(OpenApi.Summary, "Set topic subscriptions")
-      .annotate(
-        OpenApi.Description,
-        "Upserts explicit subscribed or unsubscribed status for one channel. Each contact is named by ID, email, or phone. New addresses create contacts in the topic's namespace. Repeating the same status is idempotent. On email, setting subscribed never overrides a contact's explicit unsubscribe: those contacts are counted in kept, and only the recipient can resubscribe them.",
-      ),
-    HttpApiEndpoint.get("topicsCheckSubscription", "/v1/topics/check", {
-      query: TopicsCheckSubscriptionQuery,
-      success: TopicsCheckSubscription200,
-      error: [
-        TopicsCheckSubscription400.pipe(HttpApiSchema.status(400)),
-        TopicsCheckSubscription401.pipe(HttpApiSchema.status(401)),
-        TopicsCheckSubscription403.pipe(HttpApiSchema.status(403)),
-        TopicsCheckSubscription404.pipe(HttpApiSchema.status(404)),
-        TopicsCheckSubscription422.pipe(HttpApiSchema.status(422)),
-        TopicsCheckSubscription500,
-        TopicsCheckSubscription504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topics.checkSubscription")
-      .annotate(OpenApi.Summary, "Check topic subscriptions")
-      .annotate(
-        OpenApi.Description,
-        "Name exactly one contactId, email, or phone and a channel. Returns effective status, using the topic default when no explicit subscription exists. topicIds is an optional comma-separated list. Addresses resolve within the requested namespace; an unknown address returns contactId null and the effective defaults.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Topics and per-channel contact subscriptions") {}
+export const TopicsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("topicsList", "/v1/topics", {
+    query: TopicsListQuery,
+    success: TopicsList200,
+    error: [
+      TopicsList400.pipe(HttpApiSchema.status(400)),
+      TopicsList401.pipe(HttpApiSchema.status(401)),
+      TopicsList403.pipe(HttpApiSchema.status(403)),
+      TopicsList422.pipe(HttpApiSchema.status(422)),
+      TopicsList500,
+      TopicsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topics.list")
+    .annotate(OpenApi.Summary, "List topics")
+    .annotate(
+      OpenApi.Description,
+      "Lists one page of visible topics, default topics first, then by name and ID. Optionally filter by namespaceId. Pass nextCursor as cursor with the same filters to continue.",
+    ))();
+export const TopicsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("topicsCreate", "/v1/topics", {
+    payload: TopicsCreateRequestJson,
+    success: TopicsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      TopicsCreate400.pipe(HttpApiSchema.status(400)),
+      TopicsCreate401.pipe(HttpApiSchema.status(401)),
+      TopicsCreate403.pipe(HttpApiSchema.status(403)),
+      TopicsCreate404.pipe(HttpApiSchema.status(404)),
+      TopicsCreate409.pipe(HttpApiSchema.status(409)),
+      TopicsCreate422.pipe(HttpApiSchema.status(422)),
+      TopicsCreate500,
+      TopicsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topics.create")
+    .annotate(OpenApi.Summary, "Create a topic")
+    .annotate(
+      OpenApi.Description,
+      "Creates a topic in the caller's or requested namespace. The subscription default is opt_out when omitted. Sending defaults must be compatible with that namespace. Each namespace and the organization level can each hold up to 200 topics. An organization can hold up to 20,000 topics in total.",
+    ))();
+export const TopicsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("topicsGet", "/v1/topics/:id", {
+    params: TopicsGetPathParams,
+    success: TopicsGet200,
+    error: [
+      TopicsGet400.pipe(HttpApiSchema.status(400)),
+      TopicsGet401.pipe(HttpApiSchema.status(401)),
+      TopicsGet403.pipe(HttpApiSchema.status(403)),
+      TopicsGet404.pipe(HttpApiSchema.status(404)),
+      TopicsGet422.pipe(HttpApiSchema.status(422)),
+      TopicsGet500,
+      TopicsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topics.get")
+    .annotate(OpenApi.Summary, "Get a topic")
+    .annotate(
+      OpenApi.Description,
+      "Returns a visible topic, its sending defaults, and explicit subscription counts by channel and status. Individual subscriptions are read through listSubscriptions.",
+    ))();
+export const TopicsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("topicsRemove", "/v1/topics/:id", {
+    params: TopicsRemovePathParams,
+    success: TopicsRemove200,
+    error: [
+      TopicsRemove400.pipe(HttpApiSchema.status(400)),
+      TopicsRemove401.pipe(HttpApiSchema.status(401)),
+      TopicsRemove403.pipe(HttpApiSchema.status(403)),
+      TopicsRemove404.pipe(HttpApiSchema.status(404)),
+      TopicsRemove409.pipe(HttpApiSchema.status(409)),
+      TopicsRemove422.pipe(HttpApiSchema.status(422)),
+      TopicsRemove500,
+      TopicsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topics.remove")
+    .annotate(OpenApi.Summary, "Delete a topic")
+    .annotate(
+      OpenApi.Description,
+      "Refuses the default topic and any topic a scheduled or running campaign uses.",
+    ))();
+export const TopicsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("topicsUpdate", "/v1/topics/:id", {
+    params: TopicsUpdatePathParams,
+    payload: TopicsUpdateRequestJson,
+    success: TopicsUpdate200,
+    error: [
+      TopicsUpdate400.pipe(HttpApiSchema.status(400)),
+      TopicsUpdate401.pipe(HttpApiSchema.status(401)),
+      TopicsUpdate403.pipe(HttpApiSchema.status(403)),
+      TopicsUpdate404.pipe(HttpApiSchema.status(404)),
+      TopicsUpdate409.pipe(HttpApiSchema.status(409)),
+      TopicsUpdate422.pipe(HttpApiSchema.status(422)),
+      TopicsUpdate500,
+      TopicsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topics.update")
+    .annotate(OpenApi.Summary, "Update a topic")
+    .annotate(
+      OpenApi.Description,
+      "Updates named fields. Changing the default does not change any explicit subscription status. Null clears a sending default.",
+    ))();
+export const TopicsSetDefaultEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("topicsSetDefault", "/v1/topics/:id/default", {
+    params: TopicsSetDefaultPathParams,
+    success: TopicsSetDefault200,
+    error: [
+      TopicsSetDefault400.pipe(HttpApiSchema.status(400)),
+      TopicsSetDefault401.pipe(HttpApiSchema.status(401)),
+      TopicsSetDefault403.pipe(HttpApiSchema.status(403)),
+      TopicsSetDefault404.pipe(HttpApiSchema.status(404)),
+      TopicsSetDefault422.pipe(HttpApiSchema.status(422)),
+      TopicsSetDefault500,
+      TopicsSetDefault504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topics.setDefault")
+    .annotate(OpenApi.Summary, "Make a topic the default")
+    .annotate(
+      OpenApi.Description,
+      "Makes this the default category of messages in its namespace. Existing explicit subscription statuses remain unchanged.",
+    ))();
+export const TopicsListSubscriptionsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("topicsListSubscriptions", "/v1/topics/:id/subscriptions", {
+    params: TopicsListSubscriptionsPathParams,
+    query: TopicsListSubscriptionsQuery,
+    success: TopicsListSubscriptions200,
+    error: [
+      TopicsListSubscriptions400.pipe(HttpApiSchema.status(400)),
+      TopicsListSubscriptions401.pipe(HttpApiSchema.status(401)),
+      TopicsListSubscriptions403.pipe(HttpApiSchema.status(403)),
+      TopicsListSubscriptions404.pipe(HttpApiSchema.status(404)),
+      TopicsListSubscriptions422.pipe(HttpApiSchema.status(422)),
+      TopicsListSubscriptions500,
+      TopicsListSubscriptions504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topics.listSubscriptions")
+    .annotate(OpenApi.Summary, "List topic subscriptions")
+    .annotate(
+      OpenApi.Description,
+      "Returns explicit per-channel subscriptions, newest first, optionally filtered by channel and status. Pass nextCursor as cursor to continue; nextCursor is null on the last page. Contacts without an explicit subscription are absent from this list.",
+    ))();
+export const TopicsSetSubscriptionsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("topicsSetSubscriptions", "/v1/topics/:id/subscriptions", {
+    params: TopicsSetSubscriptionsPathParams,
+    payload: TopicsSetSubscriptionsRequestJson,
+    success: TopicsSetSubscriptions200,
+    error: [
+      TopicsSetSubscriptions400.pipe(HttpApiSchema.status(400)),
+      TopicsSetSubscriptions401.pipe(HttpApiSchema.status(401)),
+      TopicsSetSubscriptions402.pipe(HttpApiSchema.status(402)),
+      TopicsSetSubscriptions403.pipe(HttpApiSchema.status(403)),
+      TopicsSetSubscriptions404.pipe(HttpApiSchema.status(404)),
+      TopicsSetSubscriptions422.pipe(HttpApiSchema.status(422)),
+      TopicsSetSubscriptions500,
+      TopicsSetSubscriptions502.pipe(HttpApiSchema.status(502)),
+      TopicsSetSubscriptions504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topics.setSubscriptions")
+    .annotate(OpenApi.Summary, "Set topic subscriptions")
+    .annotate(
+      OpenApi.Description,
+      "Upserts explicit subscribed or unsubscribed status for one channel. Each contact is named by ID, email, or phone. New addresses create contacts in the topic's namespace. Repeating the same status is idempotent. On email, setting subscribed never overrides a contact's explicit unsubscribe: those contacts are counted in kept, and only the recipient can resubscribe them.",
+    ))();
+export const TopicsCheckSubscriptionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("topicsCheckSubscription", "/v1/topics/check", {
+    query: TopicsCheckSubscriptionQuery,
+    success: TopicsCheckSubscription200,
+    error: [
+      TopicsCheckSubscription400.pipe(HttpApiSchema.status(400)),
+      TopicsCheckSubscription401.pipe(HttpApiSchema.status(401)),
+      TopicsCheckSubscription403.pipe(HttpApiSchema.status(403)),
+      TopicsCheckSubscription404.pipe(HttpApiSchema.status(404)),
+      TopicsCheckSubscription422.pipe(HttpApiSchema.status(422)),
+      TopicsCheckSubscription500,
+      TopicsCheckSubscription504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topics.checkSubscription")
+    .annotate(OpenApi.Summary, "Check topic subscriptions")
+    .annotate(
+      OpenApi.Description,
+      "Name exactly one contactId, email, or phone and a channel. Returns effective status, using the topic default when no explicit subscription exists. topicIds is an optional comma-separated list. Addresses resolve within the requested namespace; an unknown address returns contactId null and the effective defaults.",
+    ))();

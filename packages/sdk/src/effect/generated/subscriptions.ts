@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -145,32 +145,29 @@ export const SubscriptionsSubscribe503 = /* @__PURE__ */ (() =>
 export type SubscriptionsSubscribe504 = GatewayTimeoutError;
 export const SubscriptionsSubscribe504 = GatewayTimeoutError;
 
-export class SubscriptionsGroup extends HttpApiGroup.make("Subscriptions")
-  .add(
-    HttpApiEndpoint.post("subscriptionsSubscribe", "/v1/subscriptions", {
-      payload: SubscriptionsSubscribeRequestJson,
-      success: SubscriptionsSubscribe200,
-      error: [
-        SubscriptionsSubscribe400.pipe(HttpApiSchema.status(400)),
-        SubscriptionsSubscribe401.pipe(HttpApiSchema.status(401)),
-        SubscriptionsSubscribe402.pipe(HttpApiSchema.status(402)),
-        SubscriptionsSubscribe403.pipe(HttpApiSchema.status(403)),
-        SubscriptionsSubscribe404.pipe(HttpApiSchema.status(404)),
-        SubscriptionsSubscribe409.pipe(HttpApiSchema.status(409)),
-        SubscriptionsSubscribe422.pipe(HttpApiSchema.status(422)),
-        SubscriptionsSubscribe429.pipe(HttpApiSchema.status(429)),
-        SubscriptionsSubscribe500,
-        SubscriptionsSubscribe502.pipe(HttpApiSchema.status(502)),
-        SubscriptionsSubscribe503.pipe(HttpApiSchema.status(503)),
-        SubscriptionsSubscribe504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "subscriptions.subscribe")
-      .annotate(OpenApi.Summary, "Request subscription confirmation")
-      .annotate(
-        OpenApi.Description,
-        "Sends a confirmation email from your sender. Only the recipient's explicit confirmation creates their contact and subscribes them to the named topic. The link expires after seven days and can be used once. A custom published email template receives confirmUrl. Sending follows ordinary sender, admission, billing, and brand-footer settings. Requires email send authority in addition to the declared contact grants, including the topic subscription change.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Recipient-confirmed topic subscriptions") {}
+export const SubscriptionsSubscribeEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("subscriptionsSubscribe", "/v1/subscriptions", {
+    payload: SubscriptionsSubscribeRequestJson,
+    success: SubscriptionsSubscribe200,
+    error: [
+      SubscriptionsSubscribe400.pipe(HttpApiSchema.status(400)),
+      SubscriptionsSubscribe401.pipe(HttpApiSchema.status(401)),
+      SubscriptionsSubscribe402.pipe(HttpApiSchema.status(402)),
+      SubscriptionsSubscribe403.pipe(HttpApiSchema.status(403)),
+      SubscriptionsSubscribe404.pipe(HttpApiSchema.status(404)),
+      SubscriptionsSubscribe409.pipe(HttpApiSchema.status(409)),
+      SubscriptionsSubscribe422.pipe(HttpApiSchema.status(422)),
+      SubscriptionsSubscribe429.pipe(HttpApiSchema.status(429)),
+      SubscriptionsSubscribe500,
+      SubscriptionsSubscribe502.pipe(HttpApiSchema.status(502)),
+      SubscriptionsSubscribe503.pipe(HttpApiSchema.status(503)),
+      SubscriptionsSubscribe504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "subscriptions.subscribe")
+    .annotate(OpenApi.Summary, "Request subscription confirmation")
+    .annotate(
+      OpenApi.Description,
+      "Sends a confirmation email from your sender. Only the recipient's explicit confirmation creates their contact and subscribes them to the named topic. The link expires after seven days and can be used once. A custom published email template receives confirmUrl. Sending follows ordinary sender, admission, billing, and brand-footer settings. Requires email send authority in addition to the declared contact grants, including the topic subscription change.",
+    ))();

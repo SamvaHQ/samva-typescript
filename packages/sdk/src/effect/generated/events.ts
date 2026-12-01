@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -202,52 +202,50 @@ export const EventsBatch500 = InternalError;
 export type EventsBatch504 = GatewayTimeoutError;
 export const EventsBatch504 = GatewayTimeoutError;
 
-export class EventsGroup extends HttpApiGroup.make("Events")
-  .add(
-    HttpApiEndpoint.post("eventsCreate", "/v1/events", {
-      headers: EventsCreateHeaders,
-      payload: EventsCreateRequestJson,
-      success: EventsCreate200,
-      error: [
-        EventsCreate400.pipe(HttpApiSchema.status(400)),
-        EventsCreate401.pipe(HttpApiSchema.status(401)),
-        EventsCreate402.pipe(HttpApiSchema.status(402)),
-        EventsCreate403.pipe(HttpApiSchema.status(403)),
-        EventsCreate404.pipe(HttpApiSchema.status(404)),
-        EventsCreate409.pipe(HttpApiSchema.status(409)),
-        EventsCreate422.pipe(HttpApiSchema.status(422)),
-        EventsCreate500,
-        EventsCreate502.pipe(HttpApiSchema.status(502)),
-        EventsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "events.create")
-      .annotate(OpenApi.Summary, "Record a contact event")
-      .annotate(
-        OpenApi.Description,
-        "Records a custom contact event. Identify the contact by exactly one ID, external ID, email, or E.164 phone number. An unmatched external ID, email, or phone number creates a contact; an unknown contact ID returns 404. An idempotency key replays the original event in the credential’s scope. Event names use letters, digits, underscores, hyphens, and dots, up to 255 characters; contact. and samva. prefixes are reserved. Properties allow at most 50 keys and 32 KiB of UTF-8 JSON. Events are retained for 90 days.",
-      ),
-    HttpApiEndpoint.post("eventsBatch", "/v1/events/batch", {
-      headers: EventsBatchHeaders,
-      payload: EventsBatchRequestJson,
-      success: EventsBatch200,
-      error: [
-        EventsBatch400.pipe(HttpApiSchema.status(400)),
-        EventsBatch401.pipe(HttpApiSchema.status(401)),
-        EventsBatch403.pipe(HttpApiSchema.status(403)),
-        EventsBatch404.pipe(HttpApiSchema.status(404)),
-        EventsBatch422.pipe(HttpApiSchema.status(422)),
-        EventsBatch500,
-        EventsBatch504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "events.batch")
-      .annotate(OpenApi.Summary, "Record contact events in a batch")
-      .annotate(
-        OpenApi.Description,
-        "Validates the full request shape, contact references, and event names before processing. A schema failure rejects the entire batch without writes. Between 1 and 100 valid entries are then processed in input order, with independent indexed results for properties limits, contact resolution, and domain validation. An optional Idempotency-Key header scopes the batch; retries reuse each entry's original receipt by its position in the batch.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Custom contact event ingestion") {}
+export const EventsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("eventsCreate", "/v1/events", {
+    headers: EventsCreateHeaders,
+    payload: EventsCreateRequestJson,
+    success: EventsCreate200,
+    error: [
+      EventsCreate400.pipe(HttpApiSchema.status(400)),
+      EventsCreate401.pipe(HttpApiSchema.status(401)),
+      EventsCreate402.pipe(HttpApiSchema.status(402)),
+      EventsCreate403.pipe(HttpApiSchema.status(403)),
+      EventsCreate404.pipe(HttpApiSchema.status(404)),
+      EventsCreate409.pipe(HttpApiSchema.status(409)),
+      EventsCreate422.pipe(HttpApiSchema.status(422)),
+      EventsCreate500,
+      EventsCreate502.pipe(HttpApiSchema.status(502)),
+      EventsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "events.create")
+    .annotate(OpenApi.Summary, "Record a contact event")
+    .annotate(
+      OpenApi.Description,
+      "Records a custom contact event. Identify the contact by exactly one ID, external ID, email, or E.164 phone number. An unmatched external ID, email, or phone number creates a contact; an unknown contact ID returns 404. An idempotency key replays the original event in the credential’s scope. Event names use letters, digits, underscores, hyphens, and dots, up to 255 characters; contact. and samva. prefixes are reserved. Properties allow at most 50 keys and 32 KiB of UTF-8 JSON. Events are retained for 90 days.",
+    ))();
+export const EventsBatchEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("eventsBatch", "/v1/events/batch", {
+    headers: EventsBatchHeaders,
+    payload: EventsBatchRequestJson,
+    success: EventsBatch200,
+    error: [
+      EventsBatch400.pipe(HttpApiSchema.status(400)),
+      EventsBatch401.pipe(HttpApiSchema.status(401)),
+      EventsBatch403.pipe(HttpApiSchema.status(403)),
+      EventsBatch404.pipe(HttpApiSchema.status(404)),
+      EventsBatch422.pipe(HttpApiSchema.status(422)),
+      EventsBatch500,
+      EventsBatch504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "events.batch")
+    .annotate(OpenApi.Summary, "Record contact events in a batch")
+    .annotate(
+      OpenApi.Description,
+      "Validates the full request shape, contact references, and event names before processing. A schema failure rejects the entire batch without writes. Between 1 and 100 valid entries are then processed in input order, with independent indexed results for properties limits, contact resolution, and domain validation. An optional Idempotency-Key header scopes the batch; retries reuse each entry's original receipt by its position in the batch.",
+    ))();

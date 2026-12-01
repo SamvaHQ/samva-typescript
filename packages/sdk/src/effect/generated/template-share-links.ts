@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -328,135 +328,128 @@ export const TemplateShareLinksUpdate503 = ServiceUnavailableError;
 export type TemplateShareLinksUpdate504 = GatewayTimeoutError;
 export const TemplateShareLinksUpdate504 = GatewayTimeoutError;
 
-export class TemplateShareLinksGroup extends HttpApiGroup.make("Template share links")
-  .add(
-    HttpApiEndpoint.get("templateShareLinksGet", "/v1/template-projects/:projectId/share-link", {
-      params: TemplateShareLinksGetPathParams,
-      success: TemplateShareLinksGet200,
+export const TemplateShareLinksGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templateShareLinksGet", "/v1/template-projects/:projectId/share-link", {
+    params: TemplateShareLinksGetPathParams,
+    success: TemplateShareLinksGet200,
+    error: [
+      TemplateShareLinksGet400.pipe(HttpApiSchema.status(400)),
+      TemplateShareLinksGet401.pipe(HttpApiSchema.status(401)),
+      TemplateShareLinksGet403.pipe(HttpApiSchema.status(403)),
+      TemplateShareLinksGet404.pipe(HttpApiSchema.status(404)),
+      TemplateShareLinksGet409.pipe(HttpApiSchema.status(409)),
+      TemplateShareLinksGet422.pipe(HttpApiSchema.status(422)),
+      TemplateShareLinksGet500,
+      TemplateShareLinksGet503.pipe(HttpApiSchema.status(503)),
+      TemplateShareLinksGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templateShareLinks.get")
+    .annotate(OpenApi.Summary, "Get a project's share link")
+    .annotate(
+      OpenApi.Description,
+      "Returns the share link and counts, or null when the project has no share link.",
+    ))();
+export const TemplateShareLinksCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templateShareLinksCreate", "/v1/template-projects/:projectId/share-link", {
+    params: TemplateShareLinksCreatePathParams,
+    payload: TemplateShareLinksCreateRequestJson,
+    success: TemplateShareLinksCreate200,
+    error: [
+      TemplateShareLinksCreate400.pipe(HttpApiSchema.status(400)),
+      TemplateShareLinksCreate401.pipe(HttpApiSchema.status(401)),
+      TemplateShareLinksCreate403.pipe(HttpApiSchema.status(403)),
+      TemplateShareLinksCreate404.pipe(HttpApiSchema.status(404)),
+      TemplateShareLinksCreate409.pipe(HttpApiSchema.status(409)),
+      TemplateShareLinksCreate422.pipe(HttpApiSchema.status(422)),
+      TemplateShareLinksCreate500,
+      TemplateShareLinksCreate503.pipe(HttpApiSchema.status(503)),
+      TemplateShareLinksCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templateShareLinks.create")
+    .annotate(OpenApi.Summary, "Create a share link")
+    .annotate(
+      OpenApi.Description,
+      "Exports the project's latest Save as a share link. Omit slug to use the slugified project name.",
+    ))();
+export const TemplateShareLinksDeleteEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete(
+    "templateShareLinksDelete",
+    "/v1/template-projects/:projectId/share-link",
+    {
+      params: TemplateShareLinksDeletePathParams,
+      success: TemplateShareLinksDelete200,
       error: [
-        TemplateShareLinksGet400.pipe(HttpApiSchema.status(400)),
-        TemplateShareLinksGet401.pipe(HttpApiSchema.status(401)),
-        TemplateShareLinksGet403.pipe(HttpApiSchema.status(403)),
-        TemplateShareLinksGet404.pipe(HttpApiSchema.status(404)),
-        TemplateShareLinksGet409.pipe(HttpApiSchema.status(409)),
-        TemplateShareLinksGet422.pipe(HttpApiSchema.status(422)),
-        TemplateShareLinksGet500,
-        TemplateShareLinksGet503.pipe(HttpApiSchema.status(503)),
-        TemplateShareLinksGet504.pipe(HttpApiSchema.status(504)),
+        TemplateShareLinksDelete400.pipe(HttpApiSchema.status(400)),
+        TemplateShareLinksDelete401.pipe(HttpApiSchema.status(401)),
+        TemplateShareLinksDelete403.pipe(HttpApiSchema.status(403)),
+        TemplateShareLinksDelete404.pipe(HttpApiSchema.status(404)),
+        TemplateShareLinksDelete409.pipe(HttpApiSchema.status(409)),
+        TemplateShareLinksDelete422.pipe(HttpApiSchema.status(422)),
+        TemplateShareLinksDelete500,
+        TemplateShareLinksDelete503.pipe(HttpApiSchema.status(503)),
+        TemplateShareLinksDelete504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templateShareLinks.get")
-      .annotate(OpenApi.Summary, "Get a project's share link")
-      .annotate(
-        OpenApi.Description,
-        "Returns the share link and counts, or null when the project has no share link.",
-      ),
-    HttpApiEndpoint.post(
-      "templateShareLinksCreate",
-      "/v1/template-projects/:projectId/share-link",
-      {
-        params: TemplateShareLinksCreatePathParams,
-        payload: TemplateShareLinksCreateRequestJson,
-        success: TemplateShareLinksCreate200,
-        error: [
-          TemplateShareLinksCreate400.pipe(HttpApiSchema.status(400)),
-          TemplateShareLinksCreate401.pipe(HttpApiSchema.status(401)),
-          TemplateShareLinksCreate403.pipe(HttpApiSchema.status(403)),
-          TemplateShareLinksCreate404.pipe(HttpApiSchema.status(404)),
-          TemplateShareLinksCreate409.pipe(HttpApiSchema.status(409)),
-          TemplateShareLinksCreate422.pipe(HttpApiSchema.status(422)),
-          TemplateShareLinksCreate500,
-          TemplateShareLinksCreate503.pipe(HttpApiSchema.status(503)),
-          TemplateShareLinksCreate504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templateShareLinks.create")
-      .annotate(OpenApi.Summary, "Create a share link")
-      .annotate(
-        OpenApi.Description,
-        "Exports the project's latest Save as a share link. Omit slug to use the slugified project name.",
-      ),
-    HttpApiEndpoint.delete(
-      "templateShareLinksDelete",
-      "/v1/template-projects/:projectId/share-link",
-      {
-        params: TemplateShareLinksDeletePathParams,
-        success: TemplateShareLinksDelete200,
-        error: [
-          TemplateShareLinksDelete400.pipe(HttpApiSchema.status(400)),
-          TemplateShareLinksDelete401.pipe(HttpApiSchema.status(401)),
-          TemplateShareLinksDelete403.pipe(HttpApiSchema.status(403)),
-          TemplateShareLinksDelete404.pipe(HttpApiSchema.status(404)),
-          TemplateShareLinksDelete409.pipe(HttpApiSchema.status(409)),
-          TemplateShareLinksDelete422.pipe(HttpApiSchema.status(422)),
-          TemplateShareLinksDelete500,
-          TemplateShareLinksDelete503.pipe(HttpApiSchema.status(503)),
-          TemplateShareLinksDelete504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templateShareLinks.delete")
-      .annotate(OpenApi.Summary, "Delete a share link")
-      .annotate(
-        OpenApi.Description,
-        "Disables the public link. Copies already opened remain with their owners.",
-      ),
-    HttpApiEndpoint.patch(
-      "templateShareLinksRename",
-      "/v1/template-projects/:projectId/share-link",
-      {
-        params: TemplateShareLinksRenamePathParams,
-        payload: TemplateShareLinksRenameRequestJson,
-        success: TemplateShareLinksRename200,
-        error: [
-          TemplateShareLinksRename400.pipe(HttpApiSchema.status(400)),
-          TemplateShareLinksRename401.pipe(HttpApiSchema.status(401)),
-          TemplateShareLinksRename403.pipe(HttpApiSchema.status(403)),
-          TemplateShareLinksRename404.pipe(HttpApiSchema.status(404)),
-          TemplateShareLinksRename409.pipe(HttpApiSchema.status(409)),
-          TemplateShareLinksRename422.pipe(HttpApiSchema.status(422)),
-          TemplateShareLinksRename500,
-          TemplateShareLinksRename503.pipe(HttpApiSchema.status(503)),
-          TemplateShareLinksRename504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templateShareLinks.rename")
-      .annotate(OpenApi.Summary, "Rename a share link")
-      .annotate(
-        OpenApi.Description,
-        "Changes the slug. The old link immediately stops working, with no redirect.",
-      ),
-    HttpApiEndpoint.post(
-      "templateShareLinksUpdate",
-      "/v1/template-projects/:projectId/share-link/update",
-      {
-        params: TemplateShareLinksUpdatePathParams,
-        success: TemplateShareLinksUpdate200,
-        error: [
-          TemplateShareLinksUpdate400.pipe(HttpApiSchema.status(400)),
-          TemplateShareLinksUpdate401.pipe(HttpApiSchema.status(401)),
-          TemplateShareLinksUpdate403.pipe(HttpApiSchema.status(403)),
-          TemplateShareLinksUpdate404.pipe(HttpApiSchema.status(404)),
-          TemplateShareLinksUpdate409.pipe(HttpApiSchema.status(409)),
-          TemplateShareLinksUpdate422.pipe(HttpApiSchema.status(422)),
-          TemplateShareLinksUpdate500,
-          TemplateShareLinksUpdate503.pipe(HttpApiSchema.status(503)),
-          TemplateShareLinksUpdate504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "templateShareLinks.update")
-      .annotate(OpenApi.Summary, "Update a share link")
-      .annotate(
-        OpenApi.Description,
-        "Replaces the share link snapshot from the latest Save, keeping its link and counts.",
-      ),
+    },
   )
-  .annotate(OpenApi.Description, "Create and maintain share link snapshots.") {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templateShareLinks.delete")
+    .annotate(OpenApi.Summary, "Delete a share link")
+    .annotate(
+      OpenApi.Description,
+      "Disables the public link. Copies already opened remain with their owners.",
+    ))();
+export const TemplateShareLinksRenameEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("templateShareLinksRename", "/v1/template-projects/:projectId/share-link", {
+    params: TemplateShareLinksRenamePathParams,
+    payload: TemplateShareLinksRenameRequestJson,
+    success: TemplateShareLinksRename200,
+    error: [
+      TemplateShareLinksRename400.pipe(HttpApiSchema.status(400)),
+      TemplateShareLinksRename401.pipe(HttpApiSchema.status(401)),
+      TemplateShareLinksRename403.pipe(HttpApiSchema.status(403)),
+      TemplateShareLinksRename404.pipe(HttpApiSchema.status(404)),
+      TemplateShareLinksRename409.pipe(HttpApiSchema.status(409)),
+      TemplateShareLinksRename422.pipe(HttpApiSchema.status(422)),
+      TemplateShareLinksRename500,
+      TemplateShareLinksRename503.pipe(HttpApiSchema.status(503)),
+      TemplateShareLinksRename504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templateShareLinks.rename")
+    .annotate(OpenApi.Summary, "Rename a share link")
+    .annotate(
+      OpenApi.Description,
+      "Changes the slug. The old link immediately stops working, with no redirect.",
+    ))();
+export const TemplateShareLinksUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "templateShareLinksUpdate",
+    "/v1/template-projects/:projectId/share-link/update",
+    {
+      params: TemplateShareLinksUpdatePathParams,
+      success: TemplateShareLinksUpdate200,
+      error: [
+        TemplateShareLinksUpdate400.pipe(HttpApiSchema.status(400)),
+        TemplateShareLinksUpdate401.pipe(HttpApiSchema.status(401)),
+        TemplateShareLinksUpdate403.pipe(HttpApiSchema.status(403)),
+        TemplateShareLinksUpdate404.pipe(HttpApiSchema.status(404)),
+        TemplateShareLinksUpdate409.pipe(HttpApiSchema.status(409)),
+        TemplateShareLinksUpdate422.pipe(HttpApiSchema.status(422)),
+        TemplateShareLinksUpdate500,
+        TemplateShareLinksUpdate503.pipe(HttpApiSchema.status(503)),
+        TemplateShareLinksUpdate504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templateShareLinks.update")
+    .annotate(OpenApi.Summary, "Update a share link")
+    .annotate(
+      OpenApi.Description,
+      "Replaces the share link snapshot from the latest Save, keeping its link and counts.",
+    ))();

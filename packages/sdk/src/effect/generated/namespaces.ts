@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -513,243 +513,243 @@ export const NamespacesGetUsage500 = InternalError;
 export type NamespacesGetUsage504 = GatewayTimeoutError;
 export const NamespacesGetUsage504 = GatewayTimeoutError;
 
-export class NamespacesGroup extends HttpApiGroup.make("Namespaces")
-  .add(
-    HttpApiEndpoint.get("namespacesList", "/v1/namespaces", {
-      query: NamespacesListQuery,
-      success: NamespacesList200,
+export const NamespacesListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("namespacesList", "/v1/namespaces", {
+    query: NamespacesListQuery,
+    success: NamespacesList200,
+    error: [
+      NamespacesList400.pipe(HttpApiSchema.status(400)),
+      NamespacesList401.pipe(HttpApiSchema.status(401)),
+      NamespacesList403.pipe(HttpApiSchema.status(403)),
+      NamespacesList422.pipe(HttpApiSchema.status(422)),
+      NamespacesList500,
+      NamespacesList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.list")
+    .annotate(OpenApi.Summary, "List namespaces")
+    .annotate(
+      OpenApi.Description,
+      "Returns namespace summaries, newest first, filterable by creation time (`after`, `before`). Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a namespace's metadata with `GET /v1/namespaces/{id}`.",
+    ))();
+export const NamespacesCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("namespacesCreate", "/v1/namespaces", {
+    payload: NamespacesCreateRequestJson,
+    success: NamespacesCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      NamespacesCreate400.pipe(HttpApiSchema.status(400)),
+      NamespacesCreate401.pipe(HttpApiSchema.status(401)),
+      NamespacesCreate403.pipe(HttpApiSchema.status(403)),
+      NamespacesCreate409.pipe(HttpApiSchema.status(409)),
+      NamespacesCreate422.pipe(HttpApiSchema.status(422)),
+      NamespacesCreate500,
+      NamespacesCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.create")
+    .annotate(OpenApi.Summary, "Create a namespace")
+    .annotate(
+      OpenApi.Description,
+      "Creates a namespace with status 201. Names are unique within the organization; a duplicate conflicts.",
+    ))();
+export const NamespacesGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("namespacesGet", "/v1/namespaces/:id", {
+    params: NamespacesGetPathParams,
+    success: NamespacesGet200,
+    error: [
+      NamespacesGet400.pipe(HttpApiSchema.status(400)),
+      NamespacesGet401.pipe(HttpApiSchema.status(401)),
+      NamespacesGet403.pipe(HttpApiSchema.status(403)),
+      NamespacesGet404.pipe(HttpApiSchema.status(404)),
+      NamespacesGet422.pipe(HttpApiSchema.status(422)),
+      NamespacesGet500,
+      NamespacesGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.get")
+    .annotate(OpenApi.Summary, "Get a namespace")
+    .annotate(OpenApi.Description, "Returns one namespace."))();
+export const NamespacesRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("namespacesRemove", "/v1/namespaces/:id", {
+    params: NamespacesRemovePathParams,
+    success: NamespacesRemove200,
+    error: [
+      NamespacesRemove400.pipe(HttpApiSchema.status(400)),
+      NamespacesRemove401.pipe(HttpApiSchema.status(401)),
+      NamespacesRemove403.pipe(HttpApiSchema.status(403)),
+      NamespacesRemove404.pipe(HttpApiSchema.status(404)),
+      NamespacesRemove409.pipe(HttpApiSchema.status(409)),
+      NamespacesRemove422.pipe(HttpApiSchema.status(422)),
+      NamespacesRemove500,
+      NamespacesRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.remove")
+    .annotate(OpenApi.Summary, "Delete a namespace")
+    .annotate(
+      OpenApi.Description,
+      "Deletes an empty namespace. A namespace that still holds anything conflicts, and the error names and counts each resource kind that remains. Delete each, or return it to organization level with `DELETE /v1/namespaces/{id}/resources/{type}/{resourceId}`; mailboxes and webhook endpoints cannot move and are deleted. Only an enabled API key holds the namespace: revoke the namespace's keys, and deletion retires and detaches each one, keeping its record. Deletion also deletes the namespace's portal links and WhatsApp setup links, so their URLs stop working. Messages keep the namespace they ran in.",
+    ))();
+export const NamespacesUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("namespacesUpdate", "/v1/namespaces/:id", {
+    params: NamespacesUpdatePathParams,
+    payload: NamespacesUpdateRequestJson,
+    success: NamespacesUpdate200,
+    error: [
+      NamespacesUpdate400.pipe(HttpApiSchema.status(400)),
+      NamespacesUpdate401.pipe(HttpApiSchema.status(401)),
+      NamespacesUpdate403.pipe(HttpApiSchema.status(403)),
+      NamespacesUpdate404.pipe(HttpApiSchema.status(404)),
+      NamespacesUpdate409.pipe(HttpApiSchema.status(409)),
+      NamespacesUpdate422.pipe(HttpApiSchema.status(422)),
+      NamespacesUpdate500,
+      NamespacesUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.update")
+    .annotate(OpenApi.Summary, "Update a namespace")
+    .annotate(
+      OpenApi.Description,
+      "Updates the fields you name and keeps the rest. `metadata` merges into the stored metadata by key, and a `null` value deletes that key.",
+    ))();
+export const NamespacesListPortalLinksEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("namespacesListPortalLinks", "/v1/namespaces/:id/portal-links", {
+    params: NamespacesListPortalLinksPathParams,
+    query: NamespacesListPortalLinksQuery,
+    success: NamespacesListPortalLinks200,
+    error: [
+      NamespacesListPortalLinks400.pipe(HttpApiSchema.status(400)),
+      NamespacesListPortalLinks401.pipe(HttpApiSchema.status(401)),
+      NamespacesListPortalLinks403.pipe(HttpApiSchema.status(403)),
+      NamespacesListPortalLinks404.pipe(HttpApiSchema.status(404)),
+      NamespacesListPortalLinks422.pipe(HttpApiSchema.status(422)),
+      NamespacesListPortalLinks500,
+      NamespacesListPortalLinks504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.listPortalLinks")
+    .annotate(OpenApi.Summary, "List namespace portal links")
+    .annotate(
+      OpenApi.Description,
+      "Lists links newest first without their tokens. Only organization-wide callers may list links.",
+    ))();
+export const NamespacesCreatePortalLinkEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("namespacesCreatePortalLink", "/v1/namespaces/:id/portal-links", {
+    params: NamespacesCreatePortalLinkPathParams,
+    payload: NamespacesCreatePortalLinkRequestJson,
+    success: NamespacesCreatePortalLink201.pipe(HttpApiSchema.status(201)),
+    error: [
+      NamespacesCreatePortalLink400.pipe(HttpApiSchema.status(400)),
+      NamespacesCreatePortalLink401.pipe(HttpApiSchema.status(401)),
+      NamespacesCreatePortalLink403.pipe(HttpApiSchema.status(403)),
+      NamespacesCreatePortalLink404.pipe(HttpApiSchema.status(404)),
+      NamespacesCreatePortalLink422.pipe(HttpApiSchema.status(422)),
+      NamespacesCreatePortalLink500,
+      NamespacesCreatePortalLink504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.createPortalLink")
+    .annotate(OpenApi.Summary, "Create a namespace portal link")
+    .annotate(
+      OpenApi.Description,
+      "Creates a reusable hosted portal link without a Samva account. Only organization-wide callers may mint links. The token appears once in the returned URL fragment; Samva stores only its hash. expiresIn is seconds, defaults to 7 days, and cannot exceed 30 days.",
+    ))();
+export const NamespacesRevokePortalLinkEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("namespacesRevokePortalLink", "/v1/namespaces/:id/portal-links/:linkId", {
+    params: NamespacesRevokePortalLinkPathParams,
+    success: NamespacesRevokePortalLink200,
+    error: [
+      NamespacesRevokePortalLink400.pipe(HttpApiSchema.status(400)),
+      NamespacesRevokePortalLink401.pipe(HttpApiSchema.status(401)),
+      NamespacesRevokePortalLink403.pipe(HttpApiSchema.status(403)),
+      NamespacesRevokePortalLink404.pipe(HttpApiSchema.status(404)),
+      NamespacesRevokePortalLink422.pipe(HttpApiSchema.status(422)),
+      NamespacesRevokePortalLink500,
+      NamespacesRevokePortalLink504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.revokePortalLink")
+    .annotate(OpenApi.Summary, "Revoke a namespace portal link")
+    .annotate(
+      OpenApi.Description,
+      "Revokes the link and ends sessions using it. Only organization-wide callers may revoke links.",
+    ))();
+export const NamespacesAssignResourceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("namespacesAssignResource", "/v1/namespaces/:id/resources", {
+    params: NamespacesAssignResourcePathParams,
+    payload: NamespacesAssignResourceRequestJson,
+    success: NamespacesAssignResource200,
+    error: [
+      NamespacesAssignResource400.pipe(HttpApiSchema.status(400)),
+      NamespacesAssignResource401.pipe(HttpApiSchema.status(401)),
+      NamespacesAssignResource403.pipe(HttpApiSchema.status(403)),
+      NamespacesAssignResource404.pipe(HttpApiSchema.status(404)),
+      NamespacesAssignResource409.pipe(HttpApiSchema.status(409)),
+      NamespacesAssignResource422.pipe(HttpApiSchema.status(422)),
+      NamespacesAssignResource500,
+      NamespacesAssignResource504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.assignResource")
+    .annotate(OpenApi.Summary, "Move a resource into a namespace")
+    .annotate(
+      OpenApi.Description,
+      "Moves a resource from organization level or another namespace into this one. A domain brings its senders; a sender on a domain cannot move alone (assign the domain); a contact brings its identities; a template brings every template in its project. A moved resource stops being a default. An address or external id the namespace already holds conflicts. Keys scoped to the old namespace stop reaching the resource at once. Mailboxes, API keys, and webhook endpoints keep the namespace they were created in.",
+    ))();
+export const NamespacesRemoveResourceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete(
+    "namespacesRemoveResource",
+    "/v1/namespaces/:id/resources/:type/:resourceId",
+    {
+      params: NamespacesRemoveResourcePathParams,
+      success: NamespacesRemoveResource200,
       error: [
-        NamespacesList400.pipe(HttpApiSchema.status(400)),
-        NamespacesList401.pipe(HttpApiSchema.status(401)),
-        NamespacesList403.pipe(HttpApiSchema.status(403)),
-        NamespacesList422.pipe(HttpApiSchema.status(422)),
-        NamespacesList500,
-        NamespacesList504.pipe(HttpApiSchema.status(504)),
+        NamespacesRemoveResource400.pipe(HttpApiSchema.status(400)),
+        NamespacesRemoveResource401.pipe(HttpApiSchema.status(401)),
+        NamespacesRemoveResource403.pipe(HttpApiSchema.status(403)),
+        NamespacesRemoveResource404.pipe(HttpApiSchema.status(404)),
+        NamespacesRemoveResource409.pipe(HttpApiSchema.status(409)),
+        NamespacesRemoveResource422.pipe(HttpApiSchema.status(422)),
+        NamespacesRemoveResource500,
+        NamespacesRemoveResource504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.list")
-      .annotate(OpenApi.Summary, "List namespaces")
-      .annotate(
-        OpenApi.Description,
-        "Returns namespace summaries, newest first, filterable by creation time (`after`, `before`). Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a namespace's metadata with `GET /v1/namespaces/{id}`.",
-      ),
-    HttpApiEndpoint.post("namespacesCreate", "/v1/namespaces", {
-      payload: NamespacesCreateRequestJson,
-      success: NamespacesCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        NamespacesCreate400.pipe(HttpApiSchema.status(400)),
-        NamespacesCreate401.pipe(HttpApiSchema.status(401)),
-        NamespacesCreate403.pipe(HttpApiSchema.status(403)),
-        NamespacesCreate409.pipe(HttpApiSchema.status(409)),
-        NamespacesCreate422.pipe(HttpApiSchema.status(422)),
-        NamespacesCreate500,
-        NamespacesCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.create")
-      .annotate(OpenApi.Summary, "Create a namespace")
-      .annotate(
-        OpenApi.Description,
-        "Creates a namespace with status 201. Names are unique within the organization; a duplicate conflicts.",
-      ),
-    HttpApiEndpoint.get("namespacesGet", "/v1/namespaces/:id", {
-      params: NamespacesGetPathParams,
-      success: NamespacesGet200,
-      error: [
-        NamespacesGet400.pipe(HttpApiSchema.status(400)),
-        NamespacesGet401.pipe(HttpApiSchema.status(401)),
-        NamespacesGet403.pipe(HttpApiSchema.status(403)),
-        NamespacesGet404.pipe(HttpApiSchema.status(404)),
-        NamespacesGet422.pipe(HttpApiSchema.status(422)),
-        NamespacesGet500,
-        NamespacesGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.get")
-      .annotate(OpenApi.Summary, "Get a namespace")
-      .annotate(OpenApi.Description, "Returns one namespace."),
-    HttpApiEndpoint.delete("namespacesRemove", "/v1/namespaces/:id", {
-      params: NamespacesRemovePathParams,
-      success: NamespacesRemove200,
-      error: [
-        NamespacesRemove400.pipe(HttpApiSchema.status(400)),
-        NamespacesRemove401.pipe(HttpApiSchema.status(401)),
-        NamespacesRemove403.pipe(HttpApiSchema.status(403)),
-        NamespacesRemove404.pipe(HttpApiSchema.status(404)),
-        NamespacesRemove409.pipe(HttpApiSchema.status(409)),
-        NamespacesRemove422.pipe(HttpApiSchema.status(422)),
-        NamespacesRemove500,
-        NamespacesRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.remove")
-      .annotate(OpenApi.Summary, "Delete a namespace")
-      .annotate(
-        OpenApi.Description,
-        "Deletes an empty namespace. A namespace that still holds anything conflicts, and the error names and counts each resource kind that remains. Delete each, or return it to organization level with `DELETE /v1/namespaces/{id}/resources/{type}/{resourceId}`; mailboxes and webhook endpoints cannot move and are deleted. Only an enabled API key holds the namespace: revoke the namespace's keys, and deletion retires and detaches each one, keeping its record. Deletion also deletes the namespace's portal links and WhatsApp setup links, so their URLs stop working. Messages keep the namespace they ran in.",
-      ),
-    HttpApiEndpoint.patch("namespacesUpdate", "/v1/namespaces/:id", {
-      params: NamespacesUpdatePathParams,
-      payload: NamespacesUpdateRequestJson,
-      success: NamespacesUpdate200,
-      error: [
-        NamespacesUpdate400.pipe(HttpApiSchema.status(400)),
-        NamespacesUpdate401.pipe(HttpApiSchema.status(401)),
-        NamespacesUpdate403.pipe(HttpApiSchema.status(403)),
-        NamespacesUpdate404.pipe(HttpApiSchema.status(404)),
-        NamespacesUpdate409.pipe(HttpApiSchema.status(409)),
-        NamespacesUpdate422.pipe(HttpApiSchema.status(422)),
-        NamespacesUpdate500,
-        NamespacesUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.update")
-      .annotate(OpenApi.Summary, "Update a namespace")
-      .annotate(
-        OpenApi.Description,
-        "Updates the fields you name and keeps the rest. `metadata` merges into the stored metadata by key, and a `null` value deletes that key.",
-      ),
-    HttpApiEndpoint.get("namespacesListPortalLinks", "/v1/namespaces/:id/portal-links", {
-      params: NamespacesListPortalLinksPathParams,
-      query: NamespacesListPortalLinksQuery,
-      success: NamespacesListPortalLinks200,
-      error: [
-        NamespacesListPortalLinks400.pipe(HttpApiSchema.status(400)),
-        NamespacesListPortalLinks401.pipe(HttpApiSchema.status(401)),
-        NamespacesListPortalLinks403.pipe(HttpApiSchema.status(403)),
-        NamespacesListPortalLinks404.pipe(HttpApiSchema.status(404)),
-        NamespacesListPortalLinks422.pipe(HttpApiSchema.status(422)),
-        NamespacesListPortalLinks500,
-        NamespacesListPortalLinks504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.listPortalLinks")
-      .annotate(OpenApi.Summary, "List namespace portal links")
-      .annotate(
-        OpenApi.Description,
-        "Lists links newest first without their tokens. Only organization-wide callers may list links.",
-      ),
-    HttpApiEndpoint.post("namespacesCreatePortalLink", "/v1/namespaces/:id/portal-links", {
-      params: NamespacesCreatePortalLinkPathParams,
-      payload: NamespacesCreatePortalLinkRequestJson,
-      success: NamespacesCreatePortalLink201.pipe(HttpApiSchema.status(201)),
-      error: [
-        NamespacesCreatePortalLink400.pipe(HttpApiSchema.status(400)),
-        NamespacesCreatePortalLink401.pipe(HttpApiSchema.status(401)),
-        NamespacesCreatePortalLink403.pipe(HttpApiSchema.status(403)),
-        NamespacesCreatePortalLink404.pipe(HttpApiSchema.status(404)),
-        NamespacesCreatePortalLink422.pipe(HttpApiSchema.status(422)),
-        NamespacesCreatePortalLink500,
-        NamespacesCreatePortalLink504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.createPortalLink")
-      .annotate(OpenApi.Summary, "Create a namespace portal link")
-      .annotate(
-        OpenApi.Description,
-        "Creates a reusable hosted portal link without a Samva account. Only organization-wide callers may mint links. The token appears once in the returned URL fragment; Samva stores only its hash. expiresIn is seconds, defaults to 7 days, and cannot exceed 30 days.",
-      ),
-    HttpApiEndpoint.delete(
-      "namespacesRevokePortalLink",
-      "/v1/namespaces/:id/portal-links/:linkId",
-      {
-        params: NamespacesRevokePortalLinkPathParams,
-        success: NamespacesRevokePortalLink200,
-        error: [
-          NamespacesRevokePortalLink400.pipe(HttpApiSchema.status(400)),
-          NamespacesRevokePortalLink401.pipe(HttpApiSchema.status(401)),
-          NamespacesRevokePortalLink403.pipe(HttpApiSchema.status(403)),
-          NamespacesRevokePortalLink404.pipe(HttpApiSchema.status(404)),
-          NamespacesRevokePortalLink422.pipe(HttpApiSchema.status(422)),
-          NamespacesRevokePortalLink500,
-          NamespacesRevokePortalLink504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.revokePortalLink")
-      .annotate(OpenApi.Summary, "Revoke a namespace portal link")
-      .annotate(
-        OpenApi.Description,
-        "Revokes the link and ends sessions using it. Only organization-wide callers may revoke links.",
-      ),
-    HttpApiEndpoint.post("namespacesAssignResource", "/v1/namespaces/:id/resources", {
-      params: NamespacesAssignResourcePathParams,
-      payload: NamespacesAssignResourceRequestJson,
-      success: NamespacesAssignResource200,
-      error: [
-        NamespacesAssignResource400.pipe(HttpApiSchema.status(400)),
-        NamespacesAssignResource401.pipe(HttpApiSchema.status(401)),
-        NamespacesAssignResource403.pipe(HttpApiSchema.status(403)),
-        NamespacesAssignResource404.pipe(HttpApiSchema.status(404)),
-        NamespacesAssignResource409.pipe(HttpApiSchema.status(409)),
-        NamespacesAssignResource422.pipe(HttpApiSchema.status(422)),
-        NamespacesAssignResource500,
-        NamespacesAssignResource504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.assignResource")
-      .annotate(OpenApi.Summary, "Move a resource into a namespace")
-      .annotate(
-        OpenApi.Description,
-        "Moves a resource from organization level or another namespace into this one. A domain brings its senders; a sender on a domain cannot move alone (assign the domain); a contact brings its identities; a template brings every template in its project. A moved resource stops being a default. An address or external id the namespace already holds conflicts. Keys scoped to the old namespace stop reaching the resource at once. Mailboxes, API keys, and webhook endpoints keep the namespace they were created in.",
-      ),
-    HttpApiEndpoint.delete(
-      "namespacesRemoveResource",
-      "/v1/namespaces/:id/resources/:type/:resourceId",
-      {
-        params: NamespacesRemoveResourcePathParams,
-        success: NamespacesRemoveResource200,
-        error: [
-          NamespacesRemoveResource400.pipe(HttpApiSchema.status(400)),
-          NamespacesRemoveResource401.pipe(HttpApiSchema.status(401)),
-          NamespacesRemoveResource403.pipe(HttpApiSchema.status(403)),
-          NamespacesRemoveResource404.pipe(HttpApiSchema.status(404)),
-          NamespacesRemoveResource409.pipe(HttpApiSchema.status(409)),
-          NamespacesRemoveResource422.pipe(HttpApiSchema.status(422)),
-          NamespacesRemoveResource500,
-          NamespacesRemoveResource504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.removeResource")
-      .annotate(OpenApi.Summary, "Return a resource to organization level")
-      .annotate(
-        OpenApi.Description,
-        "Moves a resource out of this namespace to organization level, with what follows it as in `POST /v1/namespaces/{id}/resources`. A resource in a different namespace is not found.",
-      ),
-    HttpApiEndpoint.get("namespacesGetUsage", "/v1/namespaces/:id/usage", {
-      params: NamespacesGetUsagePathParams,
-      query: NamespacesGetUsageQuery,
-      success: NamespacesGetUsage200,
-      error: [
-        NamespacesGetUsage400.pipe(HttpApiSchema.status(400)),
-        NamespacesGetUsage401.pipe(HttpApiSchema.status(401)),
-        NamespacesGetUsage403.pipe(HttpApiSchema.status(403)),
-        NamespacesGetUsage404.pipe(HttpApiSchema.status(404)),
-        NamespacesGetUsage422.pipe(HttpApiSchema.status(422)),
-        NamespacesGetUsage500,
-        NamespacesGetUsage504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "namespaces.getUsage")
-      .annotate(OpenApi.Summary, "Get namespace usage")
-      .annotate(
-        OpenApi.Description,
-        "Counts the messages the namespace sent and received in the window that count toward usage, by channel, with the same statuses as `GET /v1/organizations/usage`. A message counts toward the namespace it was sent or received in: that of the sender, mailbox, or key it used. The organization is billed for every namespace; read this to charge your own customer.",
-      ),
+    },
   )
-  .annotate(
-    OpenApi.Description,
-    "Sub-tenants that confine domains, senders, mailboxes, contacts, templates, and API keys inside an organization",
-  ) {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.removeResource")
+    .annotate(OpenApi.Summary, "Return a resource to organization level")
+    .annotate(
+      OpenApi.Description,
+      "Moves a resource out of this namespace to organization level, with what follows it as in `POST /v1/namespaces/{id}/resources`. A resource in a different namespace is not found.",
+    ))();
+export const NamespacesGetUsageEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("namespacesGetUsage", "/v1/namespaces/:id/usage", {
+    params: NamespacesGetUsagePathParams,
+    query: NamespacesGetUsageQuery,
+    success: NamespacesGetUsage200,
+    error: [
+      NamespacesGetUsage400.pipe(HttpApiSchema.status(400)),
+      NamespacesGetUsage401.pipe(HttpApiSchema.status(401)),
+      NamespacesGetUsage403.pipe(HttpApiSchema.status(403)),
+      NamespacesGetUsage404.pipe(HttpApiSchema.status(404)),
+      NamespacesGetUsage422.pipe(HttpApiSchema.status(422)),
+      NamespacesGetUsage500,
+      NamespacesGetUsage504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "namespaces.getUsage")
+    .annotate(OpenApi.Summary, "Get namespace usage")
+    .annotate(
+      OpenApi.Description,
+      "Counts the messages the namespace sent and received in the window that count toward usage, by channel, with the same statuses as `GET /v1/organizations/usage`. A message counts toward the namespace it was sent or received in: that of the sender, mailbox, or key it used. The organization is billed for every namespace; read this to charge your own customer.",
+    ))();

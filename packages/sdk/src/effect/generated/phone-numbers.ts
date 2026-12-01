@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -363,110 +363,111 @@ export const PhoneNumbersSearchAvailableNumbers502 = PhoneNumberProvisioningErro
 export type PhoneNumbersSearchAvailableNumbers504 = GatewayTimeoutError;
 export const PhoneNumbersSearchAvailableNumbers504 = GatewayTimeoutError;
 
-export class PhoneNumbersGroup extends HttpApiGroup.make("Phone numbers")
-  .add(
-    HttpApiEndpoint.get("phoneNumbersListPhoneNumbers", "/v1/phone-numbers", {
-      query: PhoneNumbersListPhoneNumbersQuery,
-      success: PhoneNumbersListPhoneNumbers200,
-      error: [
-        PhoneNumbersListPhoneNumbers400.pipe(HttpApiSchema.status(400)),
-        PhoneNumbersListPhoneNumbers401.pipe(HttpApiSchema.status(401)),
-        PhoneNumbersListPhoneNumbers403.pipe(HttpApiSchema.status(403)),
-        PhoneNumbersListPhoneNumbers422.pipe(HttpApiSchema.status(422)),
-        PhoneNumbersListPhoneNumbers500,
-        PhoneNumbersListPhoneNumbers504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "phoneNumbers.listPhoneNumbers")
-      .annotate(OpenApi.Summary, "List phone numbers")
-      .annotate(
-        OpenApi.Description,
-        "List provisioned phone numbers in the namespaces your credential can reach.",
-      ),
-    HttpApiEndpoint.post("phoneNumbersPurchaseNumber", "/v1/phone-numbers", {
-      payload: PhoneNumbersPurchaseNumberRequestJson,
-      success: PhoneNumbersPurchaseNumber201.pipe(HttpApiSchema.status(201)),
-      error: [
-        PhoneNumbersPurchaseNumber400.pipe(HttpApiSchema.status(400)),
-        PhoneNumbersPurchaseNumber401.pipe(HttpApiSchema.status(401)),
-        PhoneNumbersPurchaseNumber402.pipe(HttpApiSchema.status(402)),
-        PhoneNumbersPurchaseNumber403.pipe(HttpApiSchema.status(403)),
-        PhoneNumbersPurchaseNumber404.pipe(HttpApiSchema.status(404)),
-        PhoneNumbersPurchaseNumber409.pipe(HttpApiSchema.status(409)),
-        PhoneNumbersPurchaseNumber422.pipe(HttpApiSchema.status(422)),
-        PhoneNumbersPurchaseNumber500,
-        PhoneNumbersPurchaseNumber502.pipe(HttpApiSchema.status(502)),
-        PhoneNumbersPurchaseNumber504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "phoneNumbers.purchaseNumber")
-      .annotate(OpenApi.Summary, "Purchase a phone number")
-      .annotate(
-        OpenApi.Description,
-        "Order an available US phone number. A payment method is required. Poll until the number becomes active or failed. Monthly billing begins once the number is active.",
-      ),
-    HttpApiEndpoint.get("phoneNumbersGetPhoneNumber", "/v1/phone-numbers/:id", {
-      params: PhoneNumbersGetPhoneNumberPathParams,
-      success: PhoneNumbersGetPhoneNumber200,
-      error: [
-        PhoneNumbersGetPhoneNumber400.pipe(HttpApiSchema.status(400)),
-        PhoneNumbersGetPhoneNumber401.pipe(HttpApiSchema.status(401)),
-        PhoneNumbersGetPhoneNumber403.pipe(HttpApiSchema.status(403)),
-        PhoneNumbersGetPhoneNumber404.pipe(HttpApiSchema.status(404)),
-        PhoneNumbersGetPhoneNumber422.pipe(HttpApiSchema.status(422)),
-        PhoneNumbersGetPhoneNumber500,
-        PhoneNumbersGetPhoneNumber504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "phoneNumbers.getPhoneNumber")
-      .annotate(OpenApi.Summary, "Get a phone number")
-      .annotate(
-        OpenApi.Description,
-        "Read a provisioned phone number and its current order status.",
-      ),
-    HttpApiEndpoint.delete("phoneNumbersReleasePhoneNumber", "/v1/phone-numbers/:id", {
-      params: PhoneNumbersReleasePhoneNumberPathParams,
-      success: PhoneNumbersReleasePhoneNumber200,
-      error: [
-        PhoneNumbersReleasePhoneNumber400.pipe(HttpApiSchema.status(400)),
-        PhoneNumbersReleasePhoneNumber401.pipe(HttpApiSchema.status(401)),
-        PhoneNumbersReleasePhoneNumber403.pipe(HttpApiSchema.status(403)),
-        PhoneNumbersReleasePhoneNumber404.pipe(HttpApiSchema.status(404)),
-        PhoneNumbersReleasePhoneNumber422.pipe(HttpApiSchema.status(422)),
-        PhoneNumbersReleasePhoneNumber500,
-        PhoneNumbersReleasePhoneNumber502.pipe(HttpApiSchema.status(502)),
-        PhoneNumbersReleasePhoneNumber504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "phoneNumbers.releasePhoneNumber")
-      .annotate(OpenApi.Summary, "Release a phone number")
-      .annotate(
-        OpenApi.Description,
-        "Return a number to the provider. Pending orders must settle before the number can be released.",
-      ),
-    HttpApiEndpoint.get("phoneNumbersSearchAvailableNumbers", "/v1/phone-numbers/available", {
-      query: PhoneNumbersSearchAvailableNumbersQuery,
-      success: PhoneNumbersSearchAvailableNumbers200,
-      error: [
-        PhoneNumbersSearchAvailableNumbers400.pipe(HttpApiSchema.status(400)),
-        PhoneNumbersSearchAvailableNumbers401.pipe(HttpApiSchema.status(401)),
-        PhoneNumbersSearchAvailableNumbers403.pipe(HttpApiSchema.status(403)),
-        PhoneNumbersSearchAvailableNumbers422.pipe(HttpApiSchema.status(422)),
-        PhoneNumbersSearchAvailableNumbers500,
-        PhoneNumbersSearchAvailableNumbers502.pipe(HttpApiSchema.status(502)),
-        PhoneNumbersSearchAvailableNumbers504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "phoneNumbers.searchAvailableNumbers")
-      .annotate(OpenApi.Summary, "Search available phone numbers")
-      .annotate(
-        OpenApi.Description,
-        "Find US phone numbers by type and location. Each result identifies the channels the number supports.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Search, order, and manage phone number inventory.") {}
+export const PhoneNumbersListPhoneNumbersEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("phoneNumbersListPhoneNumbers", "/v1/phone-numbers", {
+    query: PhoneNumbersListPhoneNumbersQuery,
+    success: PhoneNumbersListPhoneNumbers200,
+    error: [
+      PhoneNumbersListPhoneNumbers400.pipe(HttpApiSchema.status(400)),
+      PhoneNumbersListPhoneNumbers401.pipe(HttpApiSchema.status(401)),
+      PhoneNumbersListPhoneNumbers403.pipe(HttpApiSchema.status(403)),
+      PhoneNumbersListPhoneNumbers422.pipe(HttpApiSchema.status(422)),
+      PhoneNumbersListPhoneNumbers500,
+      PhoneNumbersListPhoneNumbers504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "phoneNumbers.listPhoneNumbers")
+    .annotate(OpenApi.Summary, "List phone numbers")
+    .annotate(
+      OpenApi.Description,
+      "List provisioned phone numbers in the namespaces your credential can reach.",
+    ))();
+export const PhoneNumbersPurchaseNumberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("phoneNumbersPurchaseNumber", "/v1/phone-numbers", {
+    payload: PhoneNumbersPurchaseNumberRequestJson,
+    success: PhoneNumbersPurchaseNumber201.pipe(HttpApiSchema.status(201)),
+    error: [
+      PhoneNumbersPurchaseNumber400.pipe(HttpApiSchema.status(400)),
+      PhoneNumbersPurchaseNumber401.pipe(HttpApiSchema.status(401)),
+      PhoneNumbersPurchaseNumber402.pipe(HttpApiSchema.status(402)),
+      PhoneNumbersPurchaseNumber403.pipe(HttpApiSchema.status(403)),
+      PhoneNumbersPurchaseNumber404.pipe(HttpApiSchema.status(404)),
+      PhoneNumbersPurchaseNumber409.pipe(HttpApiSchema.status(409)),
+      PhoneNumbersPurchaseNumber422.pipe(HttpApiSchema.status(422)),
+      PhoneNumbersPurchaseNumber500,
+      PhoneNumbersPurchaseNumber502.pipe(HttpApiSchema.status(502)),
+      PhoneNumbersPurchaseNumber504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "phoneNumbers.purchaseNumber")
+    .annotate(OpenApi.Summary, "Purchase a phone number")
+    .annotate(
+      OpenApi.Description,
+      "Order an available US phone number. A payment method is required. Poll until the number becomes active or failed. Monthly billing begins once the number is active.",
+    ))();
+export const PhoneNumbersGetPhoneNumberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("phoneNumbersGetPhoneNumber", "/v1/phone-numbers/:id", {
+    params: PhoneNumbersGetPhoneNumberPathParams,
+    success: PhoneNumbersGetPhoneNumber200,
+    error: [
+      PhoneNumbersGetPhoneNumber400.pipe(HttpApiSchema.status(400)),
+      PhoneNumbersGetPhoneNumber401.pipe(HttpApiSchema.status(401)),
+      PhoneNumbersGetPhoneNumber403.pipe(HttpApiSchema.status(403)),
+      PhoneNumbersGetPhoneNumber404.pipe(HttpApiSchema.status(404)),
+      PhoneNumbersGetPhoneNumber422.pipe(HttpApiSchema.status(422)),
+      PhoneNumbersGetPhoneNumber500,
+      PhoneNumbersGetPhoneNumber504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "phoneNumbers.getPhoneNumber")
+    .annotate(OpenApi.Summary, "Get a phone number")
+    .annotate(
+      OpenApi.Description,
+      "Read a provisioned phone number and its current order status.",
+    ))();
+export const PhoneNumbersReleasePhoneNumberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("phoneNumbersReleasePhoneNumber", "/v1/phone-numbers/:id", {
+    params: PhoneNumbersReleasePhoneNumberPathParams,
+    success: PhoneNumbersReleasePhoneNumber200,
+    error: [
+      PhoneNumbersReleasePhoneNumber400.pipe(HttpApiSchema.status(400)),
+      PhoneNumbersReleasePhoneNumber401.pipe(HttpApiSchema.status(401)),
+      PhoneNumbersReleasePhoneNumber403.pipe(HttpApiSchema.status(403)),
+      PhoneNumbersReleasePhoneNumber404.pipe(HttpApiSchema.status(404)),
+      PhoneNumbersReleasePhoneNumber422.pipe(HttpApiSchema.status(422)),
+      PhoneNumbersReleasePhoneNumber500,
+      PhoneNumbersReleasePhoneNumber502.pipe(HttpApiSchema.status(502)),
+      PhoneNumbersReleasePhoneNumber504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "phoneNumbers.releasePhoneNumber")
+    .annotate(OpenApi.Summary, "Release a phone number")
+    .annotate(
+      OpenApi.Description,
+      "Return a number to the provider. Pending orders must settle before the number can be released.",
+    ))();
+export const PhoneNumbersSearchAvailableNumbersEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("phoneNumbersSearchAvailableNumbers", "/v1/phone-numbers/available", {
+    query: PhoneNumbersSearchAvailableNumbersQuery,
+    success: PhoneNumbersSearchAvailableNumbers200,
+    error: [
+      PhoneNumbersSearchAvailableNumbers400.pipe(HttpApiSchema.status(400)),
+      PhoneNumbersSearchAvailableNumbers401.pipe(HttpApiSchema.status(401)),
+      PhoneNumbersSearchAvailableNumbers403.pipe(HttpApiSchema.status(403)),
+      PhoneNumbersSearchAvailableNumbers422.pipe(HttpApiSchema.status(422)),
+      PhoneNumbersSearchAvailableNumbers500,
+      PhoneNumbersSearchAvailableNumbers502.pipe(HttpApiSchema.status(502)),
+      PhoneNumbersSearchAvailableNumbers504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "phoneNumbers.searchAvailableNumbers")
+    .annotate(OpenApi.Summary, "Search available phone numbers")
+    .annotate(
+      OpenApi.Description,
+      "Find US phone numbers by type and location. Each result identifies the channels the number supports.",
+    ))();

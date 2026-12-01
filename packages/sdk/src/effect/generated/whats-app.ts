@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -1320,298 +1320,304 @@ export const WhatsappGetTemplateStats500 = InternalError;
 export type WhatsappGetTemplateStats504 = GatewayTimeoutError;
 export const WhatsappGetTemplateStats504 = GatewayTimeoutError;
 
-export class WhatsAppGroup extends HttpApiGroup.make("WhatsApp")
-  .add(
-    HttpApiEndpoint.get("whatsappListBusinessAccounts", "/v1/whatsapp/business-accounts", {
-      query: WhatsappListBusinessAccountsQuery,
-      success: WhatsappListBusinessAccounts200,
+export const WhatsappListBusinessAccountsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappListBusinessAccounts", "/v1/whatsapp/business-accounts", {
+    query: WhatsappListBusinessAccountsQuery,
+    success: WhatsappListBusinessAccounts200,
+    error: [
+      WhatsappListBusinessAccounts400.pipe(HttpApiSchema.status(400)),
+      WhatsappListBusinessAccounts401.pipe(HttpApiSchema.status(401)),
+      WhatsappListBusinessAccounts403.pipe(HttpApiSchema.status(403)),
+      WhatsappListBusinessAccounts422.pipe(HttpApiSchema.status(422)),
+      WhatsappListBusinessAccounts500,
+      WhatsappListBusinessAccounts504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.listBusinessAccounts")
+    .annotate(OpenApi.Summary, "List WhatsApp business accounts")
+    .annotate(
+      OpenApi.Description,
+      "Lists connected WhatsApp business accounts, newest first. Pass nextCursor back as cursor to continue.",
+    ))();
+export const WhatsappConnectBusinessAccountEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("whatsappConnectBusinessAccount", "/v1/whatsapp/business-accounts", {
+    payload: WhatsappConnectBusinessAccountRequestJson,
+    success: WhatsappConnectBusinessAccount201.pipe(HttpApiSchema.status(201)),
+    error: [
+      WhatsappConnectBusinessAccount400.pipe(HttpApiSchema.status(400)),
+      WhatsappConnectBusinessAccount401.pipe(HttpApiSchema.status(401)),
+      WhatsappConnectBusinessAccount402.pipe(HttpApiSchema.status(402)),
+      WhatsappConnectBusinessAccount403.pipe(HttpApiSchema.status(403)),
+      WhatsappConnectBusinessAccount404.pipe(HttpApiSchema.status(404)),
+      WhatsappConnectBusinessAccount409.pipe(HttpApiSchema.status(409)),
+      WhatsappConnectBusinessAccount422.pipe(HttpApiSchema.status(422)),
+      WhatsappConnectBusinessAccount500,
+      WhatsappConnectBusinessAccount502.pipe(HttpApiSchema.status(502)),
+      WhatsappConnectBusinessAccount504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.connectBusinessAccount")
+    .annotate(OpenApi.Summary, "Connect a WhatsApp business account")
+    .annotate(
+      OpenApi.Description,
+      "Completes embedded signup: exchanges its code for the business's Meta token, checks the token grants Samva both WhatsApp permissions over the WABA, subscribes Samva to the WABA's webhooks, and registers the phone number with the Cloud API. A number that stays on the WhatsApp Business app (coexistence) is already registered, so it skips registration and Samva asks Meta to sync its contacts and chat history. A number Meta has not verified yet connects as pending; sync it once verification finishes.",
+    ))();
+export const WhatsappGetBusinessAccountEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappGetBusinessAccount", "/v1/whatsapp/business-accounts/:accountId", {
+    params: WhatsappGetBusinessAccountPathParams,
+    success: WhatsappGetBusinessAccount200,
+    error: [
+      WhatsappGetBusinessAccount400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetBusinessAccount401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetBusinessAccount403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetBusinessAccount404.pipe(HttpApiSchema.status(404)),
+      WhatsappGetBusinessAccount422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetBusinessAccount500,
+      WhatsappGetBusinessAccount504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getBusinessAccount")
+    .annotate(OpenApi.Summary, "Get a WhatsApp business account")
+    .annotate(
+      OpenApi.Description,
+      "Returns a single connected WhatsApp business account by its identifier.",
+    ))();
+export const WhatsappDisconnectBusinessAccountEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete(
+    "whatsappDisconnectBusinessAccount",
+    "/v1/whatsapp/business-accounts/:accountId",
+    {
+      params: WhatsappDisconnectBusinessAccountPathParams,
+      success: WhatsappDisconnectBusinessAccount200,
       error: [
-        WhatsappListBusinessAccounts400.pipe(HttpApiSchema.status(400)),
-        WhatsappListBusinessAccounts401.pipe(HttpApiSchema.status(401)),
-        WhatsappListBusinessAccounts403.pipe(HttpApiSchema.status(403)),
-        WhatsappListBusinessAccounts422.pipe(HttpApiSchema.status(422)),
-        WhatsappListBusinessAccounts500,
-        WhatsappListBusinessAccounts504.pipe(HttpApiSchema.status(504)),
+        WhatsappDisconnectBusinessAccount400.pipe(HttpApiSchema.status(400)),
+        WhatsappDisconnectBusinessAccount401.pipe(HttpApiSchema.status(401)),
+        WhatsappDisconnectBusinessAccount403.pipe(HttpApiSchema.status(403)),
+        WhatsappDisconnectBusinessAccount404.pipe(HttpApiSchema.status(404)),
+        WhatsappDisconnectBusinessAccount422.pipe(HttpApiSchema.status(422)),
+        WhatsappDisconnectBusinessAccount500,
+        WhatsappDisconnectBusinessAccount504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.listBusinessAccounts")
-      .annotate(OpenApi.Summary, "List WhatsApp business accounts")
-      .annotate(
-        OpenApi.Description,
-        "Lists connected WhatsApp business accounts, newest first. Pass nextCursor back as cursor to continue.",
-      ),
-    HttpApiEndpoint.post("whatsappConnectBusinessAccount", "/v1/whatsapp/business-accounts", {
-      payload: WhatsappConnectBusinessAccountRequestJson,
-      success: WhatsappConnectBusinessAccount201.pipe(HttpApiSchema.status(201)),
-      error: [
-        WhatsappConnectBusinessAccount400.pipe(HttpApiSchema.status(400)),
-        WhatsappConnectBusinessAccount401.pipe(HttpApiSchema.status(401)),
-        WhatsappConnectBusinessAccount402.pipe(HttpApiSchema.status(402)),
-        WhatsappConnectBusinessAccount403.pipe(HttpApiSchema.status(403)),
-        WhatsappConnectBusinessAccount404.pipe(HttpApiSchema.status(404)),
-        WhatsappConnectBusinessAccount409.pipe(HttpApiSchema.status(409)),
-        WhatsappConnectBusinessAccount422.pipe(HttpApiSchema.status(422)),
-        WhatsappConnectBusinessAccount500,
-        WhatsappConnectBusinessAccount502.pipe(HttpApiSchema.status(502)),
-        WhatsappConnectBusinessAccount504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.connectBusinessAccount")
-      .annotate(OpenApi.Summary, "Connect a WhatsApp business account")
-      .annotate(
-        OpenApi.Description,
-        "Completes embedded signup: exchanges its code for the business's Meta token, checks the token grants Samva both WhatsApp permissions over the WABA, subscribes Samva to the WABA's webhooks, and registers the phone number with the Cloud API. A number that stays on the WhatsApp Business app (coexistence) is already registered, so it skips registration and Samva asks Meta to sync its contacts and chat history. A number Meta has not verified yet connects as pending; sync it once verification finishes.",
-      ),
-    HttpApiEndpoint.get("whatsappGetBusinessAccount", "/v1/whatsapp/business-accounts/:accountId", {
-      params: WhatsappGetBusinessAccountPathParams,
-      success: WhatsappGetBusinessAccount200,
-      error: [
-        WhatsappGetBusinessAccount400.pipe(HttpApiSchema.status(400)),
-        WhatsappGetBusinessAccount401.pipe(HttpApiSchema.status(401)),
-        WhatsappGetBusinessAccount403.pipe(HttpApiSchema.status(403)),
-        WhatsappGetBusinessAccount404.pipe(HttpApiSchema.status(404)),
-        WhatsappGetBusinessAccount422.pipe(HttpApiSchema.status(422)),
-        WhatsappGetBusinessAccount500,
-        WhatsappGetBusinessAccount504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.getBusinessAccount")
-      .annotate(OpenApi.Summary, "Get a WhatsApp business account")
-      .annotate(
-        OpenApi.Description,
-        "Returns a single connected WhatsApp business account by its identifier.",
-      ),
-    HttpApiEndpoint.delete(
-      "whatsappDisconnectBusinessAccount",
-      "/v1/whatsapp/business-accounts/:accountId",
-      {
-        params: WhatsappDisconnectBusinessAccountPathParams,
-        success: WhatsappDisconnectBusinessAccount200,
-        error: [
-          WhatsappDisconnectBusinessAccount400.pipe(HttpApiSchema.status(400)),
-          WhatsappDisconnectBusinessAccount401.pipe(HttpApiSchema.status(401)),
-          WhatsappDisconnectBusinessAccount403.pipe(HttpApiSchema.status(403)),
-          WhatsappDisconnectBusinessAccount404.pipe(HttpApiSchema.status(404)),
-          WhatsappDisconnectBusinessAccount422.pipe(HttpApiSchema.status(422)),
-          WhatsappDisconnectBusinessAccount500,
-          WhatsappDisconnectBusinessAccount504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.disconnectBusinessAccount")
-      .annotate(OpenApi.Summary, "Disconnect a WhatsApp business account")
-      .annotate(
-        OpenApi.Description,
-        "Disconnects a WhatsApp business account from the organization.",
-      ),
-    HttpApiEndpoint.patch(
-      "whatsappUpdateBusinessAccount",
-      "/v1/whatsapp/business-accounts/:accountId",
-      {
-        params: WhatsappUpdateBusinessAccountPathParams,
-        payload: WhatsappUpdateBusinessAccountRequestJson,
-        success: WhatsappUpdateBusinessAccount200,
-        error: [
-          WhatsappUpdateBusinessAccount400.pipe(HttpApiSchema.status(400)),
-          WhatsappUpdateBusinessAccount401.pipe(HttpApiSchema.status(401)),
-          WhatsappUpdateBusinessAccount403.pipe(HttpApiSchema.status(403)),
-          WhatsappUpdateBusinessAccount404.pipe(HttpApiSchema.status(404)),
-          WhatsappUpdateBusinessAccount422.pipe(HttpApiSchema.status(422)),
-          WhatsappUpdateBusinessAccount500,
-          WhatsappUpdateBusinessAccount504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.updateBusinessAccount")
-      .annotate(OpenApi.Summary, "Update a WhatsApp business account")
-      .annotate(
-        OpenApi.Description,
-        "Updates the display name or webhook settings of a connected WhatsApp business account.",
-      ),
-    HttpApiEndpoint.post(
-      "whatsappReleaseBusinessAccount",
-      "/v1/whatsapp/business-accounts/:accountId/release",
-      {
-        params: WhatsappReleaseBusinessAccountPathParams,
-        payload: WhatsappReleaseBusinessAccountRequestJson,
-        success: WhatsappReleaseBusinessAccount200,
-        error: [
-          WhatsappReleaseBusinessAccount400.pipe(HttpApiSchema.status(400)),
-          WhatsappReleaseBusinessAccount401.pipe(HttpApiSchema.status(401)),
-          WhatsappReleaseBusinessAccount403.pipe(HttpApiSchema.status(403)),
-          WhatsappReleaseBusinessAccount404.pipe(HttpApiSchema.status(404)),
-          WhatsappReleaseBusinessAccount409.pipe(HttpApiSchema.status(409)),
-          WhatsappReleaseBusinessAccount422.pipe(HttpApiSchema.status(422)),
-          WhatsappReleaseBusinessAccount500,
-          WhatsappReleaseBusinessAccount504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.releaseBusinessAccount")
-      .annotate(OpenApi.Summary, "Release a WhatsApp number to another organization")
-      .annotate(
-        OpenApi.Description,
-        "Reserves a disconnected WhatsApp number for the named Samva organization. The recipient claims it through fresh Meta Embedded Signup for the same WhatsApp Business Account, Meta phone number ID, and E.164 number. The old account remains in history and cannot reconnect.",
-      ),
-    HttpApiEndpoint.post(
-      "whatsappSetDefaultBusinessAccount",
-      "/v1/whatsapp/business-accounts/:accountId/set-default",
-      {
-        params: WhatsappSetDefaultBusinessAccountPathParams,
-        success: WhatsappSetDefaultBusinessAccount200,
-        error: [
-          WhatsappSetDefaultBusinessAccount400.pipe(HttpApiSchema.status(400)),
-          WhatsappSetDefaultBusinessAccount401.pipe(HttpApiSchema.status(401)),
-          WhatsappSetDefaultBusinessAccount403.pipe(HttpApiSchema.status(403)),
-          WhatsappSetDefaultBusinessAccount404.pipe(HttpApiSchema.status(404)),
-          WhatsappSetDefaultBusinessAccount422.pipe(HttpApiSchema.status(422)),
-          WhatsappSetDefaultBusinessAccount500,
-          WhatsappSetDefaultBusinessAccount504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.setDefaultBusinessAccount")
-      .annotate(OpenApi.Summary, "Set the default WhatsApp business account")
-      .annotate(
-        OpenApi.Description,
-        "Marks a connected WhatsApp business account as the organization's default and returns it.",
-      ),
-    HttpApiEndpoint.post(
-      "whatsappSyncAccountStatus",
-      "/v1/whatsapp/business-accounts/:accountId/sync",
-      {
-        params: WhatsappSyncAccountStatusPathParams,
-        success: WhatsappSyncAccountStatus200,
-        error: [
-          WhatsappSyncAccountStatus400.pipe(HttpApiSchema.status(400)),
-          WhatsappSyncAccountStatus401.pipe(HttpApiSchema.status(401)),
-          WhatsappSyncAccountStatus403.pipe(HttpApiSchema.status(403)),
-          WhatsappSyncAccountStatus404.pipe(HttpApiSchema.status(404)),
-          WhatsappSyncAccountStatus422.pipe(HttpApiSchema.status(422)),
-          WhatsappSyncAccountStatus500,
-          WhatsappSyncAccountStatus502.pipe(HttpApiSchema.status(502)),
-          WhatsappSyncAccountStatus504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.syncAccountStatus")
-      .annotate(OpenApi.Summary, "Sync a WhatsApp business account status")
-      .annotate(
-        OpenApi.Description,
-        "Reads the number's quality rating, messaging limit, and registration from Meta, and registers the number with the Cloud API if it is verified but not yet registered.",
-      ),
-    HttpApiEndpoint.get(
-      "whatsappGetMediaDownloadUrl",
-      "/v1/whatsapp/media/:deliveryId/download-url",
-      {
-        params: WhatsappGetMediaDownloadUrlPathParams,
-        success: WhatsappGetMediaDownloadUrl200,
-        error: [
-          WhatsappGetMediaDownloadUrl400.pipe(HttpApiSchema.status(400)),
-          WhatsappGetMediaDownloadUrl401.pipe(HttpApiSchema.status(401)),
-          WhatsappGetMediaDownloadUrl403.pipe(HttpApiSchema.status(403)),
-          WhatsappGetMediaDownloadUrl404.pipe(HttpApiSchema.status(404)),
-          WhatsappGetMediaDownloadUrl422.pipe(HttpApiSchema.status(422)),
-          WhatsappGetMediaDownloadUrl500,
-          WhatsappGetMediaDownloadUrl504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.getMediaDownloadUrl")
-      .annotate(OpenApi.Summary, "Get a WhatsApp media download URL")
-      .annotate(
-        OpenApi.Description,
-        "Returns a short-lived URL for the media an inbound WhatsApp delivery carried, when Samva stored it.",
-      ),
-    HttpApiEndpoint.get("whatsappGetServiceWindowBilling", "/v1/whatsapp/service-window/billing", {
-      query: WhatsappGetServiceWindowBillingQuery,
-      success: WhatsappGetServiceWindowBilling200,
-      error: [
-        WhatsappGetServiceWindowBilling400.pipe(HttpApiSchema.status(400)),
-        WhatsappGetServiceWindowBilling401.pipe(HttpApiSchema.status(401)),
-        WhatsappGetServiceWindowBilling403.pipe(HttpApiSchema.status(403)),
-        WhatsappGetServiceWindowBilling404.pipe(HttpApiSchema.status(404)),
-        WhatsappGetServiceWindowBilling422.pipe(HttpApiSchema.status(422)),
-        WhatsappGetServiceWindowBilling500,
-        WhatsappGetServiceWindowBilling504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.getServiceWindowBilling")
-      .annotate(OpenApi.Summary, "Get WhatsApp service window billing")
-      .annotate(
-        OpenApi.Description,
-        "Returns message counts and the estimated Meta cost for a WhatsApp service window.",
-      ),
-    HttpApiEndpoint.get("whatsappGetServiceWindowStatus", "/v1/whatsapp/service-window/status", {
-      query: WhatsappGetServiceWindowStatusQuery,
-      success: WhatsappGetServiceWindowStatus200,
-      error: [
-        WhatsappGetServiceWindowStatus400.pipe(HttpApiSchema.status(400)),
-        WhatsappGetServiceWindowStatus401.pipe(HttpApiSchema.status(401)),
-        WhatsappGetServiceWindowStatus403.pipe(HttpApiSchema.status(403)),
-        WhatsappGetServiceWindowStatus404.pipe(HttpApiSchema.status(404)),
-        WhatsappGetServiceWindowStatus422.pipe(HttpApiSchema.status(422)),
-        WhatsappGetServiceWindowStatus500,
-        WhatsappGetServiceWindowStatus504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.getServiceWindowStatus")
-      .annotate(OpenApi.Summary, "Get WhatsApp service window status")
-      .annotate(
-        OpenApi.Description,
-        "Returns whether the service window and free entry point are active for a customer and business phone pair.",
-      ),
-    HttpApiEndpoint.get("whatsappGetStats", "/v1/whatsapp/stats", {
-      query: WhatsappGetStatsQuery,
-      success: WhatsappGetStats200,
-      error: [
-        WhatsappGetStats400.pipe(HttpApiSchema.status(400)),
-        WhatsappGetStats401.pipe(HttpApiSchema.status(401)),
-        WhatsappGetStats403.pipe(HttpApiSchema.status(403)),
-        WhatsappGetStats422.pipe(HttpApiSchema.status(422)),
-        WhatsappGetStats500,
-        WhatsappGetStats504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.getStats")
-      .annotate(OpenApi.Summary, "Get WhatsApp messaging stats")
-      .annotate(
-        OpenApi.Description,
-        "Returns aggregate WhatsApp delivery, read, and failure statistics for the organization.",
-      ),
-    HttpApiEndpoint.get("whatsappGetTemplateStats", "/v1/whatsapp/templates/stats", {
-      query: WhatsappGetTemplateStatsQuery,
-      success: WhatsappGetTemplateStats200,
-      error: [
-        WhatsappGetTemplateStats400.pipe(HttpApiSchema.status(400)),
-        WhatsappGetTemplateStats401.pipe(HttpApiSchema.status(401)),
-        WhatsappGetTemplateStats403.pipe(HttpApiSchema.status(403)),
-        WhatsappGetTemplateStats422.pipe(HttpApiSchema.status(422)),
-        WhatsappGetTemplateStats500,
-        WhatsappGetTemplateStats504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "whatsapp.getTemplateStats")
-      .annotate(OpenApi.Summary, "Get WhatsApp template stats")
-      .annotate(
-        OpenApi.Description,
-        "Returns sent, delivered, read, and failed counts and Meta's estimated cost for each WhatsApp template, split by what sent it: a campaign, a journey step, or a direct send. Filter by template, campaign, journey, or the time the message was created.",
-      ),
+    },
   )
-  .annotate(
-    OpenApi.Description,
-    "WhatsApp Cloud API messaging, service windows, and business accounts",
-  ) {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.disconnectBusinessAccount")
+    .annotate(OpenApi.Summary, "Disconnect a WhatsApp business account")
+    .annotate(
+      OpenApi.Description,
+      "Disconnects a WhatsApp business account from the organization.",
+    ))();
+export const WhatsappUpdateBusinessAccountEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch(
+    "whatsappUpdateBusinessAccount",
+    "/v1/whatsapp/business-accounts/:accountId",
+    {
+      params: WhatsappUpdateBusinessAccountPathParams,
+      payload: WhatsappUpdateBusinessAccountRequestJson,
+      success: WhatsappUpdateBusinessAccount200,
+      error: [
+        WhatsappUpdateBusinessAccount400.pipe(HttpApiSchema.status(400)),
+        WhatsappUpdateBusinessAccount401.pipe(HttpApiSchema.status(401)),
+        WhatsappUpdateBusinessAccount403.pipe(HttpApiSchema.status(403)),
+        WhatsappUpdateBusinessAccount404.pipe(HttpApiSchema.status(404)),
+        WhatsappUpdateBusinessAccount422.pipe(HttpApiSchema.status(422)),
+        WhatsappUpdateBusinessAccount500,
+        WhatsappUpdateBusinessAccount504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.updateBusinessAccount")
+    .annotate(OpenApi.Summary, "Update a WhatsApp business account")
+    .annotate(
+      OpenApi.Description,
+      "Updates the display name or webhook settings of a connected WhatsApp business account.",
+    ))();
+export const WhatsappReleaseBusinessAccountEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "whatsappReleaseBusinessAccount",
+    "/v1/whatsapp/business-accounts/:accountId/release",
+    {
+      params: WhatsappReleaseBusinessAccountPathParams,
+      payload: WhatsappReleaseBusinessAccountRequestJson,
+      success: WhatsappReleaseBusinessAccount200,
+      error: [
+        WhatsappReleaseBusinessAccount400.pipe(HttpApiSchema.status(400)),
+        WhatsappReleaseBusinessAccount401.pipe(HttpApiSchema.status(401)),
+        WhatsappReleaseBusinessAccount403.pipe(HttpApiSchema.status(403)),
+        WhatsappReleaseBusinessAccount404.pipe(HttpApiSchema.status(404)),
+        WhatsappReleaseBusinessAccount409.pipe(HttpApiSchema.status(409)),
+        WhatsappReleaseBusinessAccount422.pipe(HttpApiSchema.status(422)),
+        WhatsappReleaseBusinessAccount500,
+        WhatsappReleaseBusinessAccount504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.releaseBusinessAccount")
+    .annotate(OpenApi.Summary, "Release a WhatsApp number to another organization")
+    .annotate(
+      OpenApi.Description,
+      "Reserves a disconnected WhatsApp number for the named Samva organization. The recipient claims it through fresh Meta Embedded Signup for the same WhatsApp Business Account, Meta phone number ID, and E.164 number. The old account remains in history and cannot reconnect.",
+    ))();
+export const WhatsappSetDefaultBusinessAccountEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "whatsappSetDefaultBusinessAccount",
+    "/v1/whatsapp/business-accounts/:accountId/set-default",
+    {
+      params: WhatsappSetDefaultBusinessAccountPathParams,
+      success: WhatsappSetDefaultBusinessAccount200,
+      error: [
+        WhatsappSetDefaultBusinessAccount400.pipe(HttpApiSchema.status(400)),
+        WhatsappSetDefaultBusinessAccount401.pipe(HttpApiSchema.status(401)),
+        WhatsappSetDefaultBusinessAccount403.pipe(HttpApiSchema.status(403)),
+        WhatsappSetDefaultBusinessAccount404.pipe(HttpApiSchema.status(404)),
+        WhatsappSetDefaultBusinessAccount422.pipe(HttpApiSchema.status(422)),
+        WhatsappSetDefaultBusinessAccount500,
+        WhatsappSetDefaultBusinessAccount504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.setDefaultBusinessAccount")
+    .annotate(OpenApi.Summary, "Set the default WhatsApp business account")
+    .annotate(
+      OpenApi.Description,
+      "Marks a connected WhatsApp business account as the organization's default and returns it.",
+    ))();
+export const WhatsappSyncAccountStatusEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "whatsappSyncAccountStatus",
+    "/v1/whatsapp/business-accounts/:accountId/sync",
+    {
+      params: WhatsappSyncAccountStatusPathParams,
+      success: WhatsappSyncAccountStatus200,
+      error: [
+        WhatsappSyncAccountStatus400.pipe(HttpApiSchema.status(400)),
+        WhatsappSyncAccountStatus401.pipe(HttpApiSchema.status(401)),
+        WhatsappSyncAccountStatus403.pipe(HttpApiSchema.status(403)),
+        WhatsappSyncAccountStatus404.pipe(HttpApiSchema.status(404)),
+        WhatsappSyncAccountStatus422.pipe(HttpApiSchema.status(422)),
+        WhatsappSyncAccountStatus500,
+        WhatsappSyncAccountStatus502.pipe(HttpApiSchema.status(502)),
+        WhatsappSyncAccountStatus504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.syncAccountStatus")
+    .annotate(OpenApi.Summary, "Sync a WhatsApp business account status")
+    .annotate(
+      OpenApi.Description,
+      "Reads the number's quality rating, messaging limit, and registration from Meta, and registers the number with the Cloud API if it is verified but not yet registered.",
+    ))();
+export const WhatsappGetMediaDownloadUrlEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "whatsappGetMediaDownloadUrl",
+    "/v1/whatsapp/media/:deliveryId/download-url",
+    {
+      params: WhatsappGetMediaDownloadUrlPathParams,
+      success: WhatsappGetMediaDownloadUrl200,
+      error: [
+        WhatsappGetMediaDownloadUrl400.pipe(HttpApiSchema.status(400)),
+        WhatsappGetMediaDownloadUrl401.pipe(HttpApiSchema.status(401)),
+        WhatsappGetMediaDownloadUrl403.pipe(HttpApiSchema.status(403)),
+        WhatsappGetMediaDownloadUrl404.pipe(HttpApiSchema.status(404)),
+        WhatsappGetMediaDownloadUrl422.pipe(HttpApiSchema.status(422)),
+        WhatsappGetMediaDownloadUrl500,
+        WhatsappGetMediaDownloadUrl504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getMediaDownloadUrl")
+    .annotate(OpenApi.Summary, "Get a WhatsApp media download URL")
+    .annotate(
+      OpenApi.Description,
+      "Returns a short-lived URL for the media an inbound WhatsApp delivery carried, when Samva stored it.",
+    ))();
+export const WhatsappGetServiceWindowBillingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappGetServiceWindowBilling", "/v1/whatsapp/service-window/billing", {
+    query: WhatsappGetServiceWindowBillingQuery,
+    success: WhatsappGetServiceWindowBilling200,
+    error: [
+      WhatsappGetServiceWindowBilling400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetServiceWindowBilling401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetServiceWindowBilling403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetServiceWindowBilling404.pipe(HttpApiSchema.status(404)),
+      WhatsappGetServiceWindowBilling422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetServiceWindowBilling500,
+      WhatsappGetServiceWindowBilling504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getServiceWindowBilling")
+    .annotate(OpenApi.Summary, "Get WhatsApp service window billing")
+    .annotate(
+      OpenApi.Description,
+      "Returns message counts and the estimated Meta cost for a WhatsApp service window.",
+    ))();
+export const WhatsappGetServiceWindowStatusEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappGetServiceWindowStatus", "/v1/whatsapp/service-window/status", {
+    query: WhatsappGetServiceWindowStatusQuery,
+    success: WhatsappGetServiceWindowStatus200,
+    error: [
+      WhatsappGetServiceWindowStatus400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetServiceWindowStatus401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetServiceWindowStatus403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetServiceWindowStatus404.pipe(HttpApiSchema.status(404)),
+      WhatsappGetServiceWindowStatus422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetServiceWindowStatus500,
+      WhatsappGetServiceWindowStatus504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getServiceWindowStatus")
+    .annotate(OpenApi.Summary, "Get WhatsApp service window status")
+    .annotate(
+      OpenApi.Description,
+      "Returns whether the service window and free entry point are active for a customer and business phone pair.",
+    ))();
+export const WhatsappGetStatsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappGetStats", "/v1/whatsapp/stats", {
+    query: WhatsappGetStatsQuery,
+    success: WhatsappGetStats200,
+    error: [
+      WhatsappGetStats400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetStats401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetStats403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetStats422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetStats500,
+      WhatsappGetStats504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getStats")
+    .annotate(OpenApi.Summary, "Get WhatsApp messaging stats")
+    .annotate(
+      OpenApi.Description,
+      "Returns aggregate WhatsApp delivery, read, and failure statistics for the organization.",
+    ))();
+export const WhatsappGetTemplateStatsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappGetTemplateStats", "/v1/whatsapp/templates/stats", {
+    query: WhatsappGetTemplateStatsQuery,
+    success: WhatsappGetTemplateStats200,
+    error: [
+      WhatsappGetTemplateStats400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetTemplateStats401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetTemplateStats403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetTemplateStats422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetTemplateStats500,
+      WhatsappGetTemplateStats504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getTemplateStats")
+    .annotate(OpenApi.Summary, "Get WhatsApp template stats")
+    .annotate(
+      OpenApi.Description,
+      "Returns sent, delivered, read, and failed counts and Meta's estimated cost for each WhatsApp template, split by what sent it: a campaign, a journey step, or a direct send. Filter by template, campaign, journey, or the time the message was created.",
+    ))();

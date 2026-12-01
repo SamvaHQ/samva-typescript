@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -469,109 +469,110 @@ export const TopicFormsUpdate500 = InternalError;
 export type TopicFormsUpdate504 = GatewayTimeoutError;
 export const TopicFormsUpdate504 = GatewayTimeoutError;
 
-export class TopicFormsGroup extends HttpApiGroup.make("Topic forms")
-  .add(
-    HttpApiEndpoint.get("topicFormsList", "/v1/topics/:id/forms", {
-      params: TopicFormsListPathParams,
-      success: TopicFormsList200,
-      error: [
-        TopicFormsList400.pipe(HttpApiSchema.status(400)),
-        TopicFormsList401.pipe(HttpApiSchema.status(401)),
-        TopicFormsList403.pipe(HttpApiSchema.status(403)),
-        TopicFormsList404.pipe(HttpApiSchema.status(404)),
-        TopicFormsList422.pipe(HttpApiSchema.status(422)),
-        TopicFormsList500,
-        TopicFormsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topicForms.list")
-      .annotate(OpenApi.Summary, "List topic forms")
-      .annotate(
-        OpenApi.Description,
-        "Lists the signup forms belonging to the visible topic. Forms contain exact HTTPS allowed origins, bounded confirmation and success copy, an optional HTTPS redirect, and a public key for hosted or embedded signup.",
-      ),
-    HttpApiEndpoint.post("topicFormsCreate", "/v1/topics/:id/forms", {
-      params: TopicFormsCreatePathParams,
-      payload: TopicFormsCreateRequestJson,
-      success: TopicFormsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        TopicFormsCreate400.pipe(HttpApiSchema.status(400)),
-        TopicFormsCreate401.pipe(HttpApiSchema.status(401)),
-        TopicFormsCreate403.pipe(HttpApiSchema.status(403)),
-        TopicFormsCreate404.pipe(HttpApiSchema.status(404)),
-        TopicFormsCreate422.pipe(HttpApiSchema.status(422)),
-        TopicFormsCreate500,
-        TopicFormsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topicForms.create")
-      .annotate(OpenApi.Summary, "Create a topic form")
-      .annotate(
-        OpenApi.Description,
-        "Creates a signup form for the visible topic and returns 201. The server generates its opaque public key. allowedOrigins contains exact HTTPS origins; the canonical web origin and current topic link origin are also accepted. Copy is plain text and redirectUrl is HTTPS or null.",
-      ),
-    HttpApiEndpoint.get("topicFormsGet", "/v1/topics/:id/forms/:formId", {
-      params: TopicFormsGetPathParams,
-      success: TopicFormsGet200,
-      error: [
-        TopicFormsGet400.pipe(HttpApiSchema.status(400)),
-        TopicFormsGet401.pipe(HttpApiSchema.status(401)),
-        TopicFormsGet403.pipe(HttpApiSchema.status(403)),
-        TopicFormsGet404.pipe(HttpApiSchema.status(404)),
-        TopicFormsGet422.pipe(HttpApiSchema.status(422)),
-        TopicFormsGet500,
-        TopicFormsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topicForms.get")
-      .annotate(OpenApi.Summary, "Get a topic form")
-      .annotate(
-        OpenApi.Description,
-        "Returns a signup form belonging to the visible topic, including its public key and current link origin. Forms outside the caller namespace or organization return 404.",
-      ),
-    HttpApiEndpoint.delete("topicFormsRemove", "/v1/topics/:id/forms/:formId", {
-      params: TopicFormsRemovePathParams,
-      success: TopicFormsRemove200,
-      error: [
-        TopicFormsRemove400.pipe(HttpApiSchema.status(400)),
-        TopicFormsRemove401.pipe(HttpApiSchema.status(401)),
-        TopicFormsRemove403.pipe(HttpApiSchema.status(403)),
-        TopicFormsRemove404.pipe(HttpApiSchema.status(404)),
-        TopicFormsRemove422.pipe(HttpApiSchema.status(422)),
-        TopicFormsRemove500,
-        TopicFormsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topicForms.remove")
-      .annotate(OpenApi.Summary, "Delete a topic form")
-      .annotate(
-        OpenApi.Description,
-        "Deletes a form belonging to the visible topic. Its public key immediately stops accepting signups. Existing email confirmation links keep their snapshotted copy and remain valid until expiry.",
-      ),
-    HttpApiEndpoint.patch("topicFormsUpdate", "/v1/topics/:id/forms/:formId", {
-      params: TopicFormsUpdatePathParams,
-      payload: TopicFormsUpdateRequestJson,
-      success: TopicFormsUpdate200,
-      error: [
-        TopicFormsUpdate400.pipe(HttpApiSchema.status(400)),
-        TopicFormsUpdate401.pipe(HttpApiSchema.status(401)),
-        TopicFormsUpdate403.pipe(HttpApiSchema.status(403)),
-        TopicFormsUpdate404.pipe(HttpApiSchema.status(404)),
-        TopicFormsUpdate422.pipe(HttpApiSchema.status(422)),
-        TopicFormsUpdate500,
-        TopicFormsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "topicForms.update")
-      .annotate(OpenApi.Summary, "Update a topic form")
-      .annotate(
-        OpenApi.Description,
-        "Updates only the supplied form fields. allowedOrigins replaces the complete exact-origin allowlist; redirectUrl null clears the success redirect. The public key remains stable.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Hosted and embedded double opt-in signup forms for topics") {}
+export const TopicFormsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("topicFormsList", "/v1/topics/:id/forms", {
+    params: TopicFormsListPathParams,
+    success: TopicFormsList200,
+    error: [
+      TopicFormsList400.pipe(HttpApiSchema.status(400)),
+      TopicFormsList401.pipe(HttpApiSchema.status(401)),
+      TopicFormsList403.pipe(HttpApiSchema.status(403)),
+      TopicFormsList404.pipe(HttpApiSchema.status(404)),
+      TopicFormsList422.pipe(HttpApiSchema.status(422)),
+      TopicFormsList500,
+      TopicFormsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topicForms.list")
+    .annotate(OpenApi.Summary, "List topic forms")
+    .annotate(
+      OpenApi.Description,
+      "Lists the signup forms belonging to the visible topic. Forms contain exact HTTPS allowed origins, bounded confirmation and success copy, an optional HTTPS redirect, and a public key for hosted or embedded signup.",
+    ))();
+export const TopicFormsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("topicFormsCreate", "/v1/topics/:id/forms", {
+    params: TopicFormsCreatePathParams,
+    payload: TopicFormsCreateRequestJson,
+    success: TopicFormsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      TopicFormsCreate400.pipe(HttpApiSchema.status(400)),
+      TopicFormsCreate401.pipe(HttpApiSchema.status(401)),
+      TopicFormsCreate403.pipe(HttpApiSchema.status(403)),
+      TopicFormsCreate404.pipe(HttpApiSchema.status(404)),
+      TopicFormsCreate422.pipe(HttpApiSchema.status(422)),
+      TopicFormsCreate500,
+      TopicFormsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topicForms.create")
+    .annotate(OpenApi.Summary, "Create a topic form")
+    .annotate(
+      OpenApi.Description,
+      "Creates a signup form for the visible topic and returns 201. The server generates its opaque public key. allowedOrigins contains exact HTTPS origins; the canonical web origin and current topic link origin are also accepted. Copy is plain text and redirectUrl is HTTPS or null.",
+    ))();
+export const TopicFormsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("topicFormsGet", "/v1/topics/:id/forms/:formId", {
+    params: TopicFormsGetPathParams,
+    success: TopicFormsGet200,
+    error: [
+      TopicFormsGet400.pipe(HttpApiSchema.status(400)),
+      TopicFormsGet401.pipe(HttpApiSchema.status(401)),
+      TopicFormsGet403.pipe(HttpApiSchema.status(403)),
+      TopicFormsGet404.pipe(HttpApiSchema.status(404)),
+      TopicFormsGet422.pipe(HttpApiSchema.status(422)),
+      TopicFormsGet500,
+      TopicFormsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topicForms.get")
+    .annotate(OpenApi.Summary, "Get a topic form")
+    .annotate(
+      OpenApi.Description,
+      "Returns a signup form belonging to the visible topic, including its public key and current link origin. Forms outside the caller namespace or organization return 404.",
+    ))();
+export const TopicFormsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("topicFormsRemove", "/v1/topics/:id/forms/:formId", {
+    params: TopicFormsRemovePathParams,
+    success: TopicFormsRemove200,
+    error: [
+      TopicFormsRemove400.pipe(HttpApiSchema.status(400)),
+      TopicFormsRemove401.pipe(HttpApiSchema.status(401)),
+      TopicFormsRemove403.pipe(HttpApiSchema.status(403)),
+      TopicFormsRemove404.pipe(HttpApiSchema.status(404)),
+      TopicFormsRemove422.pipe(HttpApiSchema.status(422)),
+      TopicFormsRemove500,
+      TopicFormsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topicForms.remove")
+    .annotate(OpenApi.Summary, "Delete a topic form")
+    .annotate(
+      OpenApi.Description,
+      "Deletes a form belonging to the visible topic. Its public key immediately stops accepting signups. Existing email confirmation links keep their snapshotted copy and remain valid until expiry.",
+    ))();
+export const TopicFormsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("topicFormsUpdate", "/v1/topics/:id/forms/:formId", {
+    params: TopicFormsUpdatePathParams,
+    payload: TopicFormsUpdateRequestJson,
+    success: TopicFormsUpdate200,
+    error: [
+      TopicFormsUpdate400.pipe(HttpApiSchema.status(400)),
+      TopicFormsUpdate401.pipe(HttpApiSchema.status(401)),
+      TopicFormsUpdate403.pipe(HttpApiSchema.status(403)),
+      TopicFormsUpdate404.pipe(HttpApiSchema.status(404)),
+      TopicFormsUpdate422.pipe(HttpApiSchema.status(422)),
+      TopicFormsUpdate500,
+      TopicFormsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "topicForms.update")
+    .annotate(OpenApi.Summary, "Update a topic form")
+    .annotate(
+      OpenApi.Description,
+      "Updates only the supplied form fields. allowedOrigins replaces the complete exact-origin allowlist; redirectUrl null clears the success redirect. The public key remains stable.",
+    ))();

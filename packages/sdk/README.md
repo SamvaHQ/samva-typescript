@@ -229,14 +229,15 @@ const message = await Effect.runPromise(program);
 ### Serverless Runtimes
 
 Each `samva/effect/<domain>` entrypoint loads only that domain's part of the API, so a Cloudflare
-Worker or Lambda function pays at startup only for the domains it imports. A bundler can discard
-unused operations and their exclusive API groups: importing only `Email.send` retains Messages
-and Media, without email administration operations. Media handles oversized inline attachments.
-Operations within a retained group still share that group's schemas. The `samva/effect` barrel
-loads every domain on a native import; prefer focused entrypoints in serverless code.
+Worker or Lambda function pays at startup only for the domains it imports. A bundler goes further
+and keeps only the operations you import, with their endpoints and the schemas those reach:
+importing only `Mailboxes.list` leaves every other mailbox operation out, and `Email.send` keeps the
+message send and media upload endpoints it calls, which handle oversized inline attachments. The
+`samva/effect` barrel loads every domain on a native import; prefer focused entrypoints in
+serverless code.
 
-`Client.layerFetch` does no work until the first call, and the first call to a domain prepares only
-that domain, so providing the Layer costs little. In a Cloudflare Worker, provide it per request and
+`Client.layerFetch` does no work until the first call, and the first call to an operation prepares
+only that operation, so providing the Layer costs little. In a Cloudflare Worker, provide it per request and
 pass the request's abort signal, so no request waits on work another request started:
 
 ```typescript

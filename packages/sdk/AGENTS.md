@@ -15,8 +15,8 @@ long-lived process, build it once in a module-scope `ManagedRuntime`.
 
 Import error constructors from `samva/effect/errors` for `instanceof` or schema decoding; they are
 the same constructors the operations use. This entry avoids domain modules, though native imports
-still initialize shared schemas. Bundlers can discard unused operation wrappers and their exclusive
-API groups; operations within a retained group still share its schemas.
+still initialize shared schemas. Bundlers keep only the operations a program imports, with their
+endpoints and the schemas those reach; the rest of each domain is discarded.
 
 Treat exported request and response types as the API contract. Do not import package-internal files
 or generated implementation paths; use only the subpaths declared in `package.json`.

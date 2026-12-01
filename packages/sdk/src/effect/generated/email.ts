@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -4497,1373 +4497,1422 @@ export const EmailUpdateRecipientTrackingPreference500 = InternalError;
 export type EmailUpdateRecipientTrackingPreference504 = GatewayTimeoutError;
 export const EmailUpdateRecipientTrackingPreference504 = GatewayTimeoutError;
 
-export class EmailGroup extends HttpApiGroup.make("Email")
-  .add(
-    HttpApiEndpoint.get("emailListBlocks", "/v1/email/blocks", {
-      query: EmailListBlocksQuery,
-      success: EmailListBlocks200,
+export const EmailListBlocksEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailListBlocks", "/v1/email/blocks", {
+    query: EmailListBlocksQuery,
+    success: EmailListBlocks200,
+    error: [
+      EmailListBlocks400.pipe(HttpApiSchema.status(400)),
+      EmailListBlocks401.pipe(HttpApiSchema.status(401)),
+      EmailListBlocks403.pipe(HttpApiSchema.status(403)),
+      EmailListBlocks422.pipe(HttpApiSchema.status(422)),
+      EmailListBlocks500,
+      EmailListBlocks504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.listBlocks")
+    .annotate(OpenApi.Summary, "List block entries")
+    .annotate(
+      OpenApi.Description,
+      "Returns block entries, newest first, optionally filtered by block type and active state. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const EmailAddBlockEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailAddBlock", "/v1/email/blocks", {
+    payload: EmailAddBlockRequestJson,
+    success: EmailAddBlock201.pipe(HttpApiSchema.status(201)),
+    error: [
+      EmailAddBlock400.pipe(HttpApiSchema.status(400)),
+      EmailAddBlock401.pipe(HttpApiSchema.status(401)),
+      EmailAddBlock403.pipe(HttpApiSchema.status(403)),
+      EmailAddBlock409.pipe(HttpApiSchema.status(409)),
+      EmailAddBlock422.pipe(HttpApiSchema.status(422)),
+      EmailAddBlock500,
+      EmailAddBlock504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.addBlock")
+    .annotate(OpenApi.Summary, "Add a block entry")
+    .annotate(
+      OpenApi.Description,
+      "Blocks an email address or domain from inbound receiving and returns the created block entry. Responds with 201.",
+    ))();
+export const EmailRemoveBlockEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("emailRemoveBlock", "/v1/email/blocks/:id", {
+    params: EmailRemoveBlockPathParams,
+    success: EmailRemoveBlock200,
+    error: [
+      EmailRemoveBlock400.pipe(HttpApiSchema.status(400)),
+      EmailRemoveBlock401.pipe(HttpApiSchema.status(401)),
+      EmailRemoveBlock403.pipe(HttpApiSchema.status(403)),
+      EmailRemoveBlock404.pipe(HttpApiSchema.status(404)),
+      EmailRemoveBlock422.pipe(HttpApiSchema.status(422)),
+      EmailRemoveBlock500,
+      EmailRemoveBlock504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.removeBlock")
+    .annotate(OpenApi.Summary, "Remove a block entry")
+    .annotate(
+      OpenApi.Description,
+      "Permanently deletes a block entry, unblocking the associated address or domain.",
+    ))();
+export const EmailUpdateBlockEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("emailUpdateBlock", "/v1/email/blocks/:id", {
+    params: EmailUpdateBlockPathParams,
+    payload: EmailUpdateBlockRequestJson,
+    success: EmailUpdateBlock200,
+    error: [
+      EmailUpdateBlock400.pipe(HttpApiSchema.status(400)),
+      EmailUpdateBlock401.pipe(HttpApiSchema.status(401)),
+      EmailUpdateBlock403.pipe(HttpApiSchema.status(403)),
+      EmailUpdateBlock404.pipe(HttpApiSchema.status(404)),
+      EmailUpdateBlock422.pipe(HttpApiSchema.status(422)),
+      EmailUpdateBlock500,
+      EmailUpdateBlock504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.updateBlock")
+    .annotate(OpenApi.Summary, "Update a block entry")
+    .annotate(
+      OpenApi.Description,
+      "Updates a block entry's reason, notes, active state, or expiry.",
+    ))();
+export const EmailCheckBlockedEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailCheckBlocked", "/v1/email/blocks/check", {
+    payload: EmailCheckBlockedRequestJson,
+    success: EmailCheckBlocked200,
+    error: [
+      EmailCheckBlocked400.pipe(HttpApiSchema.status(400)),
+      EmailCheckBlocked401.pipe(HttpApiSchema.status(401)),
+      EmailCheckBlocked403.pipe(HttpApiSchema.status(403)),
+      EmailCheckBlocked422.pipe(HttpApiSchema.status(422)),
+      EmailCheckBlocked500,
+      EmailCheckBlocked504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.checkBlocked")
+    .annotate(OpenApi.Summary, "Check whether an address is blocked")
+    .annotate(
+      OpenApi.Description,
+      "Checks whether an email address is currently blocked and returns the matching block rule when one applies.",
+    ))();
+export const EmailGetBlockLogsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetBlockLogs", "/v1/email/blocks/logs", {
+    query: EmailGetBlockLogsQuery,
+    success: EmailGetBlockLogs200,
+    error: [
+      EmailGetBlockLogs400.pipe(HttpApiSchema.status(400)),
+      EmailGetBlockLogs401.pipe(HttpApiSchema.status(401)),
+      EmailGetBlockLogs403.pipe(HttpApiSchema.status(403)),
+      EmailGetBlockLogs422.pipe(HttpApiSchema.status(422)),
+      EmailGetBlockLogs500,
+      EmailGetBlockLogs504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getBlockLogs")
+    .annotate(OpenApi.Summary, "List blocked email logs")
+    .annotate(
+      OpenApi.Description,
+      "Returns inbound emails that were blocked, most recently blocked first, optionally filtered by block entry, sender, or block time (`after`, `before`). Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const EmailGetCatchAllConfigEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetCatchAllConfig", "/v1/email/catch-all/config", {
+    query: EmailGetCatchAllConfigQuery,
+    success: EmailGetCatchAllConfig200,
+    error: [
+      EmailGetCatchAllConfig400.pipe(HttpApiSchema.status(400)),
+      EmailGetCatchAllConfig401.pipe(HttpApiSchema.status(401)),
+      EmailGetCatchAllConfig403.pipe(HttpApiSchema.status(403)),
+      EmailGetCatchAllConfig404.pipe(HttpApiSchema.status(404)),
+      EmailGetCatchAllConfig422.pipe(HttpApiSchema.status(422)),
+      EmailGetCatchAllConfig500,
+      EmailGetCatchAllConfig504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getCatchAllConfig")
+    .annotate(OpenApi.Summary, "Get catch-all configuration")
+    .annotate(
+      OpenApi.Description,
+      "Returns the catch-all receiving configuration for a domain, including its webhook endpoint, unknown-address mailbox (null means drop), and email counts.",
+    ))();
+export const EmailUpdateCatchAllConfigEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("emailUpdateCatchAllConfig", "/v1/email/catch-all/config", {
+    payload: EmailUpdateCatchAllConfigRequestJson,
+    success: EmailUpdateCatchAllConfig200,
+    error: [
+      EmailUpdateCatchAllConfig400.pipe(HttpApiSchema.status(400)),
+      EmailUpdateCatchAllConfig401.pipe(HttpApiSchema.status(401)),
+      EmailUpdateCatchAllConfig403.pipe(HttpApiSchema.status(403)),
+      EmailUpdateCatchAllConfig404.pipe(HttpApiSchema.status(404)),
+      EmailUpdateCatchAllConfig422.pipe(HttpApiSchema.status(422)),
+      EmailUpdateCatchAllConfig500,
+      EmailUpdateCatchAllConfig504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.updateCatchAllConfig")
+    .annotate(OpenApi.Summary, "Update catch-all configuration")
+    .annotate(
+      OpenApi.Description,
+      "Updates a domain's catch-all webhook endpoint or unknown-address mailbox without disabling catch-all. The mailbox must be active, in the same organization, and have an email address on the domain. Omitted fields stay unchanged. `endpointId: null` removes the webhook endpoint, so unknown addresses reach the configured unknown-address mailbox or are dropped without a bounce when none is set. A webhook endpoint takes precedence over the unknown-address setting.",
+    ))();
+export const EmailGetCatchAllStatsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetCatchAllStats", "/v1/email/catch-all/stats", {
+    query: EmailGetCatchAllStatsQuery,
+    success: EmailGetCatchAllStats200,
+    error: [
+      EmailGetCatchAllStats400.pipe(HttpApiSchema.status(400)),
+      EmailGetCatchAllStats401.pipe(HttpApiSchema.status(401)),
+      EmailGetCatchAllStats403.pipe(HttpApiSchema.status(403)),
+      EmailGetCatchAllStats404.pipe(HttpApiSchema.status(404)),
+      EmailGetCatchAllStats422.pipe(HttpApiSchema.status(422)),
+      EmailGetCatchAllStats500,
+      EmailGetCatchAllStats504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getCatchAllStats")
+    .annotate(OpenApi.Summary, "Get catch-all statistics")
+    .annotate(
+      OpenApi.Description,
+      "Returns catch-all receiving counters for a domain, adding an aggregated breakdown when `after` or `before` bounds a range: `after` inclusive, `before` exclusive.",
+    ))();
+export const EmailListDomainsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailListDomains", "/v1/email/domains", {
+    query: EmailListDomainsQuery,
+    success: EmailListDomains200,
+    error: [
+      EmailListDomains400.pipe(HttpApiSchema.status(400)),
+      EmailListDomains401.pipe(HttpApiSchema.status(401)),
+      EmailListDomains403.pipe(HttpApiSchema.status(403)),
+      EmailListDomains422.pipe(HttpApiSchema.status(422)),
+      EmailListDomains500,
+      EmailListDomains504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.listDomains")
+    .annotate(OpenApi.Summary, "List sending domains")
+    .annotate(
+      OpenApi.Description,
+      "Returns the organization's sending domains, newest first. A namespace-scoped caller lists its namespace's domains and shared organization domains; an organization-wide caller lists every domain, or one namespace's with `namespaceId`. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. `sendable=true` lists only domains a send can use now: active, and verified, or verified before and degraded since. Each row carries `deliverability` (bounce and complaint rates over the last 24 hours, the window the 5% bounce limit is enforced over) and `series`, the last 14 days of daily email sends attributed to the domain, oldest first.",
+    ))();
+export const EmailAddDomainEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailAddDomain", "/v1/email/domains", {
+    payload: EmailAddDomainRequestJson,
+    success: EmailAddDomain201.pipe(HttpApiSchema.status(201)),
+    error: [
+      EmailAddDomain400.pipe(HttpApiSchema.status(400)),
+      EmailAddDomain401.pipe(HttpApiSchema.status(401)),
+      EmailAddDomain402.pipe(HttpApiSchema.status(402)),
+      EmailAddDomain403.pipe(HttpApiSchema.status(403)),
+      EmailAddDomain404.pipe(HttpApiSchema.status(404)),
+      EmailAddDomain409.pipe(HttpApiSchema.status(409)),
+      EmailAddDomain422.pipe(HttpApiSchema.status(422)),
+      EmailAddDomain429.pipe(HttpApiSchema.status(429)),
+      EmailAddDomain500,
+      EmailAddDomain502.pipe(HttpApiSchema.status(502)),
+      EmailAddDomain504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.addDomain")
+    .annotate(OpenApi.Summary, "Add a sending domain")
+    .annotate(
+      OpenApi.Description,
+      "Registers a domain for sending and returns it with the DNS records required to verify ownership and configure DKIM. Responds with 201. Supplying a connection attaches the domain to that DNS account; the domain must sit inside the zone given with it. When Samva cannot register another sending domain right now, this responds with 429 and no domain is created. A banned organization is refused with 403. `namespaceId` places the domain in a namespace, and only that namespace's keys and organization-wide callers reach it; a namespace-scoped key always adds to its own namespace.",
+    ))();
+export const EmailGetDomainByIdEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetDomainById", "/v1/email/domains/:id", {
+    params: EmailGetDomainByIdPathParams,
+    success: EmailGetDomainById200,
+    error: [
+      EmailGetDomainById400.pipe(HttpApiSchema.status(400)),
+      EmailGetDomainById401.pipe(HttpApiSchema.status(401)),
+      EmailGetDomainById403.pipe(HttpApiSchema.status(403)),
+      EmailGetDomainById404.pipe(HttpApiSchema.status(404)),
+      EmailGetDomainById422.pipe(HttpApiSchema.status(422)),
+      EmailGetDomainById500,
+      EmailGetDomainById504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getDomainById")
+    .annotate(OpenApi.Summary, "Get a sending domain")
+    .annotate(
+      OpenApi.Description,
+      "Returns a single sending domain, including its DNS records and verification details.",
+    ))();
+export const EmailRemoveDomainEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("emailRemoveDomain", "/v1/email/domains/:id", {
+    params: EmailRemoveDomainPathParams,
+    success: EmailRemoveDomain200,
+    error: [
+      EmailRemoveDomain400.pipe(HttpApiSchema.status(400)),
+      EmailRemoveDomain401.pipe(HttpApiSchema.status(401)),
+      EmailRemoveDomain403.pipe(HttpApiSchema.status(403)),
+      EmailRemoveDomain404.pipe(HttpApiSchema.status(404)),
+      EmailRemoveDomain409.pipe(HttpApiSchema.status(409)),
+      EmailRemoveDomain422.pipe(HttpApiSchema.status(422)),
+      EmailRemoveDomain429.pipe(HttpApiSchema.status(429)),
+      EmailRemoveDomain500,
+      EmailRemoveDomain502.pipe(HttpApiSchema.status(502)),
+      EmailRemoveDomain504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.removeDomain")
+    .annotate(OpenApi.Summary, "Remove a sending domain")
+    .annotate(
+      OpenApi.Description,
+      "Permanently deletes a sending domain from the organization. Removal is asynchronous: a `200` means its teardown was accepted. The domain stays listed with `deleting: true` and sends nothing until teardown finishes, then reads as `404`. A repeat call while teardown runs answers `200` again; once it finishes, a `404` means the domain is gone.",
+    ))();
+export const EmailUpdateDomainConfigEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("emailUpdateDomainConfig", "/v1/email/domains/:id/config", {
+    params: EmailUpdateDomainConfigPathParams,
+    payload: EmailUpdateDomainConfigRequestJson,
+    success: EmailUpdateDomainConfig200,
+    error: [
+      EmailUpdateDomainConfig400.pipe(HttpApiSchema.status(400)),
+      EmailUpdateDomainConfig401.pipe(HttpApiSchema.status(401)),
+      EmailUpdateDomainConfig403.pipe(HttpApiSchema.status(403)),
+      EmailUpdateDomainConfig404.pipe(HttpApiSchema.status(404)),
+      EmailUpdateDomainConfig409.pipe(HttpApiSchema.status(409)),
+      EmailUpdateDomainConfig422.pipe(HttpApiSchema.status(422)),
+      EmailUpdateDomainConfig429.pipe(HttpApiSchema.status(429)),
+      EmailUpdateDomainConfig500,
+      EmailUpdateDomainConfig502.pipe(HttpApiSchema.status(502)),
+      EmailUpdateDomainConfig504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.updateDomainConfig")
+    .annotate(OpenApi.Summary, "Update a domain's send-settings config")
+    .annotate(
+      OpenApi.Description,
+      "Overrides the domain's open/click tracking, reply-to, topic defaults, and the brand its mail uses for the settings cascade. An omitted field is left unchanged; null clears it back to the organization default. Returns the saved config.",
+    ))();
+export const EmailGetCustomTrackingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetCustomTracking", "/v1/email/domains/:id/custom-tracking", {
+    params: EmailGetCustomTrackingPathParams,
+    success: EmailGetCustomTracking200,
+    error: [
+      EmailGetCustomTracking400.pipe(HttpApiSchema.status(400)),
+      EmailGetCustomTracking401.pipe(HttpApiSchema.status(401)),
+      EmailGetCustomTracking403.pipe(HttpApiSchema.status(403)),
+      EmailGetCustomTracking404.pipe(HttpApiSchema.status(404)),
+      EmailGetCustomTracking422.pipe(HttpApiSchema.status(422)),
+      EmailGetCustomTracking500,
+      EmailGetCustomTracking504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getCustomTracking")
+    .annotate(OpenApi.Summary, "Get custom tracking status")
+    .annotate(
+      OpenApi.Description,
+      "Returns the custom tracking state for a sending domain: lifecycle status, the required DNS records, certificate and CAA readiness, and any scheduled teardown. `enabled` is false when no custom tracking domain is provisioned.",
+    ))();
+export const EmailEnableCustomTrackingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailEnableCustomTracking", "/v1/email/domains/:id/custom-tracking", {
+    params: EmailEnableCustomTrackingPathParams,
+    payload: EmailEnableCustomTrackingRequestJson,
+    success: EmailEnableCustomTracking200,
+    error: [
+      EmailEnableCustomTracking400.pipe(HttpApiSchema.status(400)),
+      EmailEnableCustomTracking401.pipe(HttpApiSchema.status(401)),
+      EmailEnableCustomTracking403.pipe(HttpApiSchema.status(403)),
+      EmailEnableCustomTracking404.pipe(HttpApiSchema.status(404)),
+      EmailEnableCustomTracking409.pipe(HttpApiSchema.status(409)),
+      EmailEnableCustomTracking422.pipe(HttpApiSchema.status(422)),
+      EmailEnableCustomTracking500,
+      EmailEnableCustomTracking502.pipe(HttpApiSchema.status(502)),
+      EmailEnableCustomTracking504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.enableCustomTracking")
+    .annotate(OpenApi.Summary, "Enable a custom tracking domain")
+    .annotate(
+      OpenApi.Description,
+      "Provisions a custom tracking domain for a verified sending domain so open/click links redirect through the customer's own host, `<label>.<parentDomain>` (default `track.<sending domain>`). `parentDomain` may be a parent of the sending domain, so `send.example.com` can use `track.example.com`. Calling it again with a different label or parent moves the host. Requires a plan that includes custom tracking domains. Returns the resulting state including the two DNS records the customer must create; a hostname another domain already uses is a conflict.",
+    ))();
+export const EmailDisableCustomTrackingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("emailDisableCustomTracking", "/v1/email/domains/:id/custom-tracking", {
+    params: EmailDisableCustomTrackingPathParams,
+    success: EmailDisableCustomTracking200,
+    error: [
+      EmailDisableCustomTracking400.pipe(HttpApiSchema.status(400)),
+      EmailDisableCustomTracking401.pipe(HttpApiSchema.status(401)),
+      EmailDisableCustomTracking403.pipe(HttpApiSchema.status(403)),
+      EmailDisableCustomTracking404.pipe(HttpApiSchema.status(404)),
+      EmailDisableCustomTracking409.pipe(HttpApiSchema.status(409)),
+      EmailDisableCustomTracking422.pipe(HttpApiSchema.status(422)),
+      EmailDisableCustomTracking500,
+      EmailDisableCustomTracking502.pipe(HttpApiSchema.status(502)),
+      EmailDisableCustomTracking504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.disableCustomTracking")
+    .annotate(OpenApi.Summary, "Disable a custom tracking domain")
+    .annotate(
+      OpenApi.Description,
+      "Disables a domain's custom tracking, removes its managed resources, and immediately returns sends to the shared tracking host. Existing custom links in already-delivered mail stop working.",
+    ))();
+export const EmailGetCustomTrackingDomainConnectEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "emailGetCustomTrackingDomainConnect",
+    "/v1/email/domains/:id/custom-tracking/domain-connect",
+    {
+      params: EmailGetCustomTrackingDomainConnectPathParams,
+      success: EmailGetCustomTrackingDomainConnect200,
       error: [
-        EmailListBlocks400.pipe(HttpApiSchema.status(400)),
-        EmailListBlocks401.pipe(HttpApiSchema.status(401)),
-        EmailListBlocks403.pipe(HttpApiSchema.status(403)),
-        EmailListBlocks422.pipe(HttpApiSchema.status(422)),
-        EmailListBlocks500,
-        EmailListBlocks504.pipe(HttpApiSchema.status(504)),
+        EmailGetCustomTrackingDomainConnect400.pipe(HttpApiSchema.status(400)),
+        EmailGetCustomTrackingDomainConnect401.pipe(HttpApiSchema.status(401)),
+        EmailGetCustomTrackingDomainConnect403.pipe(HttpApiSchema.status(403)),
+        EmailGetCustomTrackingDomainConnect404.pipe(HttpApiSchema.status(404)),
+        EmailGetCustomTrackingDomainConnect422.pipe(HttpApiSchema.status(422)),
+        EmailGetCustomTrackingDomainConnect500,
+        EmailGetCustomTrackingDomainConnect504.pipe(HttpApiSchema.status(504)),
       ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.listBlocks")
-      .annotate(OpenApi.Summary, "List block entries")
-      .annotate(
-        OpenApi.Description,
-        "Returns block entries, newest first, optionally filtered by block type and active state. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.post("emailAddBlock", "/v1/email/blocks", {
-      payload: EmailAddBlockRequestJson,
-      success: EmailAddBlock201.pipe(HttpApiSchema.status(201)),
-      error: [
-        EmailAddBlock400.pipe(HttpApiSchema.status(400)),
-        EmailAddBlock401.pipe(HttpApiSchema.status(401)),
-        EmailAddBlock403.pipe(HttpApiSchema.status(403)),
-        EmailAddBlock409.pipe(HttpApiSchema.status(409)),
-        EmailAddBlock422.pipe(HttpApiSchema.status(422)),
-        EmailAddBlock500,
-        EmailAddBlock504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.addBlock")
-      .annotate(OpenApi.Summary, "Add a block entry")
-      .annotate(
-        OpenApi.Description,
-        "Blocks an email address or domain from inbound receiving and returns the created block entry. Responds with 201.",
-      ),
-    HttpApiEndpoint.delete("emailRemoveBlock", "/v1/email/blocks/:id", {
-      params: EmailRemoveBlockPathParams,
-      success: EmailRemoveBlock200,
-      error: [
-        EmailRemoveBlock400.pipe(HttpApiSchema.status(400)),
-        EmailRemoveBlock401.pipe(HttpApiSchema.status(401)),
-        EmailRemoveBlock403.pipe(HttpApiSchema.status(403)),
-        EmailRemoveBlock404.pipe(HttpApiSchema.status(404)),
-        EmailRemoveBlock422.pipe(HttpApiSchema.status(422)),
-        EmailRemoveBlock500,
-        EmailRemoveBlock504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.removeBlock")
-      .annotate(OpenApi.Summary, "Remove a block entry")
-      .annotate(
-        OpenApi.Description,
-        "Permanently deletes a block entry, unblocking the associated address or domain.",
-      ),
-    HttpApiEndpoint.patch("emailUpdateBlock", "/v1/email/blocks/:id", {
-      params: EmailUpdateBlockPathParams,
-      payload: EmailUpdateBlockRequestJson,
-      success: EmailUpdateBlock200,
-      error: [
-        EmailUpdateBlock400.pipe(HttpApiSchema.status(400)),
-        EmailUpdateBlock401.pipe(HttpApiSchema.status(401)),
-        EmailUpdateBlock403.pipe(HttpApiSchema.status(403)),
-        EmailUpdateBlock404.pipe(HttpApiSchema.status(404)),
-        EmailUpdateBlock422.pipe(HttpApiSchema.status(422)),
-        EmailUpdateBlock500,
-        EmailUpdateBlock504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.updateBlock")
-      .annotate(OpenApi.Summary, "Update a block entry")
-      .annotate(
-        OpenApi.Description,
-        "Updates a block entry's reason, notes, active state, or expiry.",
-      ),
-    HttpApiEndpoint.post("emailCheckBlocked", "/v1/email/blocks/check", {
-      payload: EmailCheckBlockedRequestJson,
-      success: EmailCheckBlocked200,
-      error: [
-        EmailCheckBlocked400.pipe(HttpApiSchema.status(400)),
-        EmailCheckBlocked401.pipe(HttpApiSchema.status(401)),
-        EmailCheckBlocked403.pipe(HttpApiSchema.status(403)),
-        EmailCheckBlocked422.pipe(HttpApiSchema.status(422)),
-        EmailCheckBlocked500,
-        EmailCheckBlocked504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.checkBlocked")
-      .annotate(OpenApi.Summary, "Check whether an address is blocked")
-      .annotate(
-        OpenApi.Description,
-        "Checks whether an email address is currently blocked and returns the matching block rule when one applies.",
-      ),
-    HttpApiEndpoint.get("emailGetBlockLogs", "/v1/email/blocks/logs", {
-      query: EmailGetBlockLogsQuery,
-      success: EmailGetBlockLogs200,
-      error: [
-        EmailGetBlockLogs400.pipe(HttpApiSchema.status(400)),
-        EmailGetBlockLogs401.pipe(HttpApiSchema.status(401)),
-        EmailGetBlockLogs403.pipe(HttpApiSchema.status(403)),
-        EmailGetBlockLogs422.pipe(HttpApiSchema.status(422)),
-        EmailGetBlockLogs500,
-        EmailGetBlockLogs504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getBlockLogs")
-      .annotate(OpenApi.Summary, "List blocked email logs")
-      .annotate(
-        OpenApi.Description,
-        "Returns inbound emails that were blocked, most recently blocked first, optionally filtered by block entry, sender, or block time (`after`, `before`). Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.get("emailGetCatchAllConfig", "/v1/email/catch-all/config", {
-      query: EmailGetCatchAllConfigQuery,
-      success: EmailGetCatchAllConfig200,
-      error: [
-        EmailGetCatchAllConfig400.pipe(HttpApiSchema.status(400)),
-        EmailGetCatchAllConfig401.pipe(HttpApiSchema.status(401)),
-        EmailGetCatchAllConfig403.pipe(HttpApiSchema.status(403)),
-        EmailGetCatchAllConfig404.pipe(HttpApiSchema.status(404)),
-        EmailGetCatchAllConfig422.pipe(HttpApiSchema.status(422)),
-        EmailGetCatchAllConfig500,
-        EmailGetCatchAllConfig504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getCatchAllConfig")
-      .annotate(OpenApi.Summary, "Get catch-all configuration")
-      .annotate(
-        OpenApi.Description,
-        "Returns the catch-all receiving configuration for a domain, including its webhook endpoint, unknown-address mailbox (null means drop), and email counts.",
-      ),
-    HttpApiEndpoint.patch("emailUpdateCatchAllConfig", "/v1/email/catch-all/config", {
-      payload: EmailUpdateCatchAllConfigRequestJson,
-      success: EmailUpdateCatchAllConfig200,
-      error: [
-        EmailUpdateCatchAllConfig400.pipe(HttpApiSchema.status(400)),
-        EmailUpdateCatchAllConfig401.pipe(HttpApiSchema.status(401)),
-        EmailUpdateCatchAllConfig403.pipe(HttpApiSchema.status(403)),
-        EmailUpdateCatchAllConfig404.pipe(HttpApiSchema.status(404)),
-        EmailUpdateCatchAllConfig422.pipe(HttpApiSchema.status(422)),
-        EmailUpdateCatchAllConfig500,
-        EmailUpdateCatchAllConfig504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.updateCatchAllConfig")
-      .annotate(OpenApi.Summary, "Update catch-all configuration")
-      .annotate(
-        OpenApi.Description,
-        "Updates a domain's catch-all webhook endpoint or unknown-address mailbox without disabling catch-all. The mailbox must be active, in the same organization, and have an email address on the domain. Omitted fields stay unchanged. `endpointId: null` removes the webhook endpoint, so unknown addresses reach the configured unknown-address mailbox or are dropped without a bounce when none is set. A webhook endpoint takes precedence over the unknown-address setting.",
-      ),
-    HttpApiEndpoint.get("emailGetCatchAllStats", "/v1/email/catch-all/stats", {
-      query: EmailGetCatchAllStatsQuery,
-      success: EmailGetCatchAllStats200,
-      error: [
-        EmailGetCatchAllStats400.pipe(HttpApiSchema.status(400)),
-        EmailGetCatchAllStats401.pipe(HttpApiSchema.status(401)),
-        EmailGetCatchAllStats403.pipe(HttpApiSchema.status(403)),
-        EmailGetCatchAllStats404.pipe(HttpApiSchema.status(404)),
-        EmailGetCatchAllStats422.pipe(HttpApiSchema.status(422)),
-        EmailGetCatchAllStats500,
-        EmailGetCatchAllStats504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getCatchAllStats")
-      .annotate(OpenApi.Summary, "Get catch-all statistics")
-      .annotate(
-        OpenApi.Description,
-        "Returns catch-all receiving counters for a domain, adding an aggregated breakdown when `after` or `before` bounds a range: `after` inclusive, `before` exclusive.",
-      ),
-    HttpApiEndpoint.get("emailListDomains", "/v1/email/domains", {
-      query: EmailListDomainsQuery,
-      success: EmailListDomains200,
-      error: [
-        EmailListDomains400.pipe(HttpApiSchema.status(400)),
-        EmailListDomains401.pipe(HttpApiSchema.status(401)),
-        EmailListDomains403.pipe(HttpApiSchema.status(403)),
-        EmailListDomains422.pipe(HttpApiSchema.status(422)),
-        EmailListDomains500,
-        EmailListDomains504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.listDomains")
-      .annotate(OpenApi.Summary, "List sending domains")
-      .annotate(
-        OpenApi.Description,
-        "Returns the organization's sending domains, newest first. A namespace-scoped caller lists its namespace's domains and shared organization domains; an organization-wide caller lists every domain, or one namespace's with `namespaceId`. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. `sendable=true` lists only domains a send can use now: active, and verified, or verified before and degraded since. Each row carries `deliverability` (bounce and complaint rates over the last 24 hours, the window the 5% bounce limit is enforced over) and `series`, the last 14 days of daily email sends attributed to the domain, oldest first.",
-      ),
-    HttpApiEndpoint.post("emailAddDomain", "/v1/email/domains", {
-      payload: EmailAddDomainRequestJson,
-      success: EmailAddDomain201.pipe(HttpApiSchema.status(201)),
-      error: [
-        EmailAddDomain400.pipe(HttpApiSchema.status(400)),
-        EmailAddDomain401.pipe(HttpApiSchema.status(401)),
-        EmailAddDomain402.pipe(HttpApiSchema.status(402)),
-        EmailAddDomain403.pipe(HttpApiSchema.status(403)),
-        EmailAddDomain404.pipe(HttpApiSchema.status(404)),
-        EmailAddDomain409.pipe(HttpApiSchema.status(409)),
-        EmailAddDomain422.pipe(HttpApiSchema.status(422)),
-        EmailAddDomain429.pipe(HttpApiSchema.status(429)),
-        EmailAddDomain500,
-        EmailAddDomain502.pipe(HttpApiSchema.status(502)),
-        EmailAddDomain504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.addDomain")
-      .annotate(OpenApi.Summary, "Add a sending domain")
-      .annotate(
-        OpenApi.Description,
-        "Registers a domain for sending and returns it with the DNS records required to verify ownership and configure DKIM. Responds with 201. Supplying a connection attaches the domain to that DNS account; the domain must sit inside the zone given with it. When Samva cannot register another sending domain right now, this responds with 429 and no domain is created. A banned organization is refused with 403. `namespaceId` places the domain in a namespace, and only that namespace's keys and organization-wide callers reach it; a namespace-scoped key always adds to its own namespace.",
-      ),
-    HttpApiEndpoint.get("emailGetDomainById", "/v1/email/domains/:id", {
-      params: EmailGetDomainByIdPathParams,
-      success: EmailGetDomainById200,
-      error: [
-        EmailGetDomainById400.pipe(HttpApiSchema.status(400)),
-        EmailGetDomainById401.pipe(HttpApiSchema.status(401)),
-        EmailGetDomainById403.pipe(HttpApiSchema.status(403)),
-        EmailGetDomainById404.pipe(HttpApiSchema.status(404)),
-        EmailGetDomainById422.pipe(HttpApiSchema.status(422)),
-        EmailGetDomainById500,
-        EmailGetDomainById504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getDomainById")
-      .annotate(OpenApi.Summary, "Get a sending domain")
-      .annotate(
-        OpenApi.Description,
-        "Returns a single sending domain, including its DNS records and verification details.",
-      ),
-    HttpApiEndpoint.delete("emailRemoveDomain", "/v1/email/domains/:id", {
-      params: EmailRemoveDomainPathParams,
-      success: EmailRemoveDomain200,
-      error: [
-        EmailRemoveDomain400.pipe(HttpApiSchema.status(400)),
-        EmailRemoveDomain401.pipe(HttpApiSchema.status(401)),
-        EmailRemoveDomain403.pipe(HttpApiSchema.status(403)),
-        EmailRemoveDomain404.pipe(HttpApiSchema.status(404)),
-        EmailRemoveDomain409.pipe(HttpApiSchema.status(409)),
-        EmailRemoveDomain422.pipe(HttpApiSchema.status(422)),
-        EmailRemoveDomain429.pipe(HttpApiSchema.status(429)),
-        EmailRemoveDomain500,
-        EmailRemoveDomain502.pipe(HttpApiSchema.status(502)),
-        EmailRemoveDomain504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.removeDomain")
-      .annotate(OpenApi.Summary, "Remove a sending domain")
-      .annotate(
-        OpenApi.Description,
-        "Permanently deletes a sending domain from the organization. Removal is asynchronous: a `200` means its teardown was accepted. The domain stays listed with `deleting: true` and sends nothing until teardown finishes, then reads as `404`. A repeat call while teardown runs answers `200` again; once it finishes, a `404` means the domain is gone.",
-      ),
-    HttpApiEndpoint.patch("emailUpdateDomainConfig", "/v1/email/domains/:id/config", {
-      params: EmailUpdateDomainConfigPathParams,
-      payload: EmailUpdateDomainConfigRequestJson,
-      success: EmailUpdateDomainConfig200,
-      error: [
-        EmailUpdateDomainConfig400.pipe(HttpApiSchema.status(400)),
-        EmailUpdateDomainConfig401.pipe(HttpApiSchema.status(401)),
-        EmailUpdateDomainConfig403.pipe(HttpApiSchema.status(403)),
-        EmailUpdateDomainConfig404.pipe(HttpApiSchema.status(404)),
-        EmailUpdateDomainConfig409.pipe(HttpApiSchema.status(409)),
-        EmailUpdateDomainConfig422.pipe(HttpApiSchema.status(422)),
-        EmailUpdateDomainConfig429.pipe(HttpApiSchema.status(429)),
-        EmailUpdateDomainConfig500,
-        EmailUpdateDomainConfig502.pipe(HttpApiSchema.status(502)),
-        EmailUpdateDomainConfig504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.updateDomainConfig")
-      .annotate(OpenApi.Summary, "Update a domain's send-settings config")
-      .annotate(
-        OpenApi.Description,
-        "Overrides the domain's open/click tracking, reply-to, topic defaults, and the brand its mail uses for the settings cascade. An omitted field is left unchanged; null clears it back to the organization default. Returns the saved config.",
-      ),
-    HttpApiEndpoint.get("emailGetCustomTracking", "/v1/email/domains/:id/custom-tracking", {
-      params: EmailGetCustomTrackingPathParams,
-      success: EmailGetCustomTracking200,
-      error: [
-        EmailGetCustomTracking400.pipe(HttpApiSchema.status(400)),
-        EmailGetCustomTracking401.pipe(HttpApiSchema.status(401)),
-        EmailGetCustomTracking403.pipe(HttpApiSchema.status(403)),
-        EmailGetCustomTracking404.pipe(HttpApiSchema.status(404)),
-        EmailGetCustomTracking422.pipe(HttpApiSchema.status(422)),
-        EmailGetCustomTracking500,
-        EmailGetCustomTracking504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getCustomTracking")
-      .annotate(OpenApi.Summary, "Get custom tracking status")
-      .annotate(
-        OpenApi.Description,
-        "Returns the custom tracking state for a sending domain: lifecycle status, the required DNS records, certificate and CAA readiness, and any scheduled teardown. `enabled` is false when no custom tracking domain is provisioned.",
-      ),
-    HttpApiEndpoint.post("emailEnableCustomTracking", "/v1/email/domains/:id/custom-tracking", {
-      params: EmailEnableCustomTrackingPathParams,
-      payload: EmailEnableCustomTrackingRequestJson,
-      success: EmailEnableCustomTracking200,
-      error: [
-        EmailEnableCustomTracking400.pipe(HttpApiSchema.status(400)),
-        EmailEnableCustomTracking401.pipe(HttpApiSchema.status(401)),
-        EmailEnableCustomTracking403.pipe(HttpApiSchema.status(403)),
-        EmailEnableCustomTracking404.pipe(HttpApiSchema.status(404)),
-        EmailEnableCustomTracking409.pipe(HttpApiSchema.status(409)),
-        EmailEnableCustomTracking422.pipe(HttpApiSchema.status(422)),
-        EmailEnableCustomTracking500,
-        EmailEnableCustomTracking502.pipe(HttpApiSchema.status(502)),
-        EmailEnableCustomTracking504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.enableCustomTracking")
-      .annotate(OpenApi.Summary, "Enable a custom tracking domain")
-      .annotate(
-        OpenApi.Description,
-        "Provisions a custom tracking domain for a verified sending domain so open/click links redirect through the customer's own host, `<label>.<parentDomain>` (default `track.<sending domain>`). `parentDomain` may be a parent of the sending domain, so `send.example.com` can use `track.example.com`. Calling it again with a different label or parent moves the host. Requires a plan that includes custom tracking domains. Returns the resulting state including the two DNS records the customer must create; a hostname another domain already uses is a conflict.",
-      ),
-    HttpApiEndpoint.delete("emailDisableCustomTracking", "/v1/email/domains/:id/custom-tracking", {
-      params: EmailDisableCustomTrackingPathParams,
-      success: EmailDisableCustomTracking200,
-      error: [
-        EmailDisableCustomTracking400.pipe(HttpApiSchema.status(400)),
-        EmailDisableCustomTracking401.pipe(HttpApiSchema.status(401)),
-        EmailDisableCustomTracking403.pipe(HttpApiSchema.status(403)),
-        EmailDisableCustomTracking404.pipe(HttpApiSchema.status(404)),
-        EmailDisableCustomTracking409.pipe(HttpApiSchema.status(409)),
-        EmailDisableCustomTracking422.pipe(HttpApiSchema.status(422)),
-        EmailDisableCustomTracking500,
-        EmailDisableCustomTracking502.pipe(HttpApiSchema.status(502)),
-        EmailDisableCustomTracking504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.disableCustomTracking")
-      .annotate(OpenApi.Summary, "Disable a custom tracking domain")
-      .annotate(
-        OpenApi.Description,
-        "Disables a domain's custom tracking, removes its managed resources, and immediately returns sends to the shared tracking host. Existing custom links in already-delivered mail stop working.",
-      ),
-    HttpApiEndpoint.get(
-      "emailGetCustomTrackingDomainConnect",
-      "/v1/email/domains/:id/custom-tracking/domain-connect",
-      {
-        params: EmailGetCustomTrackingDomainConnectPathParams,
-        success: EmailGetCustomTrackingDomainConnect200,
-        error: [
-          EmailGetCustomTrackingDomainConnect400.pipe(HttpApiSchema.status(400)),
-          EmailGetCustomTrackingDomainConnect401.pipe(HttpApiSchema.status(401)),
-          EmailGetCustomTrackingDomainConnect403.pipe(HttpApiSchema.status(403)),
-          EmailGetCustomTrackingDomainConnect404.pipe(HttpApiSchema.status(404)),
-          EmailGetCustomTrackingDomainConnect422.pipe(HttpApiSchema.status(422)),
-          EmailGetCustomTrackingDomainConnect500,
-          EmailGetCustomTrackingDomainConnect504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getCustomTrackingDomainConnect")
-      .annotate(OpenApi.Summary, "Check automatic Custom Tracking Domain setup eligibility")
-      .annotate(
-        OpenApi.Description,
-        "Reports whether the domain's DNS provider supports Domain Connect for its current Custom Tracking Domain. Ineligible is a normal result and the exact manual CNAME records remain available.",
-      ),
-    HttpApiEndpoint.post(
-      "emailBuildCustomTrackingDomainConnectApplyUrl",
-      "/v1/email/domains/:id/custom-tracking/domain-connect/apply-url",
-      {
-        params: EmailBuildCustomTrackingDomainConnectApplyUrlPathParams,
-        query: EmailBuildCustomTrackingDomainConnectApplyUrlQuery,
-        success: EmailBuildCustomTrackingDomainConnectApplyUrl200,
-        error: [
-          EmailBuildCustomTrackingDomainConnectApplyUrl400.pipe(HttpApiSchema.status(400)),
-          EmailBuildCustomTrackingDomainConnectApplyUrl401.pipe(HttpApiSchema.status(401)),
-          EmailBuildCustomTrackingDomainConnectApplyUrl403.pipe(HttpApiSchema.status(403)),
-          EmailBuildCustomTrackingDomainConnectApplyUrl404.pipe(HttpApiSchema.status(404)),
-          EmailBuildCustomTrackingDomainConnectApplyUrl409.pipe(HttpApiSchema.status(409)),
-          EmailBuildCustomTrackingDomainConnectApplyUrl422.pipe(HttpApiSchema.status(422)),
-          EmailBuildCustomTrackingDomainConnectApplyUrl500,
-          EmailBuildCustomTrackingDomainConnectApplyUrl502.pipe(HttpApiSchema.status(502)),
-          EmailBuildCustomTrackingDomainConnectApplyUrl504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.buildCustomTrackingDomainConnectApplyUrl")
-      .annotate(OpenApi.Summary, "Build an automatic Custom Tracking Domain apply URL")
-      .annotate(
-        OpenApi.Description,
-        "Builds the signed Domain Connect URL for the current customer-selected tracking host. Samva fills in the host and certificate validation record. With returnUrl, Samva handles the registrar return and redirects to your app with status, domainId, and customTrackingDomainId. Omit it to return to the Samva dashboard. The manual CNAME records remain available.",
-      ),
-    HttpApiEndpoint.post(
-      "emailCompleteCustomTrackingDomainConnect",
-      "/v1/email/domains/:id/custom-tracking/domain-connect/complete",
-      {
-        params: EmailCompleteCustomTrackingDomainConnectPathParams,
-        payload: EmailCompleteCustomTrackingDomainConnectRequestJson,
-        success: EmailCompleteCustomTrackingDomainConnect200,
-        error: [
-          EmailCompleteCustomTrackingDomainConnect400.pipe(HttpApiSchema.status(400)),
-          EmailCompleteCustomTrackingDomainConnect401.pipe(HttpApiSchema.status(401)),
-          EmailCompleteCustomTrackingDomainConnect403.pipe(HttpApiSchema.status(403)),
-          EmailCompleteCustomTrackingDomainConnect404.pipe(HttpApiSchema.status(404)),
-          EmailCompleteCustomTrackingDomainConnect422.pipe(HttpApiSchema.status(422)),
-          EmailCompleteCustomTrackingDomainConnect500,
-          EmailCompleteCustomTrackingDomainConnect504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.completeCustomTrackingDomainConnect")
-      .annotate(OpenApi.Summary, "Complete an automatic Custom Tracking Domain return")
-      .annotate(
-        OpenApi.Description,
-        "Validates the signed state returned by the DNS provider, then checks the tracking host again. Returning here never marks the host ready or changes which tracking host email uses.",
-      ),
-    HttpApiEndpoint.post(
-      "emailRecheckCustomTracking",
-      "/v1/email/domains/:id/custom-tracking/recheck",
-      {
-        params: EmailRecheckCustomTrackingPathParams,
-        success: EmailRecheckCustomTracking200,
-        error: [
-          EmailRecheckCustomTracking400.pipe(HttpApiSchema.status(400)),
-          EmailRecheckCustomTracking401.pipe(HttpApiSchema.status(401)),
-          EmailRecheckCustomTracking403.pipe(HttpApiSchema.status(403)),
-          EmailRecheckCustomTracking404.pipe(HttpApiSchema.status(404)),
-          EmailRecheckCustomTracking409.pipe(HttpApiSchema.status(409)),
-          EmailRecheckCustomTracking422.pipe(HttpApiSchema.status(422)),
-          EmailRecheckCustomTracking500,
-          EmailRecheckCustomTracking502.pipe(HttpApiSchema.status(502)),
-          EmailRecheckCustomTracking504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.recheckCustomTracking")
-      .annotate(OpenApi.Summary, "Recheck a custom tracking domain's certificate")
-      .annotate(
-        OpenApi.Description,
-        "Checks the hostname's certificate now instead of waiting for the next scheduled check, and returns the refreshed state. Samva checks a hostname at most once every 30 seconds; a recheck inside that window returns the state from the last check. Returns a conflict when custom tracking is disabled or being torn down.",
-      ),
-    HttpApiEndpoint.post("emailSetDefaultDomain", "/v1/email/domains/:id/default", {
-      params: EmailSetDefaultDomainPathParams,
-      success: EmailSetDefaultDomain200,
-      error: [
-        EmailSetDefaultDomain400.pipe(HttpApiSchema.status(400)),
-        EmailSetDefaultDomain401.pipe(HttpApiSchema.status(401)),
-        EmailSetDefaultDomain403.pipe(HttpApiSchema.status(403)),
-        EmailSetDefaultDomain404.pipe(HttpApiSchema.status(404)),
-        EmailSetDefaultDomain422.pipe(HttpApiSchema.status(422)),
-        EmailSetDefaultDomain500,
-        EmailSetDefaultDomain504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.setDefaultDomain")
-      .annotate(OpenApi.Summary, "Set the default sending domain")
-      .annotate(
-        OpenApi.Description,
-        "Marks a verified domain as the organization's default sending domain, atomically clearing any previous default. Provisioning and inbound routing prefer the default domain when several apply. It does not choose the `from` of omitted-`from` sends; those use the organization default sender.",
-      ),
-    HttpApiEndpoint.get("emailGetDeliverabilityInsights", "/v1/email/domains/:id/deliverability", {
-      params: EmailGetDeliverabilityInsightsPathParams,
-      query: EmailGetDeliverabilityInsightsQuery,
-      success: EmailGetDeliverabilityInsights200,
-      error: [
-        EmailGetDeliverabilityInsights400.pipe(HttpApiSchema.status(400)),
-        EmailGetDeliverabilityInsights401.pipe(HttpApiSchema.status(401)),
-        EmailGetDeliverabilityInsights402.pipe(HttpApiSchema.status(402)),
-        EmailGetDeliverabilityInsights403.pipe(HttpApiSchema.status(403)),
-        EmailGetDeliverabilityInsights404.pipe(HttpApiSchema.status(404)),
-        EmailGetDeliverabilityInsights422.pipe(HttpApiSchema.status(422)),
-        EmailGetDeliverabilityInsights500,
-        EmailGetDeliverabilityInsights503.pipe(HttpApiSchema.status(503)),
-        EmailGetDeliverabilityInsights504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getDeliverabilityInsights")
-      .annotate(OpenApi.Summary, "Get deliverability insights for a sending domain")
-      .annotate(
-        OpenApi.Description,
-        "Requires the Deliverability Insights add-on. Returns delivery, permanent and transient bounce, and complaint rates by mailbox provider. Includes recommendations and Samva-tracked open and click rates for the sending domain. The report covers the last 7 days by default. Use days=30 for a 30-day report.",
-      ),
-    HttpApiEndpoint.post("emailDisableCatchAll", "/v1/email/domains/:id/disable-catch-all", {
-      params: EmailDisableCatchAllPathParams,
-      success: EmailDisableCatchAll200,
-      error: [
-        EmailDisableCatchAll400.pipe(HttpApiSchema.status(400)),
-        EmailDisableCatchAll401.pipe(HttpApiSchema.status(401)),
-        EmailDisableCatchAll403.pipe(HttpApiSchema.status(403)),
-        EmailDisableCatchAll404.pipe(HttpApiSchema.status(404)),
-        EmailDisableCatchAll422.pipe(HttpApiSchema.status(422)),
-        EmailDisableCatchAll500,
-        EmailDisableCatchAll502.pipe(HttpApiSchema.status(502)),
-        EmailDisableCatchAll504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.disableCatchAll")
-      .annotate(OpenApi.Summary, "Disable catch-all receiving")
-      .annotate(OpenApi.Description, "Disables catch-all inbound receiving for a domain."),
-    HttpApiEndpoint.get("emailGetDomainConnect", "/v1/email/domains/:id/domain-connect", {
-      params: EmailGetDomainConnectPathParams,
-      query: EmailGetDomainConnectQuery,
-      success: EmailGetDomainConnect200,
-      error: [
-        EmailGetDomainConnect400.pipe(HttpApiSchema.status(400)),
-        EmailGetDomainConnect401.pipe(HttpApiSchema.status(401)),
-        EmailGetDomainConnect403.pipe(HttpApiSchema.status(403)),
-        EmailGetDomainConnect404.pipe(HttpApiSchema.status(404)),
-        EmailGetDomainConnect422.pipe(HttpApiSchema.status(422)),
-        EmailGetDomainConnect500,
-        EmailGetDomainConnect504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getDomainConnect")
-      .annotate(OpenApi.Summary, "Check one-click DNS eligibility")
-      .annotate(
-        OpenApi.Description,
-        "Reports whether the domain's DNS provider supports Domain Connect one-click setup for Samva, and the provider's name when it does. Ineligible is a normal result — the manual DNS records remain the way to verify.",
-      ),
-    HttpApiEndpoint.post(
-      "emailBuildDomainConnectApplyUrl",
-      "/v1/email/domains/:id/domain-connect/apply-url",
-      {
-        params: EmailBuildDomainConnectApplyUrlPathParams,
-        payload: EmailBuildDomainConnectApplyUrlRequestJson,
-        success: EmailBuildDomainConnectApplyUrl200,
-        error: [
-          EmailBuildDomainConnectApplyUrl400.pipe(HttpApiSchema.status(400)),
-          EmailBuildDomainConnectApplyUrl401.pipe(HttpApiSchema.status(401)),
-          EmailBuildDomainConnectApplyUrl403.pipe(HttpApiSchema.status(403)),
-          EmailBuildDomainConnectApplyUrl404.pipe(HttpApiSchema.status(404)),
-          EmailBuildDomainConnectApplyUrl409.pipe(HttpApiSchema.status(409)),
-          EmailBuildDomainConnectApplyUrl422.pipe(HttpApiSchema.status(422)),
-          EmailBuildDomainConnectApplyUrl500,
-          EmailBuildDomainConnectApplyUrl502.pipe(HttpApiSchema.status(502)),
-          EmailBuildDomainConnectApplyUrl504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.buildDomainConnectApplyUrl")
-      .annotate(OpenApi.Summary, "Build a one-click DNS apply URL")
-      .annotate(
-        OpenApi.Description,
-        "Builds the signed Domain Connect apply URL for the selected sending-only or sending-and-receiving service. The sending-and-receiving service writes the apex inbound MX, so it is refused until the domain's receiving is enabled. Manual DNS remains available for either mode. With returnUrl, Samva handles the registrar return and redirects to your app with status and domainId. Omit it to return to the Samva dashboard.",
-      ),
-    HttpApiEndpoint.post(
-      "emailCompleteDomainConnect",
-      "/v1/email/domains/:id/domain-connect/complete",
-      {
-        params: EmailCompleteDomainConnectPathParams,
-        payload: EmailCompleteDomainConnectRequestJson,
-        success: EmailCompleteDomainConnect200,
-        error: [
-          EmailCompleteDomainConnect400.pipe(HttpApiSchema.status(400)),
-          EmailCompleteDomainConnect401.pipe(HttpApiSchema.status(401)),
-          EmailCompleteDomainConnect403.pipe(HttpApiSchema.status(403)),
-          EmailCompleteDomainConnect404.pipe(HttpApiSchema.status(404)),
-          EmailCompleteDomainConnect422.pipe(HttpApiSchema.status(422)),
-          EmailCompleteDomainConnect500,
-          EmailCompleteDomainConnect502.pipe(HttpApiSchema.status(502)),
-          EmailCompleteDomainConnect504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.completeDomainConnect")
-      .annotate(OpenApi.Summary, "Complete a one-click DNS return")
-      .annotate(
-        OpenApi.Description,
-        "Consumes the Domain Connect provider's redirect. Validates the signed state and, when the DNS provider reports success, starts checking the domain's records. A DNS provider error is reported separately from a customer cancelling setup.",
-      ),
-    HttpApiEndpoint.post("emailEnableCatchAll", "/v1/email/domains/:id/enable-catch-all", {
-      params: EmailEnableCatchAllPathParams,
-      payload: EmailEnableCatchAllRequestJson,
-      success: EmailEnableCatchAll201.pipe(HttpApiSchema.status(201)),
-      error: [
-        EmailEnableCatchAll400.pipe(HttpApiSchema.status(400)),
-        EmailEnableCatchAll401.pipe(HttpApiSchema.status(401)),
-        EmailEnableCatchAll403.pipe(HttpApiSchema.status(403)),
-        EmailEnableCatchAll404.pipe(HttpApiSchema.status(404)),
-        EmailEnableCatchAll422.pipe(HttpApiSchema.status(422)),
-        EmailEnableCatchAll500,
-        EmailEnableCatchAll502.pipe(HttpApiSchema.status(502)),
-        EmailEnableCatchAll504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.enableCatchAll")
-      .annotate(OpenApi.Summary, "Enable catch-all receiving")
-      .annotate(
-        OpenApi.Description,
-        "Enables catch-all inbound receiving for a verified domain without requiring a destination. `endpointId` is one of the organization's webhook endpoints; every address on the domain delivers `message.received` to it. Without an endpoint, forwarding rules and active mailboxes receive matching addresses. Unknown addresses reach `unknownRecipientMailboxId` when configured, otherwise they are dropped without a bounce. Responds with 201.",
-      ),
-    HttpApiEndpoint.post("emailEnableReceiving", "/v1/email/domains/:id/enable-receiving", {
-      params: EmailEnableReceivingPathParams,
-      payload: EmailEnableReceivingRequestJson,
-      success: EmailEnableReceiving200,
-      error: [
-        EmailEnableReceiving400.pipe(HttpApiSchema.status(400)),
-        EmailEnableReceiving401.pipe(HttpApiSchema.status(401)),
-        EmailEnableReceiving403.pipe(HttpApiSchema.status(403)),
-        EmailEnableReceiving404.pipe(HttpApiSchema.status(404)),
-        EmailEnableReceiving422.pipe(HttpApiSchema.status(422)),
-        EmailEnableReceiving500,
-        EmailEnableReceiving504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.enableReceiving")
-      .annotate(OpenApi.Summary, "Enable inbound email for a domain")
-      .annotate(
-        OpenApi.Description,
-        "Enables inbound receiving for a verified domain and returns the recipient addresses it accepts. Set `catchAll` to accept every address on the domain. No destination is required to enable receiving. With no webhook endpoint, mail reaches matching forwarding rules and active mailboxes; unknown addresses reach `unknownRecipientMailboxId` when configured, otherwise they are dropped without a bounce.",
-      ),
-    HttpApiEndpoint.get("emailGetReceivingStatus", "/v1/email/domains/:id/receiving-status", {
-      params: EmailGetReceivingStatusPathParams,
-      success: EmailGetReceivingStatus200,
-      error: [
-        EmailGetReceivingStatus400.pipe(HttpApiSchema.status(400)),
-        EmailGetReceivingStatus401.pipe(HttpApiSchema.status(401)),
-        EmailGetReceivingStatus403.pipe(HttpApiSchema.status(403)),
-        EmailGetReceivingStatus404.pipe(HttpApiSchema.status(404)),
-        EmailGetReceivingStatus422.pipe(HttpApiSchema.status(422)),
-        EmailGetReceivingStatus500,
-        EmailGetReceivingStatus504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getReceivingStatus")
-      .annotate(OpenApi.Summary, "Get receiving setup status")
-      .annotate(
-        OpenApi.Description,
-        "Reports sending verification, configured destinations (webhook endpoint, forwarding rules, and mailboxes), receiving enablement, and the inbound MX record. Receiving can be enabled before a destination is configured. The MX answer is a live DNS lookup that names the current target when mail is routed elsewhere.",
-      ),
-    HttpApiEndpoint.post("emailDetectRegistrar", "/v1/email/domains/:id/registrar", {
-      params: EmailDetectRegistrarPathParams,
-      payload: EmailDetectRegistrarRequestJson,
-      success: EmailDetectRegistrar200,
-      error: [
-        EmailDetectRegistrar400.pipe(HttpApiSchema.status(400)),
-        EmailDetectRegistrar401.pipe(HttpApiSchema.status(401)),
-        EmailDetectRegistrar403.pipe(HttpApiSchema.status(403)),
-        EmailDetectRegistrar404.pipe(HttpApiSchema.status(404)),
-        EmailDetectRegistrar422.pipe(HttpApiSchema.status(422)),
-        EmailDetectRegistrar500,
-        EmailDetectRegistrar504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.detectRegistrar")
-      .annotate(OpenApi.Summary, "Detect a domain's registrar")
-      .annotate(
-        OpenApi.Description,
-        "Looks up the domain's nameservers to detect its DNS registrar and returns the provider, nameservers, and a link to its setup docs.",
-      ),
-    HttpApiEndpoint.post("emailRotateDomainDkim", "/v1/email/domains/:id/rotate-dkim", {
-      params: EmailRotateDomainDkimPathParams,
-      headers: EmailRotateDomainDkimHeaders,
-      success: EmailRotateDomainDkim200,
-      error: [
-        EmailRotateDomainDkim400.pipe(HttpApiSchema.status(400)),
-        EmailRotateDomainDkim401.pipe(HttpApiSchema.status(401)),
-        EmailRotateDomainDkim403.pipe(HttpApiSchema.status(403)),
-        EmailRotateDomainDkim404.pipe(HttpApiSchema.status(404)),
-        EmailRotateDomainDkim409.pipe(HttpApiSchema.status(409)),
-        EmailRotateDomainDkim422.pipe(HttpApiSchema.status(422)),
-        EmailRotateDomainDkim500,
-        EmailRotateDomainDkim502.pipe(HttpApiSchema.status(502)),
-        EmailRotateDomainDkim504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.rotateDomainDkim")
-      .annotate(OpenApi.Summary, "Stage a DKIM selector rotation")
-      .annotate(
-        OpenApi.Description,
-        "Creates a new DKIM signing key and returns its public DKIM record. Publish it, then advance domain verification to switch signing to the new key. Keep the former record published at least until `minimumRetainUntil`.",
-      ),
-    HttpApiEndpoint.get("emailGetDomainVerification", "/v1/email/domains/:id/verification", {
-      params: EmailGetDomainVerificationPathParams,
-      success: EmailGetDomainVerification200,
-      error: [
-        EmailGetDomainVerification400.pipe(HttpApiSchema.status(400)),
-        EmailGetDomainVerification401.pipe(HttpApiSchema.status(401)),
-        EmailGetDomainVerification403.pipe(HttpApiSchema.status(403)),
-        EmailGetDomainVerification404.pipe(HttpApiSchema.status(404)),
-        EmailGetDomainVerification422.pipe(HttpApiSchema.status(422)),
-        EmailGetDomainVerification500,
-        EmailGetDomainVerification504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getDomainVerification")
-      .annotate(OpenApi.Summary, "Get domain verification")
-      .annotate(
-        OpenApi.Description,
-        "Returns the domain's last observed DNS and verification state. Reading it does not check DNS again or change anything; use advance to check now.",
-      ),
-    HttpApiEndpoint.post("emailAdvanceDomainVerification", "/v1/email/domains/:id/verify", {
-      params: EmailAdvanceDomainVerificationPathParams,
-      success: EmailAdvanceDomainVerification200,
-      error: [
-        EmailAdvanceDomainVerification400.pipe(HttpApiSchema.status(400)),
-        EmailAdvanceDomainVerification401.pipe(HttpApiSchema.status(401)),
-        EmailAdvanceDomainVerification403.pipe(HttpApiSchema.status(403)),
-        EmailAdvanceDomainVerification404.pipe(HttpApiSchema.status(404)),
-        EmailAdvanceDomainVerification409.pipe(HttpApiSchema.status(409)),
-        EmailAdvanceDomainVerification422.pipe(HttpApiSchema.status(422)),
-        EmailAdvanceDomainVerification429.pipe(HttpApiSchema.status(429)),
-        EmailAdvanceDomainVerification500,
-        EmailAdvanceDomainVerification502.pipe(HttpApiSchema.status(502)),
-        EmailAdvanceDomainVerification504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.advanceDomainVerification")
-      .annotate(OpenApi.Summary, "Advance domain verification")
-      .annotate(
-        OpenApi.Description,
-        "Checks the required DNS records now and, once they all match, moves the domain toward verified. Safe to call repeatedly.",
-      ),
-    HttpApiEndpoint.get("emailGetDomainWarming", "/v1/email/domains/:id/warming", {
-      params: EmailGetDomainWarmingPathParams,
-      success: EmailGetDomainWarming200,
-      error: [
-        EmailGetDomainWarming400.pipe(HttpApiSchema.status(400)),
-        EmailGetDomainWarming401.pipe(HttpApiSchema.status(401)),
-        EmailGetDomainWarming403.pipe(HttpApiSchema.status(403)),
-        EmailGetDomainWarming404.pipe(HttpApiSchema.status(404)),
-        EmailGetDomainWarming422.pipe(HttpApiSchema.status(422)),
-        EmailGetDomainWarming500,
-        EmailGetDomainWarming504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getDomainWarming")
-      .annotate(OpenApi.Summary, "Get domain warming")
-      .annotate(
-        OpenApi.Description,
-        "Returns the domain's automated warming policy, its system-created 24-hour windows and policy snapshots, the rolling bounce and complaint window the safety rule reads, every pause above the plan, and the decision history. A domain without a plan returns the evidence and a null plan.",
-      ),
-    HttpApiEndpoint.post("emailCreateDomainWarmingPlan", "/v1/email/domains/:id/warming", {
-      params: EmailCreateDomainWarmingPlanPathParams,
-      payload: EmailCreateDomainWarmingPlanRequestJson,
-      success: EmailCreateDomainWarmingPlan201.pipe(HttpApiSchema.status(201)),
-      error: [
-        EmailCreateDomainWarmingPlan400.pipe(HttpApiSchema.status(400)),
-        EmailCreateDomainWarmingPlan401.pipe(HttpApiSchema.status(401)),
-        EmailCreateDomainWarmingPlan403.pipe(HttpApiSchema.status(403)),
-        EmailCreateDomainWarmingPlan404.pipe(HttpApiSchema.status(404)),
-        EmailCreateDomainWarmingPlan409.pipe(HttpApiSchema.status(409)),
-        EmailCreateDomainWarmingPlan422.pipe(HttpApiSchema.status(422)),
-        EmailCreateDomainWarmingPlan500,
-        EmailCreateDomainWarmingPlan504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.createDomainWarmingPlan")
-      .annotate(OpenApi.Summary, "Start domain warming")
-      .annotate(
-        OpenApi.Description,
-        "Starts an automated warming policy on a verified sending domain. Samva opens the first 24-hour campaign window immediately, then opens later windows from the saved growth policy after safe windows close. Direct sends are counted in the domain's window but never delayed. Responds with 201.",
-      ),
-    HttpApiEndpoint.delete(
-      "emailCancelDomainWarmingBatch",
-      "/v1/email/domains/:id/warming/batches/:batchId",
-      {
-        params: EmailCancelDomainWarmingBatchPathParams,
-        success: EmailCancelDomainWarmingBatch200,
-        error: [
-          EmailCancelDomainWarmingBatch400.pipe(HttpApiSchema.status(400)),
-          EmailCancelDomainWarmingBatch401.pipe(HttpApiSchema.status(401)),
-          EmailCancelDomainWarmingBatch403.pipe(HttpApiSchema.status(403)),
-          EmailCancelDomainWarmingBatch404.pipe(HttpApiSchema.status(404)),
-          EmailCancelDomainWarmingBatch409.pipe(HttpApiSchema.status(409)),
-          EmailCancelDomainWarmingBatch422.pipe(HttpApiSchema.status(422)),
-          EmailCancelDomainWarmingBatch500,
-          EmailCancelDomainWarmingBatch504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.cancelDomainWarmingBatch")
-      .annotate(OpenApi.Summary, "Cancel a warming window")
-      .annotate(
-        OpenApi.Description,
-        "Cancels a scheduled or open system-created warming window. Recipients a campaign run already reserved from it stay reserved; no further runs draw from it.",
-      ),
-    HttpApiEndpoint.post("emailCompleteDomainWarming", "/v1/email/domains/:id/warming/complete", {
-      params: EmailCompleteDomainWarmingPathParams,
-      payload: EmailCompleteDomainWarmingRequestJson,
-      success: EmailCompleteDomainWarming200,
-      error: [
-        EmailCompleteDomainWarming400.pipe(HttpApiSchema.status(400)),
-        EmailCompleteDomainWarming401.pipe(HttpApiSchema.status(401)),
-        EmailCompleteDomainWarming403.pipe(HttpApiSchema.status(403)),
-        EmailCompleteDomainWarming404.pipe(HttpApiSchema.status(404)),
-        EmailCompleteDomainWarming409.pipe(HttpApiSchema.status(409)),
-        EmailCompleteDomainWarming422.pipe(HttpApiSchema.status(422)),
-        EmailCompleteDomainWarming500,
-        EmailCompleteDomainWarming504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.completeDomainWarming")
-      .annotate(OpenApi.Summary, "Complete domain warming")
-      .annotate(
-        OpenApi.Description,
-        "Ends the policy. Campaign runs from the domain are no longer gated by warming windows; the organization safeguards still apply.",
-      ),
-    HttpApiEndpoint.post("emailPauseDomainWarming", "/v1/email/domains/:id/warming/pause", {
-      params: EmailPauseDomainWarmingPathParams,
-      payload: EmailPauseDomainWarmingRequestJson,
-      success: EmailPauseDomainWarming200,
-      error: [
-        EmailPauseDomainWarming400.pipe(HttpApiSchema.status(400)),
-        EmailPauseDomainWarming401.pipe(HttpApiSchema.status(401)),
-        EmailPauseDomainWarming403.pipe(HttpApiSchema.status(403)),
-        EmailPauseDomainWarming404.pipe(HttpApiSchema.status(404)),
-        EmailPauseDomainWarming409.pipe(HttpApiSchema.status(409)),
-        EmailPauseDomainWarming422.pipe(HttpApiSchema.status(422)),
-        EmailPauseDomainWarming500,
-        EmailPauseDomainWarming504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.pauseDomainWarming")
-      .annotate(OpenApi.Summary, "Pause domain warming")
-      .annotate(
-        OpenApi.Description,
-        "Pauses the plan. Campaign runs from the domain stop at their next page and queued campaign email waits until it expires; direct sends are unaffected.",
-      ),
-    HttpApiEndpoint.patch(
-      "emailUpdateDomainWarmingPolicy",
-      "/v1/email/domains/:id/warming/policy",
-      {
-        params: EmailUpdateDomainWarmingPolicyPathParams,
-        payload: EmailUpdateDomainWarmingPolicyRequestJson,
-        success: EmailUpdateDomainWarmingPolicy200,
-        error: [
-          EmailUpdateDomainWarmingPolicy400.pipe(HttpApiSchema.status(400)),
-          EmailUpdateDomainWarmingPolicy401.pipe(HttpApiSchema.status(401)),
-          EmailUpdateDomainWarmingPolicy403.pipe(HttpApiSchema.status(403)),
-          EmailUpdateDomainWarmingPolicy404.pipe(HttpApiSchema.status(404)),
-          EmailUpdateDomainWarmingPolicy409.pipe(HttpApiSchema.status(409)),
-          EmailUpdateDomainWarmingPolicy422.pipe(HttpApiSchema.status(422)),
-          EmailUpdateDomainWarmingPolicy500,
-          EmailUpdateDomainWarmingPolicy504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.updateDomainWarmingPolicy")
-      .annotate(OpenApi.Summary, "Update domain warming policy")
-      .annotate(
-        OpenApi.Description,
-        "Updates the growth percentage and daily target Samva uses for future 24-hour warming windows. Existing windows keep their policy snapshot, including a scheduled window, so prior authorization remains auditable.",
-      ),
-    HttpApiEndpoint.post("emailResumeDomainWarming", "/v1/email/domains/:id/warming/resume", {
-      params: EmailResumeDomainWarmingPathParams,
-      payload: EmailResumeDomainWarmingRequestJson,
-      success: EmailResumeDomainWarming200,
-      error: [
-        EmailResumeDomainWarming400.pipe(HttpApiSchema.status(400)),
-        EmailResumeDomainWarming401.pipe(HttpApiSchema.status(401)),
-        EmailResumeDomainWarming403.pipe(HttpApiSchema.status(403)),
-        EmailResumeDomainWarming404.pipe(HttpApiSchema.status(404)),
-        EmailResumeDomainWarming409.pipe(HttpApiSchema.status(409)),
-        EmailResumeDomainWarming422.pipe(HttpApiSchema.status(422)),
-        EmailResumeDomainWarming500,
-        EmailResumeDomainWarming504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.resumeDomainWarming")
-      .annotate(OpenApi.Summary, "Resume domain warming")
-      .annotate(
-        OpenApi.Description,
-        "Resumes a paused or held plan and the campaign runs it was holding. A plan the domain rule held resumes only once the domain's rolling window is under both limits again; until then the request is refused with the observed rate.",
-      ),
-    HttpApiEndpoint.get("emailListForwardingRules", "/v1/email/forwarding", {
-      query: EmailListForwardingRulesQuery,
-      success: EmailListForwardingRules200,
-      error: [
-        EmailListForwardingRules400.pipe(HttpApiSchema.status(400)),
-        EmailListForwardingRules401.pipe(HttpApiSchema.status(401)),
-        EmailListForwardingRules403.pipe(HttpApiSchema.status(403)),
-        EmailListForwardingRules422.pipe(HttpApiSchema.status(422)),
-        EmailListForwardingRules500,
-        EmailListForwardingRules504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.listForwardingRules")
-      .annotate(OpenApi.Summary, "List forwarding rules")
-      .annotate(
-        OpenApi.Description,
-        "Returns every inbound email forwarding rule in the order inbound mail is matched against them: highest priority first, then an exact address before a wildcard pattern at equal priority, then oldest first. The first rule that matches is the one that forwards. Filtering by domain returns that domain's rules and the rules that apply to every domain (domainId null). An organization holds at most 100, so the list is never paged.",
-      ),
-    HttpApiEndpoint.post("emailCreateForwardingRule", "/v1/email/forwarding", {
-      payload: EmailCreateForwardingRuleRequestJson,
-      success: EmailCreateForwardingRule201.pipe(HttpApiSchema.status(201)),
-      error: [
-        EmailCreateForwardingRule400.pipe(HttpApiSchema.status(400)),
-        EmailCreateForwardingRule401.pipe(HttpApiSchema.status(401)),
-        EmailCreateForwardingRule403.pipe(HttpApiSchema.status(403)),
-        EmailCreateForwardingRule404.pipe(HttpApiSchema.status(404)),
-        EmailCreateForwardingRule409.pipe(HttpApiSchema.status(409)),
-        EmailCreateForwardingRule422.pipe(HttpApiSchema.status(422)),
-        EmailCreateForwardingRule500,
-        EmailCreateForwardingRule504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.createForwardingRule")
-      .annotate(OpenApi.Summary, "Create a forwarding rule")
-      .annotate(
-        OpenApi.Description,
-        "Creates an inbound email forwarding rule and returns it. Responds with 201. Priority is a non-negative integer, default 0; higher priority rules are tried first, and at equal priority an exact address outranks a wildcard pattern. An organization holds at most 100 forwarding rules.",
-      ),
-    HttpApiEndpoint.delete("emailDeleteForwardingRule", "/v1/email/forwarding/:id", {
-      params: EmailDeleteForwardingRulePathParams,
-      success: EmailDeleteForwardingRule200,
-      error: [
-        EmailDeleteForwardingRule400.pipe(HttpApiSchema.status(400)),
-        EmailDeleteForwardingRule401.pipe(HttpApiSchema.status(401)),
-        EmailDeleteForwardingRule403.pipe(HttpApiSchema.status(403)),
-        EmailDeleteForwardingRule404.pipe(HttpApiSchema.status(404)),
-        EmailDeleteForwardingRule422.pipe(HttpApiSchema.status(422)),
-        EmailDeleteForwardingRule500,
-        EmailDeleteForwardingRule504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.deleteForwardingRule")
-      .annotate(OpenApi.Summary, "Delete a forwarding rule")
-      .annotate(OpenApi.Description, "Permanently deletes an inbound email forwarding rule."),
-    HttpApiEndpoint.patch("emailUpdateForwardingRule", "/v1/email/forwarding/:id", {
-      params: EmailUpdateForwardingRulePathParams,
-      payload: EmailUpdateForwardingRuleRequestJson,
-      success: EmailUpdateForwardingRule200,
-      error: [
-        EmailUpdateForwardingRule400.pipe(HttpApiSchema.status(400)),
-        EmailUpdateForwardingRule401.pipe(HttpApiSchema.status(401)),
-        EmailUpdateForwardingRule403.pipe(HttpApiSchema.status(403)),
-        EmailUpdateForwardingRule404.pipe(HttpApiSchema.status(404)),
-        EmailUpdateForwardingRule422.pipe(HttpApiSchema.status(422)),
-        EmailUpdateForwardingRule500,
-        EmailUpdateForwardingRule504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.updateForwardingRule")
-      .annotate(OpenApi.Summary, "Update a forwarding rule")
-      .annotate(
-        OpenApi.Description,
-        "Updates an inbound email forwarding rule and returns its current summary.",
-      ),
-    HttpApiEndpoint.get("emailGetForwardingLog", "/v1/email/forwarding/logs", {
-      query: EmailGetForwardingLogQuery,
-      success: EmailGetForwardingLog200,
-      error: [
-        EmailGetForwardingLog400.pipe(HttpApiSchema.status(400)),
-        EmailGetForwardingLog401.pipe(HttpApiSchema.status(401)),
-        EmailGetForwardingLog403.pipe(HttpApiSchema.status(403)),
-        EmailGetForwardingLog422.pipe(HttpApiSchema.status(422)),
-        EmailGetForwardingLog500,
-        EmailGetForwardingLog504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getForwardingLog")
-      .annotate(OpenApi.Summary, "List email forwarding logs")
-      .annotate(
-        OpenApi.Description,
-        "Returns forwarded inbound emails with their delivery outcomes, newest first, optionally filtered by rule, status, or creation time (`after`, `before`). Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.get("emailGetOnboardingReview", "/v1/email/onboarding-review", {
-      success: EmailGetOnboardingReview200,
-      error: [
-        EmailGetOnboardingReview400.pipe(HttpApiSchema.status(400)),
-        EmailGetOnboardingReview401.pipe(HttpApiSchema.status(401)),
-        EmailGetOnboardingReview403.pipe(HttpApiSchema.status(403)),
-        EmailGetOnboardingReview422.pipe(HttpApiSchema.status(422)),
-        EmailGetOnboardingReview500,
-        EmailGetOnboardingReview504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getOnboardingReview")
-      .annotate(OpenApi.Summary, "Get email review status")
-      .annotate(
-        OpenApi.Description,
-        "Returns whether the organization's email can send and where Samva's review of it stands: the decision, stage, stable block reason, next action, and current sending-identity clearances. Samva reviews some new organizations before their first email; while it does, `canSend` is false and `nextAction` is `wait_for_review`. Mailbox sends wait as `queued` with wait reason `onboarding-review` and go out once the review approves the organization; other sends are refused with `OnboardingReviewRequiredError`.",
-      ),
-    HttpApiEndpoint.post("emailReapplyOnboardingReview", "/v1/email/onboarding-review/reapply", {
-      payload: EmailReapplyOnboardingReviewRequestJson,
-      success: EmailReapplyOnboardingReview200,
-      error: [
-        EmailReapplyOnboardingReview400.pipe(HttpApiSchema.status(400)),
-        EmailReapplyOnboardingReview401.pipe(HttpApiSchema.status(401)),
-        EmailReapplyOnboardingReview403.pipe(HttpApiSchema.status(403)),
-        EmailReapplyOnboardingReview409.pipe(HttpApiSchema.status(409)),
-        EmailReapplyOnboardingReview422.pipe(HttpApiSchema.status(422)),
-        EmailReapplyOnboardingReview500,
-        EmailReapplyOnboardingReview504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.reapplyOnboardingReview")
-      .annotate(OpenApi.Summary, "Reapply for email review")
-      .annotate(
-        OpenApi.Description,
-        "Allows an organization owner or admin to submit a rejected organization for review again. The expected generation prevents acting on stale status.",
-      ),
-    HttpApiEndpoint.post(
-      "emailRespondToOnboardingInformationRequest",
-      "/v1/email/onboarding-review/respond",
-      {
-        payload: EmailRespondToOnboardingInformationRequestRequestJson,
-        success: EmailRespondToOnboardingInformationRequest200,
-        error: [
-          EmailRespondToOnboardingInformationRequest400.pipe(HttpApiSchema.status(400)),
-          EmailRespondToOnboardingInformationRequest401.pipe(HttpApiSchema.status(401)),
-          EmailRespondToOnboardingInformationRequest403.pipe(HttpApiSchema.status(403)),
-          EmailRespondToOnboardingInformationRequest409.pipe(HttpApiSchema.status(409)),
-          EmailRespondToOnboardingInformationRequest422.pipe(HttpApiSchema.status(422)),
-          EmailRespondToOnboardingInformationRequest500,
-          EmailRespondToOnboardingInformationRequest504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.respondToOnboardingInformationRequest")
-      .annotate(OpenApi.Summary, "Respond to an email review information request")
-      .annotate(
-        OpenApi.Description,
-        "Allows organization owners and admins to submit a text response and up to three evidence uploads for the current information request.",
-      ),
-    HttpApiEndpoint.get("emailListSenders", "/v1/email/senders", {
-      query: EmailListSendersQuery,
-      success: EmailListSenders200,
-      error: [
-        EmailListSenders400.pipe(HttpApiSchema.status(400)),
-        EmailListSenders401.pipe(HttpApiSchema.status(401)),
-        EmailListSenders403.pipe(HttpApiSchema.status(403)),
-        EmailListSenders422.pipe(HttpApiSchema.status(422)),
-        EmailListSenders500,
-        EmailListSenders504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.listSenders")
-      .annotate(OpenApi.Summary, "List senders")
-      .annotate(
-        OpenApi.Description,
-        "Returns senders, newest first. A namespace-scoped caller lists its namespace's senders and senders on shared organization domains; an organization-wide caller lists every sender, or one namespace's with `namespaceId`. Optionally filtered by verification status, active state, or default flag. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Each row carries `deliverability` (bounce and complaint rates over the last 24 hours) and `series`, the last 14 days of daily email sends from the address, oldest first.",
-      ),
-    HttpApiEndpoint.post("emailAddSender", "/v1/email/senders", {
-      headers: EmailAddSenderHeaders,
-      payload: EmailAddSenderRequestJson,
-      success: EmailAddSender201.pipe(HttpApiSchema.status(201)),
-      error: [
-        EmailAddSender400.pipe(HttpApiSchema.status(400)),
-        EmailAddSender401.pipe(HttpApiSchema.status(401)),
-        EmailAddSender403.pipe(HttpApiSchema.status(403)),
-        EmailAddSender404.pipe(HttpApiSchema.status(404)),
-        EmailAddSender409.pipe(HttpApiSchema.status(409)),
-        EmailAddSender422.pipe(HttpApiSchema.status(422)),
-        EmailAddSender500,
-        EmailAddSender502.pipe(HttpApiSchema.status(502)),
-        EmailAddSender504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.addSender")
-      .annotate(OpenApi.Summary, "Add a sender")
-      .annotate(
-        OpenApi.Description,
-        "Creates a sender. A sender on a domain takes the domain's namespace, and a `namespaceId` that names another namespace is refused; a sender with no domain joins `namespaceId`, or its key's namespace. A namespace-scoped key cannot add a sender on a domain outside its namespace. The required Idempotency-Key replays the original sender for an identical request and conflicts when reused with different input.",
-      ),
-    HttpApiEndpoint.get("emailGetSender", "/v1/email/senders/:id", {
-      params: EmailGetSenderPathParams,
-      success: EmailGetSender200,
-      error: [
-        EmailGetSender400.pipe(HttpApiSchema.status(400)),
-        EmailGetSender401.pipe(HttpApiSchema.status(401)),
-        EmailGetSender403.pipe(HttpApiSchema.status(403)),
-        EmailGetSender404.pipe(HttpApiSchema.status(404)),
-        EmailGetSender422.pipe(HttpApiSchema.status(422)),
-        EmailGetSender500,
-        EmailGetSender504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getSender")
-      .annotate(OpenApi.Summary, "Get a sender")
-      .annotate(
-        OpenApi.Description,
-        "Returns one sender owned by the authenticated organization. Other organizations' ids are reported as not found.",
-      ),
-    HttpApiEndpoint.delete("emailRemoveSender", "/v1/email/senders/:id", {
-      params: EmailRemoveSenderPathParams,
-      success: EmailRemoveSender200,
-      error: [
-        EmailRemoveSender400.pipe(HttpApiSchema.status(400)),
-        EmailRemoveSender401.pipe(HttpApiSchema.status(401)),
-        EmailRemoveSender403.pipe(HttpApiSchema.status(403)),
-        EmailRemoveSender404.pipe(HttpApiSchema.status(404)),
-        EmailRemoveSender422.pipe(HttpApiSchema.status(422)),
-        EmailRemoveSender500,
-        EmailRemoveSender504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.removeSender")
-      .annotate(OpenApi.Summary, "Remove a sender")
-      .annotate(
-        OpenApi.Description,
-        "Accepts sender removal and marks the sender inactive. A default sender can be removed when no other active sender remains in the organization. It reports the `deleting` lifecycle until removal finishes.",
-      ),
-    HttpApiEndpoint.patch("emailUpdateSender", "/v1/email/senders/:id", {
-      params: EmailUpdateSenderPathParams,
-      payload: EmailUpdateSenderRequestJson,
-      success: EmailUpdateSender200,
-      error: [
-        EmailUpdateSender400.pipe(HttpApiSchema.status(400)),
-        EmailUpdateSender401.pipe(HttpApiSchema.status(401)),
-        EmailUpdateSender403.pipe(HttpApiSchema.status(403)),
-        EmailUpdateSender404.pipe(HttpApiSchema.status(404)),
-        EmailUpdateSender422.pipe(HttpApiSchema.status(422)),
-        EmailUpdateSender500,
-        EmailUpdateSender504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.updateSender")
-      .annotate(OpenApi.Summary, "Update a sender")
-      .annotate(
-        OpenApi.Description,
-        "Updates a sender's display name and reply-to addresses without re-verification. Omit a field to leave it unchanged. Set it to null to clear it. Set replyToEmails to an empty array to suppress inherited reply-to addresses.",
-      ),
-    HttpApiEndpoint.post("emailSetDefaultSender", "/v1/email/senders/:id/default", {
-      params: EmailSetDefaultSenderPathParams,
-      payload: EmailSetDefaultSenderRequestJson,
-      success: EmailSetDefaultSender200,
-      error: [
-        EmailSetDefaultSender400.pipe(HttpApiSchema.status(400)),
-        EmailSetDefaultSender401.pipe(HttpApiSchema.status(401)),
-        EmailSetDefaultSender403.pipe(HttpApiSchema.status(403)),
-        EmailSetDefaultSender404.pipe(HttpApiSchema.status(404)),
-        EmailSetDefaultSender409.pipe(HttpApiSchema.status(409)),
-        EmailSetDefaultSender422.pipe(HttpApiSchema.status(422)),
-        EmailSetDefaultSender429.pipe(HttpApiSchema.status(429)),
-        EmailSetDefaultSender500,
-        EmailSetDefaultSender502.pipe(HttpApiSchema.status(502)),
-        EmailSetDefaultSender504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.setDefaultSender")
-      .annotate(OpenApi.Summary, "Set the default sender")
-      .annotate(
-        OpenApi.Description,
-        "Sets a sendable sender (see `sendable` on the sender) as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. This changes only the namespace's default; it does not change a shared sender. Omitted-`from` sends use this default when neither the request nor the template names a `from`.",
-      ),
-    HttpApiEndpoint.get("emailCheckSenderVerification", "/v1/email/senders/:id/verification", {
-      params: EmailCheckSenderVerificationPathParams,
-      success: EmailCheckSenderVerification200,
-      error: [
-        EmailCheckSenderVerification400.pipe(HttpApiSchema.status(400)),
-        EmailCheckSenderVerification401.pipe(HttpApiSchema.status(401)),
-        EmailCheckSenderVerification403.pipe(HttpApiSchema.status(403)),
-        EmailCheckSenderVerification404.pipe(HttpApiSchema.status(404)),
-        EmailCheckSenderVerification422.pipe(HttpApiSchema.status(422)),
-        EmailCheckSenderVerification500,
-        EmailCheckSenderVerification502.pipe(HttpApiSchema.status(502)),
-        EmailCheckSenderVerification504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.checkSenderVerification")
-      .annotate(OpenApi.Summary, "Check sender verification status")
-      .annotate(OpenApi.Description, "Returns the current verification status of a sender."),
-    HttpApiEndpoint.get("emailGetStats", "/v1/email/stats", {
-      query: EmailGetStatsQuery,
-      success: EmailGetStats200,
-      error: [
-        EmailGetStats400.pipe(HttpApiSchema.status(400)),
-        EmailGetStats401.pipe(HttpApiSchema.status(401)),
-        EmailGetStats403.pipe(HttpApiSchema.status(403)),
-        EmailGetStats422.pipe(HttpApiSchema.status(422)),
-        EmailGetStats500,
-        EmailGetStats504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getStats")
-      .annotate(OpenApi.Summary, "Get email statistics")
-      .annotate(
-        OpenApi.Description,
-        "Returns aggregate email statistics — sent, delivered, bounced, and complained counts with their rates — optionally scoped to messages created from `after` (inclusive) to `before` (exclusive).",
-      ),
-    HttpApiEndpoint.get("emailListSuppressions", "/v1/email/suppressions", {
-      query: EmailListSuppressionsQuery,
-      success: EmailListSuppressions200,
-      error: [
-        EmailListSuppressions400.pipe(HttpApiSchema.status(400)),
-        EmailListSuppressions401.pipe(HttpApiSchema.status(401)),
-        EmailListSuppressions403.pipe(HttpApiSchema.status(403)),
-        EmailListSuppressions422.pipe(HttpApiSchema.status(422)),
-        EmailListSuppressions500,
-        EmailListSuppressions504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.listSuppressions")
-      .annotate(OpenApi.Summary, "List suppressed addresses")
-      .annotate(
-        OpenApi.Description,
-        "Returns suppressed addresses, newest first, optionally filtered by suppression type, active or expired state, and an address substring. A namespace-scoped key lists only its namespace; an organization-wide caller lists every scope, or exactly one namespace with `namespaceId`. Each entry includes its `namespaceId`; null identifies organization-wide protection across every namespace. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-      ),
-    HttpApiEndpoint.delete("emailRemoveSuppression", "/v1/email/suppressions/:id", {
-      params: EmailRemoveSuppressionPathParams,
-      success: EmailRemoveSuppression200,
-      error: [
-        EmailRemoveSuppression400.pipe(HttpApiSchema.status(400)),
-        EmailRemoveSuppression401.pipe(HttpApiSchema.status(401)),
-        EmailRemoveSuppression403.pipe(HttpApiSchema.status(403)),
-        EmailRemoveSuppression404.pipe(HttpApiSchema.status(404)),
-        EmailRemoveSuppression409.pipe(HttpApiSchema.status(409)),
-        EmailRemoveSuppression422.pipe(HttpApiSchema.status(422)),
-        EmailRemoveSuppression500,
-        EmailRemoveSuppression502.pipe(HttpApiSchema.status(502)),
-        EmailRemoveSuppression504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.removeSuppression")
-      .annotate(OpenApi.Summary, "Remove a suppressed address")
-      .annotate(
-        OpenApi.Description,
-        "Deletes one suppression in its own scope after clearing its saved provider owners. Other applicable suppressions remain enforced. A namespace-scoped key can remove only its namespace's entries; other scopes answer as not found. If new feedback changes the entry during removal, it returns 409 and retains the entry for a fresh read before retrying. Provider failures retain the local entry. Deliverability caveat: a bounce or complaint suppression records a real delivery failure, and sending to the address again risks the reputation damage the suppression prevented.",
-      ),
-    HttpApiEndpoint.get("emailCountSuppressions", "/v1/email/suppressions/counts", {
-      query: EmailCountSuppressionsQuery,
-      success: EmailCountSuppressions200,
-      error: [
-        EmailCountSuppressions400.pipe(HttpApiSchema.status(400)),
-        EmailCountSuppressions401.pipe(HttpApiSchema.status(401)),
-        EmailCountSuppressions403.pipe(HttpApiSchema.status(403)),
-        EmailCountSuppressions422.pipe(HttpApiSchema.status(422)),
-        EmailCountSuppressions500,
-        EmailCountSuppressions504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.countSuppressions")
-      .annotate(OpenApi.Summary, "Count suppressed addresses")
-      .annotate(
-        OpenApi.Description,
-        "Returns active suppression counts by type. A namespace-scoped key counts only its namespace; an organization-wide caller counts every scope, or exactly one namespace with `namespaceId`. Expired suppressions are not counted.",
-      ),
-    HttpApiEndpoint.get("emailGetTrackingDefaults", "/v1/email/tracking/defaults", {
-      success: EmailGetTrackingDefaults200,
-      error: [
-        EmailGetTrackingDefaults400.pipe(HttpApiSchema.status(400)),
-        EmailGetTrackingDefaults401.pipe(HttpApiSchema.status(401)),
-        EmailGetTrackingDefaults403.pipe(HttpApiSchema.status(403)),
-        EmailGetTrackingDefaults404.pipe(HttpApiSchema.status(404)),
-        EmailGetTrackingDefaults422.pipe(HttpApiSchema.status(422)),
-        EmailGetTrackingDefaults500,
-        EmailGetTrackingDefaults504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getTrackingDefaults")
-      .annotate(OpenApi.Summary, "Get email tracking defaults")
-      .annotate(
-        OpenApi.Description,
-        "Returns the organization's independent defaults for open and click tracking, both enabled unless configured otherwise. Recipient opt-out takes precedence over these defaults.",
-      ),
-    HttpApiEndpoint.patch("emailUpdateTrackingDefaults", "/v1/email/tracking/defaults", {
-      payload: EmailUpdateTrackingDefaultsRequestJson,
-      success: EmailUpdateTrackingDefaults200,
-      error: [
-        EmailUpdateTrackingDefaults400.pipe(HttpApiSchema.status(400)),
-        EmailUpdateTrackingDefaults401.pipe(HttpApiSchema.status(401)),
-        EmailUpdateTrackingDefaults403.pipe(HttpApiSchema.status(403)),
-        EmailUpdateTrackingDefaults404.pipe(HttpApiSchema.status(404)),
-        EmailUpdateTrackingDefaults422.pipe(HttpApiSchema.status(422)),
-        EmailUpdateTrackingDefaults500,
-        EmailUpdateTrackingDefaults504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.updateTrackingDefaults")
-      .annotate(OpenApi.Summary, "Update email tracking defaults")
-      .annotate(
-        OpenApi.Description,
-        "Updates one or both organization email tracking defaults and returns the complete saved policy. Recipient opt-out still takes precedence.",
-      ),
-    HttpApiEndpoint.get("emailGetRecipientTrackingPreference", "/v1/email/tracking/recipients", {
-      query: EmailGetRecipientTrackingPreferenceQuery,
-      success: EmailGetRecipientTrackingPreference200,
-      error: [
-        EmailGetRecipientTrackingPreference400.pipe(HttpApiSchema.status(400)),
-        EmailGetRecipientTrackingPreference401.pipe(HttpApiSchema.status(401)),
-        EmailGetRecipientTrackingPreference403.pipe(HttpApiSchema.status(403)),
-        EmailGetRecipientTrackingPreference422.pipe(HttpApiSchema.status(422)),
-        EmailGetRecipientTrackingPreference500,
-        EmailGetRecipientTrackingPreference504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.getRecipientTrackingPreference")
-      .annotate(OpenApi.Summary, "Get a recipient tracking preference")
-      .annotate(
-        OpenApi.Description,
-        "Returns the organization-scoped tracking opt-out for a normalized recipient email. A missing preference reads as opted in and is not created.",
-      ),
-    HttpApiEndpoint.patch(
-      "emailUpdateRecipientTrackingPreference",
-      "/v1/email/tracking/recipients",
-      {
-        payload: EmailUpdateRecipientTrackingPreferenceRequestJson,
-        success: EmailUpdateRecipientTrackingPreference200,
-        error: [
-          EmailUpdateRecipientTrackingPreference400.pipe(HttpApiSchema.status(400)),
-          EmailUpdateRecipientTrackingPreference401.pipe(HttpApiSchema.status(401)),
-          EmailUpdateRecipientTrackingPreference403.pipe(HttpApiSchema.status(403)),
-          EmailUpdateRecipientTrackingPreference422.pipe(HttpApiSchema.status(422)),
-          EmailUpdateRecipientTrackingPreference500,
-          EmailUpdateRecipientTrackingPreference504.pipe(HttpApiSchema.status(504)),
-        ],
-      },
-    )
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "email.updateRecipientTrackingPreference")
-      .annotate(OpenApi.Summary, "Update a recipient tracking preference")
-      .annotate(
-        OpenApi.Description,
-        "Opts a normalized recipient email in or out of open and click tracking. Opt-out takes precedence over per-send overrides and organization defaults without changing suppression or send eligibility.",
-      ),
+    },
   )
-  .annotate(
-    OpenApi.Description,
-    "Unified email domain for sending, domains, templates, threads, catch-all, blocking, forwarding, and onboarding",
-  ) {}
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getCustomTrackingDomainConnect")
+    .annotate(OpenApi.Summary, "Check automatic Custom Tracking Domain setup eligibility")
+    .annotate(
+      OpenApi.Description,
+      "Reports whether the domain's DNS provider supports Domain Connect for its current Custom Tracking Domain. Ineligible is a normal result and the exact manual CNAME records remain available.",
+    ))();
+export const EmailBuildCustomTrackingDomainConnectApplyUrlEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "emailBuildCustomTrackingDomainConnectApplyUrl",
+    "/v1/email/domains/:id/custom-tracking/domain-connect/apply-url",
+    {
+      params: EmailBuildCustomTrackingDomainConnectApplyUrlPathParams,
+      query: EmailBuildCustomTrackingDomainConnectApplyUrlQuery,
+      success: EmailBuildCustomTrackingDomainConnectApplyUrl200,
+      error: [
+        EmailBuildCustomTrackingDomainConnectApplyUrl400.pipe(HttpApiSchema.status(400)),
+        EmailBuildCustomTrackingDomainConnectApplyUrl401.pipe(HttpApiSchema.status(401)),
+        EmailBuildCustomTrackingDomainConnectApplyUrl403.pipe(HttpApiSchema.status(403)),
+        EmailBuildCustomTrackingDomainConnectApplyUrl404.pipe(HttpApiSchema.status(404)),
+        EmailBuildCustomTrackingDomainConnectApplyUrl409.pipe(HttpApiSchema.status(409)),
+        EmailBuildCustomTrackingDomainConnectApplyUrl422.pipe(HttpApiSchema.status(422)),
+        EmailBuildCustomTrackingDomainConnectApplyUrl500,
+        EmailBuildCustomTrackingDomainConnectApplyUrl502.pipe(HttpApiSchema.status(502)),
+        EmailBuildCustomTrackingDomainConnectApplyUrl504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.buildCustomTrackingDomainConnectApplyUrl")
+    .annotate(OpenApi.Summary, "Build an automatic Custom Tracking Domain apply URL")
+    .annotate(
+      OpenApi.Description,
+      "Builds the signed Domain Connect URL for the current customer-selected tracking host. Samva fills in the host and certificate validation record. With returnUrl, Samva handles the registrar return and redirects to your app with status, domainId, and customTrackingDomainId. Omit it to return to the Samva dashboard. The manual CNAME records remain available.",
+    ))();
+export const EmailCompleteCustomTrackingDomainConnectEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "emailCompleteCustomTrackingDomainConnect",
+    "/v1/email/domains/:id/custom-tracking/domain-connect/complete",
+    {
+      params: EmailCompleteCustomTrackingDomainConnectPathParams,
+      payload: EmailCompleteCustomTrackingDomainConnectRequestJson,
+      success: EmailCompleteCustomTrackingDomainConnect200,
+      error: [
+        EmailCompleteCustomTrackingDomainConnect400.pipe(HttpApiSchema.status(400)),
+        EmailCompleteCustomTrackingDomainConnect401.pipe(HttpApiSchema.status(401)),
+        EmailCompleteCustomTrackingDomainConnect403.pipe(HttpApiSchema.status(403)),
+        EmailCompleteCustomTrackingDomainConnect404.pipe(HttpApiSchema.status(404)),
+        EmailCompleteCustomTrackingDomainConnect422.pipe(HttpApiSchema.status(422)),
+        EmailCompleteCustomTrackingDomainConnect500,
+        EmailCompleteCustomTrackingDomainConnect504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.completeCustomTrackingDomainConnect")
+    .annotate(OpenApi.Summary, "Complete an automatic Custom Tracking Domain return")
+    .annotate(
+      OpenApi.Description,
+      "Validates the signed state returned by the DNS provider, then checks the tracking host again. Returning here never marks the host ready or changes which tracking host email uses.",
+    ))();
+export const EmailRecheckCustomTrackingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "emailRecheckCustomTracking",
+    "/v1/email/domains/:id/custom-tracking/recheck",
+    {
+      params: EmailRecheckCustomTrackingPathParams,
+      success: EmailRecheckCustomTracking200,
+      error: [
+        EmailRecheckCustomTracking400.pipe(HttpApiSchema.status(400)),
+        EmailRecheckCustomTracking401.pipe(HttpApiSchema.status(401)),
+        EmailRecheckCustomTracking403.pipe(HttpApiSchema.status(403)),
+        EmailRecheckCustomTracking404.pipe(HttpApiSchema.status(404)),
+        EmailRecheckCustomTracking409.pipe(HttpApiSchema.status(409)),
+        EmailRecheckCustomTracking422.pipe(HttpApiSchema.status(422)),
+        EmailRecheckCustomTracking500,
+        EmailRecheckCustomTracking502.pipe(HttpApiSchema.status(502)),
+        EmailRecheckCustomTracking504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.recheckCustomTracking")
+    .annotate(OpenApi.Summary, "Recheck a custom tracking domain's certificate")
+    .annotate(
+      OpenApi.Description,
+      "Checks the hostname's certificate now instead of waiting for the next scheduled check, and returns the refreshed state. Samva checks a hostname at most once every 30 seconds; a recheck inside that window returns the state from the last check. Returns a conflict when custom tracking is disabled or being torn down.",
+    ))();
+export const EmailSetDefaultDomainEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailSetDefaultDomain", "/v1/email/domains/:id/default", {
+    params: EmailSetDefaultDomainPathParams,
+    success: EmailSetDefaultDomain200,
+    error: [
+      EmailSetDefaultDomain400.pipe(HttpApiSchema.status(400)),
+      EmailSetDefaultDomain401.pipe(HttpApiSchema.status(401)),
+      EmailSetDefaultDomain403.pipe(HttpApiSchema.status(403)),
+      EmailSetDefaultDomain404.pipe(HttpApiSchema.status(404)),
+      EmailSetDefaultDomain422.pipe(HttpApiSchema.status(422)),
+      EmailSetDefaultDomain500,
+      EmailSetDefaultDomain504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.setDefaultDomain")
+    .annotate(OpenApi.Summary, "Set the default sending domain")
+    .annotate(
+      OpenApi.Description,
+      "Marks a verified domain as the organization's default sending domain, atomically clearing any previous default. Provisioning and inbound routing prefer the default domain when several apply. It does not choose the `from` of omitted-`from` sends; those use the organization default sender.",
+    ))();
+export const EmailGetDeliverabilityInsightsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetDeliverabilityInsights", "/v1/email/domains/:id/deliverability", {
+    params: EmailGetDeliverabilityInsightsPathParams,
+    query: EmailGetDeliverabilityInsightsQuery,
+    success: EmailGetDeliverabilityInsights200,
+    error: [
+      EmailGetDeliverabilityInsights400.pipe(HttpApiSchema.status(400)),
+      EmailGetDeliverabilityInsights401.pipe(HttpApiSchema.status(401)),
+      EmailGetDeliverabilityInsights402.pipe(HttpApiSchema.status(402)),
+      EmailGetDeliverabilityInsights403.pipe(HttpApiSchema.status(403)),
+      EmailGetDeliverabilityInsights404.pipe(HttpApiSchema.status(404)),
+      EmailGetDeliverabilityInsights422.pipe(HttpApiSchema.status(422)),
+      EmailGetDeliverabilityInsights500,
+      EmailGetDeliverabilityInsights503.pipe(HttpApiSchema.status(503)),
+      EmailGetDeliverabilityInsights504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getDeliverabilityInsights")
+    .annotate(OpenApi.Summary, "Get deliverability insights for a sending domain")
+    .annotate(
+      OpenApi.Description,
+      "Requires the Deliverability Insights add-on. Returns delivery, permanent and transient bounce, and complaint rates by mailbox provider. Includes recommendations and Samva-tracked open and click rates for the sending domain. The report covers the last 7 days by default. Use days=30 for a 30-day report.",
+    ))();
+export const EmailDisableCatchAllEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailDisableCatchAll", "/v1/email/domains/:id/disable-catch-all", {
+    params: EmailDisableCatchAllPathParams,
+    success: EmailDisableCatchAll200,
+    error: [
+      EmailDisableCatchAll400.pipe(HttpApiSchema.status(400)),
+      EmailDisableCatchAll401.pipe(HttpApiSchema.status(401)),
+      EmailDisableCatchAll403.pipe(HttpApiSchema.status(403)),
+      EmailDisableCatchAll404.pipe(HttpApiSchema.status(404)),
+      EmailDisableCatchAll422.pipe(HttpApiSchema.status(422)),
+      EmailDisableCatchAll500,
+      EmailDisableCatchAll502.pipe(HttpApiSchema.status(502)),
+      EmailDisableCatchAll504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.disableCatchAll")
+    .annotate(OpenApi.Summary, "Disable catch-all receiving")
+    .annotate(OpenApi.Description, "Disables catch-all inbound receiving for a domain."))();
+export const EmailGetDomainConnectEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetDomainConnect", "/v1/email/domains/:id/domain-connect", {
+    params: EmailGetDomainConnectPathParams,
+    query: EmailGetDomainConnectQuery,
+    success: EmailGetDomainConnect200,
+    error: [
+      EmailGetDomainConnect400.pipe(HttpApiSchema.status(400)),
+      EmailGetDomainConnect401.pipe(HttpApiSchema.status(401)),
+      EmailGetDomainConnect403.pipe(HttpApiSchema.status(403)),
+      EmailGetDomainConnect404.pipe(HttpApiSchema.status(404)),
+      EmailGetDomainConnect422.pipe(HttpApiSchema.status(422)),
+      EmailGetDomainConnect500,
+      EmailGetDomainConnect504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getDomainConnect")
+    .annotate(OpenApi.Summary, "Check one-click DNS eligibility")
+    .annotate(
+      OpenApi.Description,
+      "Reports whether the domain's DNS provider supports Domain Connect one-click setup for Samva, and the provider's name when it does. Ineligible is a normal result — the manual DNS records remain the way to verify.",
+    ))();
+export const EmailBuildDomainConnectApplyUrlEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "emailBuildDomainConnectApplyUrl",
+    "/v1/email/domains/:id/domain-connect/apply-url",
+    {
+      params: EmailBuildDomainConnectApplyUrlPathParams,
+      payload: EmailBuildDomainConnectApplyUrlRequestJson,
+      success: EmailBuildDomainConnectApplyUrl200,
+      error: [
+        EmailBuildDomainConnectApplyUrl400.pipe(HttpApiSchema.status(400)),
+        EmailBuildDomainConnectApplyUrl401.pipe(HttpApiSchema.status(401)),
+        EmailBuildDomainConnectApplyUrl403.pipe(HttpApiSchema.status(403)),
+        EmailBuildDomainConnectApplyUrl404.pipe(HttpApiSchema.status(404)),
+        EmailBuildDomainConnectApplyUrl409.pipe(HttpApiSchema.status(409)),
+        EmailBuildDomainConnectApplyUrl422.pipe(HttpApiSchema.status(422)),
+        EmailBuildDomainConnectApplyUrl500,
+        EmailBuildDomainConnectApplyUrl502.pipe(HttpApiSchema.status(502)),
+        EmailBuildDomainConnectApplyUrl504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.buildDomainConnectApplyUrl")
+    .annotate(OpenApi.Summary, "Build a one-click DNS apply URL")
+    .annotate(
+      OpenApi.Description,
+      "Builds the signed Domain Connect apply URL for the selected sending-only or sending-and-receiving service. The sending-and-receiving service writes the apex inbound MX, so it is refused until the domain's receiving is enabled. Manual DNS remains available for either mode. With returnUrl, Samva handles the registrar return and redirects to your app with status and domainId. Omit it to return to the Samva dashboard.",
+    ))();
+export const EmailCompleteDomainConnectEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "emailCompleteDomainConnect",
+    "/v1/email/domains/:id/domain-connect/complete",
+    {
+      params: EmailCompleteDomainConnectPathParams,
+      payload: EmailCompleteDomainConnectRequestJson,
+      success: EmailCompleteDomainConnect200,
+      error: [
+        EmailCompleteDomainConnect400.pipe(HttpApiSchema.status(400)),
+        EmailCompleteDomainConnect401.pipe(HttpApiSchema.status(401)),
+        EmailCompleteDomainConnect403.pipe(HttpApiSchema.status(403)),
+        EmailCompleteDomainConnect404.pipe(HttpApiSchema.status(404)),
+        EmailCompleteDomainConnect422.pipe(HttpApiSchema.status(422)),
+        EmailCompleteDomainConnect500,
+        EmailCompleteDomainConnect502.pipe(HttpApiSchema.status(502)),
+        EmailCompleteDomainConnect504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.completeDomainConnect")
+    .annotate(OpenApi.Summary, "Complete a one-click DNS return")
+    .annotate(
+      OpenApi.Description,
+      "Consumes the Domain Connect provider's redirect. Validates the signed state and, when the DNS provider reports success, starts checking the domain's records. A DNS provider error is reported separately from a customer cancelling setup.",
+    ))();
+export const EmailEnableCatchAllEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailEnableCatchAll", "/v1/email/domains/:id/enable-catch-all", {
+    params: EmailEnableCatchAllPathParams,
+    payload: EmailEnableCatchAllRequestJson,
+    success: EmailEnableCatchAll201.pipe(HttpApiSchema.status(201)),
+    error: [
+      EmailEnableCatchAll400.pipe(HttpApiSchema.status(400)),
+      EmailEnableCatchAll401.pipe(HttpApiSchema.status(401)),
+      EmailEnableCatchAll403.pipe(HttpApiSchema.status(403)),
+      EmailEnableCatchAll404.pipe(HttpApiSchema.status(404)),
+      EmailEnableCatchAll422.pipe(HttpApiSchema.status(422)),
+      EmailEnableCatchAll500,
+      EmailEnableCatchAll502.pipe(HttpApiSchema.status(502)),
+      EmailEnableCatchAll504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.enableCatchAll")
+    .annotate(OpenApi.Summary, "Enable catch-all receiving")
+    .annotate(
+      OpenApi.Description,
+      "Enables catch-all inbound receiving for a verified domain without requiring a destination. `endpointId` is one of the organization's webhook endpoints; every address on the domain delivers `message.received` to it. Without an endpoint, forwarding rules and active mailboxes receive matching addresses. Unknown addresses reach `unknownRecipientMailboxId` when configured, otherwise they are dropped without a bounce. Responds with 201.",
+    ))();
+export const EmailEnableReceivingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailEnableReceiving", "/v1/email/domains/:id/enable-receiving", {
+    params: EmailEnableReceivingPathParams,
+    payload: EmailEnableReceivingRequestJson,
+    success: EmailEnableReceiving200,
+    error: [
+      EmailEnableReceiving400.pipe(HttpApiSchema.status(400)),
+      EmailEnableReceiving401.pipe(HttpApiSchema.status(401)),
+      EmailEnableReceiving403.pipe(HttpApiSchema.status(403)),
+      EmailEnableReceiving404.pipe(HttpApiSchema.status(404)),
+      EmailEnableReceiving422.pipe(HttpApiSchema.status(422)),
+      EmailEnableReceiving500,
+      EmailEnableReceiving504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.enableReceiving")
+    .annotate(OpenApi.Summary, "Enable inbound email for a domain")
+    .annotate(
+      OpenApi.Description,
+      "Enables inbound receiving for a verified domain and returns the recipient addresses it accepts. Set `catchAll` to accept every address on the domain. No destination is required to enable receiving. With no webhook endpoint, mail reaches matching forwarding rules and active mailboxes; unknown addresses reach `unknownRecipientMailboxId` when configured, otherwise they are dropped without a bounce.",
+    ))();
+export const EmailGetReceivingStatusEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetReceivingStatus", "/v1/email/domains/:id/receiving-status", {
+    params: EmailGetReceivingStatusPathParams,
+    success: EmailGetReceivingStatus200,
+    error: [
+      EmailGetReceivingStatus400.pipe(HttpApiSchema.status(400)),
+      EmailGetReceivingStatus401.pipe(HttpApiSchema.status(401)),
+      EmailGetReceivingStatus403.pipe(HttpApiSchema.status(403)),
+      EmailGetReceivingStatus404.pipe(HttpApiSchema.status(404)),
+      EmailGetReceivingStatus422.pipe(HttpApiSchema.status(422)),
+      EmailGetReceivingStatus500,
+      EmailGetReceivingStatus504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getReceivingStatus")
+    .annotate(OpenApi.Summary, "Get receiving setup status")
+    .annotate(
+      OpenApi.Description,
+      "Reports sending verification, configured destinations (webhook endpoint, forwarding rules, and mailboxes), receiving enablement, and the inbound MX record. Receiving can be enabled before a destination is configured. The MX answer is a live DNS lookup that names the current target when mail is routed elsewhere.",
+    ))();
+export const EmailDetectRegistrarEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailDetectRegistrar", "/v1/email/domains/:id/registrar", {
+    params: EmailDetectRegistrarPathParams,
+    payload: EmailDetectRegistrarRequestJson,
+    success: EmailDetectRegistrar200,
+    error: [
+      EmailDetectRegistrar400.pipe(HttpApiSchema.status(400)),
+      EmailDetectRegistrar401.pipe(HttpApiSchema.status(401)),
+      EmailDetectRegistrar403.pipe(HttpApiSchema.status(403)),
+      EmailDetectRegistrar404.pipe(HttpApiSchema.status(404)),
+      EmailDetectRegistrar422.pipe(HttpApiSchema.status(422)),
+      EmailDetectRegistrar500,
+      EmailDetectRegistrar504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.detectRegistrar")
+    .annotate(OpenApi.Summary, "Detect a domain's registrar")
+    .annotate(
+      OpenApi.Description,
+      "Looks up the domain's nameservers to detect its DNS registrar and returns the provider, nameservers, and a link to its setup docs.",
+    ))();
+export const EmailRotateDomainDkimEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailRotateDomainDkim", "/v1/email/domains/:id/rotate-dkim", {
+    params: EmailRotateDomainDkimPathParams,
+    headers: EmailRotateDomainDkimHeaders,
+    success: EmailRotateDomainDkim200,
+    error: [
+      EmailRotateDomainDkim400.pipe(HttpApiSchema.status(400)),
+      EmailRotateDomainDkim401.pipe(HttpApiSchema.status(401)),
+      EmailRotateDomainDkim403.pipe(HttpApiSchema.status(403)),
+      EmailRotateDomainDkim404.pipe(HttpApiSchema.status(404)),
+      EmailRotateDomainDkim409.pipe(HttpApiSchema.status(409)),
+      EmailRotateDomainDkim422.pipe(HttpApiSchema.status(422)),
+      EmailRotateDomainDkim500,
+      EmailRotateDomainDkim502.pipe(HttpApiSchema.status(502)),
+      EmailRotateDomainDkim504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.rotateDomainDkim")
+    .annotate(OpenApi.Summary, "Stage a DKIM selector rotation")
+    .annotate(
+      OpenApi.Description,
+      "Creates a new DKIM signing key and returns its public DKIM record. Publish it, then advance domain verification to switch signing to the new key. Keep the former record published at least until `minimumRetainUntil`.",
+    ))();
+export const EmailGetDomainVerificationEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetDomainVerification", "/v1/email/domains/:id/verification", {
+    params: EmailGetDomainVerificationPathParams,
+    success: EmailGetDomainVerification200,
+    error: [
+      EmailGetDomainVerification400.pipe(HttpApiSchema.status(400)),
+      EmailGetDomainVerification401.pipe(HttpApiSchema.status(401)),
+      EmailGetDomainVerification403.pipe(HttpApiSchema.status(403)),
+      EmailGetDomainVerification404.pipe(HttpApiSchema.status(404)),
+      EmailGetDomainVerification422.pipe(HttpApiSchema.status(422)),
+      EmailGetDomainVerification500,
+      EmailGetDomainVerification504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getDomainVerification")
+    .annotate(OpenApi.Summary, "Get domain verification")
+    .annotate(
+      OpenApi.Description,
+      "Returns the domain's last observed DNS and verification state. Reading it does not check DNS again or change anything; use advance to check now.",
+    ))();
+export const EmailAdvanceDomainVerificationEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailAdvanceDomainVerification", "/v1/email/domains/:id/verify", {
+    params: EmailAdvanceDomainVerificationPathParams,
+    success: EmailAdvanceDomainVerification200,
+    error: [
+      EmailAdvanceDomainVerification400.pipe(HttpApiSchema.status(400)),
+      EmailAdvanceDomainVerification401.pipe(HttpApiSchema.status(401)),
+      EmailAdvanceDomainVerification403.pipe(HttpApiSchema.status(403)),
+      EmailAdvanceDomainVerification404.pipe(HttpApiSchema.status(404)),
+      EmailAdvanceDomainVerification409.pipe(HttpApiSchema.status(409)),
+      EmailAdvanceDomainVerification422.pipe(HttpApiSchema.status(422)),
+      EmailAdvanceDomainVerification429.pipe(HttpApiSchema.status(429)),
+      EmailAdvanceDomainVerification500,
+      EmailAdvanceDomainVerification502.pipe(HttpApiSchema.status(502)),
+      EmailAdvanceDomainVerification504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.advanceDomainVerification")
+    .annotate(OpenApi.Summary, "Advance domain verification")
+    .annotate(
+      OpenApi.Description,
+      "Checks the required DNS records now and, once they all match, moves the domain toward verified. Safe to call repeatedly.",
+    ))();
+export const EmailGetDomainWarmingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetDomainWarming", "/v1/email/domains/:id/warming", {
+    params: EmailGetDomainWarmingPathParams,
+    success: EmailGetDomainWarming200,
+    error: [
+      EmailGetDomainWarming400.pipe(HttpApiSchema.status(400)),
+      EmailGetDomainWarming401.pipe(HttpApiSchema.status(401)),
+      EmailGetDomainWarming403.pipe(HttpApiSchema.status(403)),
+      EmailGetDomainWarming404.pipe(HttpApiSchema.status(404)),
+      EmailGetDomainWarming422.pipe(HttpApiSchema.status(422)),
+      EmailGetDomainWarming500,
+      EmailGetDomainWarming504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getDomainWarming")
+    .annotate(OpenApi.Summary, "Get domain warming")
+    .annotate(
+      OpenApi.Description,
+      "Returns the domain's automated warming policy, its system-created 24-hour windows and policy snapshots, the rolling bounce and complaint window the safety rule reads, every pause above the plan, and the decision history. A domain without a plan returns the evidence and a null plan.",
+    ))();
+export const EmailCreateDomainWarmingPlanEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailCreateDomainWarmingPlan", "/v1/email/domains/:id/warming", {
+    params: EmailCreateDomainWarmingPlanPathParams,
+    payload: EmailCreateDomainWarmingPlanRequestJson,
+    success: EmailCreateDomainWarmingPlan201.pipe(HttpApiSchema.status(201)),
+    error: [
+      EmailCreateDomainWarmingPlan400.pipe(HttpApiSchema.status(400)),
+      EmailCreateDomainWarmingPlan401.pipe(HttpApiSchema.status(401)),
+      EmailCreateDomainWarmingPlan403.pipe(HttpApiSchema.status(403)),
+      EmailCreateDomainWarmingPlan404.pipe(HttpApiSchema.status(404)),
+      EmailCreateDomainWarmingPlan409.pipe(HttpApiSchema.status(409)),
+      EmailCreateDomainWarmingPlan422.pipe(HttpApiSchema.status(422)),
+      EmailCreateDomainWarmingPlan500,
+      EmailCreateDomainWarmingPlan504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.createDomainWarmingPlan")
+    .annotate(OpenApi.Summary, "Start domain warming")
+    .annotate(
+      OpenApi.Description,
+      "Starts an automated warming policy on a verified sending domain. Samva opens the first 24-hour campaign window immediately, then opens later windows from the saved growth policy after safe windows close. Direct sends are counted in the domain's window but never delayed. Responds with 201.",
+    ))();
+export const EmailCancelDomainWarmingBatchEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete(
+    "emailCancelDomainWarmingBatch",
+    "/v1/email/domains/:id/warming/batches/:batchId",
+    {
+      params: EmailCancelDomainWarmingBatchPathParams,
+      success: EmailCancelDomainWarmingBatch200,
+      error: [
+        EmailCancelDomainWarmingBatch400.pipe(HttpApiSchema.status(400)),
+        EmailCancelDomainWarmingBatch401.pipe(HttpApiSchema.status(401)),
+        EmailCancelDomainWarmingBatch403.pipe(HttpApiSchema.status(403)),
+        EmailCancelDomainWarmingBatch404.pipe(HttpApiSchema.status(404)),
+        EmailCancelDomainWarmingBatch409.pipe(HttpApiSchema.status(409)),
+        EmailCancelDomainWarmingBatch422.pipe(HttpApiSchema.status(422)),
+        EmailCancelDomainWarmingBatch500,
+        EmailCancelDomainWarmingBatch504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.cancelDomainWarmingBatch")
+    .annotate(OpenApi.Summary, "Cancel a warming window")
+    .annotate(
+      OpenApi.Description,
+      "Cancels a scheduled or open system-created warming window. Recipients a campaign run already reserved from it stay reserved; no further runs draw from it.",
+    ))();
+export const EmailCompleteDomainWarmingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailCompleteDomainWarming", "/v1/email/domains/:id/warming/complete", {
+    params: EmailCompleteDomainWarmingPathParams,
+    payload: EmailCompleteDomainWarmingRequestJson,
+    success: EmailCompleteDomainWarming200,
+    error: [
+      EmailCompleteDomainWarming400.pipe(HttpApiSchema.status(400)),
+      EmailCompleteDomainWarming401.pipe(HttpApiSchema.status(401)),
+      EmailCompleteDomainWarming403.pipe(HttpApiSchema.status(403)),
+      EmailCompleteDomainWarming404.pipe(HttpApiSchema.status(404)),
+      EmailCompleteDomainWarming409.pipe(HttpApiSchema.status(409)),
+      EmailCompleteDomainWarming422.pipe(HttpApiSchema.status(422)),
+      EmailCompleteDomainWarming500,
+      EmailCompleteDomainWarming504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.completeDomainWarming")
+    .annotate(OpenApi.Summary, "Complete domain warming")
+    .annotate(
+      OpenApi.Description,
+      "Ends the policy. Campaign runs from the domain are no longer gated by warming windows; the organization safeguards still apply.",
+    ))();
+export const EmailPauseDomainWarmingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailPauseDomainWarming", "/v1/email/domains/:id/warming/pause", {
+    params: EmailPauseDomainWarmingPathParams,
+    payload: EmailPauseDomainWarmingRequestJson,
+    success: EmailPauseDomainWarming200,
+    error: [
+      EmailPauseDomainWarming400.pipe(HttpApiSchema.status(400)),
+      EmailPauseDomainWarming401.pipe(HttpApiSchema.status(401)),
+      EmailPauseDomainWarming403.pipe(HttpApiSchema.status(403)),
+      EmailPauseDomainWarming404.pipe(HttpApiSchema.status(404)),
+      EmailPauseDomainWarming409.pipe(HttpApiSchema.status(409)),
+      EmailPauseDomainWarming422.pipe(HttpApiSchema.status(422)),
+      EmailPauseDomainWarming500,
+      EmailPauseDomainWarming504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.pauseDomainWarming")
+    .annotate(OpenApi.Summary, "Pause domain warming")
+    .annotate(
+      OpenApi.Description,
+      "Pauses the plan. Campaign runs from the domain stop at their next page and queued campaign email waits until it expires; direct sends are unaffected.",
+    ))();
+export const EmailUpdateDomainWarmingPolicyEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("emailUpdateDomainWarmingPolicy", "/v1/email/domains/:id/warming/policy", {
+    params: EmailUpdateDomainWarmingPolicyPathParams,
+    payload: EmailUpdateDomainWarmingPolicyRequestJson,
+    success: EmailUpdateDomainWarmingPolicy200,
+    error: [
+      EmailUpdateDomainWarmingPolicy400.pipe(HttpApiSchema.status(400)),
+      EmailUpdateDomainWarmingPolicy401.pipe(HttpApiSchema.status(401)),
+      EmailUpdateDomainWarmingPolicy403.pipe(HttpApiSchema.status(403)),
+      EmailUpdateDomainWarmingPolicy404.pipe(HttpApiSchema.status(404)),
+      EmailUpdateDomainWarmingPolicy409.pipe(HttpApiSchema.status(409)),
+      EmailUpdateDomainWarmingPolicy422.pipe(HttpApiSchema.status(422)),
+      EmailUpdateDomainWarmingPolicy500,
+      EmailUpdateDomainWarmingPolicy504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.updateDomainWarmingPolicy")
+    .annotate(OpenApi.Summary, "Update domain warming policy")
+    .annotate(
+      OpenApi.Description,
+      "Updates the growth percentage and daily target Samva uses for future 24-hour warming windows. Existing windows keep their policy snapshot, including a scheduled window, so prior authorization remains auditable.",
+    ))();
+export const EmailResumeDomainWarmingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailResumeDomainWarming", "/v1/email/domains/:id/warming/resume", {
+    params: EmailResumeDomainWarmingPathParams,
+    payload: EmailResumeDomainWarmingRequestJson,
+    success: EmailResumeDomainWarming200,
+    error: [
+      EmailResumeDomainWarming400.pipe(HttpApiSchema.status(400)),
+      EmailResumeDomainWarming401.pipe(HttpApiSchema.status(401)),
+      EmailResumeDomainWarming403.pipe(HttpApiSchema.status(403)),
+      EmailResumeDomainWarming404.pipe(HttpApiSchema.status(404)),
+      EmailResumeDomainWarming409.pipe(HttpApiSchema.status(409)),
+      EmailResumeDomainWarming422.pipe(HttpApiSchema.status(422)),
+      EmailResumeDomainWarming500,
+      EmailResumeDomainWarming504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.resumeDomainWarming")
+    .annotate(OpenApi.Summary, "Resume domain warming")
+    .annotate(
+      OpenApi.Description,
+      "Resumes a paused or held plan and the campaign runs it was holding. A plan the domain rule held resumes only once the domain's rolling window is under both limits again; until then the request is refused with the observed rate.",
+    ))();
+export const EmailListForwardingRulesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailListForwardingRules", "/v1/email/forwarding", {
+    query: EmailListForwardingRulesQuery,
+    success: EmailListForwardingRules200,
+    error: [
+      EmailListForwardingRules400.pipe(HttpApiSchema.status(400)),
+      EmailListForwardingRules401.pipe(HttpApiSchema.status(401)),
+      EmailListForwardingRules403.pipe(HttpApiSchema.status(403)),
+      EmailListForwardingRules422.pipe(HttpApiSchema.status(422)),
+      EmailListForwardingRules500,
+      EmailListForwardingRules504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.listForwardingRules")
+    .annotate(OpenApi.Summary, "List forwarding rules")
+    .annotate(
+      OpenApi.Description,
+      "Returns every inbound email forwarding rule in the order inbound mail is matched against them: highest priority first, then an exact address before a wildcard pattern at equal priority, then oldest first. The first rule that matches is the one that forwards. Filtering by domain returns that domain's rules and the rules that apply to every domain (domainId null). An organization holds at most 100, so the list is never paged.",
+    ))();
+export const EmailCreateForwardingRuleEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailCreateForwardingRule", "/v1/email/forwarding", {
+    payload: EmailCreateForwardingRuleRequestJson,
+    success: EmailCreateForwardingRule201.pipe(HttpApiSchema.status(201)),
+    error: [
+      EmailCreateForwardingRule400.pipe(HttpApiSchema.status(400)),
+      EmailCreateForwardingRule401.pipe(HttpApiSchema.status(401)),
+      EmailCreateForwardingRule403.pipe(HttpApiSchema.status(403)),
+      EmailCreateForwardingRule404.pipe(HttpApiSchema.status(404)),
+      EmailCreateForwardingRule409.pipe(HttpApiSchema.status(409)),
+      EmailCreateForwardingRule422.pipe(HttpApiSchema.status(422)),
+      EmailCreateForwardingRule500,
+      EmailCreateForwardingRule504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.createForwardingRule")
+    .annotate(OpenApi.Summary, "Create a forwarding rule")
+    .annotate(
+      OpenApi.Description,
+      "Creates an inbound email forwarding rule and returns it. Responds with 201. Priority is a non-negative integer, default 0; higher priority rules are tried first, and at equal priority an exact address outranks a wildcard pattern. An organization holds at most 100 forwarding rules.",
+    ))();
+export const EmailDeleteForwardingRuleEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("emailDeleteForwardingRule", "/v1/email/forwarding/:id", {
+    params: EmailDeleteForwardingRulePathParams,
+    success: EmailDeleteForwardingRule200,
+    error: [
+      EmailDeleteForwardingRule400.pipe(HttpApiSchema.status(400)),
+      EmailDeleteForwardingRule401.pipe(HttpApiSchema.status(401)),
+      EmailDeleteForwardingRule403.pipe(HttpApiSchema.status(403)),
+      EmailDeleteForwardingRule404.pipe(HttpApiSchema.status(404)),
+      EmailDeleteForwardingRule422.pipe(HttpApiSchema.status(422)),
+      EmailDeleteForwardingRule500,
+      EmailDeleteForwardingRule504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.deleteForwardingRule")
+    .annotate(OpenApi.Summary, "Delete a forwarding rule")
+    .annotate(OpenApi.Description, "Permanently deletes an inbound email forwarding rule."))();
+export const EmailUpdateForwardingRuleEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("emailUpdateForwardingRule", "/v1/email/forwarding/:id", {
+    params: EmailUpdateForwardingRulePathParams,
+    payload: EmailUpdateForwardingRuleRequestJson,
+    success: EmailUpdateForwardingRule200,
+    error: [
+      EmailUpdateForwardingRule400.pipe(HttpApiSchema.status(400)),
+      EmailUpdateForwardingRule401.pipe(HttpApiSchema.status(401)),
+      EmailUpdateForwardingRule403.pipe(HttpApiSchema.status(403)),
+      EmailUpdateForwardingRule404.pipe(HttpApiSchema.status(404)),
+      EmailUpdateForwardingRule422.pipe(HttpApiSchema.status(422)),
+      EmailUpdateForwardingRule500,
+      EmailUpdateForwardingRule504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.updateForwardingRule")
+    .annotate(OpenApi.Summary, "Update a forwarding rule")
+    .annotate(
+      OpenApi.Description,
+      "Updates an inbound email forwarding rule and returns its current summary.",
+    ))();
+export const EmailGetForwardingLogEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetForwardingLog", "/v1/email/forwarding/logs", {
+    query: EmailGetForwardingLogQuery,
+    success: EmailGetForwardingLog200,
+    error: [
+      EmailGetForwardingLog400.pipe(HttpApiSchema.status(400)),
+      EmailGetForwardingLog401.pipe(HttpApiSchema.status(401)),
+      EmailGetForwardingLog403.pipe(HttpApiSchema.status(403)),
+      EmailGetForwardingLog422.pipe(HttpApiSchema.status(422)),
+      EmailGetForwardingLog500,
+      EmailGetForwardingLog504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getForwardingLog")
+    .annotate(OpenApi.Summary, "List email forwarding logs")
+    .annotate(
+      OpenApi.Description,
+      "Returns forwarded inbound emails with their delivery outcomes, newest first, optionally filtered by rule, status, or creation time (`after`, `before`). Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const EmailGetOnboardingReviewEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetOnboardingReview", "/v1/email/onboarding-review", {
+    success: EmailGetOnboardingReview200,
+    error: [
+      EmailGetOnboardingReview400.pipe(HttpApiSchema.status(400)),
+      EmailGetOnboardingReview401.pipe(HttpApiSchema.status(401)),
+      EmailGetOnboardingReview403.pipe(HttpApiSchema.status(403)),
+      EmailGetOnboardingReview422.pipe(HttpApiSchema.status(422)),
+      EmailGetOnboardingReview500,
+      EmailGetOnboardingReview504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getOnboardingReview")
+    .annotate(OpenApi.Summary, "Get email review status")
+    .annotate(
+      OpenApi.Description,
+      "Returns whether the organization's email can send and where Samva's review of it stands: the decision, stage, stable block reason, next action, and current sending-identity clearances. Samva reviews some new organizations before their first email; while it does, `canSend` is false and `nextAction` is `wait_for_review`. Mailbox sends wait as `queued` with wait reason `onboarding-review` and go out once the review approves the organization; other sends are refused with `OnboardingReviewRequiredError`.",
+    ))();
+export const EmailReapplyOnboardingReviewEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailReapplyOnboardingReview", "/v1/email/onboarding-review/reapply", {
+    payload: EmailReapplyOnboardingReviewRequestJson,
+    success: EmailReapplyOnboardingReview200,
+    error: [
+      EmailReapplyOnboardingReview400.pipe(HttpApiSchema.status(400)),
+      EmailReapplyOnboardingReview401.pipe(HttpApiSchema.status(401)),
+      EmailReapplyOnboardingReview403.pipe(HttpApiSchema.status(403)),
+      EmailReapplyOnboardingReview409.pipe(HttpApiSchema.status(409)),
+      EmailReapplyOnboardingReview422.pipe(HttpApiSchema.status(422)),
+      EmailReapplyOnboardingReview500,
+      EmailReapplyOnboardingReview504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.reapplyOnboardingReview")
+    .annotate(OpenApi.Summary, "Reapply for email review")
+    .annotate(
+      OpenApi.Description,
+      "Allows an organization owner or admin to submit a rejected organization for review again. The expected generation prevents acting on stale status.",
+    ))();
+export const EmailRespondToOnboardingInformationRequestEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "emailRespondToOnboardingInformationRequest",
+    "/v1/email/onboarding-review/respond",
+    {
+      payload: EmailRespondToOnboardingInformationRequestRequestJson,
+      success: EmailRespondToOnboardingInformationRequest200,
+      error: [
+        EmailRespondToOnboardingInformationRequest400.pipe(HttpApiSchema.status(400)),
+        EmailRespondToOnboardingInformationRequest401.pipe(HttpApiSchema.status(401)),
+        EmailRespondToOnboardingInformationRequest403.pipe(HttpApiSchema.status(403)),
+        EmailRespondToOnboardingInformationRequest409.pipe(HttpApiSchema.status(409)),
+        EmailRespondToOnboardingInformationRequest422.pipe(HttpApiSchema.status(422)),
+        EmailRespondToOnboardingInformationRequest500,
+        EmailRespondToOnboardingInformationRequest504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.respondToOnboardingInformationRequest")
+    .annotate(OpenApi.Summary, "Respond to an email review information request")
+    .annotate(
+      OpenApi.Description,
+      "Allows organization owners and admins to submit a text response and up to three evidence uploads for the current information request.",
+    ))();
+export const EmailListSendersEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailListSenders", "/v1/email/senders", {
+    query: EmailListSendersQuery,
+    success: EmailListSenders200,
+    error: [
+      EmailListSenders400.pipe(HttpApiSchema.status(400)),
+      EmailListSenders401.pipe(HttpApiSchema.status(401)),
+      EmailListSenders403.pipe(HttpApiSchema.status(403)),
+      EmailListSenders422.pipe(HttpApiSchema.status(422)),
+      EmailListSenders500,
+      EmailListSenders504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.listSenders")
+    .annotate(OpenApi.Summary, "List senders")
+    .annotate(
+      OpenApi.Description,
+      "Returns senders, newest first. A namespace-scoped caller lists its namespace's senders and senders on shared organization domains; an organization-wide caller lists every sender, or one namespace's with `namespaceId`. Optionally filtered by verification status, active state, or default flag. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Each row carries `deliverability` (bounce and complaint rates over the last 24 hours) and `series`, the last 14 days of daily email sends from the address, oldest first.",
+    ))();
+export const EmailAddSenderEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailAddSender", "/v1/email/senders", {
+    headers: EmailAddSenderHeaders,
+    payload: EmailAddSenderRequestJson,
+    success: EmailAddSender201.pipe(HttpApiSchema.status(201)),
+    error: [
+      EmailAddSender400.pipe(HttpApiSchema.status(400)),
+      EmailAddSender401.pipe(HttpApiSchema.status(401)),
+      EmailAddSender403.pipe(HttpApiSchema.status(403)),
+      EmailAddSender404.pipe(HttpApiSchema.status(404)),
+      EmailAddSender409.pipe(HttpApiSchema.status(409)),
+      EmailAddSender422.pipe(HttpApiSchema.status(422)),
+      EmailAddSender500,
+      EmailAddSender502.pipe(HttpApiSchema.status(502)),
+      EmailAddSender504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.addSender")
+    .annotate(OpenApi.Summary, "Add a sender")
+    .annotate(
+      OpenApi.Description,
+      "Creates a sender. A sender on a domain takes the domain's namespace, and a `namespaceId` that names another namespace is refused; a sender with no domain joins `namespaceId`, or its key's namespace. A namespace-scoped key cannot add a sender on a domain outside its namespace. The required Idempotency-Key replays the original sender for an identical request and conflicts when reused with different input.",
+    ))();
+export const EmailGetSenderEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetSender", "/v1/email/senders/:id", {
+    params: EmailGetSenderPathParams,
+    success: EmailGetSender200,
+    error: [
+      EmailGetSender400.pipe(HttpApiSchema.status(400)),
+      EmailGetSender401.pipe(HttpApiSchema.status(401)),
+      EmailGetSender403.pipe(HttpApiSchema.status(403)),
+      EmailGetSender404.pipe(HttpApiSchema.status(404)),
+      EmailGetSender422.pipe(HttpApiSchema.status(422)),
+      EmailGetSender500,
+      EmailGetSender504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getSender")
+    .annotate(OpenApi.Summary, "Get a sender")
+    .annotate(
+      OpenApi.Description,
+      "Returns one sender owned by the authenticated organization. Other organizations' ids are reported as not found.",
+    ))();
+export const EmailRemoveSenderEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("emailRemoveSender", "/v1/email/senders/:id", {
+    params: EmailRemoveSenderPathParams,
+    success: EmailRemoveSender200,
+    error: [
+      EmailRemoveSender400.pipe(HttpApiSchema.status(400)),
+      EmailRemoveSender401.pipe(HttpApiSchema.status(401)),
+      EmailRemoveSender403.pipe(HttpApiSchema.status(403)),
+      EmailRemoveSender404.pipe(HttpApiSchema.status(404)),
+      EmailRemoveSender422.pipe(HttpApiSchema.status(422)),
+      EmailRemoveSender500,
+      EmailRemoveSender504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.removeSender")
+    .annotate(OpenApi.Summary, "Remove a sender")
+    .annotate(
+      OpenApi.Description,
+      "Accepts sender removal and marks the sender inactive. A default sender can be removed when no other active sender remains in the organization. It reports the `deleting` lifecycle until removal finishes.",
+    ))();
+export const EmailUpdateSenderEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("emailUpdateSender", "/v1/email/senders/:id", {
+    params: EmailUpdateSenderPathParams,
+    payload: EmailUpdateSenderRequestJson,
+    success: EmailUpdateSender200,
+    error: [
+      EmailUpdateSender400.pipe(HttpApiSchema.status(400)),
+      EmailUpdateSender401.pipe(HttpApiSchema.status(401)),
+      EmailUpdateSender403.pipe(HttpApiSchema.status(403)),
+      EmailUpdateSender404.pipe(HttpApiSchema.status(404)),
+      EmailUpdateSender422.pipe(HttpApiSchema.status(422)),
+      EmailUpdateSender500,
+      EmailUpdateSender504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.updateSender")
+    .annotate(OpenApi.Summary, "Update a sender")
+    .annotate(
+      OpenApi.Description,
+      "Updates a sender's display name and reply-to addresses without re-verification. Omit a field to leave it unchanged. Set it to null to clear it. Set replyToEmails to an empty array to suppress inherited reply-to addresses.",
+    ))();
+export const EmailSetDefaultSenderEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("emailSetDefaultSender", "/v1/email/senders/:id/default", {
+    params: EmailSetDefaultSenderPathParams,
+    payload: EmailSetDefaultSenderRequestJson,
+    success: EmailSetDefaultSender200,
+    error: [
+      EmailSetDefaultSender400.pipe(HttpApiSchema.status(400)),
+      EmailSetDefaultSender401.pipe(HttpApiSchema.status(401)),
+      EmailSetDefaultSender403.pipe(HttpApiSchema.status(403)),
+      EmailSetDefaultSender404.pipe(HttpApiSchema.status(404)),
+      EmailSetDefaultSender409.pipe(HttpApiSchema.status(409)),
+      EmailSetDefaultSender422.pipe(HttpApiSchema.status(422)),
+      EmailSetDefaultSender429.pipe(HttpApiSchema.status(429)),
+      EmailSetDefaultSender500,
+      EmailSetDefaultSender502.pipe(HttpApiSchema.status(502)),
+      EmailSetDefaultSender504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.setDefaultSender")
+    .annotate(OpenApi.Summary, "Set the default sender")
+    .annotate(
+      OpenApi.Description,
+      "Sets a sendable sender (see `sendable` on the sender) as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. This changes only the namespace's default; it does not change a shared sender. Omitted-`from` sends use this default when neither the request nor the template names a `from`.",
+    ))();
+export const EmailCheckSenderVerificationEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailCheckSenderVerification", "/v1/email/senders/:id/verification", {
+    params: EmailCheckSenderVerificationPathParams,
+    success: EmailCheckSenderVerification200,
+    error: [
+      EmailCheckSenderVerification400.pipe(HttpApiSchema.status(400)),
+      EmailCheckSenderVerification401.pipe(HttpApiSchema.status(401)),
+      EmailCheckSenderVerification403.pipe(HttpApiSchema.status(403)),
+      EmailCheckSenderVerification404.pipe(HttpApiSchema.status(404)),
+      EmailCheckSenderVerification422.pipe(HttpApiSchema.status(422)),
+      EmailCheckSenderVerification500,
+      EmailCheckSenderVerification502.pipe(HttpApiSchema.status(502)),
+      EmailCheckSenderVerification504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.checkSenderVerification")
+    .annotate(OpenApi.Summary, "Check sender verification status")
+    .annotate(OpenApi.Description, "Returns the current verification status of a sender."))();
+export const EmailGetStatsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetStats", "/v1/email/stats", {
+    query: EmailGetStatsQuery,
+    success: EmailGetStats200,
+    error: [
+      EmailGetStats400.pipe(HttpApiSchema.status(400)),
+      EmailGetStats401.pipe(HttpApiSchema.status(401)),
+      EmailGetStats403.pipe(HttpApiSchema.status(403)),
+      EmailGetStats422.pipe(HttpApiSchema.status(422)),
+      EmailGetStats500,
+      EmailGetStats504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getStats")
+    .annotate(OpenApi.Summary, "Get email statistics")
+    .annotate(
+      OpenApi.Description,
+      "Returns aggregate email statistics — sent, delivered, bounced, and complained counts with their rates — optionally scoped to messages created from `after` (inclusive) to `before` (exclusive).",
+    ))();
+export const EmailListSuppressionsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailListSuppressions", "/v1/email/suppressions", {
+    query: EmailListSuppressionsQuery,
+    success: EmailListSuppressions200,
+    error: [
+      EmailListSuppressions400.pipe(HttpApiSchema.status(400)),
+      EmailListSuppressions401.pipe(HttpApiSchema.status(401)),
+      EmailListSuppressions403.pipe(HttpApiSchema.status(403)),
+      EmailListSuppressions422.pipe(HttpApiSchema.status(422)),
+      EmailListSuppressions500,
+      EmailListSuppressions504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.listSuppressions")
+    .annotate(OpenApi.Summary, "List suppressed addresses")
+    .annotate(
+      OpenApi.Description,
+      "Returns suppressed addresses, newest first, optionally filtered by suppression type, active or expired state, and an address substring. A namespace-scoped key lists only its namespace; an organization-wide caller lists every scope, or exactly one namespace with `namespaceId`. Each entry includes its `namespaceId`; null identifies organization-wide protection across every namespace. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const EmailRemoveSuppressionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("emailRemoveSuppression", "/v1/email/suppressions/:id", {
+    params: EmailRemoveSuppressionPathParams,
+    success: EmailRemoveSuppression200,
+    error: [
+      EmailRemoveSuppression400.pipe(HttpApiSchema.status(400)),
+      EmailRemoveSuppression401.pipe(HttpApiSchema.status(401)),
+      EmailRemoveSuppression403.pipe(HttpApiSchema.status(403)),
+      EmailRemoveSuppression404.pipe(HttpApiSchema.status(404)),
+      EmailRemoveSuppression409.pipe(HttpApiSchema.status(409)),
+      EmailRemoveSuppression422.pipe(HttpApiSchema.status(422)),
+      EmailRemoveSuppression500,
+      EmailRemoveSuppression502.pipe(HttpApiSchema.status(502)),
+      EmailRemoveSuppression504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.removeSuppression")
+    .annotate(OpenApi.Summary, "Remove a suppressed address")
+    .annotate(
+      OpenApi.Description,
+      "Deletes one suppression in its own scope after clearing its saved provider owners. Other applicable suppressions remain enforced. A namespace-scoped key can remove only its namespace's entries; other scopes answer as not found. If new feedback changes the entry during removal, it returns 409 and retains the entry for a fresh read before retrying. Provider failures retain the local entry. Deliverability caveat: a bounce or complaint suppression records a real delivery failure, and sending to the address again risks the reputation damage the suppression prevented.",
+    ))();
+export const EmailCountSuppressionsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailCountSuppressions", "/v1/email/suppressions/counts", {
+    query: EmailCountSuppressionsQuery,
+    success: EmailCountSuppressions200,
+    error: [
+      EmailCountSuppressions400.pipe(HttpApiSchema.status(400)),
+      EmailCountSuppressions401.pipe(HttpApiSchema.status(401)),
+      EmailCountSuppressions403.pipe(HttpApiSchema.status(403)),
+      EmailCountSuppressions422.pipe(HttpApiSchema.status(422)),
+      EmailCountSuppressions500,
+      EmailCountSuppressions504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.countSuppressions")
+    .annotate(OpenApi.Summary, "Count suppressed addresses")
+    .annotate(
+      OpenApi.Description,
+      "Returns active suppression counts by type. A namespace-scoped key counts only its namespace; an organization-wide caller counts every scope, or exactly one namespace with `namespaceId`. Expired suppressions are not counted.",
+    ))();
+export const EmailGetTrackingDefaultsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetTrackingDefaults", "/v1/email/tracking/defaults", {
+    success: EmailGetTrackingDefaults200,
+    error: [
+      EmailGetTrackingDefaults400.pipe(HttpApiSchema.status(400)),
+      EmailGetTrackingDefaults401.pipe(HttpApiSchema.status(401)),
+      EmailGetTrackingDefaults403.pipe(HttpApiSchema.status(403)),
+      EmailGetTrackingDefaults404.pipe(HttpApiSchema.status(404)),
+      EmailGetTrackingDefaults422.pipe(HttpApiSchema.status(422)),
+      EmailGetTrackingDefaults500,
+      EmailGetTrackingDefaults504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getTrackingDefaults")
+    .annotate(OpenApi.Summary, "Get email tracking defaults")
+    .annotate(
+      OpenApi.Description,
+      "Returns the organization's independent defaults for open and click tracking, both enabled unless configured otherwise. Recipient opt-out takes precedence over these defaults.",
+    ))();
+export const EmailUpdateTrackingDefaultsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("emailUpdateTrackingDefaults", "/v1/email/tracking/defaults", {
+    payload: EmailUpdateTrackingDefaultsRequestJson,
+    success: EmailUpdateTrackingDefaults200,
+    error: [
+      EmailUpdateTrackingDefaults400.pipe(HttpApiSchema.status(400)),
+      EmailUpdateTrackingDefaults401.pipe(HttpApiSchema.status(401)),
+      EmailUpdateTrackingDefaults403.pipe(HttpApiSchema.status(403)),
+      EmailUpdateTrackingDefaults404.pipe(HttpApiSchema.status(404)),
+      EmailUpdateTrackingDefaults422.pipe(HttpApiSchema.status(422)),
+      EmailUpdateTrackingDefaults500,
+      EmailUpdateTrackingDefaults504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.updateTrackingDefaults")
+    .annotate(OpenApi.Summary, "Update email tracking defaults")
+    .annotate(
+      OpenApi.Description,
+      "Updates one or both organization email tracking defaults and returns the complete saved policy. Recipient opt-out still takes precedence.",
+    ))();
+export const EmailGetRecipientTrackingPreferenceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("emailGetRecipientTrackingPreference", "/v1/email/tracking/recipients", {
+    query: EmailGetRecipientTrackingPreferenceQuery,
+    success: EmailGetRecipientTrackingPreference200,
+    error: [
+      EmailGetRecipientTrackingPreference400.pipe(HttpApiSchema.status(400)),
+      EmailGetRecipientTrackingPreference401.pipe(HttpApiSchema.status(401)),
+      EmailGetRecipientTrackingPreference403.pipe(HttpApiSchema.status(403)),
+      EmailGetRecipientTrackingPreference422.pipe(HttpApiSchema.status(422)),
+      EmailGetRecipientTrackingPreference500,
+      EmailGetRecipientTrackingPreference504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.getRecipientTrackingPreference")
+    .annotate(OpenApi.Summary, "Get a recipient tracking preference")
+    .annotate(
+      OpenApi.Description,
+      "Returns the organization-scoped tracking opt-out for a normalized recipient email. A missing preference reads as opted in and is not created.",
+    ))();
+export const EmailUpdateRecipientTrackingPreferenceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("emailUpdateRecipientTrackingPreference", "/v1/email/tracking/recipients", {
+    payload: EmailUpdateRecipientTrackingPreferenceRequestJson,
+    success: EmailUpdateRecipientTrackingPreference200,
+    error: [
+      EmailUpdateRecipientTrackingPreference400.pipe(HttpApiSchema.status(400)),
+      EmailUpdateRecipientTrackingPreference401.pipe(HttpApiSchema.status(401)),
+      EmailUpdateRecipientTrackingPreference403.pipe(HttpApiSchema.status(403)),
+      EmailUpdateRecipientTrackingPreference422.pipe(HttpApiSchema.status(422)),
+      EmailUpdateRecipientTrackingPreference500,
+      EmailUpdateRecipientTrackingPreference504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "email.updateRecipientTrackingPreference")
+    .annotate(OpenApi.Summary, "Update a recipient tracking preference")
+    .annotate(
+      OpenApi.Description,
+      "Opts a normalized recipient email in or out of open and click tracking. Opt-out takes precedence over per-send overrides and organization defaults without changing suppression or send eligibility.",
+    ))();

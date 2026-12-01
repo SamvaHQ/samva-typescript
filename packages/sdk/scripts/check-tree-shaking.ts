@@ -1,4 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+
+import * as esbuild from "esbuild";
 
 import { SamvaOperations } from "../src/effect/generated-metadata";
 import { SDK_EFFECT_MODULES } from "../src/service-map";
@@ -6,12 +9,14 @@ import { SDK_EFFECT_MODULES } from "../src/service-map";
 const dist = process.argv[2] ?? `${import.meta.dir}/../dist`;
 
 const MAX_HELPER_BYTES = 4_000;
-// Email.send retains Messages and Media, including their complete channel schemas.
-const MAX_EMAIL_BYTES = 105_000;
+// Email.send retains the Messages send and Media upload endpoints, including every channel's
+// send payload schema.
+const MAX_EMAIL_BYTES = 70_000;
 // The smallest domain is nearly all shared core, so this ceiling is the shared core's budget.
-const MAX_FEEDBACK_BYTES = 60_000;
-const MAX_NAMED_ERROR_BYTES = 25_000;
-const MAX_ERRORS_BYTES = 30_000;
+const MAX_FEEDBACK_BYTES = 20_000;
+// Each error class is a pure binding, so one named error leaves the others behind.
+const MAX_NAMED_ERROR_BYTES = 2_000;
+const MAX_ERRORS_BYTES = 20_000;
 // A send uploads oversized attachments as media, so these entries also carry those groups.
 const SEND_GROUPS = ["messages", "media"];
 const EXTRA_GROUPS: Readonly<Record<string, ReadonlyArray<string>>> = {
@@ -76,8 +81,8 @@ const mailboxesPath = `${dist}/effect/mailboxes.js`;
 const email = await bundle(`export { send } from ${JSON.stringify(emailPath)}`);
 assertWithinCeiling("Email domain", email.bytes, MAX_EMAIL_BYTES);
 
-// Operation names also occur in the shared API and metadata. A unary factory
-// call distinguishes the wrapper initializer from those required declarations.
+// Operation names also occur in endpoints and descriptors. A factory call whose
+// first argument is the name distinguishes the wrapper initializer from those.
 // Check both outputs so a changed build shape fails loudly instead of passing
 // because the extra export alone adds bytes.
 for (const [domain, path, operation, operationId] of [
@@ -87,7 +92,7 @@ for (const [domain, path, operation, operationId] of [
   const seeded = await bundle(
     `export { ${operation} as unrelated } from ${JSON.stringify(path)}; export { send } from ${JSON.stringify(emailPath)}`,
   );
-  const wrapperCall = new RegExp(`[$\\w]+\\(["']${operationId}["']\\)`);
+  const wrapperCall = new RegExp(`[$\\w]+\\(["']${operationId}["'],`);
   if (wrapperCall.test(email.code)) {
     throw new Error(`Email domain retains the ${domain} wrapper (${operationId})`);
   }
@@ -126,22 +131,23 @@ const assertGroups = (label: string, code: string, expected: ReadonlyArray<strin
   }
 };
 
+const operationGroups = new Map(
+  Object.entries(SamvaOperations).map(([id, metadata]) => [id, metadata.group] as const),
+);
+
 // Operation metadata is per domain. A focused entry carries its own operations' descriptors, so an
 // operation id from a group the bundle does not contain means a shared table retained it. A bundled
 // group's own module repeats its ids as endpoint names, which is why the check allows those.
 const groupTags = new Map<string, string>();
 for (const file of readdirSync(generatedDir)) {
   if (file === "index.ts" || file === "shared.ts") continue;
-  const tag = /HttpApiGroup\.make\(\s*"([^"]+)"/.exec(
+  const id = /HttpApiEndpoint\.\w+\(\s*"(\w+)"/.exec(
     readFileSync(`${generatedDir}/${file}`, "utf8"),
   )?.[1];
+  const tag = id === undefined ? undefined : operationGroups.get(id);
   if (tag === undefined) throw new Error(`No group tag found in generated/${file}`);
   groupTags.set(file.replace(/\.ts$/, ""), tag);
 }
-
-const operationGroups = new Map(
-  Object.entries(SamvaOperations).map(([id, metadata]) => [id, metadata.group] as const),
-);
 
 const foreignOperationIds = (
   code: string,
@@ -227,9 +233,13 @@ const sizes: Array<readonly [string, number]> = [];
 const domainBundles = new Map<string, string>();
 for (const domain of Object.keys(SDK_EFFECT_MODULES)) {
   const source = readFileSync(`${import.meta.dir}/../src/effect/${domain}.ts`, "utf8");
-  const groups = [...source.matchAll(/import \{ \w+Group \} from "\.\/generated\/([^"]+)"/g)].map(
-    (match) => match[1]!,
-  );
+  const groups = [
+    ...new Set(
+      [...source.matchAll(/import \{[^}]*Endpoint\b[^}]*\} from "\.\/generated\/([^"]+)"/g)].map(
+        (match) => match[1]!,
+      ),
+    ),
+  ];
   if (groups.length === 0 || groups.some((group) => !groupPaths.has(group)))
     throw new Error(`Missing generated group for ${domain}`);
   const domainBundle = await bundle(
@@ -260,6 +270,70 @@ for (const domain of ["feedback", "contacts"] as const) {
       throw new Error(`samva/effect/${domain} retains the foreign operation ${foreign}`);
     }
   }
+}
+
+// One operation's import keeps that operation's endpoint, descriptor, and the schemas they reach,
+// never the rest of its group. Measured as a Worker build bundles it: esbuild, minified, with
+// `effect` external so the ceiling is the SDK's share alone.
+const MAX_MAILBOXES_LIST_BYTES = 20_000;
+const MAX_ESBUILD_EMAIL_SEND_BYTES = 70_000;
+const operationIds = new Set(operationGroups.keys());
+const esbuildConsumer = async (
+  contents: string,
+): Promise<{ bytes: number; gzip: number; operations: ReadonlyArray<string> }> => {
+  const result = await esbuild.build({
+    stdin: { contents, loader: "js", resolveDir: dist },
+    bundle: true,
+    minify: true,
+    format: "esm",
+    platform: "neutral",
+    mainFields: ["module", "main"],
+    external: ["effect", "effect/*"],
+    write: false,
+    logLevel: "silent",
+  });
+  const output = result.outputFiles[0];
+  if (output === undefined) throw new Error("esbuild produced no output");
+  // Operation ids survive minification only as string literals: endpoint names and descriptors.
+  const operations = [...new Set(output.text.match(/(?<=["'`])\w+(?=["'`])/g) ?? [])]
+    .filter((literal) => operationIds.has(literal))
+    .sort();
+  return {
+    bytes: output.contents.byteLength,
+    gzip: gzipSync(output.contents).byteLength,
+    operations,
+  };
+};
+
+for (const [label, specifier, name, ceiling, expected] of [
+  ["Mailboxes.list", mailboxesPath, "list", MAX_MAILBOXES_LIST_BYTES, ["mailboxesList"]],
+  [
+    "Email.send",
+    emailPath,
+    "send",
+    MAX_ESBUILD_EMAIL_SEND_BYTES,
+    ["mediaComplete", "mediaCreate", "messagesSend"],
+  ],
+] as const) {
+  const consumer = await esbuildConsumer(
+    `import { ${name} } from ${JSON.stringify(specifier)}; export { ${name} };`,
+  );
+  assertSeededBreach(`esbuild ${label}`, ceiling);
+  assertWithinCeiling(`esbuild ${label}`, consumer.bytes, ceiling);
+  if (consumer.operations.join() !== [...expected].join()) {
+    throw new Error(
+      `esbuild ${label} retains operations [${consumer.operations.join(", ")}]; expected [${expected.join(", ")}]`,
+    );
+  }
+  process.stdout.write(
+    `esbuild ${label}: ${consumer.bytes} bytes minified, ${consumer.gzip} gzip\n`,
+  );
+}
+const seededSibling = await esbuildConsumer(
+  `export { list, get } from ${JSON.stringify(mailboxesPath)};`,
+);
+if (!seededSibling.operations.includes("mailboxesGet")) {
+  throw new Error("Operation detection missed a seeded Mailboxes.get import");
 }
 
 process.stdout.write(`Tree-shaken category helper: ${helper.bytes} bytes\n`);

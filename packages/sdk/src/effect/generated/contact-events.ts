@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -66,28 +66,25 @@ export const ContactEventsListEvents500 = InternalError;
 export type ContactEventsListEvents504 = GatewayTimeoutError;
 export const ContactEventsListEvents504 = GatewayTimeoutError;
 
-export class ContactEventsGroup extends HttpApiGroup.make("Contact events")
-  .add(
-    HttpApiEndpoint.get("contactEventsListEvents", "/v1/contacts/:id/events", {
-      params: ContactEventsListEventsPathParams,
-      query: ContactEventsListEventsQuery,
-      success: ContactEventsListEvents200,
-      error: [
-        ContactEventsListEvents400.pipe(HttpApiSchema.status(400)),
-        ContactEventsListEvents401.pipe(HttpApiSchema.status(401)),
-        ContactEventsListEvents403.pipe(HttpApiSchema.status(403)),
-        ContactEventsListEvents404.pipe(HttpApiSchema.status(404)),
-        ContactEventsListEvents422.pipe(HttpApiSchema.status(422)),
-        ContactEventsListEvents500,
-        ContactEventsListEvents504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "contactEvents.listEvents")
-      .annotate(OpenApi.Summary, "List contact events")
-      .annotate(
-        OpenApi.Description,
-        "Returns custom and Samva lifecycle events, newest occurrence first, within the 90-day retention window. Pass nextCursor back as cursor for the next page.",
-      ),
-  )
-  .annotate(OpenApi.Description, "A contact's custom and lifecycle event timeline") {}
+export const ContactEventsListEventsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("contactEventsListEvents", "/v1/contacts/:id/events", {
+    params: ContactEventsListEventsPathParams,
+    query: ContactEventsListEventsQuery,
+    success: ContactEventsListEvents200,
+    error: [
+      ContactEventsListEvents400.pipe(HttpApiSchema.status(400)),
+      ContactEventsListEvents401.pipe(HttpApiSchema.status(401)),
+      ContactEventsListEvents403.pipe(HttpApiSchema.status(403)),
+      ContactEventsListEvents404.pipe(HttpApiSchema.status(404)),
+      ContactEventsListEvents422.pipe(HttpApiSchema.status(422)),
+      ContactEventsListEvents500,
+      ContactEventsListEvents504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "contactEvents.listEvents")
+    .annotate(OpenApi.Summary, "List contact events")
+    .annotate(
+      OpenApi.Description,
+      "Returns custom and Samva lifecycle events, newest occurrence first, within the 90-day retention window. Pass nextCursor back as cursor for the next page.",
+    ))();

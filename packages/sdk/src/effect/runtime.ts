@@ -4,10 +4,11 @@ import { Schema, SchemaTransformation } from "effect";
 const Sensitive = <A, E, RD, RE>(schema: Schema.Codec<A, E, RD, RE>) =>
   Schema.RedactedFromValue(schema);
 
-export const SensitiveString = Sensitive(Schema.String);
+export const SensitiveString = /* @__PURE__ */ (() => Sensitive(Schema.String))();
 export type SensitiveString = typeof SensitiveString.Type;
 
-export const NonEmptySensitiveString = Sensitive(Schema.String.check(Schema.isMinLength(1)));
+export const NonEmptySensitiveString = /* @__PURE__ */ (() =>
+  Sensitive(Schema.String.check(Schema.isMinLength(1))))();
 export type NonEmptySensitiveString = typeof NonEmptySensitiveString.Type;
 
 const ABSOLUTE_ISO_INSTANT_PATTERN =
@@ -49,8 +50,9 @@ const isValidAbsoluteInstant = (value: string): boolean => {
   );
 };
 
-export const AbsoluteInstant = Schema.String.check(
-  Schema.isPattern(ABSOLUTE_ISO_INSTANT_PATTERN),
-  Schema.makeFilter(isValidAbsoluteInstant, { message: "Invalid absolute ISO-8601 instant" }),
-).pipe(Schema.decodeTo(Schema.Date, SchemaTransformation.dateFromString));
+export const AbsoluteInstant = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(ABSOLUTE_ISO_INSTANT_PATTERN),
+    Schema.makeFilter(isValidAbsoluteInstant, { message: "Invalid absolute ISO-8601 instant" }),
+  ).pipe(Schema.decodeTo(Schema.Date, SchemaTransformation.dateFromString)))();
 export type AbsoluteInstant = typeof AbsoluteInstant.Type;

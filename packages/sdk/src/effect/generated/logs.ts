@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -618,46 +618,44 @@ export const LogsGet500 = InternalError;
 export type LogsGet504 = GatewayTimeoutError;
 export const LogsGet504 = GatewayTimeoutError;
 
-export class LogsGroup extends HttpApiGroup.make("Logs")
-  .add(
-    HttpApiEndpoint.get("logsList", "/v1/logs", {
-      query: LogsListQuery,
-      success: LogsList200,
-      error: [
-        LogsList400.pipe(HttpApiSchema.status(400)),
-        LogsList401.pipe(HttpApiSchema.status(401)),
-        LogsList403.pipe(HttpApiSchema.status(403)),
-        LogsList422.pipe(HttpApiSchema.status(422)),
-        LogsList500,
-        LogsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "logs.list")
-      .annotate(OpenApi.Summary, "List message log events")
-      .annotate(
-        OpenApi.Description,
-        "Lists the organization's message events in its plan's log window. The default sort is by event timestamp. Use orderBy=recorded and order=asc to poll events in ingestion order, including events with older timestamps. Pass the last event's cursor as after. Keep the same sort and direction when paging.",
-      ),
-    HttpApiEndpoint.get("logsGet", "/v1/logs/:id", {
-      params: LogsGetPathParams,
-      success: LogsGet200,
-      error: [
-        LogsGet400.pipe(HttpApiSchema.status(400)),
-        LogsGet401.pipe(HttpApiSchema.status(401)),
-        LogsGet403.pipe(HttpApiSchema.status(403)),
-        LogsGet404.pipe(HttpApiSchema.status(404)),
-        LogsGet422.pipe(HttpApiSchema.status(422)),
-        LogsGet500,
-        LogsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "logs.get")
-      .annotate(OpenApi.Summary, "Get message log detail")
-      .annotate(
-        OpenApi.Description,
-        "Returns the message and its event timeline, or a rejected submission, by message, rejection, or request ID.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Message events and rejected submissions") {}
+export const LogsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("logsList", "/v1/logs", {
+    query: LogsListQuery,
+    success: LogsList200,
+    error: [
+      LogsList400.pipe(HttpApiSchema.status(400)),
+      LogsList401.pipe(HttpApiSchema.status(401)),
+      LogsList403.pipe(HttpApiSchema.status(403)),
+      LogsList422.pipe(HttpApiSchema.status(422)),
+      LogsList500,
+      LogsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "logs.list")
+    .annotate(OpenApi.Summary, "List message log events")
+    .annotate(
+      OpenApi.Description,
+      "Lists the organization's message events in its plan's log window. The default sort is by event timestamp. Use orderBy=recorded and order=asc to poll events in ingestion order, including events with older timestamps. Pass the last event's cursor as after. Keep the same sort and direction when paging.",
+    ))();
+export const LogsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("logsGet", "/v1/logs/:id", {
+    params: LogsGetPathParams,
+    success: LogsGet200,
+    error: [
+      LogsGet400.pipe(HttpApiSchema.status(400)),
+      LogsGet401.pipe(HttpApiSchema.status(401)),
+      LogsGet403.pipe(HttpApiSchema.status(403)),
+      LogsGet404.pipe(HttpApiSchema.status(404)),
+      LogsGet422.pipe(HttpApiSchema.status(422)),
+      LogsGet500,
+      LogsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "logs.get")
+    .annotate(OpenApi.Summary, "Get message log detail")
+    .annotate(
+      OpenApi.Description,
+      "Returns the message and its event timeline, or a rejected submission, by message, rejection, or request ID.",
+    ))();

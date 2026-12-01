@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -328,136 +328,135 @@ export const BrandsSetDefault500 = InternalError;
 export type BrandsSetDefault504 = GatewayTimeoutError;
 export const BrandsSetDefault504 = GatewayTimeoutError;
 
-export class BrandsGroup extends HttpApiGroup.make("Brands")
-  .add(
-    HttpApiEndpoint.get("brandsList", "/v1/brands", {
-      query: BrandsListQuery,
-      success: BrandsList200,
-      error: [
-        BrandsList400.pipe(HttpApiSchema.status(400)),
-        BrandsList401.pipe(HttpApiSchema.status(401)),
-        BrandsList403.pipe(HttpApiSchema.status(403)),
-        BrandsList422.pipe(HttpApiSchema.status(422)),
-        BrandsList500,
-        BrandsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "brands.list")
-      .annotate(OpenApi.Summary, "List brands")
-      .annotate(
-        OpenApi.Description,
-        "Returns brands in the addressed scope, the default first. A namespace caller without brands sees the shared organization brands when no namespaceId is supplied.",
-      ),
-    HttpApiEndpoint.post("brandsCreate", "/v1/brands", {
-      payload: BrandsCreateRequestJson,
-      success: BrandsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        BrandsCreate400.pipe(HttpApiSchema.status(400)),
-        BrandsCreate401.pipe(HttpApiSchema.status(401)),
-        BrandsCreate403.pipe(HttpApiSchema.status(403)),
-        BrandsCreate404.pipe(HttpApiSchema.status(404)),
-        BrandsCreate409.pipe(HttpApiSchema.status(409)),
-        BrandsCreate422.pipe(HttpApiSchema.status(422)),
-        BrandsCreate500,
-        BrandsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "brands.create")
-      .annotate(OpenApi.Summary, "Create a brand")
-      .annotate(
-        OpenApi.Description,
-        "Creates a brand. The CSS must parse as a brand theme; a rejected theme answers 422 with located findings under `fields.css`. The first namespace brand is its default. With `isDefault`, the new brand becomes the default for its scope. Each organization or namespace independently holds at most 12 brands; creating one more answers 409 with a `ConflictError`.",
-      ),
-    HttpApiEndpoint.get("brandsGet", "/v1/brands/:slug", {
-      params: BrandsGetPathParams,
-      query: BrandsGetQuery,
-      success: BrandsGet200,
-      error: [
-        BrandsGet400.pipe(HttpApiSchema.status(400)),
-        BrandsGet401.pipe(HttpApiSchema.status(401)),
-        BrandsGet403.pipe(HttpApiSchema.status(403)),
-        BrandsGet404.pipe(HttpApiSchema.status(404)),
-        BrandsGet422.pipe(HttpApiSchema.status(422)),
-        BrandsGet500,
-        BrandsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "brands.get")
-      .annotate(OpenApi.Summary, "Get a brand")
-      .annotate(
-        OpenApi.Description,
-        "Returns a brand by slug in the addressed scope. A namespace caller omitting namespaceId can also look up shared organization brands.",
-      ),
-    HttpApiEndpoint.delete("brandsRemove", "/v1/brands/:slug", {
-      params: BrandsRemovePathParams,
-      query: BrandsRemoveQuery,
-      success: BrandsRemove200,
-      error: [
-        BrandsRemove400.pipe(HttpApiSchema.status(400)),
-        BrandsRemove401.pipe(HttpApiSchema.status(401)),
-        BrandsRemove403.pipe(HttpApiSchema.status(403)),
-        BrandsRemove404.pipe(HttpApiSchema.status(404)),
-        BrandsRemove409.pipe(HttpApiSchema.status(409)),
-        BrandsRemove422.pipe(HttpApiSchema.status(422)),
-        BrandsRemove500,
-        BrandsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "brands.remove")
-      .annotate(OpenApi.Summary, "Delete a brand")
-      .annotate(
-        OpenApi.Description,
-        "Deletes a brand. The default brand cannot be deleted; domains that used the deleted brand fall back to the default.",
-      ),
-    HttpApiEndpoint.patch("brandsUpdate", "/v1/brands/:slug", {
-      params: BrandsUpdatePathParams,
-      payload: BrandsUpdateRequestJson,
-      success: BrandsUpdate200,
-      error: [
-        BrandsUpdate400.pipe(HttpApiSchema.status(400)),
-        BrandsUpdate401.pipe(HttpApiSchema.status(401)),
-        BrandsUpdate403.pipe(HttpApiSchema.status(403)),
-        BrandsUpdate404.pipe(HttpApiSchema.status(404)),
-        BrandsUpdate409.pipe(HttpApiSchema.status(409)),
-        BrandsUpdate422.pipe(HttpApiSchema.status(422)),
-        BrandsUpdate500,
-        BrandsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "brands.update")
-      .annotate(OpenApi.Summary, "Update a brand")
-      .annotate(
-        OpenApi.Description,
-        "Updates a brand. Each section given replaces that section whole. Namespace sends using bare `samva:brand` use the current default.",
-      ),
-    HttpApiEndpoint.post("brandsSetDefault", "/v1/brands/:slug/default", {
-      params: BrandsSetDefaultPathParams,
-      query: BrandsSetDefaultQuery,
-      success: BrandsSetDefault200,
-      error: [
-        BrandsSetDefault400.pipe(HttpApiSchema.status(400)),
-        BrandsSetDefault401.pipe(HttpApiSchema.status(401)),
-        BrandsSetDefault403.pipe(HttpApiSchema.status(403)),
-        BrandsSetDefault404.pipe(HttpApiSchema.status(404)),
-        BrandsSetDefault422.pipe(HttpApiSchema.status(422)),
-        BrandsSetDefault500,
-        BrandsSetDefault504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "brands.setDefault")
-      .annotate(OpenApi.Summary, "Make a brand the default")
-      .annotate(
-        OpenApi.Description,
-        "Makes this brand the default in the addressed organization or namespace.",
-      ),
-  )
-  .annotate(
-    OpenApi.Description,
-    "Brand themes, logos and footers that templates import with `samva:brand`.",
-  ) {}
+export const BrandsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("brandsList", "/v1/brands", {
+    query: BrandsListQuery,
+    success: BrandsList200,
+    error: [
+      BrandsList400.pipe(HttpApiSchema.status(400)),
+      BrandsList401.pipe(HttpApiSchema.status(401)),
+      BrandsList403.pipe(HttpApiSchema.status(403)),
+      BrandsList422.pipe(HttpApiSchema.status(422)),
+      BrandsList500,
+      BrandsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "brands.list")
+    .annotate(OpenApi.Summary, "List brands")
+    .annotate(
+      OpenApi.Description,
+      "Returns brands in the addressed scope, the default first. A namespace caller without brands sees the shared organization brands when no namespaceId is supplied.",
+    ))();
+export const BrandsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("brandsCreate", "/v1/brands", {
+    payload: BrandsCreateRequestJson,
+    success: BrandsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      BrandsCreate400.pipe(HttpApiSchema.status(400)),
+      BrandsCreate401.pipe(HttpApiSchema.status(401)),
+      BrandsCreate403.pipe(HttpApiSchema.status(403)),
+      BrandsCreate404.pipe(HttpApiSchema.status(404)),
+      BrandsCreate409.pipe(HttpApiSchema.status(409)),
+      BrandsCreate422.pipe(HttpApiSchema.status(422)),
+      BrandsCreate500,
+      BrandsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "brands.create")
+    .annotate(OpenApi.Summary, "Create a brand")
+    .annotate(
+      OpenApi.Description,
+      "Creates a brand. The CSS must parse as a brand theme; a rejected theme answers 422 with located findings under `fields.css`. The first namespace brand is its default. With `isDefault`, the new brand becomes the default for its scope. Each organization or namespace independently holds at most 12 brands; creating one more answers 409 with a `ConflictError`.",
+    ))();
+export const BrandsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("brandsGet", "/v1/brands/:slug", {
+    params: BrandsGetPathParams,
+    query: BrandsGetQuery,
+    success: BrandsGet200,
+    error: [
+      BrandsGet400.pipe(HttpApiSchema.status(400)),
+      BrandsGet401.pipe(HttpApiSchema.status(401)),
+      BrandsGet403.pipe(HttpApiSchema.status(403)),
+      BrandsGet404.pipe(HttpApiSchema.status(404)),
+      BrandsGet422.pipe(HttpApiSchema.status(422)),
+      BrandsGet500,
+      BrandsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "brands.get")
+    .annotate(OpenApi.Summary, "Get a brand")
+    .annotate(
+      OpenApi.Description,
+      "Returns a brand by slug in the addressed scope. A namespace caller omitting namespaceId can also look up shared organization brands.",
+    ))();
+export const BrandsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("brandsRemove", "/v1/brands/:slug", {
+    params: BrandsRemovePathParams,
+    query: BrandsRemoveQuery,
+    success: BrandsRemove200,
+    error: [
+      BrandsRemove400.pipe(HttpApiSchema.status(400)),
+      BrandsRemove401.pipe(HttpApiSchema.status(401)),
+      BrandsRemove403.pipe(HttpApiSchema.status(403)),
+      BrandsRemove404.pipe(HttpApiSchema.status(404)),
+      BrandsRemove409.pipe(HttpApiSchema.status(409)),
+      BrandsRemove422.pipe(HttpApiSchema.status(422)),
+      BrandsRemove500,
+      BrandsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "brands.remove")
+    .annotate(OpenApi.Summary, "Delete a brand")
+    .annotate(
+      OpenApi.Description,
+      "Deletes a brand. The default brand cannot be deleted; domains that used the deleted brand fall back to the default.",
+    ))();
+export const BrandsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("brandsUpdate", "/v1/brands/:slug", {
+    params: BrandsUpdatePathParams,
+    payload: BrandsUpdateRequestJson,
+    success: BrandsUpdate200,
+    error: [
+      BrandsUpdate400.pipe(HttpApiSchema.status(400)),
+      BrandsUpdate401.pipe(HttpApiSchema.status(401)),
+      BrandsUpdate403.pipe(HttpApiSchema.status(403)),
+      BrandsUpdate404.pipe(HttpApiSchema.status(404)),
+      BrandsUpdate409.pipe(HttpApiSchema.status(409)),
+      BrandsUpdate422.pipe(HttpApiSchema.status(422)),
+      BrandsUpdate500,
+      BrandsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "brands.update")
+    .annotate(OpenApi.Summary, "Update a brand")
+    .annotate(
+      OpenApi.Description,
+      "Updates a brand. Each section given replaces that section whole. Namespace sends using bare `samva:brand` use the current default.",
+    ))();
+export const BrandsSetDefaultEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("brandsSetDefault", "/v1/brands/:slug/default", {
+    params: BrandsSetDefaultPathParams,
+    query: BrandsSetDefaultQuery,
+    success: BrandsSetDefault200,
+    error: [
+      BrandsSetDefault400.pipe(HttpApiSchema.status(400)),
+      BrandsSetDefault401.pipe(HttpApiSchema.status(401)),
+      BrandsSetDefault403.pipe(HttpApiSchema.status(403)),
+      BrandsSetDefault404.pipe(HttpApiSchema.status(404)),
+      BrandsSetDefault422.pipe(HttpApiSchema.status(422)),
+      BrandsSetDefault500,
+      BrandsSetDefault504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "brands.setDefault")
+    .annotate(OpenApi.Summary, "Make a brand the default")
+    .annotate(
+      OpenApi.Description,
+      "Makes this brand the default in the addressed organization or namespace.",
+    ))();

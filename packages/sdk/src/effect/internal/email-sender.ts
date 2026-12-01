@@ -1,12 +1,13 @@
 import { Effect } from "effect";
 
 import { replyToEmailsPayload } from "../../normalize";
-import { EmailGroup } from "../generated/email";
+import { EmailAddSenderEndpoint } from "../generated/email";
 import { generateIdempotencyKey, withRetry } from "../retry";
 import { type FlatRaw, Service } from "./client";
 import {
   attemptTimeout,
   callEndpoint,
+  endpointGroup,
   type OperationOptions,
   type RequestArg,
   stripUndefined,
@@ -20,7 +21,9 @@ export type EmailAddSenderInput = Omit<AddSenderRequest["payload"], "replyToEmai
   readonly replyToEmails?: ErgonomicEmailList | null | undefined;
 };
 
-export const addEmailSender = Effect.fn("Email.addSender")(function* (
+const EmailAddSender = /* @__PURE__ */ endpointGroup("Email", EmailAddSenderEndpoint);
+
+export const addEmailSender = /* @__PURE__ */ Effect.fn("Email.addSender")(function* (
   input: EmailAddSenderInput,
   options?: OperationOptions,
 ) {
@@ -33,7 +36,7 @@ export const addEmailSender = Effect.fn("Email.addSender")(function* (
   const { replyToEmails, ...sender } = input;
   return yield* withRetry(
     withTimeout(
-      callEndpoint(EmailGroup, "emailAddSender", {
+      callEndpoint(EmailAddSender, "emailAddSender", {
         headers: { "idempotency-key": idempotencyKey },
         payload: stripUndefined({
           ...sender,

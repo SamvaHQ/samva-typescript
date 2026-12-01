@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -214,93 +214,90 @@ export const ApprovalRequestsReject500 = InternalError;
 export type ApprovalRequestsReject504 = GatewayTimeoutError;
 export const ApprovalRequestsReject504 = GatewayTimeoutError;
 
-export class ApprovalRequestsGroup extends HttpApiGroup.make("Approval requests")
-  .add(
-    HttpApiEndpoint.post("approvalRequestsCreate", "/v1/approval-requests", {
-      payload: ApprovalRequestsCreateRequestJson,
-      success: ApprovalRequestsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        ApprovalRequestsCreate400.pipe(HttpApiSchema.status(400)),
-        ApprovalRequestsCreate401.pipe(HttpApiSchema.status(401)),
-        ApprovalRequestsCreate403.pipe(HttpApiSchema.status(403)),
-        ApprovalRequestsCreate409.pipe(HttpApiSchema.status(409)),
-        ApprovalRequestsCreate422.pipe(HttpApiSchema.status(422)),
-        ApprovalRequestsCreate500,
-        ApprovalRequestsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "approvalRequests.create")
-      .annotate(OpenApi.Summary, "Request approval for an OAuth tool intent")
-      .annotate(
-        OpenApi.Description,
-        "Creates one immutable batch of up to 20 tool calls for one intent. Only an OAuth access token may create a request. The owner opens approvalUrl and decides in a signed-in owner session. Requests expire after 30 minutes; the original OAuth token must remain valid. Repeating idempotencyKey for the same caller returns the same request; different content conflicts. Credential-bearing arguments are refused.",
-      ),
-    HttpApiEndpoint.get("approvalRequestsGet", "/v1/approval-requests/:id", {
-      params: ApprovalRequestsGetPathParams,
-      success: ApprovalRequestsGet200,
-      error: [
-        ApprovalRequestsGet400.pipe(HttpApiSchema.status(400)),
-        ApprovalRequestsGet401.pipe(HttpApiSchema.status(401)),
-        ApprovalRequestsGet403.pipe(HttpApiSchema.status(403)),
-        ApprovalRequestsGet404.pipe(HttpApiSchema.status(404)),
-        ApprovalRequestsGet422.pipe(HttpApiSchema.status(422)),
-        ApprovalRequestsGet500,
-        ApprovalRequestsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "approvalRequests.get")
-      .annotate(OpenApi.Summary, "Read an approval request")
-      .annotate(
-        OpenApi.Description,
-        "Returns the exact calls, requester, decision and execution receipt. The original OAuth caller may read its own requests; an organization owner may read them from a signed-in session. A pending request past its deadline reads expired.",
-      ),
-    HttpApiEndpoint.post("approvalRequestsApprove", "/v1/approval-requests/:id/approve", {
-      params: ApprovalRequestsApprovePathParams,
-      success: ApprovalRequestsApprove200,
-      error: [
-        ApprovalRequestsApprove400.pipe(HttpApiSchema.status(400)),
-        ApprovalRequestsApprove401.pipe(HttpApiSchema.status(401)),
-        ApprovalRequestsApprove403.pipe(HttpApiSchema.status(403)),
-        ApprovalRequestsApprove404.pipe(HttpApiSchema.status(404)),
-        ApprovalRequestsApprove409.pipe(HttpApiSchema.status(409)),
-        ApprovalRequestsApprove422.pipe(HttpApiSchema.status(422)),
-        ApprovalRequestsApprove500,
-        ApprovalRequestsApprove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "approvalRequests.approve")
-      .annotate(OpenApi.Summary, "Approve and execute an OAuth tool intent")
-      .annotate(
-        OpenApi.Description,
-        "Only an organization owner in a signed-in session may approve. Claims a pending, unexpired request once, then executes its exact calls with the original OAuth authority. Repeating a decision returns the existing receipt. Execution is never retried automatically; a failed receipt can mean some actions completed, and must be reconciled before another request is created.",
-      ),
-    HttpApiEndpoint.post("approvalRequestsReject", "/v1/approval-requests/:id/reject", {
-      params: ApprovalRequestsRejectPathParams,
-      payload: ApprovalRequestsRejectRequestJson,
-      success: ApprovalRequestsReject200,
-      error: [
-        ApprovalRequestsReject400.pipe(HttpApiSchema.status(400)),
-        ApprovalRequestsReject401.pipe(HttpApiSchema.status(401)),
-        ApprovalRequestsReject403.pipe(HttpApiSchema.status(403)),
-        ApprovalRequestsReject404.pipe(HttpApiSchema.status(404)),
-        ApprovalRequestsReject409.pipe(HttpApiSchema.status(409)),
-        ApprovalRequestsReject422.pipe(HttpApiSchema.status(422)),
-        ApprovalRequestsReject500,
-        ApprovalRequestsReject504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "approvalRequests.reject")
-      .annotate(OpenApi.Summary, "Reject an OAuth tool intent")
-      .annotate(
-        OpenApi.Description,
-        "Only an organization owner in a signed-in session may reject a pending request. Records the optional reason and destroys the retained execution credential. Repeated decisions return the existing receipt.",
-      ),
-  )
-  .annotate(
-    OpenApi.Description,
-    "Immutable tool intents requested by OAuth clients and decided by organization owners in their signed-in sessions.",
-  ) {}
+export const ApprovalRequestsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("approvalRequestsCreate", "/v1/approval-requests", {
+    payload: ApprovalRequestsCreateRequestJson,
+    success: ApprovalRequestsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      ApprovalRequestsCreate400.pipe(HttpApiSchema.status(400)),
+      ApprovalRequestsCreate401.pipe(HttpApiSchema.status(401)),
+      ApprovalRequestsCreate403.pipe(HttpApiSchema.status(403)),
+      ApprovalRequestsCreate409.pipe(HttpApiSchema.status(409)),
+      ApprovalRequestsCreate422.pipe(HttpApiSchema.status(422)),
+      ApprovalRequestsCreate500,
+      ApprovalRequestsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "approvalRequests.create")
+    .annotate(OpenApi.Summary, "Request approval for an OAuth tool intent")
+    .annotate(
+      OpenApi.Description,
+      "Creates one immutable batch of up to 20 tool calls for one intent. Only an OAuth access token may create a request. The owner opens approvalUrl and decides in a signed-in owner session. Requests expire after 30 minutes; the original OAuth token must remain valid. Repeating idempotencyKey for the same caller returns the same request; different content conflicts. Credential-bearing arguments are refused.",
+    ))();
+export const ApprovalRequestsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("approvalRequestsGet", "/v1/approval-requests/:id", {
+    params: ApprovalRequestsGetPathParams,
+    success: ApprovalRequestsGet200,
+    error: [
+      ApprovalRequestsGet400.pipe(HttpApiSchema.status(400)),
+      ApprovalRequestsGet401.pipe(HttpApiSchema.status(401)),
+      ApprovalRequestsGet403.pipe(HttpApiSchema.status(403)),
+      ApprovalRequestsGet404.pipe(HttpApiSchema.status(404)),
+      ApprovalRequestsGet422.pipe(HttpApiSchema.status(422)),
+      ApprovalRequestsGet500,
+      ApprovalRequestsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "approvalRequests.get")
+    .annotate(OpenApi.Summary, "Read an approval request")
+    .annotate(
+      OpenApi.Description,
+      "Returns the exact calls, requester, decision and execution receipt. The original OAuth caller may read its own requests; an organization owner may read them from a signed-in session. A pending request past its deadline reads expired.",
+    ))();
+export const ApprovalRequestsApproveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("approvalRequestsApprove", "/v1/approval-requests/:id/approve", {
+    params: ApprovalRequestsApprovePathParams,
+    success: ApprovalRequestsApprove200,
+    error: [
+      ApprovalRequestsApprove400.pipe(HttpApiSchema.status(400)),
+      ApprovalRequestsApprove401.pipe(HttpApiSchema.status(401)),
+      ApprovalRequestsApprove403.pipe(HttpApiSchema.status(403)),
+      ApprovalRequestsApprove404.pipe(HttpApiSchema.status(404)),
+      ApprovalRequestsApprove409.pipe(HttpApiSchema.status(409)),
+      ApprovalRequestsApprove422.pipe(HttpApiSchema.status(422)),
+      ApprovalRequestsApprove500,
+      ApprovalRequestsApprove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "approvalRequests.approve")
+    .annotate(OpenApi.Summary, "Approve and execute an OAuth tool intent")
+    .annotate(
+      OpenApi.Description,
+      "Only an organization owner in a signed-in session may approve. Claims a pending, unexpired request once, then executes its exact calls with the original OAuth authority. Repeating a decision returns the existing receipt. Execution is never retried automatically; a failed receipt can mean some actions completed, and must be reconciled before another request is created.",
+    ))();
+export const ApprovalRequestsRejectEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("approvalRequestsReject", "/v1/approval-requests/:id/reject", {
+    params: ApprovalRequestsRejectPathParams,
+    payload: ApprovalRequestsRejectRequestJson,
+    success: ApprovalRequestsReject200,
+    error: [
+      ApprovalRequestsReject400.pipe(HttpApiSchema.status(400)),
+      ApprovalRequestsReject401.pipe(HttpApiSchema.status(401)),
+      ApprovalRequestsReject403.pipe(HttpApiSchema.status(403)),
+      ApprovalRequestsReject404.pipe(HttpApiSchema.status(404)),
+      ApprovalRequestsReject409.pipe(HttpApiSchema.status(409)),
+      ApprovalRequestsReject422.pipe(HttpApiSchema.status(422)),
+      ApprovalRequestsReject500,
+      ApprovalRequestsReject504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "approvalRequests.reject")
+    .annotate(OpenApi.Summary, "Reject an OAuth tool intent")
+    .annotate(
+      OpenApi.Description,
+      "Only an organization owner in a signed-in session may reject a pending request. Records the optional reason and destroys the retained execution credential. Repeated decisions return the existing receipt.",
+    ))();

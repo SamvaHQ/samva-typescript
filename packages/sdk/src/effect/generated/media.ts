@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -303,106 +303,107 @@ export const MediaDownloadUrl500 = InternalError;
 export type MediaDownloadUrl504 = GatewayTimeoutError;
 export const MediaDownloadUrl504 = GatewayTimeoutError;
 
-export class MediaGroup extends HttpApiGroup.make("Media")
-  .add(
-    HttpApiEndpoint.post("mediaCreate", "/v1/media", {
-      payload: MediaCreateRequestJson,
-      success: MediaCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        MediaCreate400.pipe(HttpApiSchema.status(400)),
-        MediaCreate401.pipe(HttpApiSchema.status(401)),
-        MediaCreate403.pipe(HttpApiSchema.status(403)),
-        MediaCreate422.pipe(HttpApiSchema.status(422)),
-        MediaCreate500,
-        MediaCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "media.create")
-      .annotate(OpenApi.Summary, "Create a media object")
-      .annotate(
-        OpenApi.Description,
-        "Creates the media object in the pending state and returns it with the upload instruction — URL, method, and headers — for putting its bytes into storage. Requires `messages:create`, or `email:send` for `attachment` media.",
-      ),
-    HttpApiEndpoint.get("mediaGetById", "/v1/media/:id", {
-      params: MediaGetByIdPathParams,
-      success: MediaGetById200,
-      error: [
-        MediaGetById400.pipe(HttpApiSchema.status(400)),
-        MediaGetById401.pipe(HttpApiSchema.status(401)),
-        MediaGetById403.pipe(HttpApiSchema.status(403)),
-        MediaGetById404.pipe(HttpApiSchema.status(404)),
-        MediaGetById422.pipe(HttpApiSchema.status(422)),
-        MediaGetById500,
-        MediaGetById504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "media.getById")
-      .annotate(OpenApi.Summary, "Get a media object")
-      .annotate(
-        OpenApi.Description,
-        "Returns the media object's metadata, including status, dimensions, and confirmation timestamps.",
-      ),
-    HttpApiEndpoint.delete("mediaRemove", "/v1/media/:id", {
-      params: MediaRemovePathParams,
-      success: MediaRemove200,
-      error: [
-        MediaRemove400.pipe(HttpApiSchema.status(400)),
-        MediaRemove401.pipe(HttpApiSchema.status(401)),
-        MediaRemove403.pipe(HttpApiSchema.status(403)),
-        MediaRemove404.pipe(HttpApiSchema.status(404)),
-        MediaRemove422.pipe(HttpApiSchema.status(422)),
-        MediaRemove500,
-        MediaRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "media.remove")
-      .annotate(OpenApi.Summary, "Delete a media object")
-      .annotate(
-        OpenApi.Description,
-        "Deletes a pending media object and the bytes stored for it. Fails if the media object is already ready.",
-      ),
-    HttpApiEndpoint.post("mediaComplete", "/v1/media/:id/complete", {
-      params: MediaCompletePathParams,
-      success: MediaComplete200,
-      error: [
-        MediaComplete400.pipe(HttpApiSchema.status(400)),
-        MediaComplete401.pipe(HttpApiSchema.status(401)),
-        MediaComplete403.pipe(HttpApiSchema.status(403)),
-        MediaComplete404.pipe(HttpApiSchema.status(404)),
-        MediaComplete422.pipe(HttpApiSchema.status(422)),
-        MediaComplete500,
-        MediaComplete504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "media.complete")
-      .annotate(OpenApi.Summary, "Complete a media upload")
-      .annotate(
-        OpenApi.Description,
-        "Verifies the uploaded object exists in storage, marks the media object ready, and returns it with a download URL. Requires the permission that creating the media object did.",
-      ),
-    HttpApiEndpoint.get("mediaDownloadUrl", "/v1/media/:id/url", {
-      params: MediaDownloadUrlPathParams,
-      success: MediaDownloadUrl200,
-      error: [
-        MediaDownloadUrl400.pipe(HttpApiSchema.status(400)),
-        MediaDownloadUrl401.pipe(HttpApiSchema.status(401)),
-        MediaDownloadUrl403.pipe(HttpApiSchema.status(403)),
-        MediaDownloadUrl404.pipe(HttpApiSchema.status(404)),
-        MediaDownloadUrl422.pipe(HttpApiSchema.status(422)),
-        MediaDownloadUrl500,
-        MediaDownloadUrl504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "media.downloadUrl")
-      .annotate(OpenApi.Summary, "Get a media download URL")
-      .annotate(
-        OpenApi.Description,
-        "Generates a presigned, time-limited download URL for a ready media object.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Media objects and the presigned uploads that fill them") {}
+export const MediaCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mediaCreate", "/v1/media", {
+    payload: MediaCreateRequestJson,
+    success: MediaCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      MediaCreate400.pipe(HttpApiSchema.status(400)),
+      MediaCreate401.pipe(HttpApiSchema.status(401)),
+      MediaCreate403.pipe(HttpApiSchema.status(403)),
+      MediaCreate422.pipe(HttpApiSchema.status(422)),
+      MediaCreate500,
+      MediaCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "media.create")
+    .annotate(OpenApi.Summary, "Create a media object")
+    .annotate(
+      OpenApi.Description,
+      "Creates the media object in the pending state and returns it with the upload instruction — URL, method, and headers — for putting its bytes into storage. Requires `messages:create`, or `email:send` for `attachment` media.",
+    ))();
+export const MediaGetByIdEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mediaGetById", "/v1/media/:id", {
+    params: MediaGetByIdPathParams,
+    success: MediaGetById200,
+    error: [
+      MediaGetById400.pipe(HttpApiSchema.status(400)),
+      MediaGetById401.pipe(HttpApiSchema.status(401)),
+      MediaGetById403.pipe(HttpApiSchema.status(403)),
+      MediaGetById404.pipe(HttpApiSchema.status(404)),
+      MediaGetById422.pipe(HttpApiSchema.status(422)),
+      MediaGetById500,
+      MediaGetById504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "media.getById")
+    .annotate(OpenApi.Summary, "Get a media object")
+    .annotate(
+      OpenApi.Description,
+      "Returns the media object's metadata, including status, dimensions, and confirmation timestamps.",
+    ))();
+export const MediaRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("mediaRemove", "/v1/media/:id", {
+    params: MediaRemovePathParams,
+    success: MediaRemove200,
+    error: [
+      MediaRemove400.pipe(HttpApiSchema.status(400)),
+      MediaRemove401.pipe(HttpApiSchema.status(401)),
+      MediaRemove403.pipe(HttpApiSchema.status(403)),
+      MediaRemove404.pipe(HttpApiSchema.status(404)),
+      MediaRemove422.pipe(HttpApiSchema.status(422)),
+      MediaRemove500,
+      MediaRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "media.remove")
+    .annotate(OpenApi.Summary, "Delete a media object")
+    .annotate(
+      OpenApi.Description,
+      "Deletes a pending media object and the bytes stored for it. Fails if the media object is already ready.",
+    ))();
+export const MediaCompleteEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mediaComplete", "/v1/media/:id/complete", {
+    params: MediaCompletePathParams,
+    success: MediaComplete200,
+    error: [
+      MediaComplete400.pipe(HttpApiSchema.status(400)),
+      MediaComplete401.pipe(HttpApiSchema.status(401)),
+      MediaComplete403.pipe(HttpApiSchema.status(403)),
+      MediaComplete404.pipe(HttpApiSchema.status(404)),
+      MediaComplete422.pipe(HttpApiSchema.status(422)),
+      MediaComplete500,
+      MediaComplete504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "media.complete")
+    .annotate(OpenApi.Summary, "Complete a media upload")
+    .annotate(
+      OpenApi.Description,
+      "Verifies the uploaded object exists in storage, marks the media object ready, and returns it with a download URL. Requires the permission that creating the media object did.",
+    ))();
+export const MediaDownloadUrlEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mediaDownloadUrl", "/v1/media/:id/url", {
+    params: MediaDownloadUrlPathParams,
+    success: MediaDownloadUrl200,
+    error: [
+      MediaDownloadUrl400.pipe(HttpApiSchema.status(400)),
+      MediaDownloadUrl401.pipe(HttpApiSchema.status(401)),
+      MediaDownloadUrl403.pipe(HttpApiSchema.status(403)),
+      MediaDownloadUrl404.pipe(HttpApiSchema.status(404)),
+      MediaDownloadUrl422.pipe(HttpApiSchema.status(422)),
+      MediaDownloadUrl500,
+      MediaDownloadUrl504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "media.downloadUrl")
+    .annotate(OpenApi.Summary, "Get a media download URL")
+    .annotate(
+      OpenApi.Description,
+      "Generates a presigned, time-limited download URL for a ready media object.",
+    ))();

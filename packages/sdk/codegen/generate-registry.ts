@@ -29,7 +29,7 @@ const sources = new Map([
 ]);
 await Promise.all([...sources].map(([path, source]) => writeFile(path, source)));
 console.log(
-  `Generated ${Object.keys(generated.calls).length} calls, ${Object.keys(generated.modules).length} domain modules, and ${Object.keys(generated.descriptorSources).length} descriptor tables`,
+  `Generated ${Object.keys(generated.calls).length} calls, ${Object.keys(generated.modules).length} domain modules, and ${Object.keys(generated.descriptorSources).length} descriptor modules`,
 );
 execFileSync("bun", ["run", "oxfmt", "--config=../../oxfmt.config.ts", ...sources.keys()], {
   cwd: root,

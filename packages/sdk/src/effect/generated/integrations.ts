@@ -1,6 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -415,153 +415,156 @@ export const IntegrationsReadTool500 = InternalError;
 export type IntegrationsReadTool504 = GatewayTimeoutError;
 export const IntegrationsReadTool504 = GatewayTimeoutError;
 
-export class IntegrationsGroup extends HttpApiGroup.make("Integrations")
-  .add(
-    HttpApiEndpoint.get("integrationsList", "/v1/integrations", {
-      query: IntegrationsListQuery,
-      success: IntegrationsList200,
-      error: [
-        IntegrationsList400.pipe(HttpApiSchema.status(400)),
-        IntegrationsList401.pipe(HttpApiSchema.status(401)),
-        IntegrationsList403.pipe(HttpApiSchema.status(403)),
-        IntegrationsList422.pipe(HttpApiSchema.status(422)),
-        IntegrationsList500,
-        IntegrationsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrations.list")
-      .annotate(OpenApi.Summary, "List integrations")
-      .annotate(
-        OpenApi.Description,
-        "Returns a bounded page of installed integrations, newest first, with compact tool summaries. Follow nextCursor and each integration's toolPage.nextCursor for the complete inventory.",
-      ),
-    HttpApiEndpoint.post("integrationsInstall", "/v1/integrations", {
-      payload: IntegrationsInstallRequestJson,
-      success: IntegrationsInstall201.pipe(HttpApiSchema.status(201)),
-      error: [
-        IntegrationsInstall400.pipe(HttpApiSchema.status(400)),
-        IntegrationsInstall401.pipe(HttpApiSchema.status(401)),
-        IntegrationsInstall403.pipe(HttpApiSchema.status(403)),
-        IntegrationsInstall404.pipe(HttpApiSchema.status(404)),
-        IntegrationsInstall422.pipe(HttpApiSchema.status(422)),
-        IntegrationsInstall500,
-        IntegrationsInstall504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrations.install")
-      .annotate(OpenApi.Summary, "Install an integration")
-      .annotate(
-        OpenApi.Description,
-        "Installs an app on connected accounts, one for each of the app's account slots. Installing the same app on the same accounts again returns the existing integration.",
-      ),
-    HttpApiEndpoint.get("integrationsGet", "/v1/integrations/:integrationId", {
-      params: IntegrationsGetPathParams,
-      success: IntegrationsGet200,
-      error: [
-        IntegrationsGet400.pipe(HttpApiSchema.status(400)),
-        IntegrationsGet401.pipe(HttpApiSchema.status(401)),
-        IntegrationsGet403.pipe(HttpApiSchema.status(403)),
-        IntegrationsGet404.pipe(HttpApiSchema.status(404)),
-        IntegrationsGet422.pipe(HttpApiSchema.status(422)),
-        IntegrationsGet500,
-        IntegrationsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrations.get")
-      .annotate(OpenApi.Summary, "Get an integration")
-      .annotate(
-        OpenApi.Description,
-        "Returns one integration with its linked accounts, settings and tools. A Shopify integration needs reconnecting when its account has not granted the requested scopes, including read_products and read_legal_policies.",
-      ),
-    HttpApiEndpoint.delete("integrationsRemove", "/v1/integrations/:integrationId", {
-      params: IntegrationsRemovePathParams,
-      success: IntegrationsRemove200,
-      error: [
-        IntegrationsRemove400.pipe(HttpApiSchema.status(400)),
-        IntegrationsRemove401.pipe(HttpApiSchema.status(401)),
-        IntegrationsRemove403.pipe(HttpApiSchema.status(403)),
-        IntegrationsRemove404.pipe(HttpApiSchema.status(404)),
-        IntegrationsRemove409.pipe(HttpApiSchema.status(409)),
-        IntegrationsRemove422.pipe(HttpApiSchema.status(422)),
-        IntegrationsRemove500,
-        IntegrationsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrations.remove")
-      .annotate(OpenApi.Summary, "Remove an integration")
-      .annotate(
-        OpenApi.Description,
-        "Removes the integration and its grant from every agent's draft. Contact accounts are disconnected; organization accounts stay connected. A published agent version that granted it can no longer use it; publish the agent to drop the grant.",
-      ),
-    HttpApiEndpoint.patch("integrationsUpdate", "/v1/integrations/:integrationId", {
-      params: IntegrationsUpdatePathParams,
-      payload: IntegrationsUpdateRequestJson,
-      success: IntegrationsUpdate200,
-      error: [
-        IntegrationsUpdate400.pipe(HttpApiSchema.status(400)),
-        IntegrationsUpdate401.pipe(HttpApiSchema.status(401)),
-        IntegrationsUpdate403.pipe(HttpApiSchema.status(403)),
-        IntegrationsUpdate404.pipe(HttpApiSchema.status(404)),
-        IntegrationsUpdate409.pipe(HttpApiSchema.status(409)),
-        IntegrationsUpdate422.pipe(HttpApiSchema.status(422)),
-        IntegrationsUpdate500,
-        IntegrationsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrations.update")
-      .annotate(OpenApi.Summary, "Update an integration")
-      .annotate(
-        OpenApi.Description,
-        "Changes an integration's settings, enabled tools, which tools run without approval, and whether replies using its data need approval. Changing answerWithoutApproval requires an organization owner and, for an API key, organization-wide reach. An organization owner or an API key with organization-wide reach can change a tool's runsWithoutApproval for its current effect. False makes a read tool ask first. True lets a tool that changes something run. Fields not named keep their values. What an agent may do with the integration is the agent's grant.",
-      ),
-    HttpApiEndpoint.get("integrationsListTools", "/v1/integrations/:integrationId/tools", {
-      params: IntegrationsListToolsPathParams,
-      query: IntegrationsListToolsQuery,
-      success: IntegrationsListTools200,
-      error: [
-        IntegrationsListTools400.pipe(HttpApiSchema.status(400)),
-        IntegrationsListTools401.pipe(HttpApiSchema.status(401)),
-        IntegrationsListTools403.pipe(HttpApiSchema.status(403)),
-        IntegrationsListTools404.pipe(HttpApiSchema.status(404)),
-        IntegrationsListTools409.pipe(HttpApiSchema.status(409)),
-        IntegrationsListTools422.pipe(HttpApiSchema.status(422)),
-        IntegrationsListTools500,
-        IntegrationsListTools504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrations.listTools")
-      .annotate(OpenApi.Summary, "List integration tools")
-      .annotate(
-        OpenApi.Description,
-        "Returns a page of the tools an integration gives agents. Pass nextCursor back as cursor. If the integration's tools change during pagination, the request returns 409. Restart without a cursor.",
-      ),
-    HttpApiEndpoint.get("integrationsReadTool", "/v1/integrations/:integrationId/tools/:tool", {
-      params: IntegrationsReadToolPathParams,
-      query: IntegrationsReadToolQuery,
-      success: IntegrationsReadTool200,
-      error: [
-        IntegrationsReadTool400.pipe(HttpApiSchema.status(400)),
-        IntegrationsReadTool401.pipe(HttpApiSchema.status(401)),
-        IntegrationsReadTool403.pipe(HttpApiSchema.status(403)),
-        IntegrationsReadTool404.pipe(HttpApiSchema.status(404)),
-        IntegrationsReadTool409.pipe(HttpApiSchema.status(409)),
-        IntegrationsReadTool422.pipe(HttpApiSchema.status(422)),
-        IntegrationsReadTool500,
-        IntegrationsReadTool504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "integrations.readTool")
-      .annotate(OpenApi.Summary, "Read an integration tool descriptor")
-      .annotate(
-        OpenApi.Description,
-        "Returns one tool's descriptor in chunks. Pass nextOffset back as offset with the same revision. A revision that no longer matches the integration's tools returns 409.",
-      ),
-  )
-  .annotate(OpenApi.Description, "Apps installed for hosted agents, on connected accounts") {}
+export const IntegrationsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("integrationsList", "/v1/integrations", {
+    query: IntegrationsListQuery,
+    success: IntegrationsList200,
+    error: [
+      IntegrationsList400.pipe(HttpApiSchema.status(400)),
+      IntegrationsList401.pipe(HttpApiSchema.status(401)),
+      IntegrationsList403.pipe(HttpApiSchema.status(403)),
+      IntegrationsList422.pipe(HttpApiSchema.status(422)),
+      IntegrationsList500,
+      IntegrationsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrations.list")
+    .annotate(OpenApi.Summary, "List integrations")
+    .annotate(
+      OpenApi.Description,
+      "Returns a bounded page of installed integrations, newest first, with compact tool summaries. Follow nextCursor and each integration's toolPage.nextCursor for the complete inventory.",
+    ))();
+export const IntegrationsInstallEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("integrationsInstall", "/v1/integrations", {
+    payload: IntegrationsInstallRequestJson,
+    success: IntegrationsInstall201.pipe(HttpApiSchema.status(201)),
+    error: [
+      IntegrationsInstall400.pipe(HttpApiSchema.status(400)),
+      IntegrationsInstall401.pipe(HttpApiSchema.status(401)),
+      IntegrationsInstall403.pipe(HttpApiSchema.status(403)),
+      IntegrationsInstall404.pipe(HttpApiSchema.status(404)),
+      IntegrationsInstall422.pipe(HttpApiSchema.status(422)),
+      IntegrationsInstall500,
+      IntegrationsInstall504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrations.install")
+    .annotate(OpenApi.Summary, "Install an integration")
+    .annotate(
+      OpenApi.Description,
+      "Installs an app on connected accounts, one for each of the app's account slots. Installing the same app on the same accounts again returns the existing integration.",
+    ))();
+export const IntegrationsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("integrationsGet", "/v1/integrations/:integrationId", {
+    params: IntegrationsGetPathParams,
+    success: IntegrationsGet200,
+    error: [
+      IntegrationsGet400.pipe(HttpApiSchema.status(400)),
+      IntegrationsGet401.pipe(HttpApiSchema.status(401)),
+      IntegrationsGet403.pipe(HttpApiSchema.status(403)),
+      IntegrationsGet404.pipe(HttpApiSchema.status(404)),
+      IntegrationsGet422.pipe(HttpApiSchema.status(422)),
+      IntegrationsGet500,
+      IntegrationsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrations.get")
+    .annotate(OpenApi.Summary, "Get an integration")
+    .annotate(
+      OpenApi.Description,
+      "Returns one integration with its linked accounts, settings and tools. A Shopify integration needs reconnecting when its account has not granted the requested scopes, including read_products and read_legal_policies.",
+    ))();
+export const IntegrationsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("integrationsRemove", "/v1/integrations/:integrationId", {
+    params: IntegrationsRemovePathParams,
+    success: IntegrationsRemove200,
+    error: [
+      IntegrationsRemove400.pipe(HttpApiSchema.status(400)),
+      IntegrationsRemove401.pipe(HttpApiSchema.status(401)),
+      IntegrationsRemove403.pipe(HttpApiSchema.status(403)),
+      IntegrationsRemove404.pipe(HttpApiSchema.status(404)),
+      IntegrationsRemove409.pipe(HttpApiSchema.status(409)),
+      IntegrationsRemove422.pipe(HttpApiSchema.status(422)),
+      IntegrationsRemove500,
+      IntegrationsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrations.remove")
+    .annotate(OpenApi.Summary, "Remove an integration")
+    .annotate(
+      OpenApi.Description,
+      "Removes the integration and its grant from every agent's draft. Contact accounts are disconnected; organization accounts stay connected. A published agent version that granted it can no longer use it; publish the agent to drop the grant.",
+    ))();
+export const IntegrationsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("integrationsUpdate", "/v1/integrations/:integrationId", {
+    params: IntegrationsUpdatePathParams,
+    payload: IntegrationsUpdateRequestJson,
+    success: IntegrationsUpdate200,
+    error: [
+      IntegrationsUpdate400.pipe(HttpApiSchema.status(400)),
+      IntegrationsUpdate401.pipe(HttpApiSchema.status(401)),
+      IntegrationsUpdate403.pipe(HttpApiSchema.status(403)),
+      IntegrationsUpdate404.pipe(HttpApiSchema.status(404)),
+      IntegrationsUpdate409.pipe(HttpApiSchema.status(409)),
+      IntegrationsUpdate422.pipe(HttpApiSchema.status(422)),
+      IntegrationsUpdate500,
+      IntegrationsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrations.update")
+    .annotate(OpenApi.Summary, "Update an integration")
+    .annotate(
+      OpenApi.Description,
+      "Changes an integration's settings, enabled tools, which tools run without approval, and whether replies using its data need approval. Changing answerWithoutApproval requires an organization owner and, for an API key, organization-wide reach. An organization owner or an API key with organization-wide reach can change a tool's runsWithoutApproval for its current effect. False makes a read tool ask first. True lets a tool that changes something run. Fields not named keep their values. What an agent may do with the integration is the agent's grant.",
+    ))();
+export const IntegrationsListToolsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("integrationsListTools", "/v1/integrations/:integrationId/tools", {
+    params: IntegrationsListToolsPathParams,
+    query: IntegrationsListToolsQuery,
+    success: IntegrationsListTools200,
+    error: [
+      IntegrationsListTools400.pipe(HttpApiSchema.status(400)),
+      IntegrationsListTools401.pipe(HttpApiSchema.status(401)),
+      IntegrationsListTools403.pipe(HttpApiSchema.status(403)),
+      IntegrationsListTools404.pipe(HttpApiSchema.status(404)),
+      IntegrationsListTools409.pipe(HttpApiSchema.status(409)),
+      IntegrationsListTools422.pipe(HttpApiSchema.status(422)),
+      IntegrationsListTools500,
+      IntegrationsListTools504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrations.listTools")
+    .annotate(OpenApi.Summary, "List integration tools")
+    .annotate(
+      OpenApi.Description,
+      "Returns a page of the tools an integration gives agents. Pass nextCursor back as cursor. If the integration's tools change during pagination, the request returns 409. Restart without a cursor.",
+    ))();
+export const IntegrationsReadToolEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("integrationsReadTool", "/v1/integrations/:integrationId/tools/:tool", {
+    params: IntegrationsReadToolPathParams,
+    query: IntegrationsReadToolQuery,
+    success: IntegrationsReadTool200,
+    error: [
+      IntegrationsReadTool400.pipe(HttpApiSchema.status(400)),
+      IntegrationsReadTool401.pipe(HttpApiSchema.status(401)),
+      IntegrationsReadTool403.pipe(HttpApiSchema.status(403)),
+      IntegrationsReadTool404.pipe(HttpApiSchema.status(404)),
+      IntegrationsReadTool409.pipe(HttpApiSchema.status(409)),
+      IntegrationsReadTool422.pipe(HttpApiSchema.status(422)),
+      IntegrationsReadTool500,
+      IntegrationsReadTool504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrations.readTool")
+    .annotate(OpenApi.Summary, "Read an integration tool descriptor")
+    .annotate(
+      OpenApi.Description,
+      "Returns one tool's descriptor in chunks. Pass nextOffset back as offset with the same revision. A revision that no longer matches the integration's tools returns 409.",
+    ))();

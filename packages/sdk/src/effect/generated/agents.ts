@@ -1,7 +1,7 @@
 // Auto-generated from OpenAPI; do not edit.
 
 import type * as EffectBrand from "effect/Brand";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
@@ -811,281 +811,287 @@ export const AgentsListModels500 = InternalError;
 export type AgentsListModels504 = GatewayTimeoutError;
 export const AgentsListModels504 = GatewayTimeoutError;
 
-export class AgentsGroup extends HttpApiGroup.make("Agents")
-  .add(
-    HttpApiEndpoint.get("agentsList", "/v1/agents", {
-      query: AgentsListQuery,
-      success: AgentsList200,
-      error: [
-        AgentsList400.pipe(HttpApiSchema.status(400)),
-        AgentsList401.pipe(HttpApiSchema.status(401)),
-        AgentsList403.pipe(HttpApiSchema.status(403)),
-        AgentsList422.pipe(HttpApiSchema.status(422)),
-        AgentsList500,
-        AgentsList504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.list")
-      .annotate(OpenApi.Summary, "List agents")
-      .annotate(
-        OpenApi.Description,
-        "Returns the agents the caller can reach, newest first, without their drafts, optionally filtered by `namespaceId`. Pass nextCursor back as cursor for the next page.",
-      ),
-    HttpApiEndpoint.post("agentsCreate", "/v1/agents", {
-      payload: AgentsCreateRequestJson,
-      success: AgentsCreate201.pipe(HttpApiSchema.status(201)),
-      error: [
-        AgentsCreate400.pipe(HttpApiSchema.status(400)),
-        AgentsCreate401.pipe(HttpApiSchema.status(401)),
-        AgentsCreate402.pipe(HttpApiSchema.status(402)),
-        AgentsCreate403.pipe(HttpApiSchema.status(403)),
-        AgentsCreate404.pipe(HttpApiSchema.status(404)),
-        AgentsCreate422.pipe(HttpApiSchema.status(422)),
-        AgentsCreate500,
-        AgentsCreate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.create")
-      .annotate(OpenApi.Summary, "Create an agent")
-      .annotate(
-        OpenApi.Description,
-        "Creates an agent with a draft and returns it with status 201. The agent answers nothing until its draft is published. The default policy requires a person to approve replies and final actions. API keys need organization-wide reach to create with a custom policy. The namespace is set at creation and cannot change.",
-      ),
-    HttpApiEndpoint.get("agentsGet", "/v1/agents/:id", {
-      params: AgentsGetPathParams,
-      success: AgentsGet200,
-      error: [
-        AgentsGet400.pipe(HttpApiSchema.status(400)),
-        AgentsGet401.pipe(HttpApiSchema.status(401)),
-        AgentsGet403.pipe(HttpApiSchema.status(403)),
-        AgentsGet404.pipe(HttpApiSchema.status(404)),
-        AgentsGet422.pipe(HttpApiSchema.status(422)),
-        AgentsGet500,
-        AgentsGet504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.get")
-      .annotate(OpenApi.Summary, "Get an agent")
-      .annotate(
-        OpenApi.Description,
-        "Returns an agent with its draft, its current revision, and its newest published version number.",
-      ),
-    HttpApiEndpoint.delete("agentsRemove", "/v1/agents/:id", {
-      params: AgentsRemovePathParams,
-      success: AgentsRemove200,
-      error: [
-        AgentsRemove400.pipe(HttpApiSchema.status(400)),
-        AgentsRemove401.pipe(HttpApiSchema.status(401)),
-        AgentsRemove403.pipe(HttpApiSchema.status(403)),
-        AgentsRemove404.pipe(HttpApiSchema.status(404)),
-        AgentsRemove422.pipe(HttpApiSchema.status(422)),
-        AgentsRemove500,
-        AgentsRemove504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.remove")
-      .annotate(OpenApi.Summary, "Delete an agent")
-      .annotate(
-        OpenApi.Description,
-        "Deletes an agent with its draft and published versions. The endpoints it answered on stop being answered by an agent. A reply already running finishes on the version it started on.",
-      ),
-    HttpApiEndpoint.patch("agentsUpdate", "/v1/agents/:id", {
-      params: AgentsUpdatePathParams,
-      payload: AgentsUpdateRequestJson,
-      success: AgentsUpdate200,
-      error: [
-        AgentsUpdate400.pipe(HttpApiSchema.status(400)),
-        AgentsUpdate401.pipe(HttpApiSchema.status(401)),
-        AgentsUpdate403.pipe(HttpApiSchema.status(403)),
-        AgentsUpdate404.pipe(HttpApiSchema.status(404)),
-        AgentsUpdate422.pipe(HttpApiSchema.status(422)),
-        AgentsUpdate500,
-        AgentsUpdate504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.update")
-      .annotate(OpenApi.Summary, "Update an agent")
-      .annotate(
-        OpenApi.Description,
-        "Renames an agent or sets its monthly spend cap. Both take effect at once, without publishing. At the cap the agent pauses and its conversations wait for your team until the month turns (UTC) or the cap is raised or removed.",
-      ),
-    HttpApiEndpoint.post("agentsContinueOnStandard", "/v1/agents/:id/continue-on-standard", {
-      params: AgentsContinueOnStandardPathParams,
-      success: AgentsContinueOnStandard200,
-      error: [
-        AgentsContinueOnStandard400.pipe(HttpApiSchema.status(400)),
-        AgentsContinueOnStandard401.pipe(HttpApiSchema.status(401)),
-        AgentsContinueOnStandard403.pipe(HttpApiSchema.status(403)),
-        AgentsContinueOnStandard404.pipe(HttpApiSchema.status(404)),
-        AgentsContinueOnStandard409.pipe(HttpApiSchema.status(409)),
-        AgentsContinueOnStandard422.pipe(HttpApiSchema.status(422)),
-        AgentsContinueOnStandard500,
-        AgentsContinueOnStandard504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.continueOnStandard")
-      .annotate(OpenApi.Summary, "Continue an agent on Standard")
-      .annotate(
-        OpenApi.Description,
-        "Publishes the live version again with its model set to standard, as the next immutable version, then removes the monthly spend cap. Use it when the agent pauses at its cap on a pinned model and should keep answering on Standard. The draft is left as it is, so its unpublished changes stay unpublished. The live version's reasoning level is kept when Standard supports it, and is auto otherwise. A live version already on standard publishes nothing and answers published false; the cap is still removed. An agent with no published version returns 422; a version published while the request runs returns 409.",
-      ),
-    HttpApiEndpoint.put("agentsReplaceDraft", "/v1/agents/:id/draft", {
-      params: AgentsReplaceDraftPathParams,
-      payload: AgentsReplaceDraftRequestJson,
-      success: AgentsReplaceDraft200,
-      error: [
-        AgentsReplaceDraft400.pipe(HttpApiSchema.status(400)),
-        AgentsReplaceDraft401.pipe(HttpApiSchema.status(401)),
-        AgentsReplaceDraft402.pipe(HttpApiSchema.status(402)),
-        AgentsReplaceDraft403.pipe(HttpApiSchema.status(403)),
-        AgentsReplaceDraft404.pipe(HttpApiSchema.status(404)),
-        AgentsReplaceDraft409.pipe(HttpApiSchema.status(409)),
-        AgentsReplaceDraft422.pipe(HttpApiSchema.status(422)),
-        AgentsReplaceDraft500,
-        AgentsReplaceDraft504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.replaceDraft")
-      .annotate(OpenApi.Summary, "Replace an agent draft")
-      .annotate(
-        OpenApi.Description,
-        "Replaces the whole draft and returns the agent with a new revision. The request names the revision it read; a stale revision returns 409. API keys need organization-wide reach to change the draft policy. Published versions, and the conversations answered on them, do not change. An endpoint answers for one agent at a time: a draft that names an endpoint another agent answers on returns 409. A draft that pins a catalog model returns 402 unless your plan is Growth or Scale, and 422 when the model is not available or does not support the reasoning level.",
-      ),
-    HttpApiEndpoint.post("agentsPublish", "/v1/agents/:id/publish", {
-      params: AgentsPublishPathParams,
-      payload: AgentsPublishRequestJson,
-      success: AgentsPublish200,
-      error: [
-        AgentsPublish400.pipe(HttpApiSchema.status(400)),
-        AgentsPublish401.pipe(HttpApiSchema.status(401)),
-        AgentsPublish402.pipe(HttpApiSchema.status(402)),
-        AgentsPublish403.pipe(HttpApiSchema.status(403)),
-        AgentsPublish404.pipe(HttpApiSchema.status(404)),
-        AgentsPublish409.pipe(HttpApiSchema.status(409)),
-        AgentsPublish422.pipe(HttpApiSchema.status(422)),
-        AgentsPublish500,
-        AgentsPublish504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.publish")
-      .annotate(OpenApi.Summary, "Publish an agent")
-      .annotate(
-        OpenApi.Description,
-        "Publishes the draft as the next immutable version. API keys need organization-wide reach to publish a policy change. Each conversation moves to it from its next agent reply; a reply already running finishes on the version it started on. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing and answers published false. An endpoint answers for one agent at a time: publishing a draft whose endpoint another agent answers on returns 409. The published policy governs review of each proposed action.",
-      ),
-    HttpApiEndpoint.post("agentsRerunTests", "/v1/agents/:id/tests/rerun", {
-      params: AgentsRerunTestsPathParams,
-      payload: AgentsRerunTestsRequestJson,
-      success: AgentsRerunTests200,
-      error: [
-        AgentsRerunTests400.pipe(HttpApiSchema.status(400)),
-        AgentsRerunTests401.pipe(HttpApiSchema.status(401)),
-        AgentsRerunTests403.pipe(HttpApiSchema.status(403)),
-        AgentsRerunTests404.pipe(HttpApiSchema.status(404)),
-        AgentsRerunTests422.pipe(HttpApiSchema.status(422)),
-        AgentsRerunTests500,
-        AgentsRerunTests504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.rerunTests")
-      .annotate(OpenApi.Summary, "Compare saved-test decisions")
-      .annotate(
-        OpenApi.Description,
-        "Runs saved tests against a supplied draft and the current immutable published definition, returning changed action decisions. No test or agent is modified and nothing is sent. Large comparisons can time out; run saved tests individually or shorten their conversations before retrying.",
-      ),
-    HttpApiEndpoint.get("agentsListVersions", "/v1/agents/:id/versions", {
-      params: AgentsListVersionsPathParams,
-      query: AgentsListVersionsQuery,
-      success: AgentsListVersions200,
-      error: [
-        AgentsListVersions400.pipe(HttpApiSchema.status(400)),
-        AgentsListVersions401.pipe(HttpApiSchema.status(401)),
-        AgentsListVersions403.pipe(HttpApiSchema.status(403)),
-        AgentsListVersions404.pipe(HttpApiSchema.status(404)),
-        AgentsListVersions422.pipe(HttpApiSchema.status(422)),
-        AgentsListVersions500,
-        AgentsListVersions504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.listVersions")
-      .annotate(OpenApi.Summary, "List published agent versions")
-      .annotate(
-        OpenApi.Description,
-        "Returns an agent's published versions, newest first, without their definitions. Pass nextCursor back as cursor for the next page.",
-      ),
-    HttpApiEndpoint.post("agentsPublishVersion", "/v1/agents/:id/versions", {
-      params: AgentsPublishVersionPathParams,
-      payload: AgentsPublishVersionRequestJson,
-      success: AgentsPublishVersion200,
-      error: [
-        AgentsPublishVersion400.pipe(HttpApiSchema.status(400)),
-        AgentsPublishVersion401.pipe(HttpApiSchema.status(401)),
-        AgentsPublishVersion402.pipe(HttpApiSchema.status(402)),
-        AgentsPublishVersion403.pipe(HttpApiSchema.status(403)),
-        AgentsPublishVersion404.pipe(HttpApiSchema.status(404)),
-        AgentsPublishVersion409.pipe(HttpApiSchema.status(409)),
-        AgentsPublishVersion422.pipe(HttpApiSchema.status(422)),
-        AgentsPublishVersion500,
-        AgentsPublishVersion504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.publishVersion")
-      .annotate(OpenApi.Summary, "Publish an agent module")
-      .annotate(
-        OpenApi.Description,
-        "Publishes a self-contained JavaScript module and its manifest as the next immutable version. API keys need organization-wide reach to publish a policy change. Source is stored by its SHA-256 digest without execution. The revision protects the draft read by the publisher; a stale revision returns 409. Publishing the same manifest, source, and definition again returns published false. The manifest controls the model, endpoints, integration grants, and action policy. Draft instructions and knowledge remain editable builder data; the hosted runtime reads instructions and tools from the published module.",
-      ),
-    HttpApiEndpoint.get("agentsGetVersion", "/v1/agents/:id/versions/:version", {
-      params: AgentsGetVersionPathParams,
-      success: AgentsGetVersion200,
-      error: [
-        AgentsGetVersion400.pipe(HttpApiSchema.status(400)),
-        AgentsGetVersion401.pipe(HttpApiSchema.status(401)),
-        AgentsGetVersion403.pipe(HttpApiSchema.status(403)),
-        AgentsGetVersion404.pipe(HttpApiSchema.status(404)),
-        AgentsGetVersion422.pipe(HttpApiSchema.status(422)),
-        AgentsGetVersion500,
-        AgentsGetVersion504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.getVersion")
-      .annotate(OpenApi.Summary, "Get a published agent version")
-      .annotate(
-        OpenApi.Description,
-        "Returns the immutable definition and bundle digest, size, and manifest of one published version.",
-      ),
-    HttpApiEndpoint.get("agentsListModels", "/v1/agents/models", {
-      success: AgentsListModels200,
-      error: [
-        AgentsListModels400.pipe(HttpApiSchema.status(400)),
-        AgentsListModels401.pipe(HttpApiSchema.status(401)),
-        AgentsListModels403.pipe(HttpApiSchema.status(403)),
-        AgentsListModels422.pipe(HttpApiSchema.status(422)),
-        AgentsListModels500,
-        AgentsListModels504.pipe(HttpApiSchema.status(504)),
-      ],
-    })
-      .middleware(ApiKeySecurityMiddleware)
-      .annotate(OpenApi.Identifier, "agents.listModels")
-      .annotate(OpenApi.Summary, "List agent models")
-      .annotate(
-        OpenApi.Description,
-        "Returns the models an agent can run on: the standard and max aliases, each with the model it points at today, then every catalog model an agent can pin. Each entry has its price per million tokens, the reasoning levels it accepts with an estimate of a typical reply at each, and whether your plan includes it. Pinning a catalog model needs the Growth or Scale plan.",
-      ),
-  )
-  .annotate(
-    OpenApi.Description,
-    "Agents that answer conversations on your mailbox endpoints, with a draft, published versions, and rules for action review, hours, and staff takeover",
-  ) {}
+export const AgentsListEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("agentsList", "/v1/agents", {
+    query: AgentsListQuery,
+    success: AgentsList200,
+    error: [
+      AgentsList400.pipe(HttpApiSchema.status(400)),
+      AgentsList401.pipe(HttpApiSchema.status(401)),
+      AgentsList403.pipe(HttpApiSchema.status(403)),
+      AgentsList422.pipe(HttpApiSchema.status(422)),
+      AgentsList500,
+      AgentsList504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.list")
+    .annotate(OpenApi.Summary, "List agents")
+    .annotate(
+      OpenApi.Description,
+      "Returns the agents the caller can reach, newest first, without their drafts, optionally filtered by `namespaceId`. Pass nextCursor back as cursor for the next page.",
+    ))();
+export const AgentsCreateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("agentsCreate", "/v1/agents", {
+    payload: AgentsCreateRequestJson,
+    success: AgentsCreate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      AgentsCreate400.pipe(HttpApiSchema.status(400)),
+      AgentsCreate401.pipe(HttpApiSchema.status(401)),
+      AgentsCreate402.pipe(HttpApiSchema.status(402)),
+      AgentsCreate403.pipe(HttpApiSchema.status(403)),
+      AgentsCreate404.pipe(HttpApiSchema.status(404)),
+      AgentsCreate422.pipe(HttpApiSchema.status(422)),
+      AgentsCreate500,
+      AgentsCreate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.create")
+    .annotate(OpenApi.Summary, "Create an agent")
+    .annotate(
+      OpenApi.Description,
+      "Creates an agent with a draft and returns it with status 201. The agent answers nothing until its draft is published. The default policy requires a person to approve replies and final actions. API keys need organization-wide reach to create with a custom policy. The namespace is set at creation and cannot change.",
+    ))();
+export const AgentsGetEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("agentsGet", "/v1/agents/:id", {
+    params: AgentsGetPathParams,
+    success: AgentsGet200,
+    error: [
+      AgentsGet400.pipe(HttpApiSchema.status(400)),
+      AgentsGet401.pipe(HttpApiSchema.status(401)),
+      AgentsGet403.pipe(HttpApiSchema.status(403)),
+      AgentsGet404.pipe(HttpApiSchema.status(404)),
+      AgentsGet422.pipe(HttpApiSchema.status(422)),
+      AgentsGet500,
+      AgentsGet504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.get")
+    .annotate(OpenApi.Summary, "Get an agent")
+    .annotate(
+      OpenApi.Description,
+      "Returns an agent with its draft, its current revision, and its newest published version number.",
+    ))();
+export const AgentsRemoveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("agentsRemove", "/v1/agents/:id", {
+    params: AgentsRemovePathParams,
+    success: AgentsRemove200,
+    error: [
+      AgentsRemove400.pipe(HttpApiSchema.status(400)),
+      AgentsRemove401.pipe(HttpApiSchema.status(401)),
+      AgentsRemove403.pipe(HttpApiSchema.status(403)),
+      AgentsRemove404.pipe(HttpApiSchema.status(404)),
+      AgentsRemove422.pipe(HttpApiSchema.status(422)),
+      AgentsRemove500,
+      AgentsRemove504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.remove")
+    .annotate(OpenApi.Summary, "Delete an agent")
+    .annotate(
+      OpenApi.Description,
+      "Deletes an agent with its draft and published versions. The endpoints it answered on stop being answered by an agent. A reply already running finishes on the version it started on.",
+    ))();
+export const AgentsUpdateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("agentsUpdate", "/v1/agents/:id", {
+    params: AgentsUpdatePathParams,
+    payload: AgentsUpdateRequestJson,
+    success: AgentsUpdate200,
+    error: [
+      AgentsUpdate400.pipe(HttpApiSchema.status(400)),
+      AgentsUpdate401.pipe(HttpApiSchema.status(401)),
+      AgentsUpdate403.pipe(HttpApiSchema.status(403)),
+      AgentsUpdate404.pipe(HttpApiSchema.status(404)),
+      AgentsUpdate422.pipe(HttpApiSchema.status(422)),
+      AgentsUpdate500,
+      AgentsUpdate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.update")
+    .annotate(OpenApi.Summary, "Update an agent")
+    .annotate(
+      OpenApi.Description,
+      "Renames an agent or sets its monthly spend cap. Both take effect at once, without publishing. At the cap the agent pauses and its conversations wait for your team until the month turns (UTC) or the cap is raised or removed.",
+    ))();
+export const AgentsContinueOnStandardEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("agentsContinueOnStandard", "/v1/agents/:id/continue-on-standard", {
+    params: AgentsContinueOnStandardPathParams,
+    success: AgentsContinueOnStandard200,
+    error: [
+      AgentsContinueOnStandard400.pipe(HttpApiSchema.status(400)),
+      AgentsContinueOnStandard401.pipe(HttpApiSchema.status(401)),
+      AgentsContinueOnStandard403.pipe(HttpApiSchema.status(403)),
+      AgentsContinueOnStandard404.pipe(HttpApiSchema.status(404)),
+      AgentsContinueOnStandard409.pipe(HttpApiSchema.status(409)),
+      AgentsContinueOnStandard422.pipe(HttpApiSchema.status(422)),
+      AgentsContinueOnStandard500,
+      AgentsContinueOnStandard504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.continueOnStandard")
+    .annotate(OpenApi.Summary, "Continue an agent on Standard")
+    .annotate(
+      OpenApi.Description,
+      "Publishes the live version again with its model set to standard, as the next immutable version, then removes the monthly spend cap. Use it when the agent pauses at its cap on a pinned model and should keep answering on Standard. The draft is left as it is, so its unpublished changes stay unpublished. The live version's reasoning level is kept when Standard supports it, and is auto otherwise. A live version already on standard publishes nothing and answers published false; the cap is still removed. An agent with no published version returns 422; a version published while the request runs returns 409.",
+    ))();
+export const AgentsReplaceDraftEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.put("agentsReplaceDraft", "/v1/agents/:id/draft", {
+    params: AgentsReplaceDraftPathParams,
+    payload: AgentsReplaceDraftRequestJson,
+    success: AgentsReplaceDraft200,
+    error: [
+      AgentsReplaceDraft400.pipe(HttpApiSchema.status(400)),
+      AgentsReplaceDraft401.pipe(HttpApiSchema.status(401)),
+      AgentsReplaceDraft402.pipe(HttpApiSchema.status(402)),
+      AgentsReplaceDraft403.pipe(HttpApiSchema.status(403)),
+      AgentsReplaceDraft404.pipe(HttpApiSchema.status(404)),
+      AgentsReplaceDraft409.pipe(HttpApiSchema.status(409)),
+      AgentsReplaceDraft422.pipe(HttpApiSchema.status(422)),
+      AgentsReplaceDraft500,
+      AgentsReplaceDraft504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.replaceDraft")
+    .annotate(OpenApi.Summary, "Replace an agent draft")
+    .annotate(
+      OpenApi.Description,
+      "Replaces the whole draft and returns the agent with a new revision. The request names the revision it read; a stale revision returns 409. API keys need organization-wide reach to change the draft policy. Published versions, and the conversations answered on them, do not change. An endpoint answers for one agent at a time: a draft that names an endpoint another agent answers on returns 409. A draft that pins a catalog model returns 402 unless your plan is Growth or Scale, and 422 when the model is not available or does not support the reasoning level.",
+    ))();
+export const AgentsPublishEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("agentsPublish", "/v1/agents/:id/publish", {
+    params: AgentsPublishPathParams,
+    payload: AgentsPublishRequestJson,
+    success: AgentsPublish200,
+    error: [
+      AgentsPublish400.pipe(HttpApiSchema.status(400)),
+      AgentsPublish401.pipe(HttpApiSchema.status(401)),
+      AgentsPublish402.pipe(HttpApiSchema.status(402)),
+      AgentsPublish403.pipe(HttpApiSchema.status(403)),
+      AgentsPublish404.pipe(HttpApiSchema.status(404)),
+      AgentsPublish409.pipe(HttpApiSchema.status(409)),
+      AgentsPublish422.pipe(HttpApiSchema.status(422)),
+      AgentsPublish500,
+      AgentsPublish504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.publish")
+    .annotate(OpenApi.Summary, "Publish an agent")
+    .annotate(
+      OpenApi.Description,
+      "Publishes the draft as the next immutable version. API keys need organization-wide reach to publish a policy change. Each conversation moves to it from its next agent reply; a reply already running finishes on the version it started on. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing and answers published false. An endpoint answers for one agent at a time: publishing a draft whose endpoint another agent answers on returns 409. The published policy governs review of each proposed action.",
+    ))();
+export const AgentsRerunTestsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("agentsRerunTests", "/v1/agents/:id/tests/rerun", {
+    params: AgentsRerunTestsPathParams,
+    payload: AgentsRerunTestsRequestJson,
+    success: AgentsRerunTests200,
+    error: [
+      AgentsRerunTests400.pipe(HttpApiSchema.status(400)),
+      AgentsRerunTests401.pipe(HttpApiSchema.status(401)),
+      AgentsRerunTests403.pipe(HttpApiSchema.status(403)),
+      AgentsRerunTests404.pipe(HttpApiSchema.status(404)),
+      AgentsRerunTests422.pipe(HttpApiSchema.status(422)),
+      AgentsRerunTests500,
+      AgentsRerunTests504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.rerunTests")
+    .annotate(OpenApi.Summary, "Compare saved-test decisions")
+    .annotate(
+      OpenApi.Description,
+      "Runs saved tests against a supplied draft and the current immutable published definition, returning changed action decisions. No test or agent is modified and nothing is sent. Large comparisons can time out; run saved tests individually or shorten their conversations before retrying.",
+    ))();
+export const AgentsListVersionsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("agentsListVersions", "/v1/agents/:id/versions", {
+    params: AgentsListVersionsPathParams,
+    query: AgentsListVersionsQuery,
+    success: AgentsListVersions200,
+    error: [
+      AgentsListVersions400.pipe(HttpApiSchema.status(400)),
+      AgentsListVersions401.pipe(HttpApiSchema.status(401)),
+      AgentsListVersions403.pipe(HttpApiSchema.status(403)),
+      AgentsListVersions404.pipe(HttpApiSchema.status(404)),
+      AgentsListVersions422.pipe(HttpApiSchema.status(422)),
+      AgentsListVersions500,
+      AgentsListVersions504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.listVersions")
+    .annotate(OpenApi.Summary, "List published agent versions")
+    .annotate(
+      OpenApi.Description,
+      "Returns an agent's published versions, newest first, without their definitions. Pass nextCursor back as cursor for the next page.",
+    ))();
+export const AgentsPublishVersionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("agentsPublishVersion", "/v1/agents/:id/versions", {
+    params: AgentsPublishVersionPathParams,
+    payload: AgentsPublishVersionRequestJson,
+    success: AgentsPublishVersion200,
+    error: [
+      AgentsPublishVersion400.pipe(HttpApiSchema.status(400)),
+      AgentsPublishVersion401.pipe(HttpApiSchema.status(401)),
+      AgentsPublishVersion402.pipe(HttpApiSchema.status(402)),
+      AgentsPublishVersion403.pipe(HttpApiSchema.status(403)),
+      AgentsPublishVersion404.pipe(HttpApiSchema.status(404)),
+      AgentsPublishVersion409.pipe(HttpApiSchema.status(409)),
+      AgentsPublishVersion422.pipe(HttpApiSchema.status(422)),
+      AgentsPublishVersion500,
+      AgentsPublishVersion504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.publishVersion")
+    .annotate(OpenApi.Summary, "Publish an agent module")
+    .annotate(
+      OpenApi.Description,
+      "Publishes a self-contained JavaScript module and its manifest as the next immutable version. API keys need organization-wide reach to publish a policy change. Source is stored by its SHA-256 digest without execution. The revision protects the draft read by the publisher; a stale revision returns 409. Publishing the same manifest, source, and definition again returns published false. The manifest controls the model, endpoints, integration grants, and action policy. Draft instructions and knowledge remain editable builder data; the hosted runtime reads instructions and tools from the published module.",
+    ))();
+export const AgentsGetVersionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("agentsGetVersion", "/v1/agents/:id/versions/:version", {
+    params: AgentsGetVersionPathParams,
+    success: AgentsGetVersion200,
+    error: [
+      AgentsGetVersion400.pipe(HttpApiSchema.status(400)),
+      AgentsGetVersion401.pipe(HttpApiSchema.status(401)),
+      AgentsGetVersion403.pipe(HttpApiSchema.status(403)),
+      AgentsGetVersion404.pipe(HttpApiSchema.status(404)),
+      AgentsGetVersion422.pipe(HttpApiSchema.status(422)),
+      AgentsGetVersion500,
+      AgentsGetVersion504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.getVersion")
+    .annotate(OpenApi.Summary, "Get a published agent version")
+    .annotate(
+      OpenApi.Description,
+      "Returns the immutable definition and bundle digest, size, and manifest of one published version.",
+    ))();
+export const AgentsListModelsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("agentsListModels", "/v1/agents/models", {
+    success: AgentsListModels200,
+    error: [
+      AgentsListModels400.pipe(HttpApiSchema.status(400)),
+      AgentsListModels401.pipe(HttpApiSchema.status(401)),
+      AgentsListModels403.pipe(HttpApiSchema.status(403)),
+      AgentsListModels422.pipe(HttpApiSchema.status(422)),
+      AgentsListModels500,
+      AgentsListModels504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.listModels")
+    .annotate(OpenApi.Summary, "List agent models")
+    .annotate(
+      OpenApi.Description,
+      "Returns the models an agent can run on: the standard and max aliases, each with the model it points at today, then every catalog model an agent can pin. Each entry has its price per million tokens, the reasoning levels it accepts with an estimate of a typical reply at each, and whether your plan includes it. Pinning a catalog model needs the Growth or Scale plan.",
+    ))();
