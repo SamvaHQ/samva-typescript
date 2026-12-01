@@ -1,3 +1,9 @@
+## @samva/webhooks@0.56.2
+
+### No missing sourcemap warnings
+
+The published `samva` and `@samva/webhooks` files no longer point at sourcemaps the package doesn't include, so bundlers such as Vite stop logging a missing-file warning for each SDK module.
+
 ## @samva/webhooks@0.56.1
 
 ### Smaller focused Effect imports

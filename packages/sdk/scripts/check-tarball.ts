@@ -95,6 +95,9 @@ const violationsOf = (
       if (/@samva\/(?!webhooks(?:\/|["']))/.test(artifact.source)) {
         violations.push(`${artifact.path}: private @samva reference`);
       }
+      if (/^\/\/# sourceMappingURL=/m.test(artifact.source)) {
+        violations.push(`${artifact.path}: sourceMappingURL to a map the tarball omits`);
+      }
     }
     if (artifact.path.endsWith(".map")) {
       const map = JSON.parse(artifact.source) as { readonly sources?: ReadonlyArray<string> };
@@ -189,6 +192,10 @@ assertSeededViolationRejected("reference lib directive", {
 assertSeededArtifactClean("relative reference path", {
   path: "/package/dist/effect.d.ts",
   source: '/// <reference path="./promises/index.d.ts" />\nexport * from "./promises/index.js";',
+});
+assertSeededViolationRejected("sourceMappingURL comment", {
+  path: "/package/dist/effect.js",
+  source: "export {};\n//# sourceMappingURL=effect.js.map",
 });
 assertSeededViolationRejected("sourcemap", {
   path: "/package/dist/effect.js.map",
