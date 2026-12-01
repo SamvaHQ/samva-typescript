@@ -74,6 +74,7 @@ export type TemplateRegistration = {
     | null;
   readonly providerTemplateId: string | null;
   readonly reason: string | null;
+  readonly targetReleasedAt?: string;
   readonly submittedAt: string | null;
   readonly statusChangedAt: string;
   readonly createdAt: string;
@@ -125,6 +126,7 @@ export const TemplateRegistration = /* @__PURE__ */ (() =>
     ]),
     providerTemplateId: Schema.Union([Schema.String, Schema.Null]),
     reason: Schema.Union([Schema.String, Schema.Null]),
+    targetReleasedAt: Schema.optionalKey(Schema.String),
     submittedAt: Schema.Union([Schema.String, Schema.Null]),
     statusChangedAt: Schema.String,
     createdAt: Schema.String,
@@ -265,7 +267,7 @@ export class TemplateRegistrationsGroup extends HttpApiGroup.make("Template regi
       .annotate(OpenApi.Summary, "Submit a template registration")
       .annotate(
         OpenApi.Description,
-        "Submits the template's current publication for review on a WhatsApp business account. Pass approval to bind a reviewed submission to the exact publication, workspace revision, connected number and Meta business account. A changed selection returns a conflict. An immediate submission uses the named or default number. A first submission creates the provider template. A later one resubmits through the same registration.",
+        "Submits the template's current publication for review on a WhatsApp business account. Pass approval to bind a reviewed submission to the exact publication, workspace revision, connected number and Meta business account. A changed selection returns a conflict. An immediate submission uses the named or default number. A submission updates the existing provider template while it exists. When Meta confirms a deletion, you can submit the same handle again once Meta frees its name.",
       ),
     HttpApiEndpoint.get(
       "templateRegistrationsGet",

@@ -803,6 +803,7 @@ import type {
   OperationsListResponses,
   OperationsRetryErrors,
   OperationsRetryResponses,
+  OrganizationId,
   OrganizationsAssignPersonalMailboxErrors,
   OrganizationsAssignPersonalMailboxResponses,
   OrganizationsCreateAvatarUploadErrors,
@@ -1065,6 +1066,8 @@ import type {
   WhatsappGetTemplateStatsResponses,
   WhatsappListBusinessAccountsErrors,
   WhatsappListBusinessAccountsResponses,
+  WhatsappReleaseBusinessAccountErrors,
+  WhatsappReleaseBusinessAccountResponses,
   WhatsAppSendMessagePayload,
   WhatsAppServiceWindowId,
   WhatsappSetDefaultBusinessAccountErrors,
@@ -15220,6 +15223,7 @@ export class Webhooks {
         | "template.registration.updated"
         | "flow.registration.updated"
         | "whatsapp.number.connected"
+        | "whatsapp.number.updated"
         | "mailbox.message.received"
         | "mailbox.message.sent"
         | "mailbox.action.pending_approval"
@@ -15381,6 +15385,7 @@ export class Webhooks {
             | "template.registration.updated"
             | "flow.registration.updated"
             | "whatsapp.number.connected"
+            | "whatsapp.number.updated"
             | "mailbox.message.received"
             | "mailbox.message.sent"
             | "mailbox.action.pending_approval"
@@ -21325,6 +21330,54 @@ export class Whatsapp {
   }
 
   /**
+   * Release a WhatsApp number to another organization
+   *
+   * Reserves a disconnected WhatsApp number for the named Samva organization. The recipient claims it through fresh Meta Embedded Signup for the same WhatsApp Business Account, Meta phone number ID, and E.164 number. The old account remains in history and cannot reconnect.
+   */
+  public static releaseBusinessAccount<ThrowOnError extends boolean = false>(
+    parameters: {
+      accountId: WhatsAppBusinessAccountId;
+      targetOrganizationId: OrganizationId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    WhatsappReleaseBusinessAccountResponses,
+    WhatsappReleaseBusinessAccountErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "accountId" },
+            { in: "body", key: "targetOrganizationId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "whatsappReleaseBusinessAccount",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          WhatsappReleaseBusinessAccountResponses,
+          WhatsappReleaseBusinessAccountErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/whatsapp/business-accounts/{accountId}/release",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Set the default WhatsApp business account
    *
    * Marks a connected WhatsApp business account as the organization's default and returns it.
@@ -22030,7 +22083,7 @@ export class TemplateRegistrations {
   /**
    * Submit a template registration
    *
-   * Submits the template's current publication for review on a WhatsApp business account. Pass approval to bind a reviewed submission to the exact publication, workspace revision, connected number and Meta business account. A changed selection returns a conflict. An immediate submission uses the named or default number. A first submission creates the provider template. A later one resubmits through the same registration.
+   * Submits the template's current publication for review on a WhatsApp business account. Pass approval to bind a reviewed submission to the exact publication, workspace revision, connected number and Meta business account. A changed selection returns a conflict. An immediate submission uses the named or default number. A submission updates the existing provider template while it exists. When Meta confirms a deletion, you can submit the same handle again once Meta frees its name.
    */
   public static submit<ThrowOnError extends boolean = false>(
     parameters: {
@@ -23082,6 +23135,8 @@ Object.assign(Whatsapp.disconnectBusinessAccount, {
 Object.assign(Whatsapp.getBusinessAccount, { operation: "whatsappGetBusinessAccount" });
 
 Object.assign(Whatsapp.updateBusinessAccount, { operation: "whatsappUpdateBusinessAccount" });
+
+Object.assign(Whatsapp.releaseBusinessAccount, { operation: "whatsappReleaseBusinessAccount" });
 
 Object.assign(Whatsapp.setDefaultBusinessAccount, {
   operation: "whatsappSetDefaultBusinessAccount",

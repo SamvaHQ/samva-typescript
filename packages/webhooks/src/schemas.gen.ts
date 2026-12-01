@@ -3537,6 +3537,7 @@ export const TemplateRegistrationUpdatedEventSchema = Schema.StructWithRest(
         ]),
         providerTemplateId: Schema.Union([Schema.String, Schema.Null]),
         reason: Schema.Union([Schema.String, Schema.Null]),
+        targetReleasedAt: Schema.optionalKey(Schema.String),
         submittedAt: Schema.Union([Schema.String, Schema.Null]),
         statusChangedAt: Schema.String,
         createdAt: Schema.String,
@@ -3767,6 +3768,59 @@ export const WhatsappNumberConnectedEventSchema = Schema.StructWithRest(
           ),
           Schema.Null,
         ]),
+      }),
+      [
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({
+            expected: "JSON value",
+          }),
+        ),
+      ],
+    ),
+  }),
+  [
+    Schema.Record(
+      Schema.String,
+      Schema.Json.annotate({
+        expected: "JSON value",
+      }),
+    ),
+  ],
+);
+export const WhatsappNumberUpdatedEventSchema = Schema.StructWithRest(
+  Schema.Struct({
+    type: Schema.Literal("whatsapp.number.updated"),
+    timestamp: Schema.String,
+    data: Schema.StructWithRest(
+      Schema.Struct({
+        organizationId: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^org_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+            expected: "a string matching the RegExp ^org_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        namespaceId: Schema.Union([
+          Schema.String.check(
+            Schema.isPattern(new globalThis.RegExp("^ns_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate(
+              {
+                expected: "a string matching the RegExp ^ns_[0-9a-hjkmnp-tv-z]{16,24}$",
+              },
+            ),
+          ),
+          Schema.Null,
+        ]),
+        businessAccountId: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^waba_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate(
+            {
+              expected: "a string matching the RegExp ^waba_[0-9a-hjkmnp-tv-z]{16,24}$",
+            },
+          ),
+        ),
+        phoneNumber: Schema.String,
+        phoneNumberId: Schema.String,
+        whatsappBusinessAccountId: Schema.String,
+        displayName: Schema.String,
+        verificationStatus: Schema.Literals(["pending", "verified", "failed", "suspended"]),
       }),
       [
         Schema.Record(
@@ -5342,6 +5396,7 @@ export const SamvaWebhookEventSchema = Schema.Union([
   TemplateRegistrationUpdatedEventSchema,
   FlowRegistrationUpdatedEventSchema,
   WhatsappNumberConnectedEventSchema,
+  WhatsappNumberUpdatedEventSchema,
   MailboxMessageReceivedEventSchema,
   MailboxMessageSentEventSchema,
   MailboxActionPendingApprovalEventSchema,

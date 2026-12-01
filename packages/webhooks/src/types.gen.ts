@@ -1033,6 +1033,7 @@ export type TemplateRegistrationUpdatedEvent = {
       | null;
     readonly providerTemplateId: string | null;
     readonly reason: string | null;
+    readonly targetReleasedAt?: string;
     readonly submittedAt: string | null;
     readonly statusChangedAt: string;
     readonly createdAt: string;
@@ -1108,6 +1109,21 @@ export type WhatsappNumberConnectedEvent = {
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type WhatsappNumberConnectedPayload = WhatsappNumberConnectedEvent["data"];
+export type WhatsappNumberUpdatedEvent = {
+  readonly type: "whatsapp.number.updated";
+  readonly timestamp: string;
+  readonly data: {
+    readonly organizationId: string;
+    readonly namespaceId: string | null;
+    readonly businessAccountId: string;
+    readonly phoneNumber: string;
+    readonly phoneNumberId: string;
+    readonly whatsappBusinessAccountId: string;
+    readonly displayName: string;
+    readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
+  } & { readonly [x: string]: JsonValue };
+} & { readonly [x: string]: JsonValue };
+export type WhatsappNumberUpdatedPayload = WhatsappNumberUpdatedEvent["data"];
 export type MailboxMessageReceivedEvent = {
   readonly type: "mailbox.message.received";
   readonly timestamp: string;
@@ -1537,6 +1553,7 @@ export type SamvaWebhookEvent =
   | TemplateRegistrationUpdatedEvent
   | FlowRegistrationUpdatedEvent
   | WhatsappNumberConnectedEvent
+  | WhatsappNumberUpdatedEvent
   | MailboxMessageReceivedEvent
   | MailboxMessageSentEvent
   | MailboxActionPendingApprovalEvent

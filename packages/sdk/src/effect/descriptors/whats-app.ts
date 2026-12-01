@@ -70,6 +70,13 @@ export const whatsappOperations = {
     paginated: false,
     call: { kind: "path", paths: ["accountId"] },
   },
+  whatsappReleaseBusinessAccount: {
+    group: "WhatsApp",
+    method: "POST",
+    idempotent: false,
+    paginated: false,
+    call: { kind: "pathPayload", paths: ["accountId"] },
+  },
   whatsappSetDefaultBusinessAccount: {
     group: "WhatsApp",
     method: "POST",

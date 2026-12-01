@@ -86,6 +86,7 @@ export type TemplateRegistration = {
     | null;
   providerTemplateId: string | null;
   reason: string | null;
+  targetReleasedAt?: string | undefined;
   submittedAt: string | null;
   statusChangedAt: string;
   createdAt: string;
@@ -2698,6 +2699,7 @@ export type WebhookEndpoint = {
     | "template.registration.updated"
     | "flow.registration.updated"
     | "whatsapp.number.connected"
+    | "whatsapp.number.updated"
     | "mailbox.message.received"
     | "mailbox.message.sent"
     | "mailbox.action.pending_approval"
@@ -2756,6 +2758,7 @@ export type UpdateWebhookPayload = {
         | "template.registration.updated"
         | "flow.registration.updated"
         | "whatsapp.number.connected"
+        | "whatsapp.number.updated"
         | "mailbox.message.received"
         | "mailbox.message.sent"
         | "mailbox.action.pending_approval"
@@ -2822,6 +2825,7 @@ export type WebhookEndpointListItem = {
     | "template.registration.updated"
     | "flow.registration.updated"
     | "whatsapp.number.connected"
+    | "whatsapp.number.updated"
     | "mailbox.message.received"
     | "mailbox.message.sent"
     | "mailbox.action.pending_approval"
@@ -2888,6 +2892,7 @@ export type CreateWebhookPayload = {
     | "template.registration.updated"
     | "flow.registration.updated"
     | "whatsapp.number.connected"
+    | "whatsapp.number.updated"
     | "mailbox.message.received"
     | "mailbox.message.sent"
     | "mailbox.action.pending_approval"
@@ -30388,6 +30393,7 @@ export type WebhooksCreateData = {
       | "template.registration.updated"
       | "flow.registration.updated"
       | "whatsapp.number.connected"
+      | "whatsapp.number.updated"
       | "mailbox.message.received"
       | "mailbox.message.sent"
       | "mailbox.action.pending_approval"
@@ -30615,6 +30621,7 @@ export type WebhooksUpdateData = {
           | "template.registration.updated"
           | "flow.registration.updated"
           | "whatsapp.number.connected"
+          | "whatsapp.number.updated"
           | "mailbox.message.received"
           | "mailbox.message.sent"
           | "mailbox.action.pending_approval"
@@ -38373,6 +38380,7 @@ export type WhatsappListBusinessAccountsResponses = {
       historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
       historySyncProgress: number | null;
       isActive: boolean;
+      releasedAt?: string | undefined;
       createdAt: string;
       updatedAt: string;
     }>;
@@ -38489,6 +38497,7 @@ export type WhatsappConnectBusinessAccountResponses = {
     historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
     historySyncProgress: number | null;
     isActive: boolean;
+    releasedAt?: string | undefined;
     createdAt: string;
     updatedAt: string;
   };
@@ -38643,6 +38652,7 @@ export type WhatsappGetBusinessAccountResponses = {
     historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
     historySyncProgress: number | null;
     isActive: boolean;
+    releasedAt?: string | undefined;
     createdAt: string;
     updatedAt: string;
   };
@@ -38745,6 +38755,7 @@ export type WhatsappUpdateBusinessAccountResponses = {
     historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
     historySyncProgress: number | null;
     isActive: boolean;
+    releasedAt?: string | undefined;
     createdAt: string;
     updatedAt: string;
   };
@@ -38752,6 +38763,67 @@ export type WhatsappUpdateBusinessAccountResponses = {
 
 export type WhatsappUpdateBusinessAccountResponse =
   WhatsappUpdateBusinessAccountResponses[keyof WhatsappUpdateBusinessAccountResponses];
+
+export type WhatsappReleaseBusinessAccountData = {
+  body: {
+    targetOrganizationId: OrganizationId;
+  };
+  path: {
+    accountId: WhatsAppBusinessAccountId;
+  };
+  query?: never;
+  url: "/v1/whatsapp/business-accounts/{accountId}/release";
+};
+
+export type WhatsappReleaseBusinessAccountErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type WhatsappReleaseBusinessAccountError =
+  WhatsappReleaseBusinessAccountErrors[keyof WhatsappReleaseBusinessAccountErrors];
+
+export type WhatsappReleaseBusinessAccountResponses = {
+  /**
+   * Success
+   */
+  200: {
+    success: true;
+  };
+};
+
+export type WhatsappReleaseBusinessAccountResponse =
+  WhatsappReleaseBusinessAccountResponses[keyof WhatsappReleaseBusinessAccountResponses];
 
 export type WhatsappSetDefaultBusinessAccountData = {
   body?: never;
@@ -38844,6 +38916,7 @@ export type WhatsappSetDefaultBusinessAccountResponses = {
     historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
     historySyncProgress: number | null;
     isActive: boolean;
+    releasedAt?: string | undefined;
     createdAt: string;
     updatedAt: string;
   };

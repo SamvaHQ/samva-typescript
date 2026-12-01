@@ -17,6 +17,7 @@ import {
   MalformedRequestError,
   MessageDeliveryId,
   NamespaceId,
+  OrganizationId,
   PaymentRequiredError,
   ResourceNotFoundError,
   TemplateId,
@@ -205,6 +206,7 @@ export type WhatsappListBusinessAccounts200 = {
     readonly historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
     readonly historySyncProgress: number | null;
     readonly isActive: boolean;
+    readonly releasedAt?: string;
     readonly createdAt: string;
     readonly updatedAt: string;
   }>;
@@ -303,6 +305,7 @@ export const WhatsappListBusinessAccounts200 = /* @__PURE__ */ (() =>
           Schema.Null,
         ]),
         isActive: Schema.Boolean,
+        releasedAt: Schema.optionalKey(Schema.String),
         createdAt: Schema.String,
         updatedAt: Schema.String,
       }),
@@ -373,6 +376,7 @@ export type WhatsappConnectBusinessAccount201 = {
   readonly historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
   readonly historySyncProgress: number | null;
   readonly isActive: boolean;
+  readonly releasedAt?: string;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -467,6 +471,7 @@ export const WhatsappConnectBusinessAccount201 = /* @__PURE__ */ (() =>
       Schema.Null,
     ]),
     isActive: Schema.Boolean,
+    releasedAt: Schema.optionalKey(Schema.String),
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }))();
@@ -532,6 +537,7 @@ export type WhatsappGetBusinessAccount200 = {
   readonly historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
   readonly historySyncProgress: number | null;
   readonly isActive: boolean;
+  readonly releasedAt?: string;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -626,6 +632,7 @@ export const WhatsappGetBusinessAccount200 = /* @__PURE__ */ (() =>
       Schema.Null,
     ]),
     isActive: Schema.Boolean,
+    releasedAt: Schema.optionalKey(Schema.String),
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }))();
@@ -721,6 +728,7 @@ export type WhatsappUpdateBusinessAccount200 = {
   readonly historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
   readonly historySyncProgress: number | null;
   readonly isActive: boolean;
+  readonly releasedAt?: string;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -815,6 +823,7 @@ export const WhatsappUpdateBusinessAccount200 = /* @__PURE__ */ (() =>
       Schema.Null,
     ]),
     isActive: Schema.Boolean,
+    releasedAt: Schema.optionalKey(Schema.String),
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }))();
@@ -832,6 +841,35 @@ export type WhatsappUpdateBusinessAccount500 = InternalError;
 export const WhatsappUpdateBusinessAccount500 = InternalError;
 export type WhatsappUpdateBusinessAccount504 = GatewayTimeoutError;
 export const WhatsappUpdateBusinessAccount504 = GatewayTimeoutError;
+export type WhatsappReleaseBusinessAccountPathParams = {
+  readonly accountId: WhatsAppBusinessAccountId;
+};
+export const WhatsappReleaseBusinessAccountPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ accountId: WhatsAppBusinessAccountId }))();
+export type WhatsappReleaseBusinessAccountRequestJson = {
+  readonly targetOrganizationId: OrganizationId;
+};
+export const WhatsappReleaseBusinessAccountRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({ targetOrganizationId: OrganizationId }))();
+export type WhatsappReleaseBusinessAccount200 = { readonly success: true };
+export const WhatsappReleaseBusinessAccount200 = /* @__PURE__ */ (() =>
+  Schema.Struct({ success: Schema.Literal(true) }))();
+export type WhatsappReleaseBusinessAccount400 = MalformedRequestError;
+export const WhatsappReleaseBusinessAccount400 = MalformedRequestError;
+export type WhatsappReleaseBusinessAccount401 = UnauthorizedError;
+export const WhatsappReleaseBusinessAccount401 = UnauthorizedError;
+export type WhatsappReleaseBusinessAccount403 = ForbiddenError;
+export const WhatsappReleaseBusinessAccount403 = ForbiddenError;
+export type WhatsappReleaseBusinessAccount404 = ResourceNotFoundError;
+export const WhatsappReleaseBusinessAccount404 = ResourceNotFoundError;
+export type WhatsappReleaseBusinessAccount409 = ConflictError;
+export const WhatsappReleaseBusinessAccount409 = ConflictError;
+export type WhatsappReleaseBusinessAccount422 = ValidationError;
+export const WhatsappReleaseBusinessAccount422 = ValidationError;
+export type WhatsappReleaseBusinessAccount500 = InternalError;
+export const WhatsappReleaseBusinessAccount500 = InternalError;
+export type WhatsappReleaseBusinessAccount504 = GatewayTimeoutError;
+export const WhatsappReleaseBusinessAccount504 = GatewayTimeoutError;
 export type WhatsappSetDefaultBusinessAccountPathParams = {
   readonly accountId: WhatsAppBusinessAccountId;
 };
@@ -872,6 +910,7 @@ export type WhatsappSetDefaultBusinessAccount200 = {
   readonly historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
   readonly historySyncProgress: number | null;
   readonly isActive: boolean;
+  readonly releasedAt?: string;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -966,6 +1005,7 @@ export const WhatsappSetDefaultBusinessAccount200 = /* @__PURE__ */ (() =>
       Schema.Null,
     ]),
     isActive: Schema.Boolean,
+    releasedAt: Schema.optionalKey(Schema.String),
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }))();
@@ -1392,6 +1432,32 @@ export class WhatsAppGroup extends HttpApiGroup.make("WhatsApp")
       .annotate(
         OpenApi.Description,
         "Updates the display name or webhook settings of a connected WhatsApp business account.",
+      ),
+    HttpApiEndpoint.post(
+      "whatsappReleaseBusinessAccount",
+      "/v1/whatsapp/business-accounts/:accountId/release",
+      {
+        params: WhatsappReleaseBusinessAccountPathParams,
+        payload: WhatsappReleaseBusinessAccountRequestJson,
+        success: WhatsappReleaseBusinessAccount200,
+        error: [
+          WhatsappReleaseBusinessAccount400.pipe(HttpApiSchema.status(400)),
+          WhatsappReleaseBusinessAccount401.pipe(HttpApiSchema.status(401)),
+          WhatsappReleaseBusinessAccount403.pipe(HttpApiSchema.status(403)),
+          WhatsappReleaseBusinessAccount404.pipe(HttpApiSchema.status(404)),
+          WhatsappReleaseBusinessAccount409.pipe(HttpApiSchema.status(409)),
+          WhatsappReleaseBusinessAccount422.pipe(HttpApiSchema.status(422)),
+          WhatsappReleaseBusinessAccount500,
+          WhatsappReleaseBusinessAccount504.pipe(HttpApiSchema.status(504)),
+        ],
+      },
+    )
+      .middleware(ApiKeySecurityMiddleware)
+      .annotate(OpenApi.Identifier, "whatsapp.releaseBusinessAccount")
+      .annotate(OpenApi.Summary, "Release a WhatsApp number to another organization")
+      .annotate(
+        OpenApi.Description,
+        "Reserves a disconnected WhatsApp number for the named Samva organization. The recipient claims it through fresh Meta Embedded Signup for the same WhatsApp Business Account, Meta phone number ID, and E.164 number. The old account remains in history and cannot reconnect.",
       ),
     HttpApiEndpoint.post(
       "whatsappSetDefaultBusinessAccount",

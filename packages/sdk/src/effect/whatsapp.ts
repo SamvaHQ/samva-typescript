@@ -15,5 +15,6 @@ export const connectBusinessAccount = /* @__PURE__ */ make("whatsappConnectBusin
 export const getBusinessAccount = /* @__PURE__ */ make("whatsappGetBusinessAccount");
 export const updateBusinessAccount = /* @__PURE__ */ make("whatsappUpdateBusinessAccount");
 export const disconnectBusinessAccount = /* @__PURE__ */ make("whatsappDisconnectBusinessAccount");
+export const releaseBusinessAccount = /* @__PURE__ */ make("whatsappReleaseBusinessAccount");
 export const setDefaultBusinessAccount = /* @__PURE__ */ make("whatsappSetDefaultBusinessAccount");
 export const syncAccountStatus = /* @__PURE__ */ make("whatsappSyncAccountStatus");

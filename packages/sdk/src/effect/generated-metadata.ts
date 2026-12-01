@@ -1792,6 +1792,7 @@ export const SamvaOperations = {
   whatsappGetBusinessAccount: operationMetadata154,
   whatsappDisconnectBusinessAccount: operationMetadata155,
   whatsappUpdateBusinessAccount: operationMetadata156,
+  whatsappReleaseBusinessAccount: operationMetadata153,
   whatsappSetDefaultBusinessAccount: operationMetadata153,
   whatsappSyncAccountStatus: operationMetadata153,
   whatsappFlowsList: operationMetadata157,

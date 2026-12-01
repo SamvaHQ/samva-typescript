@@ -4801,6 +4801,7 @@ export type CreateWebhookPayload = {
     | "template.registration.updated"
     | "flow.registration.updated"
     | "whatsapp.number.connected"
+    | "whatsapp.number.updated"
     | "mailbox.message.received"
     | "mailbox.message.sent"
     | "mailbox.action.pending_approval"
@@ -4863,6 +4864,7 @@ export const CreateWebhookPayload = /* @__PURE__ */ (() =>
         Schema.Literal("template.registration.updated"),
         Schema.Literal("flow.registration.updated"),
         Schema.Literal("whatsapp.number.connected"),
+        Schema.Literal("whatsapp.number.updated"),
         Schema.Literal("mailbox.message.received"),
         Schema.Literal("mailbox.message.sent"),
         Schema.Literal("mailbox.action.pending_approval"),
@@ -4938,6 +4940,7 @@ export type UpdateWebhookPayload = {
     | "template.registration.updated"
     | "flow.registration.updated"
     | "whatsapp.number.connected"
+    | "whatsapp.number.updated"
     | "mailbox.message.received"
     | "mailbox.message.sent"
     | "mailbox.action.pending_approval"
@@ -5009,6 +5012,7 @@ export const UpdateWebhookPayload = /* @__PURE__ */ (() =>
             Schema.Literal("template.registration.updated"),
             Schema.Literal("flow.registration.updated"),
             Schema.Literal("whatsapp.number.connected"),
+            Schema.Literal("whatsapp.number.updated"),
             Schema.Literal("mailbox.message.received"),
             Schema.Literal("mailbox.message.sent"),
             Schema.Literal("mailbox.action.pending_approval"),
