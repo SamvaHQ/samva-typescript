@@ -144,6 +144,7 @@ export type ConflictError = {
   message: string;
   resource: string;
   id?: string | null | undefined;
+  code?: "stale_revision" | undefined;
 };
 
 /**
@@ -23860,6 +23861,7 @@ export type NewsletterIssuesUpdateResponses = {
       overlay: {
         [key: string]: string | null;
       };
+      assetDigest?: string | undefined;
       assetChanges: Array<{
         path: string;
         status: "added" | "modified" | "deleted";
@@ -24028,6 +24030,7 @@ export type NewsletterIssuesCreateResponses = {
       overlay: {
         [key: string]: string | null;
       };
+      assetDigest?: string | undefined;
       assetChanges: Array<{
         path: string;
         status: "added" | "modified" | "deleted";
@@ -24186,6 +24189,7 @@ export type NewsletterIssuesOpenResponses = {
       overlay: {
         [key: string]: string | null;
       };
+      assetDigest?: string | undefined;
       assetChanges: Array<{
         path: string;
         status: "added" | "modified" | "deleted";
@@ -24419,6 +24423,7 @@ export type NewsletterIssuesRemoveResponses = {
       overlay: {
         [key: string]: string | null;
       };
+      assetDigest?: string | undefined;
       assetChanges: Array<{
         path: string;
         status: "added" | "modified" | "deleted";
@@ -27120,6 +27125,7 @@ export type TemplatesPatchWorkspaceResponses = {
       overlay: {
         [key: string]: string | null;
       };
+      assetDigest?: string | undefined;
       assetChanges: Array<{
         path: string;
         status: "added" | "modified" | "deleted";
@@ -27278,6 +27284,7 @@ export type TemplatesOpenWorkspaceResponses = {
       overlay: {
         [key: string]: string | null;
       };
+      assetDigest?: string | undefined;
       assetChanges: Array<{
         path: string;
         status: "added" | "modified" | "deleted";
@@ -27528,6 +27535,7 @@ export type TemplatesPutWorkspaceAssetResponses = {
       overlay: {
         [key: string]: string | null;
       };
+      assetDigest?: string | undefined;
       assetChanges: Array<{
         path: string;
         status: "added" | "modified" | "deleted";
@@ -27701,6 +27709,7 @@ export type TemplatesResolveWorkspaceConflictResponses = {
       overlay: {
         [key: string]: string | null;
       };
+      assetDigest?: string | undefined;
       assetChanges: Array<{
         path: string;
         status: "added" | "modified" | "deleted";
@@ -28004,6 +28013,7 @@ export type TemplatesRestoreWorkspaceResponses = {
         overlay: {
           [key: string]: string | null;
         };
+        assetDigest?: string | undefined;
         assetChanges: Array<{
           path: string;
           status: "added" | "modified" | "deleted";
@@ -29391,6 +29401,7 @@ export type TemplatesAttachWorkspaceResourceResponses = {
     overlay: {
       [key: string]: string | null;
     };
+    assetDigest?: string | undefined;
     assetChanges: Array<{
       path: string;
       status: "added" | "modified" | "deleted";
@@ -29550,6 +29561,7 @@ export type TemplatesRemoveWorkspaceResourceResponses = {
     overlay: {
       [key: string]: string | null;
     };
+    assetDigest?: string | undefined;
     assetChanges: Array<{
       path: string;
       status: "added" | "modified" | "deleted";

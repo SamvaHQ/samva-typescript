@@ -1,3 +1,9 @@
+## samva@0.56.3
+
+### Identify stale template workspace saves
+
+A Save refused because the workspace revision moved returns a 409 with `code: "stale_revision"`. Workspace snapshots include `assetDigest`, which identifies the full set of draft assets.
+
 ## samva@0.56.2
 
 ### No missing sourcemap warnings

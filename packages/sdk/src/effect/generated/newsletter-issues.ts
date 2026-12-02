@@ -207,6 +207,7 @@ export type NewsletterIssuesCreate200 = {
     readonly pendingRemoteHead: string | null;
     readonly revision: string;
     readonly overlay: { readonly [x: string]: string | null };
+    readonly assetDigest?: string;
     readonly assetChanges: ReadonlyArray<{
       readonly path: string;
       readonly status: "added" | "modified" | "deleted";
@@ -319,6 +320,13 @@ export const NewsletterIssuesCreate200 = /* @__PURE__ */ (() =>
       ]),
       revision: Schema.String,
       overlay: Schema.Record(Schema.String, Schema.Union([Schema.String, Schema.Null])),
+      assetDigest: Schema.optionalKey(
+        Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
+        ),
+      ),
       assetChanges: Schema.Array(
         Schema.Struct({
           path: Schema.String,
@@ -687,6 +695,7 @@ export type NewsletterIssuesUpdate200 = {
     readonly pendingRemoteHead: string | null;
     readonly revision: string;
     readonly overlay: { readonly [x: string]: string | null };
+    readonly assetDigest?: string;
     readonly assetChanges: ReadonlyArray<{
       readonly path: string;
       readonly status: "added" | "modified" | "deleted";
@@ -799,6 +808,13 @@ export const NewsletterIssuesUpdate200 = /* @__PURE__ */ (() =>
       ]),
       revision: Schema.String,
       overlay: Schema.Record(Schema.String, Schema.Union([Schema.String, Schema.Null])),
+      assetDigest: Schema.optionalKey(
+        Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
+        ),
+      ),
       assetChanges: Schema.Array(
         Schema.Struct({
           path: Schema.String,
@@ -1804,6 +1820,7 @@ export type NewsletterIssuesRemove200 = {
     readonly pendingRemoteHead: string | null;
     readonly revision: string;
     readonly overlay: { readonly [x: string]: string | null };
+    readonly assetDigest?: string;
     readonly assetChanges: ReadonlyArray<{
       readonly path: string;
       readonly status: "added" | "modified" | "deleted";
@@ -1916,6 +1933,13 @@ export const NewsletterIssuesRemove200 = /* @__PURE__ */ (() =>
       ]),
       revision: Schema.String,
       overlay: Schema.Record(Schema.String, Schema.Union([Schema.String, Schema.Null])),
+      assetDigest: Schema.optionalKey(
+        Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
+        ),
+      ),
       assetChanges: Schema.Array(
         Schema.Struct({
           path: Schema.String,
@@ -3419,6 +3443,7 @@ export type NewsletterIssuesOpen200 = {
     readonly pendingRemoteHead: string | null;
     readonly revision: string;
     readonly overlay: { readonly [x: string]: string | null };
+    readonly assetDigest?: string;
     readonly assetChanges: ReadonlyArray<{
       readonly path: string;
       readonly status: "added" | "modified" | "deleted";
@@ -3531,6 +3556,13 @@ export const NewsletterIssuesOpen200 = /* @__PURE__ */ (() =>
       ]),
       revision: Schema.String,
       overlay: Schema.Record(Schema.String, Schema.Union([Schema.String, Schema.Null])),
+      assetDigest: Schema.optionalKey(
+        Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
+        ),
+      ),
       assetChanges: Schema.Array(
         Schema.Struct({
           path: Schema.String,

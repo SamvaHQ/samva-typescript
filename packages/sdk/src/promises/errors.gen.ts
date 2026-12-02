@@ -192,6 +192,7 @@ export class CampaignFooterRequiredError extends SamvaApiError<"CampaignFooterRe
 
 type ConflictErrorPayload = {
   readonly _tag: "ConflictError";
+  readonly code?: "stale_revision";
   readonly id?: string | null;
   readonly message: string;
   readonly resource: string;
@@ -199,6 +200,7 @@ type ConflictErrorPayload = {
 
 export class ConflictError extends SamvaApiError<"ConflictError"> {
   readonly _tag = "ConflictError" as const;
+  declare readonly "code"?: "stale_revision";
   declare readonly "id"?: string | null;
   declare readonly "resource": string;
 
@@ -954,6 +956,7 @@ const payloadSchemas = {
       message: { type: "string" },
       resource: { type: "string" },
       id: { anyOf: [{ type: "string" }, { type: "null" }] },
+      code: { type: "string", enum: ["stale_revision"] },
     },
     required: ["_tag", "message", "resource"],
     additionalProperties: false,

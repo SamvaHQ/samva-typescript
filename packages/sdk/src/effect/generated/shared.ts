@@ -360,6 +360,7 @@ export class ConflictError
         message: Schema.String,
         resource: Schema.String,
         id: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        code: Schema.optionalKey(Schema.Literal("stale_revision")),
       }),
     ))() {}
 export class AnalyticsQueryError
