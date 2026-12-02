@@ -13747,6 +13747,10 @@ export type EmailSetDefaultSenderErrors = {
    */
   502: EmailChannelError;
   /**
+   * SenderNotReadyError
+   */
+  503: SenderNotReadyError;
+  /**
    * GatewayTimeoutError
    */
   504: GatewayTimeoutError;

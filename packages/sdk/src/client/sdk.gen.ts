@@ -4497,7 +4497,7 @@ export class Email {
   /**
    * Set the default sender
    *
-   * Sets a sendable sender (see `sendable` on the sender) as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. This changes only the namespace's default; it does not change a shared sender. Omitted-`from` sends use this default when neither the request nor the template names a `from`.
+   * Sets a sendable sender (see `sendable` on the sender) as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. Setting a namespace default affects only that namespace. If the shared sender is still being set up for the namespace, returns `SenderNotReadyError` with a retry hint. When neither the request nor the template specifies a `from`, sends use this default.
    */
   public static setDefaultSender<ThrowOnError extends boolean = false>(
     parameters: {

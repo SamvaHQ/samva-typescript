@@ -1,3 +1,10 @@
+## samva@0.56.6
+
+### Retry shared senders while namespace setup completes
+
+Setting a namespace default or sending from a shared email sender returns `SenderNotReadyError`
+while the sender is being set up for that namespace. Wait for `retryAfterSeconds` before retrying.
+
 ## samva@0.56.5
 
 ### Recover template publishes after a timeout

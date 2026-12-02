@@ -25,6 +25,7 @@ import {
   PaymentRequiredError,
   RateLimitedError,
   ResourceNotFoundError,
+  SenderNotReadyError,
   SendsSeries,
   ServiceUnavailableError,
   TopicId,
@@ -4207,6 +4208,8 @@ export type EmailSetDefaultSender500 = InternalError;
 export const EmailSetDefaultSender500 = InternalError;
 export type EmailSetDefaultSender502 = EmailChannelError;
 export const EmailSetDefaultSender502 = EmailChannelError;
+export type EmailSetDefaultSender503 = SenderNotReadyError;
+export const EmailSetDefaultSender503 = SenderNotReadyError;
 export type EmailSetDefaultSender504 = GatewayTimeoutError;
 export const EmailSetDefaultSender504 = GatewayTimeoutError;
 export type EmailCheckSenderVerificationPathParams = { readonly id: EmailSenderId };
@@ -5723,6 +5726,7 @@ export const EmailSetDefaultSenderEndpoint = /* @__PURE__ */ (() =>
       EmailSetDefaultSender429.pipe(HttpApiSchema.status(429)),
       EmailSetDefaultSender500,
       EmailSetDefaultSender502.pipe(HttpApiSchema.status(502)),
+      EmailSetDefaultSender503.pipe(HttpApiSchema.status(503)),
       EmailSetDefaultSender504.pipe(HttpApiSchema.status(504)),
     ],
   })
@@ -5731,7 +5735,7 @@ export const EmailSetDefaultSenderEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Set the default sender")
     .annotate(
       OpenApi.Description,
-      "Sets a sendable sender (see `sendable` on the sender) as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. This changes only the namespace's default; it does not change a shared sender. Omitted-`from` sends use this default when neither the request nor the template names a `from`.",
+      "Sets a sendable sender (see `sendable` on the sender) as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. Setting a namespace default affects only that namespace. If the shared sender is still being set up for the namespace, returns `SenderNotReadyError` with a retry hint. When neither the request nor the template specifies a `from`, sends use this default.",
     ))();
 export const EmailCheckSenderVerificationEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("emailCheckSenderVerification", "/v1/email/senders/:id/verification", {
