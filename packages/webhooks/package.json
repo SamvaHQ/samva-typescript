@@ -1,6 +1,6 @@
 {
   "name": "@samva/webhooks",
-  "version": "0.56.3",
+  "version": "0.56.4",
   "description": "Runtime-neutral verification for Samva webhook deliveries",
   "keywords": [
     "samva",

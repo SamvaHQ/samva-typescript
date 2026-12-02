@@ -7261,6 +7261,10 @@ export type StoredWhatsAppSendMessage = {
   conversationId?: ConversationId | null | undefined;
   metadata?: MessageMetadata | undefined;
   channel: "whatsapp";
+  /**
+   * Sending WhatsApp business number in E.164 format. Omit to use the default number.
+   */
+  from?: string | undefined;
   to: [SavedPhoneRecipient];
   whatsapp: WhatsAppContent;
 };
@@ -7646,6 +7650,10 @@ export type WhatsAppDispatchSendMessagePayload = {
   conversationId?: ConversationId | null | undefined;
   metadata?: MessageMetadataWritable | undefined;
   channel: "whatsapp";
+  /**
+   * Sending WhatsApp business number in E.164 format. Omit to use the default number.
+   */
+  from?: string | undefined;
   to: WhatsAppRecipients;
   whatsapp: WhatsAppContentWritable;
 };
@@ -8477,6 +8485,10 @@ export type WhatsAppSendMessagePayload = {
   conversationId?: ConversationId | null | undefined;
   metadata?: MessageMetadataWritable | undefined;
   channel: "whatsapp";
+  /**
+   * Sending WhatsApp business number in E.164 format. Omit to use the default number.
+   */
+  from?: string | undefined;
   to: WhatsAppRecipients;
   whatsapp: WhatsAppContentWritable;
 };

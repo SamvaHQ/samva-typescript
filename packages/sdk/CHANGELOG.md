@@ -1,3 +1,10 @@
+## samva@0.56.4
+
+### Choose the sending WhatsApp number
+
+Pass an E.164 `from` in a WhatsApp send or scheduled send to use a connected business number and
+place the message in that number's namespace.
+
 ## samva@0.56.3
 
 ### Identify stale template workspace saves

@@ -9469,6 +9469,7 @@ export type WhatsAppSendMessagePayload = {
   readonly conversationId?: ConversationId | null;
   readonly metadata?: MessageMetadata;
   readonly channel: "whatsapp";
+  readonly from?: string;
   readonly to: WhatsAppRecipients;
   readonly whatsapp: WhatsAppContent;
 };
@@ -9477,6 +9478,16 @@ export const WhatsAppSendMessagePayload = /* @__PURE__ */ (() =>
     conversationId: Schema.optionalKey(Schema.Union([ConversationId, Schema.Null])),
     metadata: Schema.optionalKey(MessageMetadata),
     channel: Schema.Literal("whatsapp"),
+    from: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "Sending WhatsApp business number in E.164 format. Omit to use the default number.",
+      }).check(
+        Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
+        }),
+      ),
+    ),
     to: WhatsAppRecipients,
     whatsapp: WhatsAppContent,
   }).annotate({
