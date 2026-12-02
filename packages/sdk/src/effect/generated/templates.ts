@@ -1166,6 +1166,23 @@ export const TemplatesGetInputContract504 = GatewayTimeoutError;
 export type TemplatesPublishPathParams = { readonly id: TemplateId };
 export const TemplatesPublishPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: TemplateId }))();
+export type TemplatesPublishHeaders = { readonly "idempotency-key"?: string };
+export const TemplatesPublishHeaders = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    "idempotency-key": Schema.optionalKey(
+      Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      )
+        .check(
+          Schema.isMaxCodePoints(255).annotate({
+            expected: "a string with at most 255 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(255).annotate({ expected: "a value with a length of at most 255" }),
+        ),
+    ),
+  }))();
 export type TemplatesPublishRequestJson = {
   readonly projectId: TemplateProjectId;
   readonly commitSha: string;
@@ -8432,6 +8449,7 @@ export const TemplatesGetInputContractEndpoint = /* @__PURE__ */ (() =>
 export const TemplatesPublishEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("templatesPublish", "/v1/templates/:id/publications", {
     params: TemplatesPublishPathParams,
+    headers: TemplatesPublishHeaders,
     payload: TemplatesPublishRequestJson,
     success: TemplatesPublish201.pipe(HttpApiSchema.status(201)),
     error: [
@@ -8451,7 +8469,7 @@ export const TemplatesPublishEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Publish an exact template commit")
     .annotate(
       OpenApi.Description,
-      "Builds an exact Git commit and entry path, stores the immutable compiled template and its assets, records the input contract it validates against, and makes that publication current. A commit that compiles to the same build as an existing publication makes that publication current again instead of recording another.",
+      "Builds an exact Git commit and entry path, stores the immutable compiled template and its assets, records the input contract it validates against, and makes that publication current. A commit that compiles to the same build as an existing publication makes that publication current again instead of recording another. For 24 hours after a successful publish, the same Idempotency-Key and request replay the original receipt without building or changing the current publication. Reusing the key for a different request returns 409.",
     ))();
 export const TemplatesGetPublicationEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("templatesGetPublication", "/v1/templates/:id/publications/:publicationId", {

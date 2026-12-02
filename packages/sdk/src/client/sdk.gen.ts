@@ -14235,7 +14235,7 @@ export class Templates {
   /**
    * Publish an exact template commit
    *
-   * Builds an exact Git commit and entry path, stores the immutable compiled template and its assets, records the input contract it validates against, and makes that publication current. A commit that compiles to the same build as an existing publication makes that publication current again instead of recording another.
+   * Builds an exact Git commit and entry path, stores the immutable compiled template and its assets, records the input contract it validates against, and makes that publication current. A commit that compiles to the same build as an existing publication makes that publication current again instead of recording another. For 24 hours after a successful publish, the same Idempotency-Key and request replay the original receipt without building or changing the current publication. Reusing the key for a different request returns 409.
    */
   public static publish<ThrowOnError extends boolean = false>(
     parameters: {

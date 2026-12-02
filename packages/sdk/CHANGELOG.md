@@ -1,3 +1,10 @@
+## samva@0.56.5
+
+### Recover template publishes after a timeout
+
+`samva templates publish` and the TypeScript SDK retry interrupted publish requests with the same
+idempotency key. If the first request succeeded, the retry returns its original publication receipt.
+
 ## samva@0.56.4
 
 ### Choose the sending WhatsApp number

@@ -198,7 +198,7 @@ export const templatesRenderWorkspaceFixture = {
 export const templatesPublish = {
   group: "Templates",
   method: "POST",
-  idempotent: false,
+  idempotent: true,
   paginated: false,
   call: { kind: "pathPayload", paths: ["id"] },
 } as const;

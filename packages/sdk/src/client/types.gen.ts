@@ -28630,6 +28630,9 @@ export type TemplatesPublishData = {
     expectedWorkspaceRevision: string;
     ifCurrentPublicationId?: TemplatePublicationId | null | undefined;
   };
+  headers?: {
+    "idempotency-key"?: string | undefined;
+  };
   path: {
     id: TemplateId;
   };

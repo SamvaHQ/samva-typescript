@@ -1729,7 +1729,7 @@ export const SamvaOperations = {
   templatesUpdate: operationMetadata132,
   templatesListInputContracts: operationMetadata128,
   templatesGetInputContract: operationMetadata130,
-  templatesPublish: operationMetadata133,
+  templatesPublish: operationMetadata129,
   templatesGetPublication: operationMetadata130,
   templatesRenderPublication: operationMetadata133,
   templateRegistrationsList: operationMetadata134,

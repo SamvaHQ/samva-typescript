@@ -11,6 +11,7 @@ import { SamvaApi } from "../src/effect/generated";
 import type { CreatedMedia, Media, MediaComplete200 } from "../src/effect/generated/media";
 import { MessageReceipt } from "../src/effect/generated/messages";
 import { MediaId, OrganizationId } from "../src/effect/generated/shared";
+import * as Templates from "../src/effect/templates";
 import { decodedBase64Bytes, MediaUploadError } from "../src/inline-attachments";
 import { createClient, SamvaTimeoutError, SamvaTransportError } from "../src/promises";
 import { fakeSamvaApi } from "./support/fake-samva-api";
@@ -368,6 +369,66 @@ describe("Effect request timeouts", () => {
       expect(keys[0]).toBeTruthy();
       expect(keys[1]).toBe(keys[0]);
       fake.assertComplete();
+    }),
+  );
+
+  it.effect("recovers a timed-out template publish with the original key", () =>
+    Effect.gen(function* () {
+      const id = "tmpl_1234567890123456";
+      const projectId = "tproj_1234567890123456";
+      const entryPath = "templates/welcome.tsx";
+      const commitSha = "a".repeat(40);
+      const digest = "b".repeat(64);
+      const publicationId = "tpub_1234567890123456";
+      const publishedAt = "2026-10-09T10:00:00.000Z";
+      const body = {
+        id: publicationId,
+        organizationId: ORG,
+        projectId,
+        templateId: id,
+        inputContractId: "tcon_1234567890123456",
+        commitSha,
+        treeSha: commitSha,
+        entryPath,
+        buildIdentity: digest,
+        manifest: {
+          templateKey: "welcome",
+          compiled: { version: 1, digest, bytes: 1 },
+          compiler: "@samva/markup",
+          input: { schemaDigest: digest, contractDigest: digest },
+          assets: { base: "https://cdn.samva.test", entries: [] },
+          source: { commitSha, treeSha: commitSha, entryPath, treeDigest: digest },
+        },
+        compiled: { key: "publications/welcome", digest },
+        assets: [],
+        warnings: [],
+        incompatibilities: [],
+        status: "published",
+        publishedAt,
+        publishedBy: "user_1234567890123456",
+        createdAt: publishedAt,
+      };
+      const transport = stalling({
+        attempts: [1],
+        next: () => Promise.resolve(Response.json(body, { status: 201 })),
+      });
+      const fiber = yield* Effect.forkChild(
+        Templates.publish({
+          id,
+          projectId,
+          entryPath,
+          commitSha,
+          expectedWorkspaceRevision: "7",
+        }).pipe(Effect.provide(effectClient({}, transport))),
+        { startImmediately: true },
+      );
+      yield* TestClock.adjust(Duration.seconds(30));
+      expect(transport.requests[0]?.signal.aborted).toBe(true);
+      yield* TestClock.adjust(Duration.seconds(1));
+      expect(yield* Fiber.join(fiber)).toMatchObject({ id: publicationId });
+      const keys = transport.requests.map((request) => request.headers.get("idempotency-key"));
+      expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+      expect(keys).toEqual([keys[0], keys[0]]);
     }),
   );
 
