@@ -1633,6 +1633,7 @@ export const SamvaOperations = {
   mailboxesCreateNote: operationMetadata80,
   mailboxesDeleteNote: operationMetadata78,
   mailboxesUpdateNote: operationMetadata79,
+  mailboxesGetThreadReader: operationMetadata77,
   mailboxesEmptyTrash: operationMetadata80,
   mailboxesListOrganizationDrafts: operationMetadata75,
   mailboxesGetNeedsYou: operationMetadata75,

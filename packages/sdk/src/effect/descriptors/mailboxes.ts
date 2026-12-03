@@ -286,6 +286,13 @@ export const mailboxesGetThreadContent = {
   paginated: true,
   call: { kind: "pathParams", paths: ["id", "threadId"] },
 } as const;
+export const mailboxesGetThreadReader = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "threadId"] },
+} as const;
 export const mailboxesListThreadNotes = {
   group: "Mailboxes",
   method: "GET",

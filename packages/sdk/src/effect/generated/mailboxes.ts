@@ -2923,6 +2923,19 @@ export const MailboxActionPage = /* @__PURE__ */ (() =>
     items: Schema.Array(MailboxAction),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxActionPage" }))();
+export type MailboxThreadReader = {
+  readonly detail: MailboxThread;
+  readonly messages: MailboxThreadContentPage;
+  readonly notes: MailboxNotePage;
+  readonly actions: MailboxActionPage;
+};
+export const MailboxThreadReader = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    detail: MailboxThread,
+    messages: MailboxThreadContentPage,
+    notes: MailboxNotePage,
+    actions: MailboxActionPage,
+  }).annotate({ identifier: "MailboxThreadReader" }))();
 export type MailboxesListQuery = {
   readonly limit?: number | null;
   readonly cursor?: string;
@@ -5659,6 +5672,28 @@ export type MailboxesUpdateNote500 = InternalError;
 export const MailboxesUpdateNote500 = InternalError;
 export type MailboxesUpdateNote504 = GatewayTimeoutError;
 export const MailboxesUpdateNote504 = GatewayTimeoutError;
+export type MailboxesGetThreadReaderPathParams = {
+  readonly id: MailboxId;
+  readonly threadId: MailboxThreadId;
+};
+export const MailboxesGetThreadReaderPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId, threadId: MailboxThreadId }))();
+export type MailboxesGetThreadReader200 = MailboxThreadReader;
+export const MailboxesGetThreadReader200 = MailboxThreadReader;
+export type MailboxesGetThreadReader400 = MalformedRequestError;
+export const MailboxesGetThreadReader400 = MalformedRequestError;
+export type MailboxesGetThreadReader401 = UnauthorizedError;
+export const MailboxesGetThreadReader401 = UnauthorizedError;
+export type MailboxesGetThreadReader403 = ForbiddenError;
+export const MailboxesGetThreadReader403 = ForbiddenError;
+export type MailboxesGetThreadReader404 = ResourceNotFoundError;
+export const MailboxesGetThreadReader404 = ResourceNotFoundError;
+export type MailboxesGetThreadReader422 = ValidationError;
+export const MailboxesGetThreadReader422 = ValidationError;
+export type MailboxesGetThreadReader500 = InternalError;
+export const MailboxesGetThreadReader500 = InternalError;
+export type MailboxesGetThreadReader504 = GatewayTimeoutError;
+export const MailboxesGetThreadReader504 = GatewayTimeoutError;
 export type MailboxesEmptyTrashPathParams = { readonly id: MailboxId };
 export const MailboxesEmptyTrashPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId }))();
@@ -7827,6 +7862,27 @@ export const MailboxesUpdateNoteEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Updates the fields you name and keeps the rest. Only the note's author may.",
+    ))();
+export const MailboxesGetThreadReaderEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetThreadReader", "/v1/mailboxes/:id/threads/:threadId/reader", {
+    params: MailboxesGetThreadReaderPathParams,
+    success: MailboxesGetThreadReader200,
+    error: [
+      MailboxesGetThreadReader400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetThreadReader401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetThreadReader403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetThreadReader404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetThreadReader422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetThreadReader500,
+      MailboxesGetThreadReader504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getThreadReader")
+    .annotate(OpenApi.Summary, "Get the mailbox thread reader")
+    .annotate(
+      OpenApi.Description,
+      "Returns thread detail and up to 20 entries each for messages with bodies, notes, and actions, including pending approvals, from one snapshot. Each collection has its own nextCursor. Continue messages on the thread's content endpoint, notes on its notes endpoint, and actions on the mailbox's actions endpoint with the same threadId. Callers without permission to list actions receive an empty action page. Action receipts reflect stored send state. Read an individual action to check live retry eligibility.",
     ))();
 export const MailboxesEmptyTrashEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesEmptyTrash", "/v1/mailboxes/:id/trash/empty", {

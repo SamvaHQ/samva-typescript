@@ -41,6 +41,7 @@ import {
   mailboxesRemoveThreadLabels,
   mailboxesListThreadMessages,
   mailboxesGetThreadContent,
+  mailboxesGetThreadReader,
   mailboxesListThreadNotes,
   mailboxesCreateNote,
   mailboxesUpdateNote,
@@ -122,6 +123,7 @@ import {
   MailboxesRemoveThreadLabelsEndpoint,
   MailboxesListThreadMessagesEndpoint,
   MailboxesGetThreadContentEndpoint,
+  MailboxesGetThreadReaderEndpoint,
   MailboxesListThreadNotesEndpoint,
   MailboxesCreateNoteEndpoint,
   MailboxesUpdateNoteEndpoint,
@@ -375,6 +377,11 @@ export const getThreadContent = /* @__PURE__ */ operation(
   "mailboxesGetThreadContent",
   MailboxesGetThreadContentEndpoint,
   mailboxesGetThreadContent,
+);
+export const getThreadReader = /* @__PURE__ */ operation(
+  "mailboxesGetThreadReader",
+  MailboxesGetThreadReaderEndpoint,
+  mailboxesGetThreadReader,
 );
 export const listThreadNotes = /* @__PURE__ */ operation(
   "mailboxesListThreadNotes",

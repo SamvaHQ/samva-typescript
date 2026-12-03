@@ -1635,89 +1635,16 @@ export type MailboxNotePage = {
   nextCursor: string | null;
 };
 
+export type MailboxThreadReader = {
+  detail: MailboxThread;
+  messages: MailboxThreadContentPage;
+  notes: MailboxNotePage;
+  actions: MailboxActionPage;
+};
+
 export type MailboxThreadContentPage = {
   items: Array<MailboxMessage>;
   nextCursor: string | null;
-};
-
-export type MailboxMessagePage = {
-  items: Array<MailboxMessageSummary>;
-  nextCursor: string | null;
-};
-
-export type MailboxMessageSummary = {
-  id: MessageId;
-  campaign?:
-    | {
-        campaignId: CampaignId;
-        runId: CampaignRunId;
-      }
-    | null
-    | undefined;
-  channel: MailboxChannel;
-  direction: "inbound" | "outbound";
-  from: MailboxMessageSender;
-  to: Array<string>;
-  subject: string | null;
-  preview: string | null;
-  hasAttachments: boolean;
-  occurredAt: string;
-};
-
-export type MailboxThreadState = {
-  id: MailboxThreadId;
-  folder: MailboxThreadFolder;
-  priority: MailboxThreadPriority;
-  labels: Array<MailboxLabelId>;
-  read: boolean;
-  starred: boolean;
-  snoozedUntil: string | null;
-  reminderSetAt?: string | null | undefined;
-  reminderInboxAt?: string | null | undefined;
-  doneAt: string | null;
-  closedAt: string | null;
-  closedBy: {
-    kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
-    id: string;
-    displayName?: string | null | undefined;
-  } | null;
-};
-
-export type MailboxLabelId = string;
-
-export type MailboxThreadPriority = "low" | "normal" | "high" | "urgent";
-
-export type MailboxThreadFolder =
-  | "inbox"
-  | "assigned"
-  | "pending"
-  | "sent"
-  | "archived"
-  | "trash"
-  | "spam";
-
-export type MailboxThreadLabels = {
-  labels: [MailboxLabelId, ...Array<MailboxLabelId>];
-};
-
-export type MailboxEmptySpamAccepted = {
-  count: number;
-};
-
-export type MailboxEmptyTrashAccepted = {
-  count: number;
-};
-
-export type UpdateMailboxThreadPayload = {
-  folder?: MailboxThreadFolder | null | undefined;
-  priority?: MailboxThreadPriority | null | undefined;
-  done?: boolean | null | undefined;
-  closed?: boolean | null | undefined;
-  read?: boolean | null | undefined;
-  starred?: boolean | null | undefined;
-  snoozedUntil?: string | null | undefined;
-  ifNoReply?: boolean | undefined;
-  reminderInboxAt?: string | null | undefined;
 };
 
 export type MailboxThread = {
@@ -1772,6 +1699,10 @@ export type MailboxThreadParticipant = {
   address?: string | null | undefined;
 };
 
+export type MailboxLabelId = string;
+
+export type MailboxThreadPriority = "low" | "normal" | "high" | "urgent";
+
 export type MailboxThreadSpam = {
   reason:
     | "spam"
@@ -1786,9 +1717,85 @@ export type MailboxThreadSpam = {
   source: "receipt" | "classifier" | "reader";
 };
 
+export type MailboxThreadFolder =
+  | "inbox"
+  | "assigned"
+  | "pending"
+  | "sent"
+  | "archived"
+  | "trash"
+  | "spam";
+
 export type MailboxThreadSender = {
   address: string | null;
   displayName: string | null;
+};
+
+export type MailboxMessagePage = {
+  items: Array<MailboxMessageSummary>;
+  nextCursor: string | null;
+};
+
+export type MailboxMessageSummary = {
+  id: MessageId;
+  campaign?:
+    | {
+        campaignId: CampaignId;
+        runId: CampaignRunId;
+      }
+    | null
+    | undefined;
+  channel: MailboxChannel;
+  direction: "inbound" | "outbound";
+  from: MailboxMessageSender;
+  to: Array<string>;
+  subject: string | null;
+  preview: string | null;
+  hasAttachments: boolean;
+  occurredAt: string;
+};
+
+export type MailboxThreadState = {
+  id: MailboxThreadId;
+  folder: MailboxThreadFolder;
+  priority: MailboxThreadPriority;
+  labels: Array<MailboxLabelId>;
+  read: boolean;
+  starred: boolean;
+  snoozedUntil: string | null;
+  reminderSetAt?: string | null | undefined;
+  reminderInboxAt?: string | null | undefined;
+  doneAt: string | null;
+  closedAt: string | null;
+  closedBy: {
+    kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
+    id: string;
+    displayName?: string | null | undefined;
+  } | null;
+};
+
+export type MailboxThreadLabels = {
+  labels: [MailboxLabelId, ...Array<MailboxLabelId>];
+};
+
+export type MailboxEmptySpamAccepted = {
+  count: number;
+};
+
+export type MailboxEmptyTrashAccepted = {
+  count: number;
+};
+
+export type UpdateMailboxThreadPayload = {
+  folder?: MailboxThreadFolder | null | undefined;
+  priority?: MailboxThreadPriority | null | undefined;
+  done?: boolean | null | undefined;
+  closed?: boolean | null | undefined;
+  read?: boolean | null | undefined;
+  starred?: boolean | null | undefined;
+  snoozedUntil?: string | null | undefined;
+  ifNoReply?: boolean | undefined;
+  reminderInboxAt?: string | null | undefined;
 };
 
 export type MailboxThreadPage = {
@@ -34749,6 +34756,60 @@ export type MailboxesGetThreadContentResponses = {
 
 export type MailboxesGetThreadContentResponse =
   MailboxesGetThreadContentResponses[keyof MailboxesGetThreadContentResponses];
+
+export type MailboxesGetThreadReaderData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+    threadId: MailboxThreadId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/threads/{threadId}/reader";
+};
+
+export type MailboxesGetThreadReaderErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesGetThreadReaderError =
+  MailboxesGetThreadReaderErrors[keyof MailboxesGetThreadReaderErrors];
+
+export type MailboxesGetThreadReaderResponses = {
+  /**
+   * MailboxThreadReader
+   */
+  200: MailboxThreadReader;
+};
+
+export type MailboxesGetThreadReaderResponse =
+  MailboxesGetThreadReaderResponses[keyof MailboxesGetThreadReaderResponses];
 
 export type MailboxesListThreadNotesData = {
   body?: never;

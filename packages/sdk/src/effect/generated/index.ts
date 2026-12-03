@@ -324,6 +324,7 @@ import {
   MailboxesCreateNoteEndpoint,
   MailboxesDeleteNoteEndpoint,
   MailboxesUpdateNoteEndpoint,
+  MailboxesGetThreadReaderEndpoint,
   MailboxesEmptyTrashEndpoint,
   MailboxesListOrganizationDraftsEndpoint,
   MailboxesGetNeedsYouEndpoint,
@@ -1320,6 +1321,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesCreateNoteEndpoint
   | typeof MailboxesDeleteNoteEndpoint
   | typeof MailboxesUpdateNoteEndpoint
+  | typeof MailboxesGetThreadReaderEndpoint
   | typeof MailboxesEmptyTrashEndpoint
   | typeof MailboxesListOrganizationDraftsEndpoint
   | typeof MailboxesGetNeedsYouEndpoint
@@ -1401,6 +1403,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesCreateNoteEndpoint,
     MailboxesDeleteNoteEndpoint,
     MailboxesUpdateNoteEndpoint,
+    MailboxesGetThreadReaderEndpoint,
     MailboxesEmptyTrashEndpoint,
     MailboxesListOrganizationDraftsEndpoint,
     MailboxesGetNeedsYouEndpoint,

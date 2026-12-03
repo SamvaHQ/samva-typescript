@@ -597,6 +597,8 @@ import type {
   MailboxesGetThreadContentErrors,
   MailboxesGetThreadContentResponses,
   MailboxesGetThreadErrors,
+  MailboxesGetThreadReaderErrors,
+  MailboxesGetThreadReaderResponses,
   MailboxesGetThreadResponses,
   MailboxesListActionsErrors,
   MailboxesListActionsResponses,
@@ -18443,6 +18445,53 @@ export class Mailboxes {
   }
 
   /**
+   * Get the mailbox thread reader
+   *
+   * Returns thread detail and up to 20 entries each for messages with bodies, notes, and actions, including pending approvals, from one snapshot. Each collection has its own nextCursor. Continue messages on the thread's content endpoint, notes on its notes endpoint, and actions on the mailbox's actions endpoint with the same threadId. Callers without permission to list actions receive an empty action page. Action receipts reflect stored send state. Read an individual action to check live retry eligibility.
+   */
+  public static getThreadReader<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      threadId: MailboxThreadId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesGetThreadReaderResponses,
+    MailboxesGetThreadReaderErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "threadId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesGetThreadReader",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesGetThreadReaderResponses,
+          MailboxesGetThreadReaderErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/threads/{threadId}/reader",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * List notes in a mailbox thread
    *
    * Returns the internal notes on a thread with their bodies, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
@@ -23009,6 +23058,8 @@ Object.assign(Mailboxes.addThreadLabels, { operation: "mailboxesAddThreadLabels"
 Object.assign(Mailboxes.listThreadMessages, { operation: "mailboxesListThreadMessages" });
 
 Object.assign(Mailboxes.getThreadContent, { operation: "mailboxesGetThreadContent" });
+
+Object.assign(Mailboxes.getThreadReader, { operation: "mailboxesGetThreadReader" });
 
 Object.assign(Mailboxes.listThreadNotes, { operation: "mailboxesListThreadNotes" });
 
