@@ -1,3 +1,11 @@
+## samva@0.56.8
+
+### Address email reply drafts automatically
+
+Pass `inReplyToMessageId` to `mailboxes.createDraft` with your reply body. Samva fills omitted To
+and Subject fields. Set `replyAll: true` to include the other original recipients, excluding the
+mailbox's own addresses. Explicit headers take precedence.
+
 ## samva@0.56.7
 
 ### Load a mailbox thread in one request

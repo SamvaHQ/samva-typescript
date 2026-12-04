@@ -1267,6 +1267,7 @@ export type CreateMailboxEmailDraftPayload = {
   html?: string | null | undefined;
   attachments?: Array<EmailAttachment> | null | undefined;
   inReplyToMessageId?: MessageId | null | undefined;
+  replyAll?: boolean | null | undefined;
 };
 
 export type MailboxDraftPage = {
