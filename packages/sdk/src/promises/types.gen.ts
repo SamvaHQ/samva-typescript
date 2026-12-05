@@ -131,6 +131,7 @@ export type {
   MailboxChatDraft,
   MailboxDraftState,
   MailboxEmailDraft,
+  MailboxDraftForward,
   UpdateMailboxDraftPayload,
   CreateMailboxDraftPayload,
   CreateMailboxChatDraftPayload,

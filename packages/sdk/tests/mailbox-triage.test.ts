@@ -96,6 +96,7 @@ const draft: MailboxEmailDraft = {
   html: null,
   text: "Saved content",
   attachments: [],
+  forwarded: null,
 };
 const draftTransport = () =>
   fakeSamvaApi(SamvaApi)({

@@ -1231,6 +1231,15 @@ export type MailboxEmailDraft = {
   html: string | null;
   text: string | null;
   attachments: Array<EmailAttachment>;
+  forwarded: MailboxDraftForward | null;
+};
+
+export type MailboxDraftForward = {
+  messageId: MessageId;
+  fromName: string | null;
+  fromAddress: string;
+  subject: string;
+  occurredAt: string;
 };
 
 export type UpdateMailboxDraftPayload = {
@@ -1268,6 +1277,7 @@ export type CreateMailboxEmailDraftPayload = {
   attachments?: Array<EmailAttachment> | null | undefined;
   inReplyToMessageId?: MessageId | null | undefined;
   replyAll?: boolean | null | undefined;
+  forwardedMessageId?: MessageId | null | undefined;
 };
 
 export type MailboxDraftPage = {

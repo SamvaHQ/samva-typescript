@@ -865,6 +865,21 @@ export const PolicyAction = /* @__PURE__ */ (() =>
       }),
     }),
   ]).annotate({ identifier: "PolicyAction" }))();
+export type MailboxDraftForward = {
+  readonly messageId: MessageId;
+  readonly fromName: string | null;
+  readonly fromAddress: string;
+  readonly subject: string;
+  readonly occurredAt: string;
+};
+export const MailboxDraftForward = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    messageId: MessageId,
+    fromName: Schema.Union([Schema.String, Schema.Null]),
+    fromAddress: Schema.String,
+    subject: Schema.String,
+    occurredAt: Schema.String,
+  }).annotate({ identifier: "MailboxDraftForward" }))();
 export type MailboxCopiedAttachment = {
   readonly filename: string;
   readonly content?: string | null;
@@ -2157,6 +2172,7 @@ export type MailboxEmailDraft = {
   readonly html: string | null;
   readonly text: string | null;
   readonly attachments: ReadonlyArray<EmailAttachment>;
+  readonly forwarded: MailboxDraftForward | null;
 };
 export const MailboxEmailDraft = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -2190,6 +2206,7 @@ export const MailboxEmailDraft = /* @__PURE__ */ (() =>
     attachments: Schema.Array(EmailAttachment).check(
       Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" }),
     ),
+    forwarded: Schema.Union([MailboxDraftForward, Schema.Null]),
   }).annotate({ identifier: "MailboxEmailDraft" }))();
 export type MailboxPage = {
   readonly items: ReadonlyArray<MailboxSummary>;
@@ -6595,7 +6612,7 @@ export const MailboxesCreateDraftEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Create a draft")
     .annotate(
       OpenApi.Description,
-      "Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. An email reply draft defaults missing To and Subject to the reply headers. With `replyAll: true`, missing To and Cc include the other original recipients, excluding the mailbox’s own addresses. Explicit headers take precedence. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.",
+      "Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. An email reply draft defaults missing To and Subject to the reply headers. With `replyAll: true`, missing To and Cc include the other original recipients, excluding the mailbox’s own addresses. Explicit headers take precedence. With `forwardedMessageId`, the draft forwards that message: its `html` and `text` are your note, and the send appends the original's HTML and text, unchanged, below a forwarded-message header. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.",
     ))();
 export const MailboxesGetDraftEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesGetDraft", "/v1/mailboxes/:id/drafts/:draftId", {
@@ -7608,7 +7625,7 @@ export const MailboxesListThreadsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List threads in a mailbox")
     .annotate(
       OpenApi.Description,
-      "Returns thread summaries. With `q`, semantic and keyword search returns up to 100 best-matching threads in relevance order across cursor pages. It searches subjects, participants, message text including quoted history, and attachment filenames, not attachment contents. New mail can take a few seconds to become searchable. Other filters narrow the searchable set. Without `q`, threads use most recent activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. The `after` and `before` filters always use last activity. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. In an activity-ordered list, a thread that gains activity while you page moves ahead of the cursor, so a walk lists each thread at most once. Omit `folder` to list every folder. A thread's folder is set when it is created and does not move on later replies: a thread a send started stays in `sent`, so find replies with `unread: true` and no `folder`.",
+      "Returns thread summaries. With `q`, semantic and keyword search returns up to 100 best-matching threads in relevance order across cursor pages. It searches subjects, participants, message text including quoted history, and attachment filenames, not attachment contents. New mail can take a few seconds to become searchable. Other filters narrow the searchable set. Without `q`, threads use most recent activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. The `after` and `before` filters always use last activity. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. In an activity-ordered list, a thread that gains activity while you page moves ahead of the cursor, so a walk lists each thread at most once. Omit `folder` to list every folder except Spam; Spam is listed only when `folder` is `spam` and the caller can read it. A thread's folder is set when it is created and does not move on later replies: a thread a send started stays in `sent`, so find replies with `unread: true` and no `folder`.",
     ))();
 export const MailboxesGetThreadEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesGetThread", "/v1/mailboxes/:id/threads/:threadId", {

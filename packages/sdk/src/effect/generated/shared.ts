@@ -7642,6 +7642,7 @@ export type CreateMailboxEmailDraftPayload = {
   readonly attachments?: ReadonlyArray<EmailAttachment> | null;
   readonly inReplyToMessageId?: MessageId | null;
   readonly replyAll?: boolean | null;
+  readonly forwardedMessageId?: MessageId | null;
 };
 export const CreateMailboxEmailDraftPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -7664,6 +7665,7 @@ export const CreateMailboxEmailDraftPayload = /* @__PURE__ */ (() =>
     ),
     inReplyToMessageId: Schema.optionalKey(Schema.Union([MessageId, Schema.Null])),
     replyAll: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+    forwardedMessageId: Schema.optionalKey(Schema.Union([MessageId, Schema.Null])),
   }).annotate({ identifier: "CreateMailboxEmailDraftPayload" }))();
 export type SendMailboxEmailPayload = {
   readonly channel?: "email" | null;
