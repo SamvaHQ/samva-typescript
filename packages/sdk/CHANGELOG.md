@@ -1,3 +1,11 @@
+## samva@0.56.10
+
+### Correct the bundled agent guides
+
+The `AGENTS.md` shipped in `@samva/cli` now names the real `samva whatsapp status` paging flags,
+`--limit` and `--cursor`, and its `--json` page shape, `{items, nextCursor}`. The `AGENTS.md`
+shipped in `samva` no longer carries Samva-internal code generation instructions.
+
 ## samva@0.56.9
 
 ### Clarify WhatsApp status fields in webhook schemas
