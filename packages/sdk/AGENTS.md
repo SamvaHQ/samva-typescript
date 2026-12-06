@@ -117,9 +117,6 @@ Use `client.newsletters` for newsletter management and `client.newsletters.domai
 `items` and `nextCursor`. Pass the cursor back unchanged. Use `domains.get` to recheck one domain's
 DNS and certificate status.
 
-Maintainers: generate `src/service-map.ts` and the Effect domain operation lists with
-`bun run generate`; ergonomic adapters and schema exports belong in `codegen/facade-overrides.ts`.
-
 Use `client.templateShareLinks` (Promise) or `TemplateShareLinks` from
 `samva/effect/template-share-links` to create, update, get, rename, or delete a share link
 for a `projectId`. Create accepts an optional `slug`; update exports the project's latest Save

@@ -46,8 +46,15 @@ export const WebhookEventJsonSchemas: Readonly<
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
           errorCode: { anyOf: [{ type: "string" }, { type: "null" }] },
-          conversationId: { anyOf: [{ type: "string" }, { type: "null" }] },
-          isBillable: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+          conversationId: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          },
+          isBillable: {
+            anyOf: [{ type: "boolean" }, { type: "null" }],
+            description: "Whether the provider billed the message.",
+          },
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
@@ -124,8 +131,15 @@ export const WebhookEventJsonSchemas: Readonly<
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
           errorCode: { anyOf: [{ type: "string" }, { type: "null" }] },
-          conversationId: { anyOf: [{ type: "string" }, { type: "null" }] },
-          isBillable: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+          conversationId: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          },
+          isBillable: {
+            anyOf: [{ type: "boolean" }, { type: "null" }],
+            description: "Whether the provider billed the message.",
+          },
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
@@ -202,8 +216,15 @@ export const WebhookEventJsonSchemas: Readonly<
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
           errorCode: { anyOf: [{ type: "string" }, { type: "null" }] },
-          conversationId: { anyOf: [{ type: "string" }, { type: "null" }] },
-          isBillable: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+          conversationId: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          },
+          isBillable: {
+            anyOf: [{ type: "boolean" }, { type: "null" }],
+            description: "Whether the provider billed the message.",
+          },
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
@@ -280,8 +301,15 @@ export const WebhookEventJsonSchemas: Readonly<
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
           errorCode: { anyOf: [{ type: "string" }, { type: "null" }] },
-          conversationId: { anyOf: [{ type: "string" }, { type: "null" }] },
-          isBillable: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+          conversationId: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          },
+          isBillable: {
+            anyOf: [{ type: "boolean" }, { type: "null" }],
+            description: "Whether the provider billed the message.",
+          },
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
@@ -358,8 +386,15 @@ export const WebhookEventJsonSchemas: Readonly<
           occurredAt: { type: "string" },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
           errorCode: { anyOf: [{ type: "string" }, { type: "null" }] },
-          conversationId: { anyOf: [{ type: "string" }, { type: "null" }] },
-          isBillable: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+          conversationId: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          },
+          isBillable: {
+            anyOf: [{ type: "boolean" }, { type: "null" }],
+            description: "Whether the provider billed the message.",
+          },
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
@@ -436,8 +471,15 @@ export const WebhookEventJsonSchemas: Readonly<
           occurredAt: { type: "string" },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
           errorCode: { anyOf: [{ type: "string" }, { type: "null" }] },
-          conversationId: { anyOf: [{ type: "string" }, { type: "null" }] },
-          isBillable: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+          conversationId: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          },
+          isBillable: {
+            anyOf: [{ type: "boolean" }, { type: "null" }],
+            description: "Whether the provider billed the message.",
+          },
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
@@ -514,8 +556,15 @@ export const WebhookEventJsonSchemas: Readonly<
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
           failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
           errorCode: { anyOf: [{ type: "string" }, { type: "null" }] },
-          conversationId: { anyOf: [{ type: "string" }, { type: "null" }] },
-          isBillable: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+          conversationId: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          },
+          isBillable: {
+            anyOf: [{ type: "boolean" }, { type: "null" }],
+            description: "Whether the provider billed the message.",
+          },
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [

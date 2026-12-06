@@ -68,8 +68,17 @@ export const MessageSentEventSchema = Schema.StructWithRest(
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         errorCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        conversationId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        isBillable: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+        conversationId: Schema.optionalKey(
+          Schema.Union([Schema.String, Schema.Null]).annotate({
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          }),
+        ),
+        isBillable: Schema.optionalKey(
+          Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+            description: "Whether the provider billed the message.",
+          }),
+        ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
           Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
@@ -180,8 +189,17 @@ export const MessageDeliveredEventSchema = Schema.StructWithRest(
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         errorCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        conversationId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        isBillable: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+        conversationId: Schema.optionalKey(
+          Schema.Union([Schema.String, Schema.Null]).annotate({
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          }),
+        ),
+        isBillable: Schema.optionalKey(
+          Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+            description: "Whether the provider billed the message.",
+          }),
+        ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
           Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
@@ -292,8 +310,17 @@ export const MessageReadEventSchema = Schema.StructWithRest(
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         errorCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        conversationId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        isBillable: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+        conversationId: Schema.optionalKey(
+          Schema.Union([Schema.String, Schema.Null]).annotate({
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          }),
+        ),
+        isBillable: Schema.optionalKey(
+          Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+            description: "Whether the provider billed the message.",
+          }),
+        ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
           Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
@@ -404,8 +431,17 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         errorCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        conversationId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        isBillable: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+        conversationId: Schema.optionalKey(
+          Schema.Union([Schema.String, Schema.Null]).annotate({
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          }),
+        ),
+        isBillable: Schema.optionalKey(
+          Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+            description: "Whether the provider billed the message.",
+          }),
+        ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
           Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
@@ -516,8 +552,17 @@ export const MessageBouncedEventSchema = Schema.StructWithRest(
         occurredAt: Schema.String,
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         errorCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        conversationId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        isBillable: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+        conversationId: Schema.optionalKey(
+          Schema.Union([Schema.String, Schema.Null]).annotate({
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          }),
+        ),
+        isBillable: Schema.optionalKey(
+          Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+            description: "Whether the provider billed the message.",
+          }),
+        ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
           Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
@@ -628,8 +673,17 @@ export const MessageComplainedEventSchema = Schema.StructWithRest(
         occurredAt: Schema.String,
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         errorCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        conversationId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        isBillable: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+        conversationId: Schema.optionalKey(
+          Schema.Union([Schema.String, Schema.Null]).annotate({
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          }),
+        ),
+        isBillable: Schema.optionalKey(
+          Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+            description: "Whether the provider billed the message.",
+          }),
+        ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
           Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
@@ -740,8 +794,17 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         errorCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        conversationId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        isBillable: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+        conversationId: Schema.optionalKey(
+          Schema.Union([Schema.String, Schema.Null]).annotate({
+            description:
+              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          }),
+        ),
+        isBillable: Schema.optionalKey(
+          Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+            description: "Whether the provider billed the message.",
+          }),
+        ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
           Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),

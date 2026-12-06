@@ -1,3 +1,10 @@
+## samva@0.56.9
+
+### Clarify WhatsApp status fields in webhook schemas
+
+The exported webhook schemas explain that `conversationId` is WhatsApp's conversation ID for status
+events and that `isBillable` indicates whether the provider billed the message.
+
 ## samva@0.56.8
 
 ### Address email reply drafts automatically
