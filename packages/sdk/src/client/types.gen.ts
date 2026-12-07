@@ -597,29 +597,24 @@ export type PolicySnapshot = {
 
 export type PolicyVersion = number;
 
-export type PolicyRule =
-  | {
-      match: PolicyRuleMatch;
-      note?: string | null | undefined;
-      decide: PolicyRequirement;
-      atLeast?: never | null | undefined;
-    }
-  | {
-      match: PolicyRuleMatch;
-      note?: string | null | undefined;
-      decide?: never | null | undefined;
-      atLeast: PolicyRequirement;
-    };
-
 export type PolicyRequirement = "run" | "model" | "person" | "never";
 
 export type PolicyRuleMatch = {
-  kind?: "send" | "reply" | "toolCall" | "handoff" | null | undefined;
+  kind?: "send" | "reply" | "toolCall" | "handoff" | "operation" | null | undefined;
   effect?: PolicyEffect | null | undefined;
   channel?: "sms" | "whatsapp" | "email" | null | undefined;
   integration?: string | null | undefined;
   tool?: string | null | undefined;
-  subject?: "agent" | "apiKey" | "member" | "extension" | PolicySubject | null | undefined;
+  operation?: string | null | undefined;
+  subject?:
+    | "agent"
+    | "apiKey"
+    | "member"
+    | "extension"
+    | "connection"
+    | PolicySubject
+    | null
+    | undefined;
 };
 
 export type PolicySubject =
@@ -638,6 +633,11 @@ export type PolicySubject =
   | {
       kind: "extension";
       id: ExtensionInstallationId;
+    }
+  | {
+      kind: "connection";
+      clientId: string;
+      userId: UserId;
     };
 
 export type ExtensionInstallationId = string;
@@ -745,13 +745,13 @@ export type MailboxActionDecision = {
   outcome: "allow" | "hold" | "refuse";
   reason: string;
   scopes: Array<{
-    kind: "organization" | "integration" | "mailbox" | "agent" | "apiKey";
+    kind: "organization" | "connection" | "integration" | "mailbox" | "agent" | "apiKey";
     id: string;
   }>;
   rule?:
     | {
         scope: {
-          kind: "organization" | "integration" | "mailbox" | "agent" | "apiKey";
+          kind: "organization" | "connection" | "integration" | "mailbox" | "agent" | "apiKey";
           id: string;
         };
         index: number;
@@ -1984,13 +1984,13 @@ export type PolicyDecision = {
   outcome: "allow" | "hold" | "refuse";
   reason: string;
   scopes: Array<{
-    kind: "organization" | "integration" | "mailbox" | "agent" | "apiKey";
+    kind: "organization" | "connection" | "integration" | "mailbox" | "agent" | "apiKey";
     id: string;
   }>;
   rule?:
     | {
         scope: {
-          kind: "organization" | "integration" | "mailbox" | "agent" | "apiKey";
+          kind: "organization" | "connection" | "integration" | "mailbox" | "agent" | "apiKey";
           id: string;
         };
         index: number;
@@ -1999,6 +1999,7 @@ export type PolicyDecision = {
     | undefined;
   guard?: string | null | undefined;
   guardReason?: string | null | undefined;
+  approvers?: Array<"owner" | "admin"> | null | undefined;
   id: PolicyDecisionId;
   reviewRound: PolicyReviewRound;
   subject: PolicySubject;
@@ -2045,32 +2046,48 @@ export type PolicyDecision = {
 export type PolicyAction =
   | {
       effect: PolicyEffect;
+      facts: JsonObject;
       resource: {
-        mailboxId: MailboxId;
         channel?: "sms" | "whatsapp" | "email" | null | undefined;
         integration?: string | null | undefined;
         integrationId?: IntegrationId | null | undefined;
         tool?: string | null | undefined;
+        mailboxId: MailboxId;
+        operation?: never | null | undefined;
       };
-      facts: JsonObject;
       kind: "send" | "reply" | "toolCall";
       args: JsonValue;
     }
   | {
       effect: PolicyEffect;
+      facts: JsonObject;
       resource: {
-        mailboxId: MailboxId;
         channel?: "sms" | "whatsapp" | "email" | null | undefined;
         integration?: string | null | undefined;
         integrationId?: IntegrationId | null | undefined;
         tool?: string | null | undefined;
+        mailboxId: MailboxId;
+        operation?: never | null | undefined;
       };
-      facts: JsonObject;
       kind: "handoff";
       args: {
         reason: string;
         draft?: JsonValue | null | undefined;
       };
+    }
+  | {
+      effect: PolicyEffect;
+      facts: JsonObject;
+      kind: "operation";
+      resource: {
+        channel?: "sms" | "whatsapp" | "email" | null | undefined;
+        integration?: string | null | undefined;
+        integrationId?: IntegrationId | null | undefined;
+        tool?: string | null | undefined;
+        mailboxId?: MailboxId | null | undefined;
+        operation: string;
+      };
+      args: JsonObject;
     };
 
 export type IntegrationId = string;
@@ -4193,288 +4210,6 @@ export type IntegrationCatalogSearchEntry = {
   reason: string | null;
 };
 
-export type RecipeReadinessResponse = {
-  ready: boolean;
-  channel: "email" | "whatsapp";
-  availability: {
-    plan: "granted" | "denied" | "unreachable" | null;
-  };
-  shopify: {
-    id: IntegrationAccountId;
-    status: AccountStatus;
-    shop: string;
-  } | null;
-  publication: {
-    id: TemplatePublicationId;
-    templateId: TemplateId;
-    /**
-     * Top-level inputs of the selected email publication or approved WhatsApp registration.
-     */
-    parameters?:
-      | Array<{
-          name: string;
-          required: boolean;
-        }>
-      | undefined;
-    /**
-     * Email input diagnostics and guidance when the journey cannot fill this publication.
-     */
-    inputIssues?: Array<string> | undefined;
-  } | null;
-  email: {
-    senderId: EmailSenderId | null;
-    domainId: EmailDomainId | null;
-    address: string;
-    status: "ready" | "unverified" | "inactive";
-  } | null;
-  whatsapp: {
-    accountId: WhatsAppBusinessAccountId;
-    address: string;
-    status: "ready" | "reconnect" | "unverified" | "inactive";
-    /**
-     * The account lock reported by Meta when sending, or null. A later successful message status clears it.
-     */
-    sendingLock: {
-      lockedAt: string;
-      reason: string;
-    } | null;
-    registration: {
-      id: TemplateRegistrationId;
-      status: "draft" | "submitted" | "approved" | "rejected" | "paused" | "disabled";
-    } | null;
-  } | null;
-  reply: {
-    endpointId: MailboxEndpointId;
-    mailboxId: MailboxId;
-    address: string;
-    status: "ready" | "inactive" | "different_account";
-  } | null;
-};
-
-export type EmailDomainId = string;
-
-export type AccountStatus = "pending" | "connected" | "needsReconnect";
-
-export type RecipeCatalogResponse = {
-  recipes: Array<{
-    id: "post-delivery-check-in";
-    title: string;
-    trigger:
-      | "shopify.order_created"
-      | "shopify.order_fulfilled"
-      | "shopify.order_delivered"
-      | "shopify.refund_created"
-      | "shopify.checkout_started";
-    stopEvent:
-      | "shopify.order_created"
-      | "shopify.order_fulfilled"
-      | "shopify.order_delivered"
-      | "shopify.refund_created"
-      | "shopify.checkout_started";
-    waitDays: number;
-    channels: Array<"email" | "whatsapp">;
-  }>;
-  events: Array<{
-    event:
-      | "shopify.order_created"
-      | "shopify.order_fulfilled"
-      | "shopify.order_delivered"
-      | "shopify.refund_created"
-      | "shopify.checkout_started";
-    version: number;
-    producer: string;
-    schema: JsonObject;
-    paths: Array<{
-      path: string;
-      mayBeEmpty: boolean;
-    }>;
-    samples: Array<{
-      fixture: string;
-      label: string;
-      properties: JsonObject;
-    }>;
-  }>;
-};
-
-export type RecipeTestReceipt = {
-  messageId: MessageId;
-  state: "queued" | "unresolved" | "rejected";
-};
-
-export type RecipeTestResponse = {
-  messageId: MessageId;
-};
-
-export type RecipeTestPayload =
-  | {
-      templateId: TemplateId;
-      publicationId: TemplatePublicationId;
-      fixture?: string | undefined;
-      templateData?: JsonObject | undefined;
-      channel: "email";
-      requestId: string;
-      mailboxEndpointId: MailboxEndpointId;
-      topicId?: TopicId | undefined;
-      senderId?: EmailSenderId | undefined;
-    }
-  | {
-      templateId: TemplateId;
-      publicationId: TemplatePublicationId;
-      fixture?: string | undefined;
-      templateData?: JsonObject | undefined;
-      channel: "whatsapp";
-      eventBindings?:
-        | {
-            [key: string]: string;
-          }
-        | undefined;
-      requestId: string;
-      mailboxEndpointId: MailboxEndpointId;
-      topicId?: TopicId | undefined;
-      businessAccountId: WhatsAppBusinessAccountId;
-      registrationId: TemplateRegistrationId;
-      challengeId: string;
-    };
-
-export type RecipeChallengeStatus = {
-  id: string;
-  expiresAt: string;
-  observedPhone: string | null;
-  confirmedAt: string | null;
-};
-
-export type RecipeChallengeStarted = {
-  id: string;
-  expiresAt: string;
-  address: string;
-  message: string;
-};
-
-export type RecipePreviewResponse =
-  | {
-      fixture: string;
-      publicationId: TemplatePublicationId;
-      channel: "email";
-      content: {
-        subject: string;
-        preheader?: string | undefined;
-        html: string;
-        text: string;
-      };
-    }
-  | {
-      fixture: string;
-      publicationId: TemplatePublicationId;
-      channel: "whatsapp";
-      content: JsonObject;
-    };
-
-export type RecipePreviewPayload =
-  | {
-      templateId: TemplateId;
-      publicationId: TemplatePublicationId;
-      fixture?: string | undefined;
-      templateData?: JsonObject | undefined;
-      channel: "email";
-    }
-  | {
-      templateId: TemplateId;
-      publicationId: TemplatePublicationId;
-      fixture?: string | undefined;
-      templateData?: JsonObject | undefined;
-      channel: "whatsapp";
-      eventBindings?:
-        | {
-            [key: string]: string;
-          }
-        | undefined;
-    };
-
-export type ActivatedRecipeSetup = {
-  setup: RecipeSetup;
-  journey: {
-    id: JourneyId;
-    status: JourneyStatus;
-    publishedVersion: number;
-  };
-};
-
-export type JourneyStatus = "draft" | "active" | "paused" | "archived";
-
-export type RecipeSetup = {
-  id: string;
-  revision: string;
-  references: RecipeSetupReferences;
-  updatedAt: string;
-};
-
-export type RecipeSetupReferences = {
-  channel: "email" | "whatsapp";
-  templateFamilyId?: TemplateFamilyId | undefined;
-  integrationAccountId?: IntegrationAccountId | undefined;
-  publicationId?: TemplatePublicationId | undefined;
-  senderId?: EmailSenderId | undefined;
-  whatsappAccountId?: WhatsAppBusinessAccountId | undefined;
-  registrationId?: TemplateRegistrationId | undefined;
-  mailboxEndpointId?: MailboxEndpointId | undefined;
-  journeyId?: JourneyId | undefined;
-  eventBindings?:
-    | {
-        [key: string]: string;
-      }
-    | undefined;
-};
-
-export type RecipeSetupReferencesWritable = {
-  channel: "email" | "whatsapp";
-  templateFamilyId?: TemplateFamilyId | undefined;
-  integrationAccountId?: IntegrationAccountId | undefined;
-  publicationId?: TemplatePublicationId | undefined;
-  senderId?: EmailSenderId | undefined;
-  whatsappAccountId?: WhatsAppBusinessAccountId | undefined;
-  registrationId?: TemplateRegistrationId | undefined;
-  mailboxEndpointId?: MailboxEndpointId | undefined;
-  journeyId?: JourneyId | undefined;
-  eventBindings?:
-    | {
-        [key: string]: string | undefined;
-      }
-    | undefined;
-};
-
-export type ActivateRecipeSetup = {
-  revision: string;
-  selection:
-    | {
-        channel: "email";
-        publicationId: TemplatePublicationId;
-        senderId?: EmailSenderId | undefined;
-      }
-    | {
-        channel: "whatsapp";
-        whatsappAccountId: WhatsAppBusinessAccountId;
-        registrationId: TemplateRegistrationId;
-        eventBindings: {
-          [key: string]: string;
-        };
-      };
-};
-
-export type ReplaceRecipeSetup = {
-  references: RecipeSetupReferences;
-  revision: string | null;
-};
-
-export type RecipeSetups = {
-  items: Array<RecipeSetup>;
-};
-
-export type RecipeHandoff = {
-  url: string;
-  organizationSlug: string;
-  setupId: string | null;
-};
-
 export type DeleteAccountResponse = {
   id: IntegrationAccountId;
   deleted: true;
@@ -4547,6 +4282,8 @@ export type AccountInfo = {
   verifiedEmail?: string | undefined;
   timeZone?: string | undefined;
 };
+
+export type AccountStatus = "pending" | "connected" | "needsReconnect";
 
 export type IntegrationAccountList = {
   items: Array<IntegrationAccount>;
@@ -4686,7 +4423,7 @@ export type PublishAgentResponse = {
 export type Agent = {
   id: AgentId;
   name: string;
-  setupJob: AgentSetupJob | null;
+  setupJob: "support" | "store" | "booking" | null;
   namespaceId: NamespaceId | null;
   revision: string;
   draft: AgentDefinition;
@@ -4705,8 +4442,6 @@ export type AgentSpend = {
   spentDollars: number;
   capReachedAt: string | null;
 };
-
-export type AgentSetupJob = "support" | "store" | "booking";
 
 export type PublishAgentVersionPayload = {
   revision: string;
@@ -4734,6 +4469,22 @@ export type PolicyConfiguration = {
   rules: Array<PolicyRule>;
   instructions?: string | null | undefined;
 };
+
+export type PolicyRule =
+  | {
+      match: PolicyRuleMatch;
+      note?: string | null | undefined;
+      approvers?: Array<"owner" | "admin"> | null | undefined;
+      decide: PolicyRequirement;
+      atLeast?: never | null | undefined;
+    }
+  | {
+      match: PolicyRuleMatch;
+      note?: string | null | undefined;
+      approvers?: Array<"owner" | "admin"> | null | undefined;
+      decide?: never | null | undefined;
+      atLeast: PolicyRequirement;
+    };
 
 export type AgentIntegrationGrant = {
   integrationId: IntegrationId;
@@ -4795,7 +4546,7 @@ export type MonthlySpendCapDollars = number;
 export type CreateAgentPayload = {
   name: AgentName;
   /**
-   * What the agent mostly does: support answers customer questions, store helps shoppers, and booking handles appointments. Omit when no job is stated. Returned as setupJob on the agent; it does not change the supplied definition.
+   * Use support for customer questions or booking for appointments. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.
    */
   setupJob?: AgentSetupJob | null | undefined;
   /**
@@ -4807,6 +4558,8 @@ export type CreateAgentPayload = {
    */
   definition?: AgentDefinition | null | undefined;
 };
+
+export type AgentSetupJob = "support" | "booking";
 
 export type AgentModelCatalog = {
   replyFeeDollars: number;
@@ -4850,7 +4603,7 @@ export type AgentPage = {
 export type AgentListItem = {
   id: AgentId;
   name: string;
-  setupJob: AgentSetupJob | null;
+  setupJob: "support" | "store" | "booking" | null;
   namespaceId: NamespaceId | null;
   publishedVersion: number | null;
   publishedAt: string | null;
@@ -4998,10 +4751,6 @@ export type JourneyDefinition = {
   reentry?: boolean | undefined;
   enrollment?:
     | {
-        type: "shopify_order";
-        shop: ShopifyShop;
-      }
-    | {
         type: "event_property";
         property: string;
       }
@@ -5018,17 +4767,11 @@ export type JourneyDefinitionWritable = {
   reentry?: boolean | undefined;
   enrollment?:
     | {
-        type: "shopify_order";
-        shop: ShopifyShop;
-      }
-    | {
         type: "event_property";
         property: string;
       }
     | undefined;
 };
-
-export type ShopifyShop = string;
 
 export type JourneyGoal = {
   eventName: JourneyEventName;
@@ -5390,6 +5133,8 @@ export type Journey = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type JourneyStatus = "draft" | "active" | "paused" | "archived";
 
 export type PublishJourneyPayload = {
   revision: string;
@@ -6094,6 +5839,8 @@ export type DomainWarmingDomainRef = {
   id: EmailDomainId;
   domain: string;
 };
+
+export type EmailDomainId = string;
 
 export type DomainWarmingNotePayload = {
   note?: string | null | undefined;
@@ -8713,10 +8460,12 @@ export type ApprovalRequest = {
   organizationId: OrganizationId;
   namespaceId: NamespaceId | null;
   clientId: string;
+  connectionId: PolicyConnectionId;
   requestedBy: UserId;
   intent: string;
-  calls: Array<ApprovalCall>;
+  calls: Array<ApprovalRequestCall>;
   status: "pending" | "executing" | "executed" | "rejected" | "failed" | "expired";
+  outcome: ApprovalOutcome;
   expiresAt: string;
   createdAt: string;
   decidedAt: string | null;
@@ -8727,6 +8476,82 @@ export type ApprovalRequest = {
   approvalUrl: string;
 };
 
+export type ApprovalOutcome =
+  | {
+      kind: "completed";
+      recovery: string;
+    }
+  | {
+      kind: "approval_required";
+      approvalUrl: string;
+      connectionId: PolicyConnectionId;
+      approvers: Array<"owner" | "admin">;
+      recovery: string;
+    }
+  | {
+      kind: "denied";
+      reason: string;
+      recovery: string;
+    }
+  | {
+      kind: "unavailable";
+      reason: "expired" | "answered" | "ended" | "context_changed";
+      recovery: string;
+    }
+  | {
+      kind: "failed";
+      partial: boolean;
+      recovery: string;
+    };
+
+/**
+ * Opaque OAuth connection ID. Pass it unchanged to the connection policy endpoint.
+ */
+export type PolicyConnectionId = string;
+
+export type ApprovalRequestCall = {
+  toolName: string;
+  arguments: JsonObject;
+  /**
+   * The public API operation behind this tool call, when available.
+   */
+  operation?:
+    | {
+        id: string;
+        summary?: string | undefined;
+        effect: PolicyEffect;
+      }
+    | undefined;
+};
+
+export type ApprovalRequestId = string;
+
+export type ApprovalConnectionResult = {
+  items: Array<{
+    id: ApprovalRequestId;
+    outcome: ApprovalOutcome;
+    calls?: Array<ApprovalRequestCall> | undefined;
+  }>;
+};
+
+export type ApprovalProposal =
+  | {
+      kind: "allow";
+      decisionIds: Array<PolicyDecisionId>;
+    }
+  | {
+      kind: "hold";
+      request: ApprovalRequest;
+    }
+  | {
+      kind: "refuse";
+      outcome: {
+        kind: "denied";
+        reason: string;
+        recovery: string;
+      };
+    };
+
 export type ApprovalCall = {
   toolName: string;
   arguments: JsonObject;
@@ -8736,8 +8561,6 @@ export type ApprovalCallWritable = {
   toolName: string;
   arguments: JsonObjectWritable;
 };
-
-export type ApprovalRequestId = string;
 
 export type JsonValue =
   | string
@@ -8813,6 +8636,62 @@ export type ApprovalRequestsCreateResponses = {
 
 export type ApprovalRequestsCreateResponse =
   ApprovalRequestsCreateResponses[keyof ApprovalRequestsCreateResponses];
+
+export type ApprovalRequestsProposeData = {
+  body: {
+    calls: Array<ApprovalCallWritable>;
+    intent?: string | null | undefined;
+    idempotencyKey?: string | null | undefined;
+    review?: "always" | null | undefined;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/approval-requests/propose";
+};
+
+export type ApprovalRequestsProposeErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type ApprovalRequestsProposeError =
+  ApprovalRequestsProposeErrors[keyof ApprovalRequestsProposeErrors];
+
+export type ApprovalRequestsProposeResponses = {
+  /**
+   * ApprovalProposal
+   */
+  200: ApprovalProposal;
+};
+
+export type ApprovalRequestsProposeResponse =
+  ApprovalRequestsProposeResponses[keyof ApprovalRequestsProposeResponses];
 
 export type ApprovalRequestsGetData = {
   body?: never;
@@ -8893,10 +8772,6 @@ export type ApprovalRequestsApproveErrors = {
    */
   404: ResourceNotFoundError;
   /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
    * ValidationError
    */
   422: ValidationError;
@@ -8922,6 +8797,55 @@ export type ApprovalRequestsApproveResponses = {
 
 export type ApprovalRequestsApproveResponse =
   ApprovalRequestsApproveResponses[keyof ApprovalRequestsApproveResponses];
+
+export type ApprovalRequestsApproveAllData = {
+  body?: never;
+  path: {
+    connectionId: PolicyConnectionId;
+  };
+  query?: never;
+  url: "/v1/approval-requests/connections/{connectionId}/approve-all";
+};
+
+export type ApprovalRequestsApproveAllErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type ApprovalRequestsApproveAllError =
+  ApprovalRequestsApproveAllErrors[keyof ApprovalRequestsApproveAllErrors];
+
+export type ApprovalRequestsApproveAllResponses = {
+  /**
+   * ApprovalConnectionResult
+   */
+  200: ApprovalConnectionResult;
+};
+
+export type ApprovalRequestsApproveAllResponse =
+  ApprovalRequestsApproveAllResponses[keyof ApprovalRequestsApproveAllResponses];
 
 export type ApprovalRequestsRejectData = {
   body: {
@@ -8951,10 +8875,6 @@ export type ApprovalRequestsRejectErrors = {
    * ResourceNotFoundError
    */
   404: ResourceNotFoundError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
   /**
    * ValidationError
    */
@@ -19298,7 +19218,7 @@ export type AgentsCreateData = {
   body: {
     name: AgentName;
     /**
-     * What the agent mostly does: support answers customer questions, store helps shoppers, and booking handles appointments. Omit when no job is stated. Returned as setupJob on the agent; it does not change the supplied definition.
+     * Use support for customer questions or booking for appointments. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.
      */
     setupJob?: AgentSetupJob | null | undefined;
     /**
@@ -20237,872 +20157,6 @@ export type AccountsConnectResponses = {
 };
 
 export type AccountsConnectResponse = AccountsConnectResponses[keyof AccountsConnectResponses];
-
-export type IntegrationCatalogRecipeConnectionHandoffData = {
-  body?: never;
-  path: {
-    provider: "shopify" | "whatsapp";
-  };
-  query?: {
-    integrationAccountId?: IntegrationAccountId | undefined;
-    whatsappAccountId?: WhatsAppBusinessAccountId | undefined;
-    setupId?: string | undefined;
-  };
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/connections/{provider}";
-};
-
-export type IntegrationCatalogRecipeConnectionHandoffErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeConnectionHandoffError =
-  IntegrationCatalogRecipeConnectionHandoffErrors[keyof IntegrationCatalogRecipeConnectionHandoffErrors];
-
-export type IntegrationCatalogRecipeConnectionHandoffResponses = {
-  /**
-   * RecipeHandoff
-   */
-  200: RecipeHandoff;
-};
-
-export type IntegrationCatalogRecipeConnectionHandoffResponse =
-  IntegrationCatalogRecipeConnectionHandoffResponses[keyof IntegrationCatalogRecipeConnectionHandoffResponses];
-
-export type IntegrationCatalogRecipeTestHandoffData = {
-  body?: never;
-  path?: never;
-  query: {
-    channel: "email" | "whatsapp";
-    templateId: TemplateId;
-    publicationId: TemplatePublicationId;
-    mailboxEndpointId: MailboxEndpointId;
-    fixture?: string | undefined;
-    senderId?: EmailSenderId | undefined;
-    businessAccountId?: WhatsAppBusinessAccountId | undefined;
-    registrationId?: TemplateRegistrationId | undefined;
-  };
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/handoff";
-};
-
-export type IntegrationCatalogRecipeTestHandoffErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeTestHandoffError =
-  IntegrationCatalogRecipeTestHandoffErrors[keyof IntegrationCatalogRecipeTestHandoffErrors];
-
-export type IntegrationCatalogRecipeTestHandoffResponses = {
-  /**
-   * RecipeHandoff
-   */
-  200: RecipeHandoff;
-};
-
-export type IntegrationCatalogRecipeTestHandoffResponse =
-  IntegrationCatalogRecipeTestHandoffResponses[keyof IntegrationCatalogRecipeTestHandoffResponses];
-
-export type IntegrationCatalogRecipeSetupsListData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/setups";
-};
-
-export type IntegrationCatalogRecipeSetupsListErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeSetupsListError =
-  IntegrationCatalogRecipeSetupsListErrors[keyof IntegrationCatalogRecipeSetupsListErrors];
-
-export type IntegrationCatalogRecipeSetupsListResponses = {
-  /**
-   * RecipeSetups
-   */
-  200: RecipeSetups;
-};
-
-export type IntegrationCatalogRecipeSetupsListResponse =
-  IntegrationCatalogRecipeSetupsListResponses[keyof IntegrationCatalogRecipeSetupsListResponses];
-
-export type IntegrationCatalogRecipeSetupGetData = {
-  body?: never;
-  path: {
-    id: string;
-  };
-  query?: never;
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/{id}";
-};
-
-export type IntegrationCatalogRecipeSetupGetErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeSetupGetError =
-  IntegrationCatalogRecipeSetupGetErrors[keyof IntegrationCatalogRecipeSetupGetErrors];
-
-export type IntegrationCatalogRecipeSetupGetResponses = {
-  /**
-   * RecipeSetup
-   */
-  200: RecipeSetup;
-};
-
-export type IntegrationCatalogRecipeSetupGetResponse =
-  IntegrationCatalogRecipeSetupGetResponses[keyof IntegrationCatalogRecipeSetupGetResponses];
-
-export type IntegrationCatalogRecipeSetupReplaceData = {
-  body: {
-    references: RecipeSetupReferencesWritable;
-    revision: string | null;
-  };
-  path: {
-    id: string;
-  };
-  query?: never;
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/{id}";
-};
-
-export type IntegrationCatalogRecipeSetupReplaceErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeSetupReplaceError =
-  IntegrationCatalogRecipeSetupReplaceErrors[keyof IntegrationCatalogRecipeSetupReplaceErrors];
-
-export type IntegrationCatalogRecipeSetupReplaceResponses = {
-  /**
-   * RecipeSetup
-   */
-  200: RecipeSetup;
-};
-
-export type IntegrationCatalogRecipeSetupReplaceResponse =
-  IntegrationCatalogRecipeSetupReplaceResponses[keyof IntegrationCatalogRecipeSetupReplaceResponses];
-
-export type IntegrationCatalogRecipeSetupActivateData = {
-  body: {
-    revision: string;
-    selection:
-      | {
-          channel: "email";
-          publicationId: TemplatePublicationId;
-          senderId?: EmailSenderId | undefined;
-        }
-      | {
-          channel: "whatsapp";
-          whatsappAccountId: WhatsAppBusinessAccountId;
-          registrationId: TemplateRegistrationId;
-          eventBindings: {
-            [key: string]: string | undefined;
-          };
-        };
-  };
-  path: {
-    id: string;
-  };
-  query?: never;
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/{id}/activate";
-};
-
-export type IntegrationCatalogRecipeSetupActivateErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * PaymentRequiredError
-   */
-  402: PaymentRequiredError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * BillingProviderError
-   */
-  502: BillingProviderError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeSetupActivateError =
-  IntegrationCatalogRecipeSetupActivateErrors[keyof IntegrationCatalogRecipeSetupActivateErrors];
-
-export type IntegrationCatalogRecipeSetupActivateResponses = {
-  /**
-   * ActivatedRecipeSetup
-   */
-  200: ActivatedRecipeSetup;
-};
-
-export type IntegrationCatalogRecipeSetupActivateResponse =
-  IntegrationCatalogRecipeSetupActivateResponses[keyof IntegrationCatalogRecipeSetupActivateResponses];
-
-export type IntegrationCatalogRecipePreviewData = {
-  body:
-    | {
-        templateId: TemplateId;
-        publicationId: TemplatePublicationId;
-        fixture?: string | undefined;
-        templateData?: JsonObjectWritable | undefined;
-        channel: "email";
-      }
-    | {
-        templateId: TemplateId;
-        publicationId: TemplatePublicationId;
-        fixture?: string | undefined;
-        templateData?: JsonObjectWritable | undefined;
-        channel: "whatsapp";
-        eventBindings?:
-          | {
-              [key: string]: string | undefined;
-            }
-          | undefined;
-      };
-  path?: never;
-  query?: never;
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/preview";
-};
-
-export type IntegrationCatalogRecipePreviewErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipePreviewError =
-  IntegrationCatalogRecipePreviewErrors[keyof IntegrationCatalogRecipePreviewErrors];
-
-export type IntegrationCatalogRecipePreviewResponses = {
-  /**
-   * RecipePreviewResponse
-   */
-  200: RecipePreviewResponse;
-};
-
-export type IntegrationCatalogRecipePreviewResponse =
-  IntegrationCatalogRecipePreviewResponses[keyof IntegrationCatalogRecipePreviewResponses];
-
-export type IntegrationCatalogRecipeWhatsAppChallengeBeginData = {
-  body?: never;
-  path: {
-    accountId: WhatsAppBusinessAccountId;
-  };
-  query?: never;
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/{accountId}/challenges";
-};
-
-export type IntegrationCatalogRecipeWhatsAppChallengeBeginErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeWhatsAppChallengeBeginError =
-  IntegrationCatalogRecipeWhatsAppChallengeBeginErrors[keyof IntegrationCatalogRecipeWhatsAppChallengeBeginErrors];
-
-export type IntegrationCatalogRecipeWhatsAppChallengeBeginResponses = {
-  /**
-   * RecipeChallengeStarted
-   */
-  200: RecipeChallengeStarted;
-};
-
-export type IntegrationCatalogRecipeWhatsAppChallengeBeginResponse =
-  IntegrationCatalogRecipeWhatsAppChallengeBeginResponses[keyof IntegrationCatalogRecipeWhatsAppChallengeBeginResponses];
-
-export type IntegrationCatalogRecipeWhatsAppChallengeGetData = {
-  body?: never;
-  path: {
-    accountId: WhatsAppBusinessAccountId;
-    id: string;
-  };
-  query?: never;
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/{accountId}/challenges/{id}";
-};
-
-export type IntegrationCatalogRecipeWhatsAppChallengeGetErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeWhatsAppChallengeGetError =
-  IntegrationCatalogRecipeWhatsAppChallengeGetErrors[keyof IntegrationCatalogRecipeWhatsAppChallengeGetErrors];
-
-export type IntegrationCatalogRecipeWhatsAppChallengeGetResponses = {
-  /**
-   * RecipeChallengeStatus
-   */
-  200: RecipeChallengeStatus;
-};
-
-export type IntegrationCatalogRecipeWhatsAppChallengeGetResponse =
-  IntegrationCatalogRecipeWhatsAppChallengeGetResponses[keyof IntegrationCatalogRecipeWhatsAppChallengeGetResponses];
-
-export type IntegrationCatalogRecipeWhatsAppChallengeConfirmData = {
-  body: {
-    observedPhone: string;
-  };
-  path: {
-    accountId: WhatsAppBusinessAccountId;
-    id: string;
-  };
-  query?: never;
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/{accountId}/challenges/{id}/confirm";
-};
-
-export type IntegrationCatalogRecipeWhatsAppChallengeConfirmErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeWhatsAppChallengeConfirmError =
-  IntegrationCatalogRecipeWhatsAppChallengeConfirmErrors[keyof IntegrationCatalogRecipeWhatsAppChallengeConfirmErrors];
-
-export type IntegrationCatalogRecipeWhatsAppChallengeConfirmResponses = {
-  /**
-   * RecipeChallengeStatus
-   */
-  200: RecipeChallengeStatus;
-};
-
-export type IntegrationCatalogRecipeWhatsAppChallengeConfirmResponse =
-  IntegrationCatalogRecipeWhatsAppChallengeConfirmResponses[keyof IntegrationCatalogRecipeWhatsAppChallengeConfirmResponses];
-
-export type IntegrationCatalogRecipeTestData = {
-  body:
-    | {
-        templateId: TemplateId;
-        publicationId: TemplatePublicationId;
-        fixture?: string | undefined;
-        templateData?: JsonObjectWritable | undefined;
-        channel: "email";
-        requestId: string;
-        mailboxEndpointId: MailboxEndpointId;
-        topicId?: TopicId | undefined;
-        senderId?: EmailSenderId | undefined;
-      }
-    | {
-        templateId: TemplateId;
-        publicationId: TemplatePublicationId;
-        fixture?: string | undefined;
-        templateData?: JsonObjectWritable | undefined;
-        channel: "whatsapp";
-        eventBindings?:
-          | {
-              [key: string]: string | undefined;
-            }
-          | undefined;
-        requestId: string;
-        mailboxEndpointId: MailboxEndpointId;
-        topicId?: TopicId | undefined;
-        businessAccountId: WhatsAppBusinessAccountId;
-        registrationId: TemplateRegistrationId;
-        challengeId: string;
-      };
-  path?: never;
-  query?: never;
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test";
-};
-
-export type IntegrationCatalogRecipeTestErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * PaymentRequiredError
-   */
-  402: PaymentRequiredError;
-  /**
-   * ForbiddenError | OnboardingReviewRequiredError
-   */
-  403: ForbiddenError | OnboardingReviewRequiredError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
-   * ValidationError | FromAddressRequiredError | BrandAddressRequiredError | CampaignFooterRequiredError
-   */
-  422:
-    | ValidationError
-    | FromAddressRequiredError
-    | BrandAddressRequiredError
-    | CampaignFooterRequiredError;
-  /**
-   * RateLimitedError
-   */
-  429: RateLimitedError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * BillingProviderError | ExternalServiceError
-   */
-  502: BillingProviderError | ExternalServiceError;
-  /**
-   * SenderNotReadyError | DeliveryUnavailableError
-   */
-  503: SenderNotReadyError | DeliveryUnavailableError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeTestError =
-  IntegrationCatalogRecipeTestErrors[keyof IntegrationCatalogRecipeTestErrors];
-
-export type IntegrationCatalogRecipeTestResponses = {
-  /**
-   * RecipeTestResponse
-   */
-  200: RecipeTestResponse;
-};
-
-export type IntegrationCatalogRecipeTestResponse =
-  IntegrationCatalogRecipeTestResponses[keyof IntegrationCatalogRecipeTestResponses];
-
-export type IntegrationCatalogRecipeTestReceiptData = {
-  body?: never;
-  path: {
-    requestId: string;
-  };
-  query?: never;
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/{requestId}";
-};
-
-export type IntegrationCatalogRecipeTestReceiptErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeTestReceiptError =
-  IntegrationCatalogRecipeTestReceiptErrors[keyof IntegrationCatalogRecipeTestReceiptErrors];
-
-export type IntegrationCatalogRecipeTestReceiptResponses = {
-  /**
-   * Success
-   */
-  200: RecipeTestReceipt | null;
-};
-
-export type IntegrationCatalogRecipeTestReceiptResponse =
-  IntegrationCatalogRecipeTestReceiptResponses[keyof IntegrationCatalogRecipeTestReceiptResponses];
-
-export type IntegrationCatalogRecipeCatalogData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: "/v1/integrations/catalog/recipes";
-};
-
-export type IntegrationCatalogRecipeCatalogErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeCatalogError =
-  IntegrationCatalogRecipeCatalogErrors[keyof IntegrationCatalogRecipeCatalogErrors];
-
-export type IntegrationCatalogRecipeCatalogResponses = {
-  /**
-   * RecipeCatalogResponse
-   */
-  200: RecipeCatalogResponse;
-};
-
-export type IntegrationCatalogRecipeCatalogResponse =
-  IntegrationCatalogRecipeCatalogResponses[keyof IntegrationCatalogRecipeCatalogResponses];
-
-export type IntegrationCatalogRecipeReadinessData = {
-  body?: never;
-  path?: never;
-  query: {
-    channel: "email" | "whatsapp";
-    integrationAccountId?: IntegrationAccountId | undefined;
-    publicationId?: TemplatePublicationId | undefined;
-    senderId?: EmailSenderId | undefined;
-    whatsappAccountId?: WhatsAppBusinessAccountId | undefined;
-    registrationId?: TemplateRegistrationId | undefined;
-    mailboxEndpointId?: MailboxEndpointId | undefined;
-  };
-  url: "/v1/integrations/catalog/recipes/post-delivery-check-in/readiness";
-};
-
-export type IntegrationCatalogRecipeReadinessErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * BillingProviderError
-   */
-  502: BillingProviderError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type IntegrationCatalogRecipeReadinessError =
-  IntegrationCatalogRecipeReadinessErrors[keyof IntegrationCatalogRecipeReadinessErrors];
-
-export type IntegrationCatalogRecipeReadinessResponses = {
-  /**
-   * RecipeReadinessResponse
-   */
-  200: RecipeReadinessResponse;
-};
-
-export type IntegrationCatalogRecipeReadinessResponse =
-  IntegrationCatalogRecipeReadinessResponses[keyof IntegrationCatalogRecipeReadinessResponses];
 
 export type IntegrationCatalogPrepareData = {
   body: {
@@ -37317,7 +36371,7 @@ export type MailboxesListAddressesResponse =
 export type PoliciesDeletePolicyData = {
   body?: never;
   path: {
-    kind: "organization" | "mailbox" | "apiKey" | "agent";
+    kind: "organization" | "connection" | "mailbox" | "apiKey" | "agent";
     id: string;
   };
   query: {
@@ -37377,7 +36431,7 @@ export type PoliciesDeletePolicyResponse =
 export type PoliciesGetPolicyData = {
   body?: never;
   path: {
-    kind: "organization" | "mailbox" | "apiKey" | "agent";
+    kind: "organization" | "connection" | "mailbox" | "apiKey" | "agent";
     id: string;
   };
   query?: never;
@@ -37439,7 +36493,7 @@ export type PoliciesSetPolicyData = {
     ifVersion: PolicyVersion;
   };
   path: {
-    kind: "organization" | "mailbox" | "apiKey" | "agent";
+    kind: "organization" | "connection" | "mailbox" | "apiKey" | "agent";
     id: string;
   };
   query?: never;

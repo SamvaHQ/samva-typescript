@@ -6,6 +6,13 @@ export const approvalRequestsCreate = {
   paginated: false,
   call: { kind: "payload" },
 } as const;
+export const approvalRequestsPropose = {
+  group: "Approval requests",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "payload" },
+} as const;
 export const approvalRequestsGet = {
   group: "Approval requests",
   method: "GET",
@@ -19,6 +26,13 @@ export const approvalRequestsApprove = {
   idempotent: false,
   paginated: false,
   call: { kind: "path", paths: ["id"] },
+} as const;
+export const approvalRequestsApproveAll = {
+  group: "Approval requests",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["connectionId"] },
 } as const;
 export const approvalRequestsReject = {
   group: "Approval requests",

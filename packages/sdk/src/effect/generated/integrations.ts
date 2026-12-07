@@ -475,7 +475,7 @@ export const IntegrationsGetEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Get an integration")
     .annotate(
       OpenApi.Description,
-      "Returns one integration with its linked accounts, settings and tools. A Shopify integration needs reconnecting when its account has not granted the requested scopes, including read_products and read_legal_policies.",
+      "Returns one integration with its linked accounts, settings and tools.",
     ))();
 export const IntegrationsRemoveEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.delete("integrationsRemove", "/v1/integrations/:integrationId", {

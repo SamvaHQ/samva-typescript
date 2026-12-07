@@ -4,7 +4,6 @@ import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
-  AccountStatus,
   ApiKeySecurityMiddleware,
   ContactId,
   ContactReferenceSummary,
@@ -24,6 +23,13 @@ import {
   ValidationError,
 } from "./shared";
 
+export type AccountStatus = "pending" | "connected" | "needsReconnect";
+export const AccountStatus = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("pending"),
+    Schema.Literal("connected"),
+    Schema.Literal("needsReconnect"),
+  ]).annotate({ identifier: "AccountStatus" }))();
 export type AccountInfo = {
   readonly externalId?: string;
   readonly displayName?: string;
@@ -365,10 +371,7 @@ export const AccountsGetEndpoint = /* @__PURE__ */ (() =>
     .middleware(ApiKeySecurityMiddleware)
     .annotate(OpenApi.Identifier, "accounts.get")
     .annotate(OpenApi.Summary, "Get an account")
-    .annotate(
-      OpenApi.Description,
-      "Returns one account with its status and granted scopes. A Shopify account missing requested scopes, including read_products and read_legal_policies, needs reconnecting.",
-    ))();
+    .annotate(OpenApi.Description, "Returns one account with its status and granted scopes."))();
 export const AccountsRemoveEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.delete("accountsRemove", "/v1/accounts/:accountId", {
     params: AccountsRemovePathParams,
@@ -430,7 +433,7 @@ export const AccountsConnectEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Connect an account")
     .annotate(
       OpenApi.Description,
-      "Connects a provider account. OAuth returns an authorization URL; credential connections return null after validation. Name an app to ask for its scopes and install it when the connection finishes. Pass accountId to reconnect an account for renewed access or additional scopes. Connecting or reconnecting Shopify with read_products and read_legal_policies creates its Shopify store knowledge source.",
+      "Connects a provider account. OAuth returns an authorization URL; credential connections return null after validation. Name an app to ask for its scopes and install it when the connection finishes. Pass accountId to reconnect an account for renewed access or additional scopes.",
     ))();
 export const AccountsListContactConnectionsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("accountsListContactConnections", "/v1/accounts/contact-connections", {

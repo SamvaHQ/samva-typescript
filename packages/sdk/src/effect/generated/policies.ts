@@ -35,13 +35,14 @@ export const PolicySnapshot = /* @__PURE__ */ (() =>
     version: PolicyVersion,
   }).annotate({ identifier: "PolicySnapshot" }))();
 export type PoliciesGetPolicyPathParams = {
-  readonly kind: "organization" | "mailbox" | "apiKey" | "agent";
+  readonly kind: "organization" | "connection" | "mailbox" | "apiKey" | "agent";
   readonly id: string;
 };
 export const PoliciesGetPolicyPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({
     kind: Schema.Union([
       Schema.Literal("organization"),
+      Schema.Literal("connection"),
       Schema.Literal("mailbox"),
       Schema.Literal("apiKey"),
       Schema.Literal("agent"),
@@ -69,13 +70,14 @@ export const PoliciesGetPolicy500 = InternalError;
 export type PoliciesGetPolicy504 = GatewayTimeoutError;
 export const PoliciesGetPolicy504 = GatewayTimeoutError;
 export type PoliciesSetPolicyPathParams = {
-  readonly kind: "organization" | "mailbox" | "apiKey" | "agent";
+  readonly kind: "organization" | "connection" | "mailbox" | "apiKey" | "agent";
   readonly id: string;
 };
 export const PoliciesSetPolicyPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({
     kind: Schema.Union([
       Schema.Literal("organization"),
+      Schema.Literal("connection"),
       Schema.Literal("mailbox"),
       Schema.Literal("apiKey"),
       Schema.Literal("agent"),
@@ -120,13 +122,14 @@ export const PoliciesSetPolicy500 = InternalError;
 export type PoliciesSetPolicy504 = GatewayTimeoutError;
 export const PoliciesSetPolicy504 = GatewayTimeoutError;
 export type PoliciesDeletePolicyPathParams = {
-  readonly kind: "organization" | "mailbox" | "apiKey" | "agent";
+  readonly kind: "organization" | "connection" | "mailbox" | "apiKey" | "agent";
   readonly id: string;
 };
 export const PoliciesDeletePolicyPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({
     kind: Schema.Union([
       Schema.Literal("organization"),
+      Schema.Literal("connection"),
       Schema.Literal("mailbox"),
       Schema.Literal("apiKey"),
       Schema.Literal("agent"),
@@ -189,7 +192,7 @@ export const PoliciesGetPolicyEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Get decision rules")
     .annotate(
       OpenApi.Description,
-      "Returns the rules and instructions for an organization, mailbox, API key, or agent in the current organization. An agent scope holds the rules added by approving its actions with `always`; they apply on top of the agent's published rules. An unset policy has version 0 and no rules or presets.",
+      "Returns the rules and instructions for an organization, OAuth connection, mailbox, API key, or agent in the current organization. For a connection, pass the approval request’s opaque connectionId unchanged as id. An agent scope holds the rules added by approving its actions with `always`; they apply on top of the agent's published rules. An unset policy has version 0 and no rules or presets.",
     ))();
 export const PoliciesSetPolicyEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.put("policiesSetPolicy", "/v1/policies/:kind/:id", {
@@ -212,7 +215,7 @@ export const PoliciesSetPolicyEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Set decision rules")
     .annotate(
       OpenApi.Description,
-      "Replaces this scope's rules and instructions only when ifVersion matches its current version. A stale version returns a conflict. More specific scopes replace defaults; atLeast floors remain binding. Identical rule matches in one scope are rejected. An API key changes policy only with organization-wide reach (full access, no namespace, owned by an organization owner or admin): it may set any rule on another key, and on a mailbox it can configure only add atLeast person or never floors or decide: never rules while keeping every existing rule. Its own key, the organization, and agents return 403; a person changes those.",
+      "Replaces this scope's rules and instructions only when ifVersion matches its current version. For a connection, pass the approval request’s connectionId as id. A stale version returns a conflict. More specific scopes replace defaults; atLeast floors remain binding. Identical rule matches in one scope are rejected. Operation rules match exact group.endpoint IDs or group.*. Operations can run, hold for a person, or be refused. A model rule holds for a person. Owners review held operations by default. Set approvers to [owner, admin] to include administrators. An API key changes policy only with organization-wide reach (full access, no namespace, owned by an organization owner or admin): it may set any rule on another key, and on a mailbox it can configure only add atLeast person or never floors or decide: never rules while keeping every existing rule. Its own key, the organization, connections, and agents return 403; a person changes those.",
     ))();
 export const PoliciesDeletePolicyEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.delete("policiesDeletePolicy", "/v1/policies/:kind/:id", {
@@ -235,5 +238,5 @@ export const PoliciesDeletePolicyEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Clear decision rules")
     .annotate(
       OpenApi.Description,
-      "Clears this scope's rules and instructions only when ifVersion matches, and returns the next version. The stored version is retained. Other scopes and subject defaults continue to apply. An API key with organization-wide reach may clear another key's policy; clearing its own key, a mailbox that holds rules, the organization, or an agent returns 403.",
+      "Clears this scope's rules and instructions only when ifVersion matches, and returns the next version. For a connection, pass the approval request’s connectionId as id. The stored version is retained. Other scopes and subject defaults continue to apply. An API key with organization-wide reach may clear another key's policy; clearing its own key, a mailbox that holds rules, the organization, a connection, or an agent returns 403.",
     ))();

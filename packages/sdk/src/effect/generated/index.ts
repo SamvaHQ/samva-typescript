@@ -48,6 +48,8 @@ import {
   ApprovalRequestsGetEndpoint,
   ApprovalRequestsApproveEndpoint,
   ApprovalRequestsRejectEndpoint,
+  ApprovalRequestsApproveAllEndpoint,
+  ApprovalRequestsProposeEndpoint,
 } from "./approval-requests";
 import {
   AttachmentsListEndpoint,
@@ -220,20 +222,6 @@ import {
 import {
   IntegrationCatalogListEndpoint,
   IntegrationCatalogPrepareEndpoint,
-  IntegrationCatalogRecipeCatalogEndpoint,
-  IntegrationCatalogRecipeConnectionHandoffEndpoint,
-  IntegrationCatalogRecipeTestEndpoint,
-  IntegrationCatalogRecipeTestReceiptEndpoint,
-  IntegrationCatalogRecipeTestHandoffEndpoint,
-  IntegrationCatalogRecipeWhatsAppChallengeBeginEndpoint,
-  IntegrationCatalogRecipeWhatsAppChallengeGetEndpoint,
-  IntegrationCatalogRecipeWhatsAppChallengeConfirmEndpoint,
-  IntegrationCatalogRecipePreviewEndpoint,
-  IntegrationCatalogRecipeReadinessEndpoint,
-  IntegrationCatalogRecipeSetupsListEndpoint,
-  IntegrationCatalogRecipeSetupGetEndpoint,
-  IntegrationCatalogRecipeSetupReplaceEndpoint,
-  IntegrationCatalogRecipeSetupActivateEndpoint,
   IntegrationCatalogSearchEndpoint,
 } from "./integrations-catalog";
 import {
@@ -747,16 +735,20 @@ const ApprovalRequestsGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof ApprovalRequestsGetEndpoint
   | typeof ApprovalRequestsApproveEndpoint
   | typeof ApprovalRequestsRejectEndpoint
+  | typeof ApprovalRequestsApproveAllEndpoint
+  | typeof ApprovalRequestsProposeEndpoint
 > = HttpApiGroup.make("Approval requests")
   .add(
     ApprovalRequestsCreateEndpoint,
     ApprovalRequestsGetEndpoint,
     ApprovalRequestsApproveEndpoint,
     ApprovalRequestsRejectEndpoint,
+    ApprovalRequestsApproveAllEndpoint,
+    ApprovalRequestsProposeEndpoint,
   )
   .annotate(
     OpenApi.Description,
-    "Immutable tool intents requested by OAuth clients and decided by organization owners in their signed-in sessions.",
+    "Immutable tool intents requested by OAuth clients and decided by eligible organization owners or admins in their signed-in sessions.",
   );
 export class ApprovalRequestsGroup extends ApprovalRequestsGroupBase {}
 
@@ -1164,39 +1156,11 @@ const IntegrationsCatalogGroupBase: HttpApiGroup.HttpApiGroup<
   "Integrations catalog",
   | typeof IntegrationCatalogListEndpoint
   | typeof IntegrationCatalogPrepareEndpoint
-  | typeof IntegrationCatalogRecipeCatalogEndpoint
-  | typeof IntegrationCatalogRecipeConnectionHandoffEndpoint
-  | typeof IntegrationCatalogRecipeTestEndpoint
-  | typeof IntegrationCatalogRecipeTestReceiptEndpoint
-  | typeof IntegrationCatalogRecipeTestHandoffEndpoint
-  | typeof IntegrationCatalogRecipeWhatsAppChallengeBeginEndpoint
-  | typeof IntegrationCatalogRecipeWhatsAppChallengeGetEndpoint
-  | typeof IntegrationCatalogRecipeWhatsAppChallengeConfirmEndpoint
-  | typeof IntegrationCatalogRecipePreviewEndpoint
-  | typeof IntegrationCatalogRecipeReadinessEndpoint
-  | typeof IntegrationCatalogRecipeSetupsListEndpoint
-  | typeof IntegrationCatalogRecipeSetupGetEndpoint
-  | typeof IntegrationCatalogRecipeSetupReplaceEndpoint
-  | typeof IntegrationCatalogRecipeSetupActivateEndpoint
   | typeof IntegrationCatalogSearchEndpoint
 > = HttpApiGroup.make("Integrations catalog")
   .add(
     IntegrationCatalogListEndpoint,
     IntegrationCatalogPrepareEndpoint,
-    IntegrationCatalogRecipeCatalogEndpoint,
-    IntegrationCatalogRecipeConnectionHandoffEndpoint,
-    IntegrationCatalogRecipeTestEndpoint,
-    IntegrationCatalogRecipeTestReceiptEndpoint,
-    IntegrationCatalogRecipeTestHandoffEndpoint,
-    IntegrationCatalogRecipeWhatsAppChallengeBeginEndpoint,
-    IntegrationCatalogRecipeWhatsAppChallengeGetEndpoint,
-    IntegrationCatalogRecipeWhatsAppChallengeConfirmEndpoint,
-    IntegrationCatalogRecipePreviewEndpoint,
-    IntegrationCatalogRecipeReadinessEndpoint,
-    IntegrationCatalogRecipeSetupsListEndpoint,
-    IntegrationCatalogRecipeSetupGetEndpoint,
-    IntegrationCatalogRecipeSetupReplaceEndpoint,
-    IntegrationCatalogRecipeSetupActivateEndpoint,
     IntegrationCatalogSearchEndpoint,
   )
   .annotate(OpenApi.Description, "Providers an organization can connect");

@@ -41,13 +41,6 @@ export const IntegrationAccountId = /* @__PURE__ */ (() =>
       identifier: "IntegrationAccountId",
     }),
   ).pipe(Schema.brand("IntegrationAccountId")))();
-export type AccountStatus = "pending" | "connected" | "needsReconnect";
-export const AccountStatus = /* @__PURE__ */ (() =>
-  Schema.Union([
-    Schema.Literal("pending"),
-    Schema.Literal("connected"),
-    Schema.Literal("needsReconnect"),
-  ]).annotate({ identifier: "AccountStatus" }))();
 export type UserId = string & EffectBrand.Brand<"UserId">;
 export const UserId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -171,13 +164,6 @@ export const AgentId = /* @__PURE__ */ (() =>
       identifier: "AgentId",
     }),
   ).pipe(Schema.brand("AgentId")))();
-export type AgentSetupJob = "support" | "store" | "booking";
-export const AgentSetupJob = /* @__PURE__ */ (() =>
-  Schema.Union([
-    Schema.Literal("support"),
-    Schema.Literal("store"),
-    Schema.Literal("booking"),
-  ]).annotate({ identifier: "AgentSetupJob" }))();
 export type AgentName = string;
 export const AgentName = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -195,6 +181,11 @@ export const AgentName = /* @__PURE__ */ (() =>
     .check(
       Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
     ))();
+export type AgentSetupJob = "support" | "booking";
+export const AgentSetupJob = /* @__PURE__ */ (() =>
+  Schema.Union([Schema.Literal("support"), Schema.Literal("booking")]).annotate({
+    identifier: "AgentSetupJob",
+  }))();
 export type KnowledgeSourceId = string & EffectBrand.Brand<"KnowledgeSourceId">;
 export const KnowledgeSourceId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -466,6 +457,14 @@ export class BillingProviderError
 export type SuccessResponse = { readonly success: boolean };
 export const SuccessResponse = /* @__PURE__ */ (() =>
   Schema.Struct({ success: Schema.Boolean }).annotate({ identifier: "SuccessResponse" }))();
+export type PolicyDecisionId = string & EffectBrand.Brand<"PolicyDecisionId">;
+export const PolicyDecisionId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^pdec_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^pdec_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "PolicyDecisionId",
+    }),
+  ).pipe(Schema.brand("PolicyDecisionId")))();
 export type MessageId = string & EffectBrand.Brand<"MessageId">;
 export const MessageId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1160,22 +1159,6 @@ export const IntegrationTool = /* @__PURE__ */ (() =>
       identifier: "IntegrationTool",
     }),
   ))();
-export type TemplateRegistrationId = string & EffectBrand.Brand<"TemplateRegistrationId">;
-export const TemplateRegistrationId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^treg_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^treg_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "TemplateRegistrationId",
-    }),
-  ).pipe(Schema.brand("TemplateRegistrationId")))();
-export type TemplateFamilyId = string & EffectBrand.Brand<"TemplateFamilyId">;
-export const TemplateFamilyId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^tfam_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^tfam_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "TemplateFamilyId",
-    }),
-  ).pipe(Schema.brand("TemplateFamilyId")))();
 export type JourneyId = string & EffectBrand.Brand<"JourneyId">;
 export const JourneyId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1184,14 +1167,6 @@ export const JourneyId = /* @__PURE__ */ (() =>
       identifier: "JourneyId",
     }),
   ).pipe(Schema.brand("JourneyId")))();
-export type JourneyStatus = "draft" | "active" | "paused" | "archived";
-export const JourneyStatus = /* @__PURE__ */ (() =>
-  Schema.Union([
-    Schema.Literal("draft"),
-    Schema.Literal("active"),
-    Schema.Literal("paused"),
-    Schema.Literal("archived"),
-  ]).annotate({ identifier: "JourneyStatus" }))();
 export type JourneyName = string;
 export const JourneyName = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1257,6 +1232,14 @@ export const JourneyNodeId = /* @__PURE__ */ (() =>
       identifier: "JourneyNodeId",
     }),
   ))();
+export type TemplateRegistrationId = string & EffectBrand.Brand<"TemplateRegistrationId">;
+export const TemplateRegistrationId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^treg_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^treg_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "TemplateRegistrationId",
+    }),
+  ).pipe(Schema.brand("TemplateRegistrationId")))();
 export type TemplateChannelVariantId = string & EffectBrand.Brand<"TemplateChannelVariantId">;
 export const TemplateChannelVariantId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1386,22 +1369,6 @@ export const JourneyUpdateTagsConfig = /* @__PURE__ */ (() =>
       ),
     ),
   }).annotate({ identifier: "JourneyUpdateTagsConfig" }))();
-export type ShopifyShop = string;
-export const ShopifyShop = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isMaxCodePoints(255).annotate({ expected: "a string with at most 255 code points" }),
-  )
-    .check(
-      Schema.isPattern(
-        new globalThis.RegExp("^[a-z0-9][a-z0-9-]*\\.myshopify\\.com$", "u"),
-      ).annotate({
-        expected: "a string matching the RegExp ^[a-z0-9][a-z0-9-]*\\.myshopify\\.com$",
-        identifier: "ShopifyShop",
-      }),
-    )
-    .check(
-      Schema.isMaxLength(255).annotate({ expected: "a value with a length of at most 255" }),
-    ))();
 export type SubmissionClient = {
   readonly surface: "typescript-promise" | "typescript-effect" | "cli" | "mcp";
   readonly version: string;
@@ -1833,14 +1800,6 @@ export const MailboxDraftId = /* @__PURE__ */ (() =>
       identifier: "MailboxDraftId",
     }),
   ).pipe(Schema.brand("MailboxDraftId")))();
-export type PolicyDecisionId = string & EffectBrand.Brand<"PolicyDecisionId">;
-export const PolicyDecisionId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^pdec_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^pdec_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "PolicyDecisionId",
-    }),
-  ).pipe(Schema.brand("PolicyDecisionId")))();
 export type PolicyReviewRound = number;
 export const PolicyReviewRound = /* @__PURE__ */ (() =>
   Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
@@ -4600,13 +4559,21 @@ export type PolicySubject =
   | { readonly kind: "agent"; readonly id: AgentId }
   | { readonly kind: "apiKey"; readonly id: ApiKeyId }
   | { readonly kind: "member"; readonly userId: UserId }
-  | { readonly kind: "extension"; readonly id: ExtensionInstallationId };
+  | { readonly kind: "extension"; readonly id: ExtensionInstallationId }
+  | { readonly kind: "connection"; readonly clientId: string; readonly userId: UserId };
 export const PolicySubject = /* @__PURE__ */ (() =>
   Schema.Union([
     Schema.Struct({ kind: Schema.Literal("agent"), id: AgentId }),
     Schema.Struct({ kind: Schema.Literal("apiKey"), id: ApiKeyId }),
     Schema.Struct({ kind: Schema.Literal("member"), userId: UserId }),
     Schema.Struct({ kind: Schema.Literal("extension"), id: ExtensionInstallationId }),
+    Schema.Struct({
+      kind: Schema.Literal("connection"),
+      clientId: Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      ),
+      userId: UserId,
+    }),
   ]).annotate({ identifier: "PolicySubject" }))();
 export type AgentModuleTool = {
   readonly description: string;
@@ -5480,75 +5447,6 @@ export const RespondToOnboardingInformationRequestInput = /* @__PURE__ */ (() =>
       Schema.isMaxLength(3).annotate({ expected: "a value with a length of at most 3" }),
     ),
   }).annotate({ identifier: "RespondToOnboardingInformationRequestInput" }))();
-export type RecipePreviewPayload =
-  | {
-      readonly templateId: TemplateId;
-      readonly publicationId: TemplatePublicationId;
-      readonly fixture?: string;
-      readonly templateData?: JsonObject;
-      readonly channel: "email";
-    }
-  | {
-      readonly templateId: TemplateId;
-      readonly publicationId: TemplatePublicationId;
-      readonly fixture?: string;
-      readonly templateData?: JsonObject;
-      readonly channel: "whatsapp";
-      readonly eventBindings?: { readonly [x: string]: string };
-    };
-export const RecipePreviewPayload = /* @__PURE__ */ (() =>
-  Schema.Union([
-    Schema.Struct({
-      templateId: TemplateId,
-      publicationId: TemplatePublicationId,
-      fixture: Schema.optionalKey(
-        Schema.String.check(
-          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-        )
-          .check(
-            Schema.isMaxCodePoints(100).annotate({
-              expected: "a string with at most 100 code points",
-            }),
-          )
-          .check(
-            Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
-          ),
-      ),
-      templateData: Schema.optionalKey(JsonObject),
-      channel: Schema.Literal("email"),
-    }),
-    Schema.Struct({
-      templateId: TemplateId,
-      publicationId: TemplatePublicationId,
-      fixture: Schema.optionalKey(
-        Schema.String.check(
-          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-        )
-          .check(
-            Schema.isMaxCodePoints(100).annotate({
-              expected: "a string with at most 100 code points",
-            }),
-          )
-          .check(
-            Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
-          ),
-      ),
-      templateData: Schema.optionalKey(JsonObject),
-      channel: Schema.Literal("whatsapp"),
-      eventBindings: Schema.optionalKey(
-        Schema.Record(
-          Schema.String,
-          Schema.String.check(
-            Schema.isMaxCodePoints(160).annotate({
-              expected: "a string with at most 160 code points",
-            }),
-          ).check(
-            Schema.isMaxLength(160).annotate({ expected: "a value with a length of at most 160" }),
-          ),
-        ),
-      ),
-    }),
-  ]).annotate({ identifier: "RecipePreviewPayload" }))();
 export type RenderTemplatePublicationPayload = {
   readonly data: { readonly [x: string]: JsonValue };
   readonly locale?: RenderLocale;
@@ -6110,228 +6008,6 @@ export const UpdateIntegrationPayload = /* @__PURE__ */ (() =>
     ),
     settings: Schema.optionalKey(JsonObject),
   }).annotate({ identifier: "UpdateIntegrationPayload" }))();
-export type ActivateRecipeSetup = {
-  readonly revision: string;
-  readonly selection:
-    | {
-        readonly channel: "email";
-        readonly publicationId: TemplatePublicationId;
-        readonly senderId?: EmailSenderId;
-      }
-    | {
-        readonly channel: "whatsapp";
-        readonly whatsappAccountId: WhatsAppBusinessAccountId;
-        readonly registrationId: TemplateRegistrationId;
-        readonly eventBindings: { readonly [x: string]: string };
-      };
-};
-export const ActivateRecipeSetup = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    revision: Schema.String.annotate({ format: "uuid" }).check(
-      Schema.isPattern(
-        new globalThis.RegExp(
-          "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
-          "u",
-        ),
-      ).annotate({
-        expected:
-          "a string matching the RegExp ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
-      }),
-    ),
-    selection: Schema.Union([
-      Schema.Struct({
-        channel: Schema.Literal("email"),
-        publicationId: TemplatePublicationId,
-        senderId: Schema.optionalKey(EmailSenderId),
-      }),
-      Schema.Struct({
-        channel: Schema.Literal("whatsapp"),
-        whatsappAccountId: WhatsAppBusinessAccountId,
-        registrationId: TemplateRegistrationId,
-        eventBindings: Schema.Record(
-          Schema.String,
-          Schema.String.check(
-            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-          ).check(
-            Schema.isPattern(
-              new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
-            ).annotate({
-              expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
-            }),
-          ),
-        ).check(
-          Schema.isPropertyNames(
-            Schema.String.check(
-              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-            ),
-          ).annotate({ expected: "an object with property names matching the schema" }),
-        ),
-      }),
-    ]),
-  }).annotate({ identifier: "ActivateRecipeSetup" }))();
-export type RecipeTestPayload =
-  | {
-      readonly templateId: TemplateId;
-      readonly publicationId: TemplatePublicationId;
-      readonly fixture?: string;
-      readonly templateData?: JsonObject;
-      readonly channel: "email";
-      readonly requestId: string;
-      readonly mailboxEndpointId: MailboxEndpointId;
-      readonly topicId?: TopicId;
-      readonly senderId?: EmailSenderId;
-    }
-  | {
-      readonly templateId: TemplateId;
-      readonly publicationId: TemplatePublicationId;
-      readonly fixture?: string;
-      readonly templateData?: JsonObject;
-      readonly channel: "whatsapp";
-      readonly eventBindings?: { readonly [x: string]: string };
-      readonly requestId: string;
-      readonly mailboxEndpointId: MailboxEndpointId;
-      readonly topicId?: TopicId;
-      readonly businessAccountId: WhatsAppBusinessAccountId;
-      readonly registrationId: TemplateRegistrationId;
-      readonly challengeId: string;
-    };
-export const RecipeTestPayload = /* @__PURE__ */ (() =>
-  Schema.Union([
-    Schema.Struct({
-      templateId: TemplateId,
-      publicationId: TemplatePublicationId,
-      fixture: Schema.optionalKey(
-        Schema.String.check(
-          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-        )
-          .check(
-            Schema.isMaxCodePoints(100).annotate({
-              expected: "a string with at most 100 code points",
-            }),
-          )
-          .check(
-            Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
-          ),
-      ),
-      templateData: Schema.optionalKey(JsonObject),
-      channel: Schema.Literal("email"),
-      requestId: Schema.String.annotate({ format: "uuid" }).check(
-        Schema.isPattern(
-          new globalThis.RegExp(
-            "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
-            "u",
-          ),
-        ).annotate({
-          expected:
-            "a string matching the RegExp ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
-        }),
-      ),
-      mailboxEndpointId: MailboxEndpointId,
-      topicId: Schema.optionalKey(TopicId),
-      senderId: Schema.optionalKey(EmailSenderId),
-    }),
-    Schema.Struct({
-      templateId: TemplateId,
-      publicationId: TemplatePublicationId,
-      fixture: Schema.optionalKey(
-        Schema.String.check(
-          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-        )
-          .check(
-            Schema.isMaxCodePoints(100).annotate({
-              expected: "a string with at most 100 code points",
-            }),
-          )
-          .check(
-            Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
-          ),
-      ),
-      templateData: Schema.optionalKey(JsonObject),
-      channel: Schema.Literal("whatsapp"),
-      eventBindings: Schema.optionalKey(
-        Schema.Record(
-          Schema.String,
-          Schema.String.check(
-            Schema.isMaxCodePoints(160).annotate({
-              expected: "a string with at most 160 code points",
-            }),
-          ).check(
-            Schema.isMaxLength(160).annotate({ expected: "a value with a length of at most 160" }),
-          ),
-        ),
-      ),
-      requestId: Schema.String.annotate({ format: "uuid" }).check(
-        Schema.isPattern(
-          new globalThis.RegExp(
-            "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
-            "u",
-          ),
-        ).annotate({
-          expected:
-            "a string matching the RegExp ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
-        }),
-      ),
-      mailboxEndpointId: MailboxEndpointId,
-      topicId: Schema.optionalKey(TopicId),
-      businessAccountId: WhatsAppBusinessAccountId,
-      registrationId: TemplateRegistrationId,
-      challengeId: Schema.String.annotate({ format: "uuid" }).check(
-        Schema.isPattern(
-          new globalThis.RegExp(
-            "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
-            "u",
-          ),
-        ).annotate({
-          expected:
-            "a string matching the RegExp ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
-        }),
-      ),
-    }),
-  ]).annotate({ identifier: "RecipeTestPayload" }))();
-export type RecipeSetupReferences = {
-  readonly channel: "email" | "whatsapp";
-  readonly templateFamilyId?: TemplateFamilyId;
-  readonly integrationAccountId?: IntegrationAccountId;
-  readonly publicationId?: TemplatePublicationId;
-  readonly senderId?: EmailSenderId;
-  readonly whatsappAccountId?: WhatsAppBusinessAccountId;
-  readonly registrationId?: TemplateRegistrationId;
-  readonly mailboxEndpointId?: MailboxEndpointId;
-  readonly journeyId?: JourneyId;
-  readonly eventBindings?: { readonly [x: string]: string };
-};
-export const RecipeSetupReferences = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    channel: Schema.Union([Schema.Literal("email"), Schema.Literal("whatsapp")]),
-    templateFamilyId: Schema.optionalKey(TemplateFamilyId),
-    integrationAccountId: Schema.optionalKey(IntegrationAccountId),
-    publicationId: Schema.optionalKey(TemplatePublicationId),
-    senderId: Schema.optionalKey(EmailSenderId),
-    whatsappAccountId: Schema.optionalKey(WhatsAppBusinessAccountId),
-    registrationId: Schema.optionalKey(TemplateRegistrationId),
-    mailboxEndpointId: Schema.optionalKey(MailboxEndpointId),
-    journeyId: Schema.optionalKey(JourneyId),
-    eventBindings: Schema.optionalKey(
-      Schema.Record(
-        Schema.String,
-        Schema.String.check(
-          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-        ).check(
-          Schema.isPattern(
-            new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
-          ).annotate({
-            expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
-          }),
-        ),
-      ).check(
-        Schema.isPropertyNames(
-          Schema.String.check(
-            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-          ),
-        ).annotate({ expected: "an object with property names matching the schema" }),
-      ),
-    ),
-  }).annotate({ identifier: "RecipeSetupReferences" }))();
 export type UpdateJourneyPayload = { readonly name: JourneyName };
 export const UpdateJourneyPayload = /* @__PURE__ */ (() =>
   Schema.Struct({ name: JourneyName }).annotate({ identifier: "UpdateJourneyPayload" }))();
@@ -6681,12 +6357,12 @@ export type MailboxActionDecision = {
   readonly outcome: "allow" | "hold" | "refuse";
   readonly reason: string;
   readonly scopes: ReadonlyArray<{
-    readonly kind: "organization" | "integration" | "mailbox" | "agent" | "apiKey";
+    readonly kind: "organization" | "connection" | "integration" | "mailbox" | "agent" | "apiKey";
     readonly id: string;
   }>;
   readonly rule?: {
     readonly scope: {
-      readonly kind: "organization" | "integration" | "mailbox" | "agent" | "apiKey";
+      readonly kind: "organization" | "connection" | "integration" | "mailbox" | "agent" | "apiKey";
       readonly id: string;
     };
     readonly index: number;
@@ -6721,6 +6397,7 @@ export const MailboxActionDecision = /* @__PURE__ */ (() =>
       Schema.Struct({
         kind: Schema.Union([
           Schema.Literal("organization"),
+          Schema.Literal("connection"),
           Schema.Literal("integration"),
           Schema.Literal("mailbox"),
           Schema.Literal("agent"),
@@ -6737,6 +6414,7 @@ export const MailboxActionDecision = /* @__PURE__ */ (() =>
           scope: Schema.Struct({
             kind: Schema.Union([
               Schema.Literal("organization"),
+              Schema.Literal("connection"),
               Schema.Literal("integration"),
               Schema.Literal("mailbox"),
               Schema.Literal("agent"),
@@ -7405,12 +7083,20 @@ export const TopicContactRef = /* @__PURE__ */ (() =>
     identifier: "TopicContactRef",
   }))();
 export type PolicyRuleMatch = {
-  readonly kind?: "send" | "reply" | "toolCall" | "handoff" | null;
+  readonly kind?: "send" | "reply" | "toolCall" | "handoff" | "operation" | null;
   readonly effect?: PolicyEffect | null;
   readonly channel?: "sms" | "whatsapp" | "email" | null;
   readonly integration?: string | null;
   readonly tool?: string | null;
-  readonly subject?: "agent" | "apiKey" | "member" | "extension" | PolicySubject | null;
+  readonly operation?: string | null;
+  readonly subject?:
+    | "agent"
+    | "apiKey"
+    | "member"
+    | "extension"
+    | "connection"
+    | PolicySubject
+    | null;
 };
 export const PolicyRuleMatch = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -7421,6 +7107,7 @@ export const PolicyRuleMatch = /* @__PURE__ */ (() =>
           Schema.Literal("reply"),
           Schema.Literal("toolCall"),
           Schema.Literal("handoff"),
+          Schema.Literal("operation"),
         ]),
         Schema.Null,
       ]),
@@ -7456,6 +7143,19 @@ export const PolicyRuleMatch = /* @__PURE__ */ (() =>
         Schema.Null,
       ]),
     ),
+    operation: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[A-Za-z][A-Za-z0-9_-]*\\.(?:[A-Za-z][A-Za-z0-9_-]*|\\*)$", "u"),
+          ).annotate({
+            expected:
+              "a string matching the RegExp ^[A-Za-z][A-Za-z0-9_-]*\\.(?:[A-Za-z][A-Za-z0-9_-]*|\\*)$",
+          }),
+        ),
+        Schema.Null,
+      ]),
+    ),
     subject: Schema.optionalKey(
       Schema.Union([
         Schema.Union([
@@ -7463,6 +7163,7 @@ export const PolicyRuleMatch = /* @__PURE__ */ (() =>
           Schema.Literal("apiKey"),
           Schema.Literal("member"),
           Schema.Literal("extension"),
+          Schema.Literal("connection"),
         ]),
         PolicySubject,
         Schema.Null,
@@ -7856,28 +7557,6 @@ export const MessagePage = /* @__PURE__ */ (() =>
     items: Schema.Array(MessageSummary),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MessagePage" }))();
-export type ReplaceRecipeSetup = {
-  readonly references: RecipeSetupReferences;
-  readonly revision: string | null;
-};
-export const ReplaceRecipeSetup = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    references: RecipeSetupReferences,
-    revision: Schema.Union([
-      Schema.String.annotate({ format: "uuid" }).check(
-        Schema.isPattern(
-          new globalThis.RegExp(
-            "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
-            "u",
-          ),
-        ).annotate({
-          expected:
-            "a string matching the RegExp ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
-        }),
-      ),
-      Schema.Null,
-    ]),
-  }).annotate({ identifier: "ReplaceRecipeSetup" }))();
 export type JourneyTrigger =
   | JourneyCustomEventTrigger
   | JourneyContactCreatedTrigger
@@ -8297,12 +7976,14 @@ export type PolicyRule =
   | {
       readonly match: PolicyRuleMatch;
       readonly note?: string | null;
+      readonly approvers?: ReadonlyArray<"owner" | "admin"> | null;
       readonly decide: PolicyRequirement;
       readonly atLeast?: never | null;
     }
   | {
       readonly match: PolicyRuleMatch;
       readonly note?: string | null;
+      readonly approvers?: ReadonlyArray<"owner" | "admin"> | null;
       readonly decide?: never | null;
       readonly atLeast: PolicyRequirement;
     };
@@ -8311,12 +7992,24 @@ export const PolicyRule = /* @__PURE__ */ (() =>
     Schema.Struct({
       match: PolicyRuleMatch,
       note: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      approvers: Schema.optionalKey(
+        Schema.Union([
+          Schema.Array(Schema.Union([Schema.Literal("owner"), Schema.Literal("admin")])),
+          Schema.Null,
+        ]),
+      ),
       decide: PolicyRequirement,
       atLeast: Schema.optionalKey(Schema.Union([Schema.Never, Schema.Null])),
     }),
     Schema.Struct({
       match: PolicyRuleMatch,
       note: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      approvers: Schema.optionalKey(
+        Schema.Union([
+          Schema.Array(Schema.Union([Schema.Literal("owner"), Schema.Literal("admin")])),
+          Schema.Null,
+        ]),
+      ),
       decide: Schema.optionalKey(Schema.Union([Schema.Never, Schema.Null])),
       atLeast: PolicyRequirement,
     }),
@@ -9108,7 +8801,7 @@ export const CreateAgentPayload = /* @__PURE__ */ (() =>
     setupJob: Schema.optionalKey(
       Schema.Union([AgentSetupJob, Schema.Null]).annotate({
         description:
-          "What the agent mostly does: support answers customer questions, store helps shoppers, and booking handles appointments. Omit when no job is stated. Returned as setupJob on the agent; it does not change the supplied definition.",
+          "Use support for customer questions or booking for appointments. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.",
       }),
     ),
     namespaceId: Schema.optionalKey(
@@ -9504,9 +9197,7 @@ export type JourneyDefinition = {
   readonly nodes: { readonly [x: string]: JourneyNode };
   readonly goal?: JourneyGoal;
   readonly reentry?: boolean;
-  readonly enrollment?:
-    | { readonly type: "shopify_order"; readonly shop: ShopifyShop }
-    | { readonly type: "event_property"; readonly property: string };
+  readonly enrollment?: { readonly type: "event_property"; readonly property: string };
 };
 export const JourneyDefinition = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -9520,21 +9211,18 @@ export const JourneyDefinition = /* @__PURE__ */ (() =>
     goal: Schema.optionalKey(JourneyGoal),
     reentry: Schema.optionalKey(Schema.Boolean),
     enrollment: Schema.optionalKey(
-      Schema.Union([
-        Schema.Struct({ type: Schema.Literal("shopify_order"), shop: ShopifyShop }),
-        Schema.Struct({
-          type: Schema.Literal("event_property"),
-          property: Schema.String.check(
-            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-          ).check(
-            Schema.isPattern(
-              new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
-            ).annotate({
-              expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
-            }),
-          ),
-        }),
-      ]),
+      Schema.Struct({
+        type: Schema.Literal("event_property"),
+        property: Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        ).check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+          }),
+        ),
+      }),
     ),
   }).annotate({ identifier: "JourneyDefinition" }))();
 export type SendMessagePayload =

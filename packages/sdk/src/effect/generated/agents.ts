@@ -126,15 +126,10 @@ export const AgentModelAccess = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Literal("included"), Schema.Literal("upgrade")]).annotate({
     identifier: "AgentModelAccess",
   }))();
-export type DeleteAgentResponse = { readonly id: AgentId; readonly deleted: true };
-export const DeleteAgentResponse = /* @__PURE__ */ (() =>
-  Schema.Struct({ id: AgentId, deleted: Schema.Literal(true) }).annotate({
-    identifier: "DeleteAgentResponse",
-  }))();
 export type AgentListItem = {
   readonly id: AgentId;
   readonly name: string;
-  readonly setupJob: AgentSetupJob | null;
+  readonly setupJob: "support" | "store" | "booking" | null;
   readonly namespaceId: NamespaceId | null;
   readonly publishedVersion: number | null;
   readonly publishedAt: string | null;
@@ -148,7 +143,10 @@ export const AgentListItem = /* @__PURE__ */ (() =>
   Schema.Struct({
     id: AgentId,
     name: Schema.String,
-    setupJob: Schema.Union([AgentSetupJob, Schema.Null]),
+    setupJob: Schema.Union([
+      Schema.Union([Schema.Literal("support"), Schema.Literal("store"), Schema.Literal("booking")]),
+      Schema.Null,
+    ]),
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
     publishedVersion: Schema.Union([
       Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
@@ -174,6 +172,11 @@ export const AgentListItem = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "AgentListItem" }))();
+export type DeleteAgentResponse = { readonly id: AgentId; readonly deleted: true };
+export const DeleteAgentResponse = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: AgentId, deleted: Schema.Literal(true) }).annotate({
+    identifier: "DeleteAgentResponse",
+  }))();
 export type AgentModelReasoning = {
   readonly level: AgentReasoning;
   readonly typicalReplyDollars: number;
@@ -282,7 +285,7 @@ export const AgentModelCatalog = /* @__PURE__ */ (() =>
 export type Agent = {
   readonly id: AgentId;
   readonly name: string;
-  readonly setupJob: AgentSetupJob | null;
+  readonly setupJob: "support" | "store" | "booking" | null;
   readonly namespaceId: NamespaceId | null;
   readonly revision: string;
   readonly draft: AgentDefinition;
@@ -299,7 +302,10 @@ export const Agent = /* @__PURE__ */ (() =>
   Schema.Struct({
     id: AgentId,
     name: Schema.String,
-    setupJob: Schema.Union([AgentSetupJob, Schema.Null]),
+    setupJob: Schema.Union([
+      Schema.Union([Schema.Literal("support"), Schema.Literal("store"), Schema.Literal("booking")]),
+      Schema.Null,
+    ]),
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
     revision: Schema.String,
     draft: AgentDefinition,
@@ -474,7 +480,7 @@ export const AgentsCreateRequestJson = /* @__PURE__ */ (() =>
     setupJob: Schema.optionalKey(
       Schema.Union([AgentSetupJob, Schema.Null]).annotate({
         description:
-          "What the agent mostly does: support answers customer questions, store helps shoppers, and booking handles appointments. Omit when no job is stated. Returned as setupJob on the agent; it does not change the supplied definition.",
+          "Use support for customer questions or booking for appointments. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.",
       }),
     ),
     namespaceId: Schema.optionalKey(

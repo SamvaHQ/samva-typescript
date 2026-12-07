@@ -1353,7 +1353,14 @@ const payloadSchemas = {
                       properties: {
                         kind: {
                           type: "string",
-                          enum: ["organization", "integration", "mailbox", "agent", "apiKey"],
+                          enum: [
+                            "organization",
+                            "connection",
+                            "integration",
+                            "mailbox",
+                            "agent",
+                            "apiKey",
+                          ],
                         },
                         id: { type: "string", minLength: 1 },
                       },
@@ -1371,7 +1378,14 @@ const payloadSchemas = {
                             properties: {
                               kind: {
                                 type: "string",
-                                enum: ["organization", "integration", "mailbox", "agent", "apiKey"],
+                                enum: [
+                                  "organization",
+                                  "connection",
+                                  "integration",
+                                  "mailbox",
+                                  "agent",
+                                  "apiKey",
+                                ],
                               },
                               id: { type: "string", minLength: 1 },
                             },
@@ -1761,7 +1775,14 @@ const payloadSchemas = {
                       properties: {
                         kind: {
                           type: "string",
-                          enum: ["organization", "integration", "mailbox", "agent", "apiKey"],
+                          enum: [
+                            "organization",
+                            "connection",
+                            "integration",
+                            "mailbox",
+                            "agent",
+                            "apiKey",
+                          ],
                         },
                         id: { type: "string", minLength: 1 },
                       },
@@ -1779,7 +1800,14 @@ const payloadSchemas = {
                             properties: {
                               kind: {
                                 type: "string",
-                                enum: ["organization", "integration", "mailbox", "agent", "apiKey"],
+                                enum: [
+                                  "organization",
+                                  "connection",
+                                  "integration",
+                                  "mailbox",
+                                  "agent",
+                                  "apiKey",
+                                ],
                               },
                               id: { type: "string", minLength: 1 },
                             },

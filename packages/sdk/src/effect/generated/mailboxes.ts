@@ -757,36 +757,52 @@ export const MailboxThreadMailbox = /* @__PURE__ */ (() =>
 export type PolicyAction =
   | {
       readonly effect: PolicyEffect;
+      readonly facts: JsonObject;
       readonly resource: {
-        readonly mailboxId: MailboxId;
         readonly channel?: "sms" | "whatsapp" | "email" | null;
         readonly integration?: string | null;
         readonly integrationId?: IntegrationId | null;
         readonly tool?: string | null;
+        readonly mailboxId: MailboxId;
+        readonly operation?: never | null;
       };
-      readonly facts: JsonObject;
       readonly kind: "send" | "reply" | "toolCall";
       readonly args: JsonValue;
     }
   | {
       readonly effect: PolicyEffect;
+      readonly facts: JsonObject;
       readonly resource: {
-        readonly mailboxId: MailboxId;
         readonly channel?: "sms" | "whatsapp" | "email" | null;
         readonly integration?: string | null;
         readonly integrationId?: IntegrationId | null;
         readonly tool?: string | null;
+        readonly mailboxId: MailboxId;
+        readonly operation?: never | null;
       };
-      readonly facts: JsonObject;
       readonly kind: "handoff";
       readonly args: { readonly reason: string; readonly draft?: JsonValue | null };
+    }
+  | {
+      readonly effect: PolicyEffect;
+      readonly facts: JsonObject;
+      readonly kind: "operation";
+      readonly resource: {
+        readonly channel?: "sms" | "whatsapp" | "email" | null;
+        readonly integration?: string | null;
+        readonly integrationId?: IntegrationId | null;
+        readonly tool?: string | null;
+        readonly mailboxId?: MailboxId | null;
+        readonly operation: string;
+      };
+      readonly args: JsonObject;
     };
 export const PolicyAction = /* @__PURE__ */ (() =>
   Schema.Union([
     Schema.Struct({
       effect: PolicyEffect,
+      facts: JsonObject,
       resource: Schema.Struct({
-        mailboxId: MailboxId,
         channel: Schema.optionalKey(
           Schema.Union([
             Schema.Union([
@@ -814,8 +830,9 @@ export const PolicyAction = /* @__PURE__ */ (() =>
             Schema.Null,
           ]),
         ),
+        mailboxId: MailboxId,
+        operation: Schema.optionalKey(Schema.Union([Schema.Never, Schema.Null])),
       }),
-      facts: JsonObject,
       kind: Schema.Union([
         Schema.Literal("send"),
         Schema.Literal("reply"),
@@ -825,8 +842,8 @@ export const PolicyAction = /* @__PURE__ */ (() =>
     }),
     Schema.Struct({
       effect: PolicyEffect,
+      facts: JsonObject,
       resource: Schema.Struct({
-        mailboxId: MailboxId,
         channel: Schema.optionalKey(
           Schema.Union([
             Schema.Union([
@@ -854,8 +871,9 @@ export const PolicyAction = /* @__PURE__ */ (() =>
             Schema.Null,
           ]),
         ),
+        mailboxId: MailboxId,
+        operation: Schema.optionalKey(Schema.Union([Schema.Never, Schema.Null])),
       }),
-      facts: JsonObject,
       kind: Schema.Literal("handoff"),
       args: Schema.Struct({
         reason: Schema.String.check(
@@ -863,6 +881,50 @@ export const PolicyAction = /* @__PURE__ */ (() =>
         ),
         draft: Schema.optionalKey(Schema.Union([JsonValue, Schema.Null])),
       }),
+    }),
+    Schema.Struct({
+      effect: PolicyEffect,
+      facts: JsonObject,
+      kind: Schema.Literal("operation"),
+      resource: Schema.Struct({
+        channel: Schema.optionalKey(
+          Schema.Union([
+            Schema.Union([
+              Schema.Literal("sms"),
+              Schema.Literal("whatsapp"),
+              Schema.Literal("email"),
+            ]),
+            Schema.Null,
+          ]),
+        ),
+        integration: Schema.optionalKey(
+          Schema.Union([
+            Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        integrationId: Schema.optionalKey(Schema.Union([IntegrationId, Schema.Null])),
+        tool: Schema.optionalKey(
+          Schema.Union([
+            Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        mailboxId: Schema.optionalKey(Schema.Union([MailboxId, Schema.Null])),
+        operation: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[A-Za-z][A-Za-z0-9_-]*\\.[A-Za-z][A-Za-z0-9_-]*$", "u"),
+          ).annotate({
+            expected:
+              "a string matching the RegExp ^[A-Za-z][A-Za-z0-9_-]*\\.[A-Za-z][A-Za-z0-9_-]*$",
+          }),
+        ),
+      }),
+      args: JsonObject,
     }),
   ]).annotate({ identifier: "PolicyAction" }))();
 export type MailboxDraftForward = {
@@ -1926,18 +1988,19 @@ export type PolicyDecision = {
   readonly outcome: "allow" | "hold" | "refuse";
   readonly reason: string;
   readonly scopes: ReadonlyArray<{
-    readonly kind: "organization" | "integration" | "mailbox" | "agent" | "apiKey";
+    readonly kind: "organization" | "connection" | "integration" | "mailbox" | "agent" | "apiKey";
     readonly id: string;
   }>;
   readonly rule?: {
     readonly scope: {
-      readonly kind: "organization" | "integration" | "mailbox" | "agent" | "apiKey";
+      readonly kind: "organization" | "connection" | "integration" | "mailbox" | "agent" | "apiKey";
       readonly id: string;
     };
     readonly index: number;
   } | null;
   readonly guard?: string | null;
   readonly guardReason?: string | null;
+  readonly approvers?: ReadonlyArray<"owner" | "admin"> | null;
   readonly id: PolicyDecisionId;
   readonly reviewRound: PolicyReviewRound;
   readonly subject: PolicySubject;
@@ -1975,6 +2038,7 @@ export const PolicyDecision = /* @__PURE__ */ (() =>
       Schema.Struct({
         kind: Schema.Union([
           Schema.Literal("organization"),
+          Schema.Literal("connection"),
           Schema.Literal("integration"),
           Schema.Literal("mailbox"),
           Schema.Literal("agent"),
@@ -1991,6 +2055,7 @@ export const PolicyDecision = /* @__PURE__ */ (() =>
           scope: Schema.Struct({
             kind: Schema.Union([
               Schema.Literal("organization"),
+              Schema.Literal("connection"),
               Schema.Literal("integration"),
               Schema.Literal("mailbox"),
               Schema.Literal("agent"),
@@ -2028,6 +2093,12 @@ export const PolicyDecision = /* @__PURE__ */ (() =>
         Schema.String.check(
           Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
         ),
+        Schema.Null,
+      ]),
+    ),
+    approvers: Schema.optionalKey(
+      Schema.Union([
+        Schema.Array(Schema.Union([Schema.Literal("owner"), Schema.Literal("admin")])),
         Schema.Null,
       ]),
     ),

@@ -89,12 +89,16 @@ import type {
   ApiKeysUpdateResponses,
   ApprovalCallWritable,
   ApprovalRequestId,
+  ApprovalRequestsApproveAllErrors,
+  ApprovalRequestsApproveAllResponses,
   ApprovalRequestsApproveErrors,
   ApprovalRequestsApproveResponses,
   ApprovalRequestsCreateErrors,
   ApprovalRequestsCreateResponses,
   ApprovalRequestsGetErrors,
   ApprovalRequestsGetResponses,
+  ApprovalRequestsProposeErrors,
+  ApprovalRequestsProposeResponses,
   ApprovalRequestsRejectErrors,
   ApprovalRequestsRejectResponses,
   AttachmentId,
@@ -432,34 +436,6 @@ import type {
   IntegrationCatalogListResponses,
   IntegrationCatalogPrepareErrors,
   IntegrationCatalogPrepareResponses,
-  IntegrationCatalogRecipeCatalogErrors,
-  IntegrationCatalogRecipeCatalogResponses,
-  IntegrationCatalogRecipeConnectionHandoffErrors,
-  IntegrationCatalogRecipeConnectionHandoffResponses,
-  IntegrationCatalogRecipePreviewErrors,
-  IntegrationCatalogRecipePreviewResponses,
-  IntegrationCatalogRecipeReadinessErrors,
-  IntegrationCatalogRecipeReadinessResponses,
-  IntegrationCatalogRecipeSetupActivateErrors,
-  IntegrationCatalogRecipeSetupActivateResponses,
-  IntegrationCatalogRecipeSetupGetErrors,
-  IntegrationCatalogRecipeSetupGetResponses,
-  IntegrationCatalogRecipeSetupReplaceErrors,
-  IntegrationCatalogRecipeSetupReplaceResponses,
-  IntegrationCatalogRecipeSetupsListErrors,
-  IntegrationCatalogRecipeSetupsListResponses,
-  IntegrationCatalogRecipeTestErrors,
-  IntegrationCatalogRecipeTestHandoffErrors,
-  IntegrationCatalogRecipeTestHandoffResponses,
-  IntegrationCatalogRecipeTestReceiptErrors,
-  IntegrationCatalogRecipeTestReceiptResponses,
-  IntegrationCatalogRecipeTestResponses,
-  IntegrationCatalogRecipeWhatsAppChallengeBeginErrors,
-  IntegrationCatalogRecipeWhatsAppChallengeBeginResponses,
-  IntegrationCatalogRecipeWhatsAppChallengeConfirmErrors,
-  IntegrationCatalogRecipeWhatsAppChallengeConfirmResponses,
-  IntegrationCatalogRecipeWhatsAppChallengeGetErrors,
-  IntegrationCatalogRecipeWhatsAppChallengeGetResponses,
   IntegrationCatalogSearchErrors,
   IntegrationCatalogSearchResponses,
   IntegrationId,
@@ -847,10 +823,10 @@ import type {
   PoliciesGetPolicyResponses,
   PoliciesSetPolicyErrors,
   PoliciesSetPolicyResponses,
+  PolicyConnectionId,
   PolicyReviewRound,
   PolicyRule,
   PolicyVersion,
-  RecipeSetupReferencesWritable,
   RenderLocale,
   RenderTimeZone,
   ReplyMailboxChatPayload,
@@ -1120,7 +1096,7 @@ export class ApprovalRequests {
   /**
    * Request approval for an OAuth tool intent
    *
-   * Creates one immutable batch of up to 20 tool calls for one intent. Only an OAuth access token may create a request. The owner opens approvalUrl and decides in a signed-in owner session. Requests expire after 30 minutes; the original OAuth token must remain valid. Repeating idempotencyKey for the same caller returns the same request; different content conflicts. Credential-bearing arguments are refused.
+   * Creates one immutable batch of up to 20 tool calls for one intent. An eligible approver listed in outcome.approvers opens outcome.approvalUrl and decides from a signed-in session within 30 minutes. Policy refusals return 403. Execution requires a live OAuth grant. Reuse idempotencyKey for the same caller and intent to get the existing receipt. Different content conflicts. Approval arguments must be free of credentials.
    */
   public static create<ThrowOnError extends boolean = false>(
     parameters: {
@@ -1164,9 +1140,57 @@ export class ApprovalRequests {
   }
 
   /**
+   * Decide whether OAuth tool calls need approval
+   *
+   * Evaluates the exact tool calls as a single intent. Allow authorizes the caller to proceed under its existing credential. Hold returns a pending approval request. Refuse returns a denied outcome and no calls run. Use review: always to ask a person even when all calls could run inline.
+   */
+  public static propose<ThrowOnError extends boolean = false>(
+    parameters: {
+      calls: Array<ApprovalCallWritable>;
+      intent?: string | null | undefined;
+      idempotencyKey?: string | null | undefined;
+      review?: "always" | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<ApprovalRequestsProposeResponses, ApprovalRequestsProposeErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "calls" },
+            { in: "body", key: "intent" },
+            { in: "body", key: "idempotencyKey" },
+            { in: "body", key: "review" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "approvalRequestsPropose",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          ApprovalRequestsProposeResponses,
+          ApprovalRequestsProposeErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/approval-requests/propose",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Read an approval request
    *
-   * Returns the exact calls, requester, decision and execution receipt. The original OAuth caller may read its own requests; an organization owner may read them from a signed-in session. A pending request past its deadline reads expired.
+   * Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. Once a pending request expires, its outcome is unavailable with reason expired.
    */
   public static get<ThrowOnError extends boolean = false>(
     parameters: {
@@ -1198,7 +1222,7 @@ export class ApprovalRequests {
   /**
    * Approve and execute an OAuth tool intent
    *
-   * Only an organization owner in a signed-in session may approve. Claims a pending, unexpired request once, then executes its exact calls with the original OAuth authority. Repeating a decision returns the existing receipt. Execution is never retried automatically; a failed receipt can mean some actions completed, and must be reconciled before another request is created.
+   * Only an eligible approver in a signed-in session may approve. Claims a pending request once and rechecks the original OAuth grant and membership before executing the exact calls. If the context changed, the outcome is unavailable and nothing ran. Repeating a decision returns the existing receipt. Check any partial failure with a safe read before retrying.
    */
   public static approve<ThrowOnError extends boolean = false>(
     parameters: {
@@ -1228,9 +1252,48 @@ export class ApprovalRequests {
   }
 
   /**
+   * Approve pending requests from one OAuth connection
+   *
+   * Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending. An intent answered in another session during the operation returns unavailable with reason answered.
+   */
+  public static approveAll<ThrowOnError extends boolean = false>(
+    parameters: {
+      connectionId: PolicyConnectionId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    ApprovalRequestsApproveAllResponses,
+    ApprovalRequestsApproveAllErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [{ args: [{ in: "path", key: "connectionId" }] }],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "approvalRequestsApproveAll",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          ApprovalRequestsApproveAllResponses,
+          ApprovalRequestsApproveAllErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/approval-requests/connections/{connectionId}/approve-all",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Reject an OAuth tool intent
    *
-   * Only an organization owner in a signed-in session may reject a pending request. Records the optional reason and destroys the retained execution credential. Repeated decisions return the existing receipt.
+   * Only an eligible approver in a signed-in session may reject a pending request. Records the optional reason and returns an unavailable outcome with reason answered. Repeated decisions return the existing receipt.
    */
   public static reject<ThrowOnError extends boolean = false>(
     parameters: {
@@ -9206,7 +9269,7 @@ export class Accounts {
   /**
    * Get an account
    *
-   * Returns one account with its status and granted scopes. A Shopify account missing requested scopes, including read_products and read_legal_policies, needs reconnecting.
+   * Returns one account with its status and granted scopes.
    */
   public static get<ThrowOnError extends boolean = false>(
     parameters: {
@@ -9260,7 +9323,7 @@ export class Accounts {
   /**
    * Connect an account
    *
-   * Connects a provider account. OAuth returns an authorization URL; credential connections return null after validation. Name an app to ask for its scopes and install it when the connection finishes. Pass accountId to reconnect an account for renewed access or additional scopes. Connecting or reconnecting Shopify with read_products and read_legal_policies creates its Shopify store knowledge source.
+   * Connects a provider account. OAuth returns an authorization URL; credential connections return null after validation. Name an app to ask for its scopes and install it when the connection finishes. Pass accountId to reconnect an account for renewed access or additional scopes.
    */
   public static connect<ThrowOnError extends boolean = false>(
     parameters: {
@@ -9321,669 +9384,6 @@ export class Accounts2 {
 }
 
 export class IntegrationCatalog {
-  /**
-   * Get a Shopify or WhatsApp browser connection handoff
-   *
-   * Returns a browser link for an organization administrator. Shopify opens the saved check-in when setupId is supplied and the Shopify integration page otherwise. WhatsApp opens its settings page with the specified account, if any, even when setupId is supplied. Provider authorization takes place in the browser.
-   */
-  public static recipeConnectionHandoff<ThrowOnError extends boolean = false>(
-    parameters: {
-      provider: "shopify" | "whatsapp";
-      integrationAccountId?: IntegrationAccountId | undefined;
-      whatsappAccountId?: WhatsAppBusinessAccountId | undefined;
-      setupId?: string | undefined;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeConnectionHandoffResponses,
-    IntegrationCatalogRecipeConnectionHandoffErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "path", key: "provider" },
-            { in: "query", key: "integrationAccountId" },
-            { in: "query", key: "whatsappAccountId" },
-            { in: "query", key: "setupId" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeConnectionHandoff",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          IntegrationCatalogRecipeConnectionHandoffResponses,
-          IntegrationCatalogRecipeConnectionHandoffErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/connections/{provider}",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Get a browser handoff for a verified owner test
-   *
-   * Opens the owner review screen for the specified publication and reply mailbox endpoint. Creating this link submits no message or provider request.
-   */
-  public static recipeTestHandoff<ThrowOnError extends boolean = false>(
-    parameters: {
-      channel: "email" | "whatsapp";
-      templateId: TemplateId;
-      publicationId: TemplatePublicationId;
-      mailboxEndpointId: MailboxEndpointId;
-      fixture?: string | undefined;
-      senderId?: EmailSenderId | undefined;
-      businessAccountId?: WhatsAppBusinessAccountId | undefined;
-      registrationId?: TemplateRegistrationId | undefined;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeTestHandoffResponses,
-    IntegrationCatalogRecipeTestHandoffErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "query", key: "channel" },
-            { in: "query", key: "templateId" },
-            { in: "query", key: "publicationId" },
-            { in: "query", key: "mailboxEndpointId" },
-            { in: "query", key: "fixture" },
-            { in: "query", key: "senderId" },
-            { in: "query", key: "businessAccountId" },
-            { in: "query", key: "registrationId" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeTestHandoff",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          IntegrationCatalogRecipeTestHandoffResponses,
-          IntegrationCatalogRecipeTestHandoffErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/handoff",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * List saved post-delivery check-in setups
-   *
-   * Requires organization-wide access. Lists the 100 most recently updated selections the caller can read. Read live readiness separately.
-   */
-  public static recipeSetupsList<ThrowOnError extends boolean = false>(
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeSetupsListResponses,
-    IntegrationCatalogRecipeSetupsListErrors,
-    ThrowOnError
-  > {
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeSetupsList",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          IntegrationCatalogRecipeSetupsListResponses,
-          IntegrationCatalogRecipeSetupsListErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/setups",
-          ...options,
-          headers: { ...headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Read post-delivery check-in setup references
-   *
-   * Requires organization-wide access. Returns the saved resource IDs and revision for a setup the caller can read.
-   */
-  public static recipeSetupGet<ThrowOnError extends boolean = false>(
-    parameters: {
-      id: string;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeSetupGetResponses,
-    IntegrationCatalogRecipeSetupGetErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeSetupGet",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          IntegrationCatalogRecipeSetupGetResponses,
-          IntegrationCatalogRecipeSetupGetErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/{id}",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Save post-delivery check-in setup references
-   *
-   * Requires organization-wide access. Creates a setup under a new UUID with a null revision or replaces it with its current revision. Validates references without submitting provider requests.
-   */
-  public static recipeSetupReplace<ThrowOnError extends boolean = false>(
-    parameters: {
-      id: string;
-      references: RecipeSetupReferencesWritable;
-      revision: string | null;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeSetupReplaceResponses,
-    IntegrationCatalogRecipeSetupReplaceErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "path", key: "id" },
-            { in: "body", key: "references" },
-            { in: "body", key: "revision" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeSetupReplace",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).put<
-          IntegrationCatalogRecipeSetupReplaceResponses,
-          IntegrationCatalogRecipeSetupReplaceErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/{id}",
-          ...options,
-          ...params,
-          body: params.body ?? {},
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Activate the reviewed Shopify post-delivery check-in
-   *
-   * Publishes the saved setup's reviewed send selection on its own journey. Reuse the same revision and selection after an interrupted response. A changed setup returns 409. Existing runs keep their published version.
-   */
-  public static recipeSetupActivate<ThrowOnError extends boolean = false>(
-    parameters: {
-      id: string;
-      revision: string;
-      selection:
-        | {
-            channel: "email";
-            publicationId: TemplatePublicationId;
-            senderId?: EmailSenderId | undefined;
-          }
-        | {
-            channel: "whatsapp";
-            whatsappAccountId: WhatsAppBusinessAccountId;
-            registrationId: TemplateRegistrationId;
-            eventBindings: {
-              [key: string]: string | undefined;
-            };
-          };
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeSetupActivateResponses,
-    IntegrationCatalogRecipeSetupActivateErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "path", key: "id" },
-            { in: "body", key: "revision" },
-            { in: "body", key: "selection" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeSetupActivate",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).post<
-          IntegrationCatalogRecipeSetupActivateResponses,
-          IntegrationCatalogRecipeSetupActivateErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/setups/{id}/activate",
-          ...options,
-          ...params,
-          body: params.body ?? {},
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Render a check-in preview with a labelled sample order
-   *
-   * Renders the exact publication without sending, enrolling a recipient, or requiring a verified test destination.
-   */
-  public static recipePreview<ThrowOnError extends boolean = false>(
-    parameters:
-      | {
-          templateId: TemplateId;
-          publicationId: TemplatePublicationId;
-          fixture?: string | undefined;
-          templateData?: JsonObjectWritable | undefined;
-          channel: "email";
-        }
-      | {
-          templateId: TemplateId;
-          publicationId: TemplatePublicationId;
-          fixture?: string | undefined;
-          templateData?: JsonObjectWritable | undefined;
-          channel: "whatsapp";
-          eventBindings?:
-            | {
-                [key: string]: string | undefined;
-              }
-            | undefined;
-        },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipePreviewResponses,
-    IntegrationCatalogRecipePreviewErrors,
-    ThrowOnError
-  > {
-    const params = { body: parameters };
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipePreview",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).post<
-          IntegrationCatalogRecipePreviewResponses,
-          IntegrationCatalogRecipePreviewErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/preview",
-          ...options,
-          ...params,
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Open a WhatsApp owner verification challenge
-   *
-   * Requires a signed-in owner. The owner sends the returned code directly from their personal WhatsApp to the listed business number before the code expires.
-   */
-  public static recipeWhatsAppChallengeBegin<ThrowOnError extends boolean = false>(
-    parameters: {
-      accountId: WhatsAppBusinessAccountId;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeWhatsAppChallengeBeginResponses,
-    IntegrationCatalogRecipeWhatsAppChallengeBeginErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "accountId" }] }]);
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeWhatsAppChallengeBegin",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).post<
-          IntegrationCatalogRecipeWhatsAppChallengeBeginResponses,
-          IntegrationCatalogRecipeWhatsAppChallengeBeginErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/{accountId}/challenges",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Read the observed sender for a WhatsApp owner challenge
-   *
-   * Requires the same signed-in owner. The observed phone is available only after authenticated inbound delivery on the selected business number.
-   */
-  public static recipeWhatsAppChallengeGet<ThrowOnError extends boolean = false>(
-    parameters: {
-      accountId: WhatsAppBusinessAccountId;
-      id: string;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeWhatsAppChallengeGetResponses,
-    IntegrationCatalogRecipeWhatsAppChallengeGetErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "path", key: "accountId" },
-            { in: "path", key: "id" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeWhatsAppChallengeGet",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          IntegrationCatalogRecipeWhatsAppChallengeGetResponses,
-          IntegrationCatalogRecipeWhatsAppChallengeGetErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/{accountId}/challenges/{id}",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Confirm the phone observed on a WhatsApp test challenge
-   *
-   * Requires the same signed-in owner and an exact match with the number reported by WhatsApp. Confirmation does not record consent.
-   */
-  public static recipeWhatsAppChallengeConfirm<ThrowOnError extends boolean = false>(
-    parameters: {
-      accountId: WhatsAppBusinessAccountId;
-      id: string;
-      observedPhone: string;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeWhatsAppChallengeConfirmResponses,
-    IntegrationCatalogRecipeWhatsAppChallengeConfirmErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "path", key: "accountId" },
-            { in: "path", key: "id" },
-            { in: "body", key: "observedPhone" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeWhatsAppChallengeConfirm",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).post<
-          IntegrationCatalogRecipeWhatsAppChallengeConfirmResponses,
-          IntegrationCatalogRecipeWhatsAppChallengeConfirmErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/{accountId}/challenges/{id}/confirm",
-          ...options,
-          ...params,
-          body: params.body ?? {},
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Run an owner-only test of a Shopify check-in
-   *
-   * Takes no recipient. Samva resolves the acting owner's signed-in verified email or confirmed WhatsApp challenge. Normal send admission, billing, suppression and consent apply. Reuse the same request ID to reconcile an uncertain response.
-   */
-  public static recipeTest<ThrowOnError extends boolean = false>(
-    parameters:
-      | {
-          templateId: TemplateId;
-          publicationId: TemplatePublicationId;
-          fixture?: string | undefined;
-          templateData?: JsonObjectWritable | undefined;
-          channel: "email";
-          requestId: string;
-          mailboxEndpointId: MailboxEndpointId;
-          topicId?: TopicId | undefined;
-          senderId?: EmailSenderId | undefined;
-        }
-      | {
-          templateId: TemplateId;
-          publicationId: TemplatePublicationId;
-          fixture?: string | undefined;
-          templateData?: JsonObjectWritable | undefined;
-          channel: "whatsapp";
-          eventBindings?:
-            | {
-                [key: string]: string | undefined;
-              }
-            | undefined;
-          requestId: string;
-          mailboxEndpointId: MailboxEndpointId;
-          topicId?: TopicId | undefined;
-          businessAccountId: WhatsAppBusinessAccountId;
-          registrationId: TemplateRegistrationId;
-          challengeId: string;
-        },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeTestResponses,
-    IntegrationCatalogRecipeTestErrors,
-    ThrowOnError
-  > {
-    const params = { body: parameters };
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeTest",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).post<
-          IntegrationCatalogRecipeTestResponses,
-          IntegrationCatalogRecipeTestErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test",
-          ...options,
-          ...params,
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Reconcile an owner test after an uncertain response
-   *
-   * Requires messages:read and the signed-in owner in the dashboard or Samva CLI. Returns that owner's test receipt by request ID. Read message deliveries for provider and reply state.
-   */
-  public static recipeTestReceipt<ThrowOnError extends boolean = false>(
-    parameters: {
-      requestId: string;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeTestReceiptResponses,
-    IntegrationCatalogRecipeTestReceiptErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "requestId" }] }]);
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeTestReceipt",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          IntegrationCatalogRecipeTestReceiptResponses,
-          IntegrationCatalogRecipeTestReceiptErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/{requestId}",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * List Shopify journey recipes and event inputs
-   *
-   * Returns recipe defaults, event property schemas and labelled sample payloads.
-   */
-  public static recipeCatalog<ThrowOnError extends boolean = false>(
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeCatalogResponses,
-    IntegrationCatalogRecipeCatalogErrors,
-    ThrowOnError
-  > {
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeCatalog",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          IntegrationCatalogRecipeCatalogResponses,
-          IntegrationCatalogRecipeCatalogErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes",
-          ...options,
-          headers: { ...headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Read Shopify post-delivery check-in readiness
-   *
-   * Checks selected resources and plan access. A namespace caller sees its reachable resources. Shopify account and plan fields are null, and full recipe readiness requires organization-wide access. Omit the email sender or WhatsApp account to see the sender or number selected for the publication and caller scope. Requires email:read and domains:read for email, or whatsappAccounts:read for WhatsApp.
-   */
-  public static recipeReadiness<ThrowOnError extends boolean = false>(
-    parameters: {
-      channel: "email" | "whatsapp";
-      integrationAccountId?: IntegrationAccountId | undefined;
-      publicationId?: TemplatePublicationId | undefined;
-      senderId?: EmailSenderId | undefined;
-      whatsappAccountId?: WhatsAppBusinessAccountId | undefined;
-      registrationId?: TemplateRegistrationId | undefined;
-      mailboxEndpointId?: MailboxEndpointId | undefined;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    IntegrationCatalogRecipeReadinessResponses,
-    IntegrationCatalogRecipeReadinessErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "query", key: "channel" },
-            { in: "query", key: "integrationAccountId" },
-            { in: "query", key: "publicationId" },
-            { in: "query", key: "senderId" },
-            { in: "query", key: "whatsappAccountId" },
-            { in: "query", key: "registrationId" },
-            { in: "query", key: "mailboxEndpointId" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "integrationCatalogRecipeReadiness",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          IntegrationCatalogRecipeReadinessResponses,
-          IntegrationCatalogRecipeReadinessErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/integrations/catalog/recipes/post-delivery-check-in/readiness",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
   /**
    * Prepare an integration connection
    *
@@ -10352,7 +9752,7 @@ export class Integrations {
   /**
    * Get an integration
    *
-   * Returns one integration with its linked accounts, settings and tools. A Shopify integration needs reconnecting when its account has not granted the requested scopes, including read_products and read_legal_policies.
+   * Returns one integration with its linked accounts, settings and tools.
    */
   public static get<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20290,11 +19690,11 @@ export class Policies {
   /**
    * Clear decision rules
    *
-   * Clears this scope's rules and instructions only when ifVersion matches, and returns the next version. The stored version is retained. Other scopes and subject defaults continue to apply. An API key with organization-wide reach may clear another key's policy; clearing its own key, a mailbox that holds rules, the organization, or an agent returns 403.
+   * Clears this scope's rules and instructions only when ifVersion matches, and returns the next version. For a connection, pass the approval request’s connectionId as id. The stored version is retained. Other scopes and subject defaults continue to apply. An API key with organization-wide reach may clear another key's policy; clearing its own key, a mailbox that holds rules, the organization, a connection, or an agent returns 403.
    */
   public static deletePolicy<ThrowOnError extends boolean = false>(
     parameters: {
-      kind: "organization" | "mailbox" | "apiKey" | "agent";
+      kind: "organization" | "connection" | "mailbox" | "apiKey" | "agent";
       id: string;
       ifVersion: number;
     },
@@ -20335,11 +19735,11 @@ export class Policies {
   /**
    * Get decision rules
    *
-   * Returns the rules and instructions for an organization, mailbox, API key, or agent in the current organization. An agent scope holds the rules added by approving its actions with `always`; they apply on top of the agent's published rules. An unset policy has version 0 and no rules or presets.
+   * Returns the rules and instructions for an organization, OAuth connection, mailbox, API key, or agent in the current organization. For a connection, pass the approval request’s opaque connectionId unchanged as id. An agent scope holds the rules added by approving its actions with `always`; they apply on top of the agent's published rules. An unset policy has version 0 and no rules or presets.
    */
   public static getPolicy<ThrowOnError extends boolean = false>(
     parameters: {
-      kind: "organization" | "mailbox" | "apiKey" | "agent";
+      kind: "organization" | "connection" | "mailbox" | "apiKey" | "agent";
       id: string;
     },
     options?: Options<never, ThrowOnError>,
@@ -20378,11 +19778,11 @@ export class Policies {
   /**
    * Set decision rules
    *
-   * Replaces this scope's rules and instructions only when ifVersion matches its current version. A stale version returns a conflict. More specific scopes replace defaults; atLeast floors remain binding. Identical rule matches in one scope are rejected. An API key changes policy only with organization-wide reach (full access, no namespace, owned by an organization owner or admin): it may set any rule on another key, and on a mailbox it can configure only add atLeast person or never floors or decide: never rules while keeping every existing rule. Its own key, the organization, and agents return 403; a person changes those.
+   * Replaces this scope's rules and instructions only when ifVersion matches its current version. For a connection, pass the approval request’s connectionId as id. A stale version returns a conflict. More specific scopes replace defaults; atLeast floors remain binding. Identical rule matches in one scope are rejected. Operation rules match exact group.endpoint IDs or group.*. Operations can run, hold for a person, or be refused. A model rule holds for a person. Owners review held operations by default. Set approvers to [owner, admin] to include administrators. An API key changes policy only with organization-wide reach (full access, no namespace, owned by an organization owner or admin): it may set any rule on another key, and on a mailbox it can configure only add atLeast person or never floors or decide: never rules while keeping every existing rule. Its own key, the organization, connections, and agents return 403; a person changes those.
    */
   public static setPolicy<ThrowOnError extends boolean = false>(
     parameters: {
-      kind: "organization" | "mailbox" | "apiKey" | "agent";
+      kind: "organization" | "connection" | "mailbox" | "apiKey" | "agent";
       id: string;
       presets: Array<string>;
       rules: Array<PolicyRule>;
@@ -22235,9 +21635,13 @@ export class TemplateRegistrations2 {
 
 Object.assign(ApprovalRequests.create, { operation: "approvalRequestsCreate" });
 
+Object.assign(ApprovalRequests.propose, { operation: "approvalRequestsPropose" });
+
 Object.assign(ApprovalRequests.get, { operation: "approvalRequestsGet" });
 
 Object.assign(ApprovalRequests.approve, { operation: "approvalRequestsApprove" });
+
+Object.assign(ApprovalRequests.approveAll, { operation: "approvalRequestsApproveAll" });
 
 Object.assign(ApprovalRequests.reject, { operation: "approvalRequestsReject" });
 
@@ -22626,54 +22030,6 @@ Object.assign(Accounts.get, { operation: "accountsGet" });
 Object.assign(Accounts.check, { operation: "accountsCheck" });
 
 Object.assign(Accounts.connect, { operation: "accountsConnect" });
-
-Object.assign(IntegrationCatalog.recipeConnectionHandoff, {
-  operation: "integrationCatalogRecipeConnectionHandoff",
-});
-
-Object.assign(IntegrationCatalog.recipeTestHandoff, {
-  operation: "integrationCatalogRecipeTestHandoff",
-});
-
-Object.assign(IntegrationCatalog.recipeSetupsList, {
-  operation: "integrationCatalogRecipeSetupsList",
-});
-
-Object.assign(IntegrationCatalog.recipeSetupGet, { operation: "integrationCatalogRecipeSetupGet" });
-
-Object.assign(IntegrationCatalog.recipeSetupReplace, {
-  operation: "integrationCatalogRecipeSetupReplace",
-});
-
-Object.assign(IntegrationCatalog.recipeSetupActivate, {
-  operation: "integrationCatalogRecipeSetupActivate",
-});
-
-Object.assign(IntegrationCatalog.recipePreview, { operation: "integrationCatalogRecipePreview" });
-
-Object.assign(IntegrationCatalog.recipeWhatsAppChallengeBegin, {
-  operation: "integrationCatalogRecipeWhatsAppChallengeBegin",
-});
-
-Object.assign(IntegrationCatalog.recipeWhatsAppChallengeGet, {
-  operation: "integrationCatalogRecipeWhatsAppChallengeGet",
-});
-
-Object.assign(IntegrationCatalog.recipeWhatsAppChallengeConfirm, {
-  operation: "integrationCatalogRecipeWhatsAppChallengeConfirm",
-});
-
-Object.assign(IntegrationCatalog.recipeTest, { operation: "integrationCatalogRecipeTest" });
-
-Object.assign(IntegrationCatalog.recipeTestReceipt, {
-  operation: "integrationCatalogRecipeTestReceipt",
-});
-
-Object.assign(IntegrationCatalog.recipeCatalog, { operation: "integrationCatalogRecipeCatalog" });
-
-Object.assign(IntegrationCatalog.recipeReadiness, {
-  operation: "integrationCatalogRecipeReadiness",
-});
 
 Object.assign(IntegrationCatalog.prepare, { operation: "integrationCatalogPrepare" });
 
