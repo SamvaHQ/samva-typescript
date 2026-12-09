@@ -96,11 +96,15 @@ and per-channel subscription preferences. `setSubscriptions` writes explicit `su
 does not create a confirmed contact or subscription. Campaigns require `audience.topicId`, and
 email content accepts `topicId`.
 
-Use `client.newsletters.issues` (Promise) or `NewsletterIssues` from `samva/effect/newsletter-issues` (Effect) to read and
-edit newsletter-owned Markdown issues, check and render fixtures, and save a commit. After the first create, mutations carry
-`expectedRevision`; Save also carries `expectedHead`. Keep mutation idempotency keys stable on
-retries. Campaigns select saved content with `content.issue: { path, commit }` and
-`audience.topicId`. Web rendering produces a preview, not a published page. See
+Use `client.newsletters`, `client.newsletters.issues`, and `client.newsletters.domains` (Effect:
+`samva/effect/newsletters`, `samva/effect/newsletter-issues`, `samva/effect/newsletter-domains`)
+for newsletters, custom archive domains, and Markdown issues. A newsletter's `topicId` names its
+consent and campaign audience. After the first issue create, mutations carry `expectedRevision`;
+Save also carries `expectedHead`. Keep mutation idempotency keys stable on retries. Campaigns
+select saved content with `content.issue: { path, commit }` and `audience.topicId`. Web rendering
+produces a preview, not a published page. `client.newsletters.domains.list({ id, cursor, limit })`
+returns a hostname-ordered page with `items` and `nextCursor` (pass the cursor back unchanged);
+use `domains.get` to recheck one domain's DNS and certificate status. See
 https://samva.dev/docs/channels/email/newsletters.
 
 Every idempotent operation generates one key per logical call and reuses it across built-in
@@ -110,12 +114,6 @@ retry reads and contract-marked idempotent mutations, after a timeout too. Promi
 `uploadTimeoutMs` (default 300 000 ms) instead of `timeoutMs`. `contacts.startImport` retries only `mode: "new"`; a resume uses
 a generation fence and must be followed by `getImportJob` after an ambiguous response. Promise cursor lists expose lazy `.pages(params)` and `.items(params)`
 async iterators. `orgSlug` selects an organization when paired with `authToken`.
-
-Use `client.newsletters` for newsletter management and `client.newsletters.domains` for custom archive domains. Effect entrypoints are `samva/effect/newsletters`, `samva/effect/newsletter-issues`, and `samva/effect/newsletter-domains`. A newsletter’s `topicId` names its consent and campaign audience.
-
-`client.newsletters.domains.list({ id, cursor, limit })` returns a hostname-ordered page with
-`items` and `nextCursor`. Pass the cursor back unchanged. Use `domains.get` to recheck one domain's
-DNS and certificate status.
 
 Use `client.templateShareLinks` (Promise) or `TemplateShareLinks` from
 `samva/effect/template-share-links` to create, update, get, rename, or delete a share link

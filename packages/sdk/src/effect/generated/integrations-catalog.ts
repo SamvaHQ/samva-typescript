@@ -8,7 +8,6 @@ import {
   ForbiddenError,
   GatewayTimeoutError,
   IntegrationKey,
-  IntegrationStatus,
   InternalError,
   JsonObject,
   MalformedRequestError,
@@ -16,6 +15,13 @@ import {
   ValidationError,
 } from "./shared";
 
+export type IntegrationStatus = "pending" | "connected" | "needsReconnect";
+export const IntegrationStatus = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("pending"),
+    Schema.Literal("connected"),
+    Schema.Literal("needsReconnect"),
+  ]).annotate({ identifier: "IntegrationStatus" }))();
 export type IntegrationCatalogSearchEntry = {
   readonly key: IntegrationKey;
   readonly kind: "mcp" | "openapi" | "graphql";

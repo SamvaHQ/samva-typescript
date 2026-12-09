@@ -238,6 +238,12 @@ export type MailboxAgentActivity = {
     }>;
   };
   readonly pendingApprovals: number;
+  readonly bookings: {
+    readonly booked: number;
+    readonly rescheduled: number;
+    readonly cancelled: number;
+  };
+  readonly medianFirstReplySeconds: number | null;
 };
 export const MailboxAgentActivity = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -345,6 +351,49 @@ export const MailboxAgentActivity = /* @__PURE__ */ (() =>
           expected: "a value less than or equal to 9007199254740991",
         }),
       ),
+    bookings: Schema.Struct({
+      booked: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      rescheduled: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      cancelled: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+    }),
+    medianFirstReplySeconds: Schema.Union([
+      Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })).check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      ),
+      Schema.Null,
+    ]),
   }).annotate({ identifier: "MailboxAgentActivity" }))();
 export type MailboxDraftState = "saved" | "locked" | "sent";
 export const MailboxDraftState = /* @__PURE__ */ (() =>
@@ -953,6 +1002,20 @@ export type PolicyAction =
   | {
       readonly effect: PolicyEffect;
       readonly facts: JsonObject;
+      readonly resource: {
+        readonly channel?: "sms" | "whatsapp" | "email" | null;
+        readonly integration?: string | null;
+        readonly integrationId?: IntegrationId | null;
+        readonly tool?: string | null;
+        readonly mailboxId: MailboxId;
+        readonly operation?: never | null;
+      };
+      readonly kind: "noteForTeam";
+      readonly args: { readonly body: string };
+    }
+  | {
+      readonly effect: PolicyEffect;
+      readonly facts: JsonObject;
       readonly kind: "operation";
       readonly resource: {
         readonly channel?: "sms" | "whatsapp" | "email" | null;
@@ -1047,6 +1110,47 @@ export const PolicyAction = /* @__PURE__ */ (() =>
           Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
         ),
         draft: Schema.optionalKey(Schema.Union([JsonValue, Schema.Null])),
+      }),
+    }),
+    Schema.Struct({
+      effect: PolicyEffect,
+      facts: JsonObject,
+      resource: Schema.Struct({
+        channel: Schema.optionalKey(
+          Schema.Union([
+            Schema.Union([
+              Schema.Literal("sms"),
+              Schema.Literal("whatsapp"),
+              Schema.Literal("email"),
+            ]),
+            Schema.Null,
+          ]),
+        ),
+        integration: Schema.optionalKey(
+          Schema.Union([
+            Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        integrationId: Schema.optionalKey(Schema.Union([IntegrationId, Schema.Null])),
+        tool: Schema.optionalKey(
+          Schema.Union([
+            Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        mailboxId: MailboxId,
+        operation: Schema.optionalKey(Schema.Union([Schema.Never, Schema.Null])),
+      }),
+      kind: Schema.Literal("noteForTeam"),
+      args: Schema.Struct({
+        body: Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        ),
       }),
     }),
     Schema.Struct({
@@ -2874,6 +2978,7 @@ export type MailboxNonSendAction = {
     | "executed"
     | "failed";
   readonly tool: MailboxToolCall | null;
+  readonly notePreview?: string;
   readonly handoff: MailboxHandoff | null;
 };
 export const MailboxNonSendAction = /* @__PURE__ */ (() =>
@@ -2938,6 +3043,9 @@ export const MailboxNonSendAction = /* @__PURE__ */ (() =>
       description:
         "The tool a `toolCall` runs, with its arguments and their hash; an approval covers exactly this call. Null for every other action type.",
     }),
+    notePreview: Schema.optionalKey(
+      Schema.String.annotate({ description: "The text of a team note awaiting acknowledgement." }),
+    ),
     handoff: Schema.Union([MailboxHandoff, Schema.Null]).annotate({
       description:
         "The hand-off a `handoff` asks for, with the agent's reason for handing the conversation to people. Null for every other action type.",
@@ -7808,7 +7916,7 @@ export const MailboxesGetAgentActivityEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Get mailbox activity")
     .annotate(
       OpenApi.Description,
-      "Counts the actions proposed and events recorded on a mailbox between `after` and `before` (omit both for all time), and the actions waiting for approval now. List the actions and events themselves with `GET /v1/mailboxes/{id}/actions` and `GET /v1/mailboxes/{id}/events`.",
+      "Counts the actions proposed, events recorded, and bookings created, rescheduled, or cancelled in the mailbox window. Returns the median time from an inbound message to its first accepted agent reply in the window, or null when there are no pairs. Omit `after` and `before` for all time. Pending approvals count what is waiting now. List the underlying actions and events with `GET /v1/mailboxes/{id}/actions` and `GET /v1/mailboxes/{id}/events`.",
     ))();
 export const MailboxesListDraftsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesListDrafts", "/v1/mailboxes/:id/drafts", {

@@ -2059,7 +2059,7 @@ export class Logs {
   /**
    * Get message log detail
    *
-   * Returns the message and its event timeline, or a rejected submission, by message, rejection, or request ID.
+   * Returns the message and its event timeline, or a rejected submission, by message, rejection, or request ID. Every credential that can read logs sees the same request diagnostics, including the caller's IP address and user agent.
    */
   public static get<ThrowOnError extends boolean = false>(
     parameters: {
@@ -9740,7 +9740,7 @@ export class Integrations {
   /**
    * Remove an integration
    *
-   * Removes the integration and its grant from every agent's draft. Contact accounts are disconnected; organization accounts stay connected. A published agent version that granted it can no longer use it; publish the agent to drop the grant.
+   * Starts removing the integration and returns 202. Its grant leaves every agent's draft at once, no agent or contact can use it, and contacts can no longer connect to it. Its contact accounts are disconnected in the background, then the integration is deleted; until then it reads with status removing. Organization accounts stay connected. A published agent version that granted it can no longer use it; publish the agent to drop the grant. Removing an integration that is already removing is safe and restarts a removal that stopped.
    */
   public static remove<ThrowOnError extends boolean = false>(
     parameters: {
@@ -10652,7 +10652,7 @@ export class Topics {
   /**
    * Check topic subscriptions
    *
-   * Name exactly one contactId, email, or phone and a channel. Returns effective status, using the topic default when no explicit subscription exists. topicIds is an optional comma-separated list. Addresses resolve within the requested namespace; an unknown address returns contactId null and the effective defaults.
+   * Name exactly one contactId, email, or phone and a channel. Returns each topic's effective status, using the topic default when no explicit subscription exists. explicit is true when a stored subscription set the status (an opt-out is explicit, never subscribed is not), and subscribedAt and unsubscribedAt carry that subscription's timestamps, null otherwise. topicIds is an optional comma-separated list. Addresses resolve within the requested namespace; an unknown address returns contactId null and the effective defaults.
    */
   public static checkSubscription<ThrowOnError extends boolean = false>(
     parameters: {
@@ -16762,7 +16762,7 @@ export class Mailboxes {
   /**
    * Get mailbox activity
    *
-   * Counts the actions proposed and events recorded on a mailbox between `after` and `before` (omit both for all time), and the actions waiting for approval now. List the actions and events themselves with `GET /v1/mailboxes/{id}/actions` and `GET /v1/mailboxes/{id}/events`.
+   * Counts the actions proposed, events recorded, and bookings created, rescheduled, or cancelled in the mailbox window. Returns the median time from an inbound message to its first accepted agent reply in the window, or null when there are no pairs. Omit `after` and `before` for all time. Pending approvals count what is waiting now. List the underlying actions and events with `GET /v1/mailboxes/{id}/actions` and `GET /v1/mailboxes/{id}/events`.
    */
   public static getAgentActivity<ThrowOnError extends boolean = false>(
     parameters: {

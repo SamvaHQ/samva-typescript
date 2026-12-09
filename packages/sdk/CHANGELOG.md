@@ -1,3 +1,26 @@
+## samva@0.58.0
+
+### Enquiry agents, team notes, and booking windows
+
+Agents accept `setupJob: "enquiry"` (`samva agents create --setup-job enquiry`) for qualifying
+enquiries and booking consultations. Mailbox actions can have kind `noteForTeam`, with the
+note's text in `notePreview`, and agent guards include `bookingWindow`.
+
+### Booking counts and explicit topic status
+
+Mailbox activity stats now count bookings created, rescheduled, and cancelled, and return
+`medianFirstReplySeconds`. Checking topic subscriptions returns `explicit`, `subscribedAt`, and
+`unsubscribedAt` for each topic, so you can tell a contact who opted out from one who never
+subscribed.
+
+### Integration removal runs in the background
+
+Breaking: `DELETE /v1/integrations/{id}` (`integrations.remove`, `samva integrations remove`)
+now returns `202` with `status: "removing"` instead of `200` with `deleted: true`, and no longer
+returns `409`. No agent or contact can use it from that moment; its contact accounts disconnect in the
+background, then it is deleted. Until then it reads with status `removing`. Code that checked
+`deleted` should check `status` instead.
+
 ## samva@0.57.1
 
 ### Draft and apply Mail filters

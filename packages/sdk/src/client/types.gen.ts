@@ -600,7 +600,7 @@ export type PolicyVersion = number;
 export type PolicyRequirement = "run" | "model" | "person" | "never";
 
 export type PolicyRuleMatch = {
-  kind?: "send" | "reply" | "toolCall" | "handoff" | "operation" | null | undefined;
+  kind?: "send" | "reply" | "toolCall" | "handoff" | "noteForTeam" | "operation" | null | undefined;
   effect?: PolicyEffect | null | undefined;
   channel?: "sms" | "whatsapp" | "email" | null | undefined;
   integration?: string | null | undefined;
@@ -1241,6 +1241,10 @@ export type MailboxNonSendAction = {
    * The tool a `toolCall` runs, with its arguments and their hash; an approval covers exactly this call. Null for every other action type.
    */
   tool: MailboxToolCall | null;
+  /**
+   * The text of a team note awaiting acknowledgement.
+   */
+  notePreview?: string | undefined;
   /**
    * The hand-off a `handoff` asks for, with the agent's reason for handing the conversation to people. Null for every other action type.
    */
@@ -2385,6 +2389,22 @@ export type PolicyAction =
   | {
       effect: PolicyEffect;
       facts: JsonObject;
+      resource: {
+        channel?: "sms" | "whatsapp" | "email" | null | undefined;
+        integration?: string | null | undefined;
+        integrationId?: IntegrationId | null | undefined;
+        tool?: string | null | undefined;
+        mailboxId: MailboxId;
+        operation?: never | null | undefined;
+      };
+      kind: "noteForTeam";
+      args: {
+        body: string;
+      };
+    }
+  | {
+      effect: PolicyEffect;
+      facts: JsonObject;
       kind: "operation";
       resource: {
         channel?: "sms" | "whatsapp" | "email" | null | undefined;
@@ -2531,6 +2551,12 @@ export type MailboxAgentActivity = {
     }>;
   };
   pendingApprovals: number;
+  bookings: {
+    booked: number;
+    rescheduled: number;
+    cancelled: number;
+  };
+  medianFirstReplySeconds: number | null;
 };
 
 export type Mailbox = {
@@ -4194,6 +4220,9 @@ export type TopicSubscriptionCheck = {
     topicId: TopicId;
     topicName: string;
     status: "subscribed" | "unsubscribed";
+    explicit: boolean;
+    subscribedAt: string | null;
+    unsubscribedAt: string | null;
   }>;
 };
 
@@ -4342,14 +4371,14 @@ export type SubscribePayload = {
 
 export type DeleteIntegrationResponse = {
   id: IntegrationId;
-  deleted: true;
+  status: "removing";
 };
 
 export type Integration = {
   app: IntegrationKey;
   settings: JsonObject;
   id: IntegrationId;
-  status: IntegrationStatus;
+  status: IntegrationViewStatus;
   accounts: AccountLinks;
   supportsContactAccounts: boolean;
   answerWithoutApproval: AnswerWithoutApproval;
@@ -4368,7 +4397,7 @@ export type IntegrationToolView = {
   title: string;
   kind: IntegrationToolKind;
   effect: "read" | "write" | "final";
-  guards: Array<"pinnedDestination" | "insideHours">;
+  guards: Array<"pinnedDestination" | "insideHours" | "bookingWindow">;
   granted: boolean;
   unavailableReason?: "input_schema_too_large" | undefined;
   enabled: boolean;
@@ -4391,7 +4420,7 @@ export type AccountLinksWritable = {
 
 export type IntegrationAccountId = string;
 
-export type IntegrationStatus = "pending" | "connected" | "needsReconnect";
+export type IntegrationViewStatus = "pending" | "connected" | "needsReconnect" | "removing";
 
 export type IntegrationKey = string;
 
@@ -4458,6 +4487,8 @@ export type IntegrationCatalogConnection = {
   account: string | null;
   status: IntegrationStatus;
 };
+
+export type IntegrationStatus = "pending" | "connected" | "needsReconnect";
 
 export type IntegrationCatalogSearchPage = {
   items: Array<IntegrationCatalogSearchEntry>;
@@ -4730,7 +4761,7 @@ export type PublishAgentResponse = {
 export type Agent = {
   id: AgentId;
   name: string;
-  setupJob: "support" | "store" | "booking" | null;
+  setupJob: "support" | "store" | "booking" | "enquiry" | null;
   namespaceId: NamespaceId | null;
   revision: string;
   draft: AgentDefinition;
@@ -4853,7 +4884,7 @@ export type MonthlySpendCapDollars = number;
 export type CreateAgentPayload = {
   name: AgentName;
   /**
-   * Use support for customer questions or booking for appointments. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.
+   * Use support for customer questions, booking for appointments, or enquiry for qualifying enquiries and booking consultations. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.
    */
   setupJob?: AgentSetupJob | null | undefined;
   /**
@@ -4866,7 +4897,7 @@ export type CreateAgentPayload = {
   definition?: AgentDefinition | null | undefined;
 };
 
-export type AgentSetupJob = "support" | "booking";
+export type AgentSetupJob = "support" | "booking" | "enquiry";
 
 export type AgentModelCatalog = {
   replyFeeDollars: number;
@@ -4910,7 +4941,7 @@ export type AgentPage = {
 export type AgentListItem = {
   id: AgentId;
   name: string;
-  setupJob: "support" | "store" | "booking" | null;
+  setupJob: "support" | "store" | "booking" | "enquiry" | null;
   namespaceId: NamespaceId | null;
   publishedVersion: number | null;
   publishedAt: string | null;
@@ -4932,7 +4963,7 @@ export type AgentTestRerun = {
 
 export type AgentTestDecision = {
   actionIndex: number;
-  kind: "send" | "reply" | "toolCall" | "handoff";
+  kind: "send" | "reply" | "toolCall" | "handoff" | "noteForTeam";
   tool?: string | null | undefined;
   outcome: "allow" | "hold" | "refuse";
   text?: string | null | undefined;
@@ -19525,7 +19556,7 @@ export type AgentsCreateData = {
   body: {
     name: AgentName;
     /**
-     * Use support for customer questions or booking for appointments. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.
+     * Use support for customer questions, booking for appointments, or enquiry for qualifying enquiries and booking consultations. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.
      */
     setupJob?: AgentSetupJob | null | undefined;
     /**
@@ -20913,10 +20944,6 @@ export type IntegrationsRemoveErrors = {
    */
   404: ResourceNotFoundError;
   /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
    * ValidationError
    */
   422: ValidationError;
@@ -20936,7 +20963,7 @@ export type IntegrationsRemoveResponses = {
   /**
    * DeleteIntegrationResponse
    */
-  200: DeleteIntegrationResponse;
+  202: DeleteIntegrationResponse;
 };
 
 export type IntegrationsRemoveResponse =

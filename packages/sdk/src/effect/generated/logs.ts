@@ -657,5 +657,5 @@ export const LogsGetEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Get message log detail")
     .annotate(
       OpenApi.Description,
-      "Returns the message and its event timeline, or a rejected submission, by message, rejection, or request ID.",
+      "Returns the message and its event timeline, or a rejected submission, by message, rejection, or request ID. Every credential that can read logs sees the same request diagnostics, including the caller's IP address and user agent.",
     ))();

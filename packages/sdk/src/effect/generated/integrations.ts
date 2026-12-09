@@ -12,7 +12,6 @@ import {
   GatewayTimeoutError,
   IntegrationId,
   IntegrationKey,
-  IntegrationStatus,
   IntegrationTool,
   InternalError,
   JsonObject,
@@ -23,14 +22,22 @@ import {
   ValidationError,
 } from "./shared";
 
+export type IntegrationViewStatus = "pending" | "connected" | "needsReconnect" | "removing";
+export const IntegrationViewStatus = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("pending"),
+    Schema.Literal("connected"),
+    Schema.Literal("needsReconnect"),
+    Schema.Literal("removing"),
+  ]).annotate({ identifier: "IntegrationViewStatus" }))();
 export type IntegrationToolKind = "query" | "mutation";
 export const IntegrationToolKind = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Literal("query"), Schema.Literal("mutation")]).annotate({
     identifier: "IntegrationToolKind",
   }))();
-export type DeleteIntegrationResponse = { readonly id: IntegrationId; readonly deleted: true };
+export type DeleteIntegrationResponse = { readonly id: IntegrationId; readonly status: "removing" };
 export const DeleteIntegrationResponse = /* @__PURE__ */ (() =>
-  Schema.Struct({ id: IntegrationId, deleted: Schema.Literal(true) }).annotate({
+  Schema.Struct({ id: IntegrationId, status: Schema.Literal("removing") }).annotate({
     identifier: "DeleteIntegrationResponse",
   }))();
 export type IntegrationToolView = {
@@ -38,7 +45,7 @@ export type IntegrationToolView = {
   readonly title: string;
   readonly kind: IntegrationToolKind;
   readonly effect: "read" | "write" | "final";
-  readonly guards: ReadonlyArray<"pinnedDestination" | "insideHours">;
+  readonly guards: ReadonlyArray<"pinnedDestination" | "insideHours" | "bookingWindow">;
   readonly granted: boolean;
   readonly unavailableReason?: "input_schema_too_large";
   readonly enabled: boolean;
@@ -57,7 +64,11 @@ export const IntegrationToolView = /* @__PURE__ */ (() =>
       Schema.Literal("final"),
     ]),
     guards: Schema.Array(
-      Schema.Union([Schema.Literal("pinnedDestination"), Schema.Literal("insideHours")]),
+      Schema.Union([
+        Schema.Literal("pinnedDestination"),
+        Schema.Literal("insideHours"),
+        Schema.Literal("bookingWindow"),
+      ]),
     ),
     granted: Schema.Boolean,
     unavailableReason: Schema.optionalKey(Schema.Literal("input_schema_too_large")),
@@ -68,7 +79,7 @@ export type Integration = {
   readonly app: IntegrationKey;
   readonly settings: JsonObject;
   readonly id: IntegrationId;
-  readonly status: IntegrationStatus;
+  readonly status: IntegrationViewStatus;
   readonly accounts: AccountLinks;
   readonly supportsContactAccounts: boolean;
   readonly answerWithoutApproval: AnswerWithoutApproval;
@@ -83,7 +94,7 @@ export const Integration = /* @__PURE__ */ (() =>
     app: IntegrationKey,
     settings: JsonObject,
     id: IntegrationId,
-    status: IntegrationStatus,
+    status: IntegrationViewStatus,
     accounts: AccountLinks,
     supportsContactAccounts: Schema.Boolean,
     answerWithoutApproval: AnswerWithoutApproval,
@@ -190,8 +201,8 @@ export const IntegrationsGet504 = GatewayTimeoutError;
 export type IntegrationsRemovePathParams = { readonly integrationId: IntegrationId };
 export const IntegrationsRemovePathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ integrationId: IntegrationId }))();
-export type IntegrationsRemove200 = DeleteIntegrationResponse;
-export const IntegrationsRemove200 = DeleteIntegrationResponse;
+export type IntegrationsRemove202 = DeleteIntegrationResponse;
+export const IntegrationsRemove202 = DeleteIntegrationResponse;
 export type IntegrationsRemove400 = MalformedRequestError;
 export const IntegrationsRemove400 = MalformedRequestError;
 export type IntegrationsRemove401 = UnauthorizedError;
@@ -200,8 +211,6 @@ export type IntegrationsRemove403 = ForbiddenError;
 export const IntegrationsRemove403 = ForbiddenError;
 export type IntegrationsRemove404 = ResourceNotFoundError;
 export const IntegrationsRemove404 = ResourceNotFoundError;
-export type IntegrationsRemove409 = ConflictError;
-export const IntegrationsRemove409 = ConflictError;
 export type IntegrationsRemove422 = ValidationError;
 export const IntegrationsRemove422 = ValidationError;
 export type IntegrationsRemove500 = InternalError;
@@ -480,13 +489,12 @@ export const IntegrationsGetEndpoint = /* @__PURE__ */ (() =>
 export const IntegrationsRemoveEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.delete("integrationsRemove", "/v1/integrations/:integrationId", {
     params: IntegrationsRemovePathParams,
-    success: IntegrationsRemove200,
+    success: IntegrationsRemove202.pipe(HttpApiSchema.status(202)),
     error: [
       IntegrationsRemove400.pipe(HttpApiSchema.status(400)),
       IntegrationsRemove401.pipe(HttpApiSchema.status(401)),
       IntegrationsRemove403.pipe(HttpApiSchema.status(403)),
       IntegrationsRemove404.pipe(HttpApiSchema.status(404)),
-      IntegrationsRemove409.pipe(HttpApiSchema.status(409)),
       IntegrationsRemove422.pipe(HttpApiSchema.status(422)),
       IntegrationsRemove500,
       IntegrationsRemove504.pipe(HttpApiSchema.status(504)),
@@ -497,7 +505,7 @@ export const IntegrationsRemoveEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Remove an integration")
     .annotate(
       OpenApi.Description,
-      "Removes the integration and its grant from every agent's draft. Contact accounts are disconnected; organization accounts stay connected. A published agent version that granted it can no longer use it; publish the agent to drop the grant.",
+      "Starts removing the integration and returns 202. Its grant leaves every agent's draft at once, no agent or contact can use it, and contacts can no longer connect to it. Its contact accounts are disconnected in the background, then the integration is deleted; until then it reads with status removing. Organization accounts stay connected. A published agent version that granted it can no longer use it; publish the agent to drop the grant. Removing an integration that is already removing is safe and restarts a removal that stopped.",
     ))();
 export const IntegrationsUpdateEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.patch("integrationsUpdate", "/v1/integrations/:integrationId", {

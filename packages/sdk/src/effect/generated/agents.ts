@@ -59,7 +59,7 @@ export const AgentTestId = /* @__PURE__ */ (() =>
   ).pipe(Schema.brand("AgentTestId")))();
 export type AgentTestDecision = {
   readonly actionIndex: number;
-  readonly kind: "send" | "reply" | "toolCall" | "handoff";
+  readonly kind: "send" | "reply" | "toolCall" | "handoff" | "noteForTeam";
   readonly tool?: string | null;
   readonly outcome: "allow" | "hold" | "refuse";
   readonly text?: string | null;
@@ -82,6 +82,7 @@ export const AgentTestDecision = /* @__PURE__ */ (() =>
       Schema.Literal("reply"),
       Schema.Literal("toolCall"),
       Schema.Literal("handoff"),
+      Schema.Literal("noteForTeam"),
     ]),
     tool: Schema.optionalKey(
       Schema.Union([
@@ -129,7 +130,7 @@ export const AgentModelAccess = /* @__PURE__ */ (() =>
 export type AgentListItem = {
   readonly id: AgentId;
   readonly name: string;
-  readonly setupJob: "support" | "store" | "booking" | null;
+  readonly setupJob: "support" | "store" | "booking" | "enquiry" | null;
   readonly namespaceId: NamespaceId | null;
   readonly publishedVersion: number | null;
   readonly publishedAt: string | null;
@@ -144,7 +145,12 @@ export const AgentListItem = /* @__PURE__ */ (() =>
     id: AgentId,
     name: Schema.String,
     setupJob: Schema.Union([
-      Schema.Union([Schema.Literal("support"), Schema.Literal("store"), Schema.Literal("booking")]),
+      Schema.Union([
+        Schema.Literal("support"),
+        Schema.Literal("store"),
+        Schema.Literal("booking"),
+        Schema.Literal("enquiry"),
+      ]),
       Schema.Null,
     ]),
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
@@ -285,7 +291,7 @@ export const AgentModelCatalog = /* @__PURE__ */ (() =>
 export type Agent = {
   readonly id: AgentId;
   readonly name: string;
-  readonly setupJob: "support" | "store" | "booking" | null;
+  readonly setupJob: "support" | "store" | "booking" | "enquiry" | null;
   readonly namespaceId: NamespaceId | null;
   readonly revision: string;
   readonly draft: AgentDefinition;
@@ -303,7 +309,12 @@ export const Agent = /* @__PURE__ */ (() =>
     id: AgentId,
     name: Schema.String,
     setupJob: Schema.Union([
-      Schema.Union([Schema.Literal("support"), Schema.Literal("store"), Schema.Literal("booking")]),
+      Schema.Union([
+        Schema.Literal("support"),
+        Schema.Literal("store"),
+        Schema.Literal("booking"),
+        Schema.Literal("enquiry"),
+      ]),
       Schema.Null,
     ]),
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
@@ -480,7 +491,7 @@ export const AgentsCreateRequestJson = /* @__PURE__ */ (() =>
     setupJob: Schema.optionalKey(
       Schema.Union([AgentSetupJob, Schema.Null]).annotate({
         description:
-          "Use support for customer questions or booking for appointments. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.",
+          "Use support for customer questions, booking for appointments, or enquiry for qualifying enquiries and booking consultations. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.",
       }),
     ),
     namespaceId: Schema.optionalKey(

@@ -201,11 +201,13 @@ export const AgentName = /* @__PURE__ */ (() =>
     .check(
       Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
     ))();
-export type AgentSetupJob = "support" | "booking";
+export type AgentSetupJob = "support" | "booking" | "enquiry";
 export const AgentSetupJob = /* @__PURE__ */ (() =>
-  Schema.Union([Schema.Literal("support"), Schema.Literal("booking")]).annotate({
-    identifier: "AgentSetupJob",
-  }))();
+  Schema.Union([
+    Schema.Literal("support"),
+    Schema.Literal("booking"),
+    Schema.Literal("enquiry"),
+  ]).annotate({ identifier: "AgentSetupJob" }))();
 export type KnowledgeSourceId = string & EffectBrand.Brand<"KnowledgeSourceId">;
 export const KnowledgeSourceId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1161,13 +1163,6 @@ export const FeedbackContext = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "FeedbackContext" }))();
-export type IntegrationStatus = "pending" | "connected" | "needsReconnect";
-export const IntegrationStatus = /* @__PURE__ */ (() =>
-  Schema.Union([
-    Schema.Literal("pending"),
-    Schema.Literal("connected"),
-    Schema.Literal("needsReconnect"),
-  ]).annotate({ identifier: "IntegrationStatus" }))();
 export type AnswerWithoutApproval = boolean;
 export const AnswerWithoutApproval = /* @__PURE__ */ (() =>
   Schema.Boolean.annotate({ identifier: "AnswerWithoutApproval" }))();
@@ -7361,7 +7356,7 @@ export const TopicContactRef = /* @__PURE__ */ (() =>
     identifier: "TopicContactRef",
   }))();
 export type PolicyRuleMatch = {
-  readonly kind?: "send" | "reply" | "toolCall" | "handoff" | "operation" | null;
+  readonly kind?: "send" | "reply" | "toolCall" | "handoff" | "noteForTeam" | "operation" | null;
   readonly effect?: PolicyEffect | null;
   readonly channel?: "sms" | "whatsapp" | "email" | null;
   readonly integration?: string | null;
@@ -7385,6 +7380,7 @@ export const PolicyRuleMatch = /* @__PURE__ */ (() =>
           Schema.Literal("reply"),
           Schema.Literal("toolCall"),
           Schema.Literal("handoff"),
+          Schema.Literal("noteForTeam"),
           Schema.Literal("operation"),
         ]),
         Schema.Null,
@@ -9079,7 +9075,7 @@ export const CreateAgentPayload = /* @__PURE__ */ (() =>
     setupJob: Schema.optionalKey(
       Schema.Union([AgentSetupJob, Schema.Null]).annotate({
         description:
-          "Use support for customer questions or booking for appointments. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.",
+          "Use support for customer questions, booking for appointments, or enquiry for qualifying enquiries and booking consultations. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged.",
       }),
     ),
     namespaceId: Schema.optionalKey(

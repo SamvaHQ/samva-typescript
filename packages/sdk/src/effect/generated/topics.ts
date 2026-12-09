@@ -166,6 +166,9 @@ export type TopicSubscriptionCheck = {
     readonly topicId: TopicId;
     readonly topicName: string;
     readonly status: "subscribed" | "unsubscribed";
+    readonly explicit: boolean;
+    readonly subscribedAt: string | null;
+    readonly unsubscribedAt: string | null;
   }>;
 };
 export const TopicSubscriptionCheck = /* @__PURE__ */ (() =>
@@ -181,6 +184,9 @@ export const TopicSubscriptionCheck = /* @__PURE__ */ (() =>
         topicId: TopicId,
         topicName: Schema.String,
         status: Schema.Union([Schema.Literal("subscribed"), Schema.Literal("unsubscribed")]),
+        explicit: Schema.Boolean,
+        subscribedAt: Schema.Union([Schema.String, Schema.Null]),
+        unsubscribedAt: Schema.Union([Schema.String, Schema.Null]),
       }),
     ),
   }).annotate({ identifier: "TopicSubscriptionCheck" }))();
@@ -770,5 +776,5 @@ export const TopicsCheckSubscriptionEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Check topic subscriptions")
     .annotate(
       OpenApi.Description,
-      "Name exactly one contactId, email, or phone and a channel. Returns effective status, using the topic default when no explicit subscription exists. topicIds is an optional comma-separated list. Addresses resolve within the requested namespace; an unknown address returns contactId null and the effective defaults.",
+      "Name exactly one contactId, email, or phone and a channel. Returns each topic's effective status, using the topic default when no explicit subscription exists. explicit is true when a stored subscription set the status (an opt-out is explicit, never subscribed is not), and subscribedAt and unsubscribedAt carry that subscription's timestamps, null otherwise. topicIds is an optional comma-separated list. Addresses resolve within the requested namespace; an unknown address returns contactId null and the effective defaults.",
     ))();
