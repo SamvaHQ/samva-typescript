@@ -35,6 +35,7 @@ import {
   mailboxesGetThread,
   mailboxesUpdateThread,
   mailboxesDeleteThread,
+  mailboxesUnsubscribeThread,
   mailboxesEmptyTrash,
   mailboxesEmptySpam,
   mailboxesAddThreadLabels,
@@ -86,6 +87,7 @@ import {
   mailboxesListFilterHealth,
   mailboxesListFilterCatches,
   mailboxesCorrectFilterApplication,
+  mailboxesWithdrawFilterCorrection,
   mailboxesPreviewGmailFilterImport,
   mailboxesImportGmailFilters,
   mailboxesTurnOnFilter,
@@ -138,6 +140,7 @@ import {
   MailboxesGetThreadEndpoint,
   MailboxesUpdateThreadEndpoint,
   MailboxesDeleteThreadEndpoint,
+  MailboxesUnsubscribeThreadEndpoint,
   MailboxesEmptyTrashEndpoint,
   MailboxesEmptySpamEndpoint,
   MailboxesAddThreadLabelsEndpoint,
@@ -189,6 +192,7 @@ import {
   MailboxesListFilterHealthEndpoint,
   MailboxesListFilterCatchesEndpoint,
   MailboxesCorrectFilterApplicationEndpoint,
+  MailboxesWithdrawFilterCorrectionEndpoint,
   MailboxesPreviewGmailFilterImportEndpoint,
   MailboxesImportGmailFiltersEndpoint,
   MailboxesTurnOnFilterEndpoint,
@@ -389,6 +393,11 @@ export const deleteThread = /* @__PURE__ */ operation(
   "mailboxesDeleteThread",
   MailboxesDeleteThreadEndpoint,
   mailboxesDeleteThread,
+);
+export const unsubscribeThread = /* @__PURE__ */ operation(
+  "mailboxesUnsubscribeThread",
+  MailboxesUnsubscribeThreadEndpoint,
+  mailboxesUnsubscribeThread,
 );
 export const emptyTrash = /* @__PURE__ */ operation(
   "mailboxesEmptyTrash",
@@ -644,6 +653,11 @@ export const correctFilterApplication = /* @__PURE__ */ operation(
   "mailboxesCorrectFilterApplication",
   MailboxesCorrectFilterApplicationEndpoint,
   mailboxesCorrectFilterApplication,
+);
+export const withdrawFilterCorrection = /* @__PURE__ */ operation(
+  "mailboxesWithdrawFilterCorrection",
+  MailboxesWithdrawFilterCorrectionEndpoint,
+  mailboxesWithdrawFilterCorrection,
 );
 export const previewGmailFilterImport = /* @__PURE__ */ operation(
   "mailboxesPreviewGmailFilterImport",

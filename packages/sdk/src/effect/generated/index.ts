@@ -314,6 +314,7 @@ import {
   MailboxesDeleteNoteEndpoint,
   MailboxesUpdateNoteEndpoint,
   MailboxesGetThreadReaderEndpoint,
+  MailboxesUnsubscribeThreadEndpoint,
   MailboxesEmptyTrashEndpoint,
   MailboxesListOrganizationDraftsEndpoint,
   MailboxesListFiltersEndpoint,
@@ -323,6 +324,7 @@ import {
   MailboxesApplyFilterEndpoint,
   MailboxesListFilterCatchesEndpoint,
   MailboxesCorrectFilterApplicationEndpoint,
+  MailboxesWithdrawFilterCorrectionEndpoint,
   MailboxesTurnOnFilterEndpoint,
   MailboxesDraftFilterEndpoint,
   MailboxesImportGmailFiltersEndpoint,
@@ -1312,6 +1314,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesDeleteNoteEndpoint
   | typeof MailboxesUpdateNoteEndpoint
   | typeof MailboxesGetThreadReaderEndpoint
+  | typeof MailboxesUnsubscribeThreadEndpoint
   | typeof MailboxesEmptyTrashEndpoint
   | typeof MailboxesListOrganizationDraftsEndpoint
   | typeof MailboxesListFiltersEndpoint
@@ -1321,6 +1324,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesApplyFilterEndpoint
   | typeof MailboxesListFilterCatchesEndpoint
   | typeof MailboxesCorrectFilterApplicationEndpoint
+  | typeof MailboxesWithdrawFilterCorrectionEndpoint
   | typeof MailboxesTurnOnFilterEndpoint
   | typeof MailboxesDraftFilterEndpoint
   | typeof MailboxesImportGmailFiltersEndpoint
@@ -1415,6 +1419,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesDeleteNoteEndpoint,
     MailboxesUpdateNoteEndpoint,
     MailboxesGetThreadReaderEndpoint,
+    MailboxesUnsubscribeThreadEndpoint,
     MailboxesEmptyTrashEndpoint,
     MailboxesListOrganizationDraftsEndpoint,
     MailboxesListFiltersEndpoint,
@@ -1424,6 +1429,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesApplyFilterEndpoint,
     MailboxesListFilterCatchesEndpoint,
     MailboxesCorrectFilterApplicationEndpoint,
+    MailboxesWithdrawFilterCorrectionEndpoint,
     MailboxesTurnOnFilterEndpoint,
     MailboxesDraftFilterEndpoint,
     MailboxesImportGmailFiltersEndpoint,

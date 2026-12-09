@@ -21,6 +21,8 @@ import {
   WhatsAppAccountId,
   WhatsAppChannelError,
   WhatsAppFlowId,
+  WhatsAppFlowRefusedError,
+  WhatsAppFlowValidationError,
   WhatsAppFlowVersionId,
   WhatsAppNumberId,
   __SamvaRuntimeSensitiveString,
@@ -39,45 +41,6 @@ export const WhatsAppFlowRegistrationId = /* @__PURE__ */ (() =>
       identifier: "WhatsAppFlowRegistrationId",
     }),
   ).pipe(Schema.brand("WhatsAppFlowRegistrationId")))();
-export type WhatsAppFlowValidationError = {
-  readonly error: string;
-  readonly message: string;
-  readonly path?: string;
-  readonly line?: number;
-  readonly column?: number;
-};
-export const WhatsAppFlowValidationError = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    error: Schema.String,
-    message: Schema.String,
-    path: Schema.optionalKey(Schema.String),
-    line: Schema.optionalKey(
-      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-        .check(
-          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
-            expected: "a value greater than or equal to -9007199254740991",
-          }),
-        )
-        .check(
-          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-            expected: "a value less than or equal to 9007199254740991",
-          }),
-        ),
-    ),
-    column: Schema.optionalKey(
-      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-        .check(
-          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
-            expected: "a value greater than or equal to -9007199254740991",
-          }),
-        )
-        .check(
-          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-            expected: "a value less than or equal to 9007199254740991",
-          }),
-        ),
-    ),
-  }).annotate({ identifier: "WhatsAppFlowValidationError" }))();
 export type WhatsAppFlowEndpointAlert = {
   readonly kind: string;
   readonly message: string;
@@ -459,8 +422,9 @@ export type WhatsappFlowsRegister404 = ResourceNotFoundError;
 export const WhatsappFlowsRegister404 = ResourceNotFoundError;
 export type WhatsappFlowsRegister409 = ConflictError;
 export const WhatsappFlowsRegister409 = ConflictError;
-export type WhatsappFlowsRegister422 = ValidationError;
-export const WhatsappFlowsRegister422 = ValidationError;
+export type WhatsappFlowsRegister422 = ValidationError | WhatsAppFlowRefusedError;
+export const WhatsappFlowsRegister422 = /* @__PURE__ */ (() =>
+  Schema.Union([ValidationError, WhatsAppFlowRefusedError]))();
 export type WhatsappFlowsRegister500 = CredentialsError | InternalError;
 export const WhatsappFlowsRegister500 = /* @__PURE__ */ (() =>
   Schema.Union([CredentialsError, InternalError]))();
@@ -699,7 +663,7 @@ export const WhatsappFlowsRegisterEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Register and publish a flow")
     .annotate(
       OpenApi.Description,
-      "Creates the flow's current version as a WhatsApp flow on the account of the named number, or of the default number, and publishes it. A version already published there returns its registration. WhatsApp's validator findings answer a validation error and stay on the draft registration.",
+      "Creates the flow's current version as a WhatsApp flow on the account of the named number, or of the default number, and publishes it. A version already published there returns its registration. When WhatsApp refuses the flow, a `WhatsAppFlowRefusedError` carries its validator findings and its error code; the findings also stay on the draft registration.",
     ))();
 export const WhatsappFlowsListVersionsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("whatsappFlowsListVersions", "/v1/whatsapp/flows/:id/versions", {

@@ -244,6 +244,13 @@ export const mailboxesDeleteThread = {
   paginated: false,
   call: { kind: "path", paths: ["id", "threadId"] },
 } as const;
+export const mailboxesUnsubscribeThread = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id", "threadId"] },
+} as const;
 export const mailboxesEmptyTrash = {
   group: "Mailboxes",
   method: "POST",
@@ -595,6 +602,13 @@ export const mailboxesListFilterCatches = {
   call: { kind: "path", paths: ["filterId"] },
 } as const;
 export const mailboxesCorrectFilterApplication = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["filterId"] },
+} as const;
+export const mailboxesWithdrawFilterCorrection = {
   group: "Mailboxes",
   method: "POST",
   idempotent: false,

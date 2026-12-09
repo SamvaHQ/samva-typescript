@@ -317,6 +317,13 @@ export type RotateWhatsAppFlowEncryptionKeyPayload = {
   numberId?: WhatsAppNumberId | undefined;
 };
 
+export type WhatsAppFlowRefusedError = {
+  _tag: "WhatsAppFlowRefusedError";
+  message: string;
+  providerCode?: string | null | undefined;
+  validationErrors: Array<WhatsAppFlowValidationError>;
+};
+
 export type RegisterWhatsAppFlowPayload = {
   numberId?: WhatsAppNumberId | undefined;
 };
@@ -1003,11 +1010,22 @@ export type GmailFilterExport = {
   xml: string;
 };
 
+export type WithdrawnMailFilterCorrection = {
+  withdrawn: number;
+};
+
+export type WithdrawMailFilterCorrection = {
+  mailboxId: MailboxId;
+  threadId: MailboxThreadId;
+  correctedAt: string;
+};
+
 export type CorrectedMailFilter = {
   filter: MailFilter;
   narrowed: boolean;
   previousWhen: MailFilterCondition;
   corrected: number;
+  correctedAt: string | null;
 };
 
 export type CorrectMailFilterApplication = {
@@ -2210,6 +2228,13 @@ export type MailboxThread = {
   conversationId: ConversationId;
   participants: Array<MailboxThreadParticipant>;
   whatsappServiceWindow: MailboxWhatsAppServiceWindow | null;
+  unsubscribe?:
+    | {
+        method: "oneClick" | "mailto" | "link";
+      }
+    | null
+    | undefined;
+  unsubscribed?: boolean | undefined;
   createdAt: string;
 };
 
@@ -2323,6 +2348,31 @@ export type UpdateMailboxThreadPayload = {
   snoozedUntil?: string | null | undefined;
   ifNoReply?: boolean | undefined;
   reminderInboxAt?: string | null | undefined;
+};
+
+export type UnsubscribeConfirmationRequiredError = {
+  _tag: "UnsubscribeConfirmationRequiredError";
+  message: string;
+  address: string;
+};
+
+export type UnsubscribeThreadResult =
+  | {
+      method: "oneClick";
+      state: "done" | "failed";
+      status: number | null;
+    }
+  | {
+      method: "mailto";
+      state: "done" | "held" | "queued" | "failed";
+      actionId: MailboxActionId;
+    }
+  | {
+      open: string;
+    };
+
+export type UnsubscribeThreadPayload = {
+  confirm?: boolean | undefined;
 };
 
 export type MailboxThreadPage = {
@@ -34046,6 +34096,82 @@ export type MailboxesUpdateThreadResponses = {
 export type MailboxesUpdateThreadResponse =
   MailboxesUpdateThreadResponses[keyof MailboxesUpdateThreadResponses];
 
+export type MailboxesUnsubscribeThreadData = {
+  body: {
+    confirm?: boolean | undefined;
+  };
+  path: {
+    id: MailboxId;
+    threadId: MailboxThreadId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/threads/{threadId}/unsubscribe";
+};
+
+export type MailboxesUnsubscribeThreadErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * PaymentRequiredError
+   */
+  402: PaymentRequiredError;
+  /**
+   * MailboxSendRefusedError | OnboardingReviewRequiredError | ForbiddenError | FlagDisabledError
+   */
+  403: MailboxSendRefusedError | OnboardingReviewRequiredError | ForbiddenError | FlagDisabledError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * MailboxSendConflictError | ConflictError | UnsubscribeConfirmationRequiredError
+   */
+  409: MailboxSendConflictError | ConflictError | UnsubscribeConfirmationRequiredError;
+  /**
+   * WhatsAppServiceWindowClosedError | ValidationError
+   */
+  422: WhatsAppServiceWindowClosedError | ValidationError;
+  /**
+   * RateLimitedError
+   */
+  429: RateLimitedError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * BillingProviderError
+   */
+  502: BillingProviderError;
+  /**
+   * SenderNotReadyError
+   */
+  503: SenderNotReadyError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesUnsubscribeThreadError =
+  MailboxesUnsubscribeThreadErrors[keyof MailboxesUnsubscribeThreadErrors];
+
+export type MailboxesUnsubscribeThreadResponses = {
+  /**
+   * UnsubscribeThreadResult
+   */
+  200: UnsubscribeThreadResult;
+};
+
+export type MailboxesUnsubscribeThreadResponse =
+  MailboxesUnsubscribeThreadResponses[keyof MailboxesUnsubscribeThreadResponses];
+
 export type MailboxesEmptyTrashData = {
   body?: never;
   path: {
@@ -37273,6 +37399,67 @@ export type MailboxesCorrectFilterApplicationResponses = {
 
 export type MailboxesCorrectFilterApplicationResponse =
   MailboxesCorrectFilterApplicationResponses[keyof MailboxesCorrectFilterApplicationResponses];
+
+export type MailboxesWithdrawFilterCorrectionData = {
+  body: {
+    mailboxId: MailboxId;
+    threadId: MailboxThreadId;
+    correctedAt: string;
+  };
+  path: {
+    filterId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/{filterId}/corrections/withdraw";
+};
+
+export type MailboxesWithdrawFilterCorrectionErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesWithdrawFilterCorrectionError =
+  MailboxesWithdrawFilterCorrectionErrors[keyof MailboxesWithdrawFilterCorrectionErrors];
+
+export type MailboxesWithdrawFilterCorrectionResponses = {
+  /**
+   * WithdrawnMailFilterCorrection
+   */
+  200: WithdrawnMailFilterCorrection;
+};
+
+export type MailboxesWithdrawFilterCorrectionResponse =
+  MailboxesWithdrawFilterCorrectionResponses[keyof MailboxesWithdrawFilterCorrectionResponses];
 
 export type MailboxesPreviewGmailFilterImportData = {
   body: {
@@ -40650,9 +40837,9 @@ export type WhatsappFlowsRegisterErrors = {
    */
   409: ConflictError;
   /**
-   * ValidationError
+   * ValidationError | WhatsAppFlowRefusedError
    */
-  422: ValidationError;
+  422: ValidationError | WhatsAppFlowRefusedError;
   /**
    * CredentialsError | InternalError
    */

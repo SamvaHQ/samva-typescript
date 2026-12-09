@@ -34,8 +34,10 @@ export type SamvaApiErrorTag =
   | "TemplateInUseError"
   | "TemplateSourceError"
   | "UnauthorizedError"
+  | "UnsubscribeConfirmationRequiredError"
   | "ValidationError"
   | "WhatsAppChannelError"
+  | "WhatsAppFlowRefusedError"
   | "WhatsAppServiceWindowClosedError"
   | "WhatsAppSetupLinkUnavailableError";
 
@@ -746,6 +748,25 @@ export class UnauthorizedError extends SamvaApiError<"UnauthorizedError"> {
   }
 }
 
+type UnsubscribeConfirmationRequiredErrorPayload = {
+  readonly _tag: "UnsubscribeConfirmationRequiredError";
+  readonly address: string;
+  readonly message: string;
+};
+
+export class UnsubscribeConfirmationRequiredError extends SamvaApiError<"UnsubscribeConfirmationRequiredError"> {
+  readonly _tag = "UnsubscribeConfirmationRequiredError" as const;
+  declare readonly "address": string;
+
+  constructor(
+    payload: Omit<UnsubscribeConfirmationRequiredErrorPayload, "_tag">,
+    context: SamvaApiErrorContext = {},
+  ) {
+    super(messageOf("UnsubscribeConfirmationRequiredError", payload), context);
+    Object.assign(this, payload, { message: this.message, requestId: this.requestId });
+  }
+}
+
 type ValidationErrorPayload = {
   readonly _tag: "ValidationError";
   readonly fields?: Record<string, Array<string>> | null;
@@ -783,6 +804,27 @@ export class WhatsAppChannelError extends SamvaApiError<"WhatsAppChannelError"> 
     context: SamvaApiErrorContext = {},
   ) {
     super(messageOf("WhatsAppChannelError", payload), context);
+    Object.assign(this, payload, { message: this.message, requestId: this.requestId });
+  }
+}
+
+type WhatsAppFlowRefusedErrorPayload = {
+  readonly _tag: "WhatsAppFlowRefusedError";
+  readonly message: string;
+  readonly providerCode?: string | null;
+  readonly validationErrors: Array<Wire.WhatsAppFlowValidationError>;
+};
+
+export class WhatsAppFlowRefusedError extends SamvaApiError<"WhatsAppFlowRefusedError"> {
+  readonly _tag = "WhatsAppFlowRefusedError" as const;
+  declare readonly "providerCode"?: string | null;
+  declare readonly "validationErrors": Array<Wire.WhatsAppFlowValidationError>;
+
+  constructor(
+    payload: Omit<WhatsAppFlowRefusedErrorPayload, "_tag">,
+    context: SamvaApiErrorContext = {},
+  ) {
+    super(messageOf("WhatsAppFlowRefusedError", payload), context);
     Object.assign(this, payload, { message: this.message, requestId: this.requestId });
   }
 }
@@ -855,8 +897,10 @@ export type AnySamvaApiError =
   | TemplateInUseError
   | TemplateSourceError
   | UnauthorizedError
+  | UnsubscribeConfirmationRequiredError
   | ValidationError
   | WhatsAppChannelError
+  | WhatsAppFlowRefusedError
   | WhatsAppServiceWindowClosedError
   | WhatsAppSetupLinkUnavailableError;
 
@@ -892,8 +936,10 @@ const constructors = {
   TemplateInUseError: TemplateInUseError,
   TemplateSourceError: TemplateSourceError,
   UnauthorizedError: UnauthorizedError,
+  UnsubscribeConfirmationRequiredError: UnsubscribeConfirmationRequiredError,
   ValidationError: ValidationError,
   WhatsAppChannelError: WhatsAppChannelError,
+  WhatsAppFlowRefusedError: WhatsAppFlowRefusedError,
   WhatsAppServiceWindowClosedError: WhatsAppServiceWindowClosedError,
   WhatsAppSetupLinkUnavailableError: WhatsAppSetupLinkUnavailableError,
 } as const satisfies Record<SamvaApiErrorTag, ErrorConstructor>;
@@ -2194,6 +2240,16 @@ const payloadSchemas = {
     "x-category": ["auth"],
     "x-retryable": false,
   },
+  UnsubscribeConfirmationRequiredError: {
+    type: "object",
+    properties: {
+      _tag: { type: "string", enum: ["UnsubscribeConfirmationRequiredError"] },
+      message: { type: "string" },
+      address: { type: "string" },
+    },
+    required: ["_tag", "message", "address"],
+    additionalProperties: false,
+  },
   ValidationError: {
     type: "object",
     properties: {
@@ -2237,6 +2293,31 @@ const payloadSchemas = {
         unsupported: { categories: [], retryable: false },
       },
     },
+  },
+  WhatsAppFlowRefusedError: {
+    type: "object",
+    properties: {
+      _tag: { type: "string", enum: ["WhatsAppFlowRefusedError"] },
+      message: { type: "string" },
+      providerCode: { anyOf: [{ type: "string" }, { type: "null" }] },
+      validationErrors: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            error: { type: "string" },
+            message: { type: "string" },
+            path: { type: "string" },
+            line: { type: "integer", minimum: -9007199254740991, maximum: 9007199254740991 },
+            column: { type: "integer", minimum: -9007199254740991, maximum: 9007199254740991 },
+          },
+          required: ["error", "message"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["_tag", "message", "validationErrors"],
+    additionalProperties: false,
   },
   WhatsAppServiceWindowClosedError: {
     type: "object",

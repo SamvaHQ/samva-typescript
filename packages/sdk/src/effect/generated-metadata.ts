@@ -149,6 +149,10 @@ export const SamvaErrorMetadata = {
     categories: ["auth"],
     retryable: false,
   },
+  UnsubscribeConfirmationRequiredError: {
+    categories: [],
+    retryable: false,
+  },
   ValidationError: {
     categories: ["validation"],
     retryable: false,
@@ -181,6 +185,10 @@ export const SamvaErrorMetadata = {
         },
       },
     },
+  },
+  WhatsAppFlowRefusedError: {
+    categories: [],
+    retryable: false,
   },
   WhatsAppServiceWindowClosedError: {
     categories: [],
@@ -1616,6 +1624,7 @@ export const SamvaOperations = {
   mailboxesDeleteNote: operationMetadata77,
   mailboxesUpdateNote: operationMetadata78,
   mailboxesGetThreadReader: operationMetadata76,
+  mailboxesUnsubscribeThread: operationMetadata79,
   mailboxesEmptyTrash: operationMetadata79,
   mailboxesListOrganizationDrafts: operationMetadata74,
   mailboxesListFilters: operationMetadata76,
@@ -1625,6 +1634,7 @@ export const SamvaOperations = {
   mailboxesApplyFilter: operationMetadata79,
   mailboxesListFilterCatches: operationMetadata76,
   mailboxesCorrectFilterApplication: operationMetadata79,
+  mailboxesWithdrawFilterCorrection: operationMetadata79,
   mailboxesTurnOnFilter: operationMetadata79,
   mailboxesDraftFilter: operationMetadata79,
   mailboxesImportGmailFilters: operationMetadata79,

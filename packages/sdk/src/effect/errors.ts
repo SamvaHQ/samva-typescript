@@ -28,8 +28,10 @@ export {
   TemplateInUseError,
   TemplateSourceError,
   UnauthorizedError,
+  UnsubscribeConfirmationRequiredError,
   ValidationError,
   WhatsAppChannelError,
+  WhatsAppFlowRefusedError,
   WhatsAppServiceWindowClosedError,
   WhatsAppSetupLinkUnavailableError,
 } from "./generated/shared";

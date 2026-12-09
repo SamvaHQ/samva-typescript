@@ -67,6 +67,7 @@ import {
   TemplateChannelVariantId,
   TemplateId,
   UnauthorizedError,
+  UnsubscribeConfirmationRequiredError,
   UserId,
   ValidationError,
   WhatsAppNumberId,
@@ -695,6 +696,21 @@ export const MailboxEmptyTrashAccepted = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "MailboxEmptyTrashAccepted" }))();
+export type WithdrawnMailFilterCorrection = { readonly withdrawn: number };
+export const WithdrawnMailFilterCorrection = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    withdrawn: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "WithdrawnMailFilterCorrection" }))();
 export type MailFilterHealth = {
   readonly filterId: string;
   readonly matchedThisWeek: number;
@@ -1490,6 +1506,50 @@ export const MailFilterSuggestionEvidence = /* @__PURE__ */ (() =>
     fromEmail: Schema.String,
     occurredAt: Schema.String,
   }).annotate({ identifier: "MailFilterSuggestionEvidence" }))();
+export type UnsubscribeThreadResult =
+  | {
+      readonly method: "oneClick";
+      readonly state: "done" | "failed";
+      readonly status: number | null;
+    }
+  | {
+      readonly method: "mailto";
+      readonly state: "done" | "held" | "queued" | "failed";
+      readonly actionId: MailboxActionId;
+    }
+  | { readonly open: string };
+export const UnsubscribeThreadResult = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({
+      method: Schema.Literal("oneClick"),
+      state: Schema.Union([Schema.Literal("done"), Schema.Literal("failed")]),
+      status: Schema.Union([
+        Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        Schema.Null,
+      ]),
+    }),
+    Schema.Struct({
+      method: Schema.Literal("mailto"),
+      state: Schema.Union([
+        Schema.Literal("done"),
+        Schema.Literal("held"),
+        Schema.Literal("queued"),
+        Schema.Literal("failed"),
+      ]),
+      actionId: MailboxActionId,
+    }),
+    Schema.Struct({ open: Schema.String }),
+  ]).annotate({ identifier: "UnsubscribeThreadResult" }))();
 export type MailboxDraftSummary = {
   readonly id: MailboxDraftId;
   readonly channel: MailboxChannel;
@@ -2647,6 +2707,8 @@ export type MailboxThread = {
   readonly conversationId: ConversationId;
   readonly participants: ReadonlyArray<MailboxThreadParticipant>;
   readonly whatsappServiceWindow: MailboxWhatsAppServiceWindow | null;
+  readonly unsubscribe?: { readonly method: "oneClick" | "mailto" | "link" } | null;
+  readonly unsubscribed?: boolean;
   readonly createdAt: string;
 };
 export const MailboxThread = /* @__PURE__ */ (() =>
@@ -2704,6 +2766,19 @@ export const MailboxThread = /* @__PURE__ */ (() =>
     conversationId: ConversationId,
     participants: Schema.Array(MailboxThreadParticipant),
     whatsappServiceWindow: Schema.Union([MailboxWhatsAppServiceWindow, Schema.Null]),
+    unsubscribe: Schema.optionalKey(
+      Schema.Union([
+        Schema.Struct({
+          method: Schema.Union([
+            Schema.Literal("oneClick"),
+            Schema.Literal("mailto"),
+            Schema.Literal("link"),
+          ]),
+        }),
+        Schema.Null,
+      ]),
+    ),
+    unsubscribed: Schema.optionalKey(Schema.Boolean),
     createdAt: Schema.String,
   }).annotate({ identifier: "MailboxThread" }))();
 export type MailboxNote = {
@@ -3447,6 +3522,7 @@ export type CorrectedMailFilter = {
   readonly narrowed: boolean;
   readonly previousWhen: MailFilterCondition;
   readonly corrected: number;
+  readonly correctedAt: string | null;
 };
 export const CorrectedMailFilter = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -3464,6 +3540,7 @@ export const CorrectedMailFilter = /* @__PURE__ */ (() =>
           expected: "a value less than or equal to 9007199254740991",
         }),
       ),
+    correctedAt: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "CorrectedMailFilter" }))();
 export type TurnedOnMailFilter = {
   readonly filter: MailFilter;
@@ -6843,6 +6920,56 @@ export type MailboxesGetThreadReader500 = InternalError;
 export const MailboxesGetThreadReader500 = InternalError;
 export type MailboxesGetThreadReader504 = GatewayTimeoutError;
 export const MailboxesGetThreadReader504 = GatewayTimeoutError;
+export type MailboxesUnsubscribeThreadPathParams = {
+  readonly id: MailboxId;
+  readonly threadId: MailboxThreadId;
+};
+export const MailboxesUnsubscribeThreadPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId, threadId: MailboxThreadId }))();
+export type MailboxesUnsubscribeThreadRequestJson = { readonly confirm?: boolean };
+export const MailboxesUnsubscribeThreadRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({ confirm: Schema.optionalKey(Schema.Boolean) }))();
+export type MailboxesUnsubscribeThread200 = UnsubscribeThreadResult;
+export const MailboxesUnsubscribeThread200 = UnsubscribeThreadResult;
+export type MailboxesUnsubscribeThread400 = MalformedRequestError;
+export const MailboxesUnsubscribeThread400 = MalformedRequestError;
+export type MailboxesUnsubscribeThread401 = UnauthorizedError;
+export const MailboxesUnsubscribeThread401 = UnauthorizedError;
+export type MailboxesUnsubscribeThread402 = PaymentRequiredError;
+export const MailboxesUnsubscribeThread402 = PaymentRequiredError;
+export type MailboxesUnsubscribeThread403 =
+  | MailboxSendRefusedError
+  | OnboardingReviewRequiredError
+  | ForbiddenError
+  | FlagDisabledError;
+export const MailboxesUnsubscribeThread403 = /* @__PURE__ */ (() =>
+  Schema.Union([
+    MailboxSendRefusedError,
+    OnboardingReviewRequiredError,
+    ForbiddenError,
+    FlagDisabledError,
+  ]))();
+export type MailboxesUnsubscribeThread404 = ResourceNotFoundError;
+export const MailboxesUnsubscribeThread404 = ResourceNotFoundError;
+export type MailboxesUnsubscribeThread409 =
+  | MailboxSendConflictError
+  | ConflictError
+  | UnsubscribeConfirmationRequiredError;
+export const MailboxesUnsubscribeThread409 = /* @__PURE__ */ (() =>
+  Schema.Union([MailboxSendConflictError, ConflictError, UnsubscribeConfirmationRequiredError]))();
+export type MailboxesUnsubscribeThread422 = WhatsAppServiceWindowClosedError | ValidationError;
+export const MailboxesUnsubscribeThread422 = /* @__PURE__ */ (() =>
+  Schema.Union([WhatsAppServiceWindowClosedError, ValidationError]))();
+export type MailboxesUnsubscribeThread429 = RateLimitedError;
+export const MailboxesUnsubscribeThread429 = RateLimitedError;
+export type MailboxesUnsubscribeThread500 = InternalError;
+export const MailboxesUnsubscribeThread500 = InternalError;
+export type MailboxesUnsubscribeThread502 = BillingProviderError;
+export const MailboxesUnsubscribeThread502 = BillingProviderError;
+export type MailboxesUnsubscribeThread503 = SenderNotReadyError;
+export const MailboxesUnsubscribeThread503 = SenderNotReadyError;
+export type MailboxesUnsubscribeThread504 = GatewayTimeoutError;
+export const MailboxesUnsubscribeThread504 = GatewayTimeoutError;
 export type MailboxesEmptyTrashPathParams = { readonly id: MailboxId };
 export const MailboxesEmptyTrashPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId }))();
@@ -7287,6 +7414,38 @@ export type MailboxesCorrectFilterApplication500 = InternalError;
 export const MailboxesCorrectFilterApplication500 = InternalError;
 export type MailboxesCorrectFilterApplication504 = GatewayTimeoutError;
 export const MailboxesCorrectFilterApplication504 = GatewayTimeoutError;
+export type MailboxesWithdrawFilterCorrectionPathParams = { readonly filterId: string };
+export const MailboxesWithdrawFilterCorrectionPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    filterId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+  }))();
+export type MailboxesWithdrawFilterCorrectionRequestJson = {
+  readonly mailboxId: MailboxId;
+  readonly threadId: MailboxThreadId;
+  readonly correctedAt: string;
+};
+export const MailboxesWithdrawFilterCorrectionRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({ mailboxId: MailboxId, threadId: MailboxThreadId, correctedAt: Schema.String }))();
+export type MailboxesWithdrawFilterCorrection200 = WithdrawnMailFilterCorrection;
+export const MailboxesWithdrawFilterCorrection200 = WithdrawnMailFilterCorrection;
+export type MailboxesWithdrawFilterCorrection400 = MalformedRequestError;
+export const MailboxesWithdrawFilterCorrection400 = MalformedRequestError;
+export type MailboxesWithdrawFilterCorrection401 = UnauthorizedError;
+export const MailboxesWithdrawFilterCorrection401 = UnauthorizedError;
+export type MailboxesWithdrawFilterCorrection403 = ForbiddenError;
+export const MailboxesWithdrawFilterCorrection403 = ForbiddenError;
+export type MailboxesWithdrawFilterCorrection404 = ResourceNotFoundError;
+export const MailboxesWithdrawFilterCorrection404 = ResourceNotFoundError;
+export type MailboxesWithdrawFilterCorrection409 = ConflictError;
+export const MailboxesWithdrawFilterCorrection409 = ConflictError;
+export type MailboxesWithdrawFilterCorrection422 = ValidationError;
+export const MailboxesWithdrawFilterCorrection422 = ValidationError;
+export type MailboxesWithdrawFilterCorrection500 = InternalError;
+export const MailboxesWithdrawFilterCorrection500 = InternalError;
+export type MailboxesWithdrawFilterCorrection504 = GatewayTimeoutError;
+export const MailboxesWithdrawFilterCorrection504 = GatewayTimeoutError;
 export type MailboxesTurnOnFilterPathParams = { readonly filterId: string };
 export const MailboxesTurnOnFilterPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -9953,6 +10112,37 @@ export const MailboxesGetThreadReaderEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Returns thread detail and up to 20 entries each for messages with bodies, notes, and actions, including pending approvals, from one snapshot. Each collection has its own nextCursor. Continue messages on the thread's content endpoint, notes on its notes endpoint, and actions on the mailbox's actions endpoint with the same threadId. Callers without permission to list actions receive an empty action page. Action receipts reflect stored send state. Read an individual action to check live retry eligibility.",
     ))();
+export const MailboxesUnsubscribeThreadEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "mailboxesUnsubscribeThread",
+    "/v1/mailboxes/:id/threads/:threadId/unsubscribe",
+    {
+      params: MailboxesUnsubscribeThreadPathParams,
+      payload: MailboxesUnsubscribeThreadRequestJson,
+      success: MailboxesUnsubscribeThread200,
+      error: [
+        MailboxesUnsubscribeThread400.pipe(HttpApiSchema.status(400)),
+        MailboxesUnsubscribeThread401.pipe(HttpApiSchema.status(401)),
+        MailboxesUnsubscribeThread402.pipe(HttpApiSchema.status(402)),
+        MailboxesUnsubscribeThread403.pipe(HttpApiSchema.status(403)),
+        MailboxesUnsubscribeThread404.pipe(HttpApiSchema.status(404)),
+        MailboxesUnsubscribeThread409.pipe(HttpApiSchema.status(409)),
+        MailboxesUnsubscribeThread422.pipe(HttpApiSchema.status(422)),
+        MailboxesUnsubscribeThread429.pipe(HttpApiSchema.status(429)),
+        MailboxesUnsubscribeThread500,
+        MailboxesUnsubscribeThread502.pipe(HttpApiSchema.status(502)),
+        MailboxesUnsubscribeThread503.pipe(HttpApiSchema.status(503)),
+        MailboxesUnsubscribeThread504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.unsubscribeThread")
+    .annotate(OpenApi.Summary, "Unsubscribe from a conversation")
+    .annotate(
+      OpenApi.Description,
+      "Uses the latest inbound email with unsubscribe instructions. Verified one-click requests return the sender's response status. An email request requires confirm: true after Samva names the mailbox address and follows its send approval rules. A page link is returned for you to open. Requires thread read access and action:propose in a shared mailbox.",
+    ))();
 export const MailboxesEmptyTrashEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesEmptyTrash", "/v1/mailboxes/:id/trash/empty", {
     params: MailboxesEmptyTrashPathParams,
@@ -10151,6 +10341,33 @@ export const MailboxesCorrectFilterApplicationEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Says \"Not this one\" about a conversation the filter touched: the filter stops matching email from that conversation's sender, and its applications there are marked corrected. A filter that already leaves the sender out is not changed again. The conversation's own state is unchanged; move it back with a thread update.",
+    ))();
+export const MailboxesWithdrawFilterCorrectionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "mailboxesWithdrawFilterCorrection",
+    "/v1/mailboxes/filters/:filterId/corrections/withdraw",
+    {
+      params: MailboxesWithdrawFilterCorrectionPathParams,
+      payload: MailboxesWithdrawFilterCorrectionRequestJson,
+      success: MailboxesWithdrawFilterCorrection200,
+      error: [
+        MailboxesWithdrawFilterCorrection400.pipe(HttpApiSchema.status(400)),
+        MailboxesWithdrawFilterCorrection401.pipe(HttpApiSchema.status(401)),
+        MailboxesWithdrawFilterCorrection403.pipe(HttpApiSchema.status(403)),
+        MailboxesWithdrawFilterCorrection404.pipe(HttpApiSchema.status(404)),
+        MailboxesWithdrawFilterCorrection409.pipe(HttpApiSchema.status(409)),
+        MailboxesWithdrawFilterCorrection422.pipe(HttpApiSchema.status(422)),
+        MailboxesWithdrawFilterCorrection500,
+        MailboxesWithdrawFilterCorrection504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.withdrawFilterCorrection")
+    .annotate(OpenApi.Summary, "Withdraw a Mail filter correction")
+    .annotate(
+      OpenApi.Description,
+      'Undoes one "Not this one": the applications that correction marked on the conversation, named by its correctedAt, stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions. An earlier correction of the conversation stays. It does not widen the filter again; save the correction\'s previousWhen with updateFilter for that.',
     ))();
 export const MailboxesTurnOnFilterEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesTurnOnFilter", "/v1/mailboxes/filters/:filterId/turn-on", {

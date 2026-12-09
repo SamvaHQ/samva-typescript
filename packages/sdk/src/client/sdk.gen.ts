@@ -684,6 +684,8 @@ import type {
   MailboxesUndoFilterRunResponses,
   MailboxesUnscheduleSendErrors,
   MailboxesUnscheduleSendResponses,
+  MailboxesUnsubscribeThreadErrors,
+  MailboxesUnsubscribeThreadResponses,
   MailboxesUpdateDraftErrors,
   MailboxesUpdateDraftResponses,
   MailboxesUpdateEndpointErrors,
@@ -702,6 +704,8 @@ import type {
   MailboxesUpdateSplitResponses,
   MailboxesUpdateThreadErrors,
   MailboxesUpdateThreadResponses,
+  MailboxesWithdrawFilterCorrectionErrors,
+  MailboxesWithdrawFilterCorrectionResponses,
   MailboxGrantId,
   MailboxGrantRole,
   MailboxId,
@@ -17636,6 +17640,56 @@ export class Mailboxes {
   }
 
   /**
+   * Unsubscribe from a conversation
+   *
+   * Uses the latest inbound email with unsubscribe instructions. Verified one-click requests return the sender's response status. An email request requires confirm: true after Samva names the mailbox address and follows its send approval rules. A page link is returned for you to open. Requires thread read access and action:propose in a shared mailbox.
+   */
+  public static unsubscribeThread<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      threadId: MailboxThreadId;
+      confirm?: boolean | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesUnsubscribeThreadResponses,
+    MailboxesUnsubscribeThreadErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "threadId" },
+            { in: "body", key: "confirm" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesUnsubscribeThread",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesUnsubscribeThreadResponses,
+          MailboxesUnsubscribeThreadErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/threads/{threadId}/unsubscribe",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Empty a mailbox's Trash
    *
    * Queues permanent deletion of the threads currently in Trash and returns their count. Requires thread:write. A thread restored before processing is skipped.
@@ -20044,6 +20098,58 @@ export class Mailboxes {
   }
 
   /**
+   * Withdraw a Mail filter correction
+   *
+   * Undoes one "Not this one": the applications that correction marked on the conversation, named by its correctedAt, stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions. An earlier correction of the conversation stays. It does not widen the filter again; save the correction's previousWhen with updateFilter for that.
+   */
+  public static withdrawFilterCorrection<ThrowOnError extends boolean = false>(
+    parameters: {
+      filterId: string;
+      mailboxId: MailboxId;
+      threadId: MailboxThreadId;
+      correctedAt: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesWithdrawFilterCorrectionResponses,
+    MailboxesWithdrawFilterCorrectionErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "filterId" },
+            { in: "body", key: "mailboxId" },
+            { in: "body", key: "threadId" },
+            { in: "body", key: "correctedAt" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesWithdrawFilterCorrection",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesWithdrawFilterCorrectionResponses,
+          MailboxesWithdrawFilterCorrectionErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/{filterId}/corrections/withdraw",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Preview a Gmail filter import
    *
    * Reads a Gmail filter export for one mailbox without saving anything. Every Gmail filter is listed as ready or skipped with the reason, and any of its actions Mail has no equivalent for (forwarding, importance, categories, never spam) are named. Pass the returned digest to importGmailFilters.
@@ -22292,7 +22398,7 @@ export class WhatsappFlows {
   /**
    * Register and publish a flow
    *
-   * Creates the flow's current version as a WhatsApp flow on the account of the named number, or of the default number, and publishes it. A version already published there returns its registration. WhatsApp's validator findings answer a validation error and stay on the draft registration.
+   * Creates the flow's current version as a WhatsApp flow on the account of the named number, or of the default number, and publishes it. A version already published there returns its registration. When WhatsApp refuses the flow, a `WhatsAppFlowRefusedError` carries its validator findings and its error code; the findings also stay on the draft registration.
    */
   public static register<ThrowOnError extends boolean = false>(
     parameters: {
@@ -23543,6 +23649,8 @@ Object.assign(Mailboxes.getThread, { operation: "mailboxesGetThread" });
 
 Object.assign(Mailboxes.updateThread, { operation: "mailboxesUpdateThread" });
 
+Object.assign(Mailboxes.unsubscribeThread, { operation: "mailboxesUnsubscribeThread" });
+
 Object.assign(Mailboxes.emptyTrash, { operation: "mailboxesEmptyTrash" });
 
 Object.assign(Mailboxes.emptySpam, { operation: "mailboxesEmptySpam" });
@@ -23645,6 +23753,10 @@ Object.assign(Mailboxes.listFilterCatches, { operation: "mailboxesListFilterCatc
 
 Object.assign(Mailboxes.correctFilterApplication, {
   operation: "mailboxesCorrectFilterApplication",
+});
+
+Object.assign(Mailboxes.withdrawFilterCorrection, {
+  operation: "mailboxesWithdrawFilterCorrection",
 });
 
 Object.assign(Mailboxes.previewGmailFilterImport, {

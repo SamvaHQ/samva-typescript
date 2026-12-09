@@ -2015,6 +2015,12 @@ export const MailboxThreadPriority = /* @__PURE__ */ (() =>
     Schema.Literal("high"),
     Schema.Literal("urgent"),
   ]).annotate({ identifier: "MailboxThreadPriority" }))();
+export class UnsubscribeConfirmationRequiredError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<UnsubscribeConfirmationRequiredError>()(
+      "UnsubscribeConfirmationRequiredError",
+      Schema.Struct({ message: Schema.String, address: Schema.String }),
+    ))() {}
 export type MessageMetadata = { readonly [x: string]: JsonValue } | null;
 export const MessageMetadata = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Record(Schema.String, JsonValue), Schema.Null]).annotate({
@@ -2997,6 +3003,45 @@ export const TopicContactByEmail = /* @__PURE__ */ (() =>
 export type TopicContactByPhone = { readonly phone: string };
 export const TopicContactByPhone = /* @__PURE__ */ (() =>
   Schema.Struct({ phone: Schema.String }).annotate({ identifier: "TopicContactByPhone" }))();
+export type WhatsAppFlowValidationError = {
+  readonly error: string;
+  readonly message: string;
+  readonly path?: string;
+  readonly line?: number;
+  readonly column?: number;
+};
+export const WhatsAppFlowValidationError = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    error: Schema.String,
+    message: Schema.String,
+    path: Schema.optionalKey(Schema.String),
+    line: Schema.optionalKey(
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+    ),
+    column: Schema.optionalKey(
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+    ),
+  }).annotate({ identifier: "WhatsAppFlowValidationError" }))();
 export type WhatsAppSetupLinkMetadata = { readonly [x: string]: string };
 export const WhatsAppSetupLinkMetadata = /* @__PURE__ */ (() =>
   Schema.Record(
@@ -3949,6 +3994,11 @@ export const TurnOnMailFilter = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "TurnOnMailFilter" }))();
+export type UnsubscribeThreadPayload = { readonly confirm?: boolean };
+export const UnsubscribeThreadPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({ confirm: Schema.optionalKey(Schema.Boolean) }).annotate({
+    identifier: "UnsubscribeThreadPayload",
+  }))();
 export type UpdateDomainWarmingPolicyPayload = {
   readonly dailyGrowthPercent: number;
   readonly targetDailyRecipients: number;
@@ -6420,6 +6470,17 @@ export const DraftFilterInput = /* @__PURE__ */ (() =>
         Schema.isMaxLength(2000).annotate({ expected: "a value with a length of at most 2000" }),
       ),
   }).annotate({ identifier: "DraftFilterInput" }))();
+export type WithdrawMailFilterCorrection = {
+  readonly mailboxId: MailboxId;
+  readonly threadId: MailboxThreadId;
+  readonly correctedAt: string;
+};
+export const WithdrawMailFilterCorrection = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    mailboxId: MailboxId,
+    threadId: MailboxThreadId,
+    correctedAt: Schema.String,
+  }).annotate({ identifier: "WithdrawMailFilterCorrection" }))();
 export type ApproveMailboxActionPayload = {
   readonly reviewRound: PolicyReviewRound;
   readonly always?: boolean | null;
@@ -7335,6 +7396,16 @@ export const TemplateRegistrationApproval = /* @__PURE__ */ (() =>
       "For a reviewed submission, the exact publication, workspace revision, number and account. Omit the separate numberId when supplying approval.",
     identifier: "TemplateRegistrationApproval",
   }))();
+export class WhatsAppFlowRefusedError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<WhatsAppFlowRefusedError>()(
+      "WhatsAppFlowRefusedError",
+      Schema.Struct({
+        message: Schema.String,
+        providerCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        validationErrors: Schema.Array(WhatsAppFlowValidationError),
+      }),
+    ))() {}
 export type CreateWhatsAppSetupLinkPayload = {
   readonly namespaceId: NamespaceId;
   readonly redirectUrl?: WhatsAppSetupLinkRedirectUrl | null;

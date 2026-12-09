@@ -220,7 +220,8 @@ export const operation = <Name extends SdkOperation>(
   }
   // Built on the first call, so importing an operation the program never calls builds nothing.
   let group: HttpApiGroup.Constraint | undefined;
-  return make(
+  // Named, so the checker does not infer Name back through the return type.
+  return make<Name>(
     () => (group ??= endpointGroup(descriptor.group, endpoint)),
     operationName,
     descriptor,
