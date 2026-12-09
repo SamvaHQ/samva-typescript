@@ -524,6 +524,83 @@ export const mailboxesCountSplits = {
   paginated: false,
   call: { kind: "none" },
 } as const;
+export const mailboxesListFilters = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "none" },
+} as const;
+export const mailboxesCreateFilter = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "payload" },
+} as const;
+export const mailboxesUpdateFilter = {
+  group: "Mailboxes",
+  method: "PUT",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["filterId"] },
+} as const;
+export const mailboxesDeleteFilter = {
+  group: "Mailboxes",
+  method: "DELETE",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["filterId"] },
+} as const;
+export const mailboxesReorderFilters = {
+  group: "Mailboxes",
+  method: "PUT",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "payload" },
+} as const;
+export const mailboxesDraftFilter = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "payload" },
+} as const;
+export const mailboxesPreviewFilter = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "payload" },
+} as const;
+export const mailboxesApplyFilter = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["filterId"] },
+} as const;
+export const mailboxesGetFilterRun = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["runId"] },
+} as const;
+export const mailboxesListThreadFilterApplications = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "threadId"] },
+} as const;
+export const mailboxesUndoFilterRun = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["runId"] },
+} as const;
 export const mailboxesListSplits = {
   group: "Mailboxes",
   method: "GET",

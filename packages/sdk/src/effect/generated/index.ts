@@ -305,6 +305,7 @@ import {
   MailboxesDeleteThreadEndpoint,
   MailboxesUpdateThreadEndpoint,
   MailboxesGetThreadContentEndpoint,
+  MailboxesListThreadFilterApplicationsEndpoint,
   MailboxesAddThreadLabelsEndpoint,
   MailboxesRemoveThreadLabelsEndpoint,
   MailboxesListThreadMessagesEndpoint,
@@ -315,6 +316,16 @@ import {
   MailboxesGetThreadReaderEndpoint,
   MailboxesEmptyTrashEndpoint,
   MailboxesListOrganizationDraftsEndpoint,
+  MailboxesListFiltersEndpoint,
+  MailboxesCreateFilterEndpoint,
+  MailboxesUpdateFilterEndpoint,
+  MailboxesDeleteFilterEndpoint,
+  MailboxesApplyFilterEndpoint,
+  MailboxesDraftFilterEndpoint,
+  MailboxesReorderFiltersEndpoint,
+  MailboxesPreviewFilterEndpoint,
+  MailboxesGetFilterRunEndpoint,
+  MailboxesUndoFilterRunEndpoint,
   MailboxesGetNeedsYouEndpoint,
   MailboxesListSplitsEndpoint,
   MailboxesCreateSplitEndpoint,
@@ -1278,6 +1289,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesDeleteThreadEndpoint
   | typeof MailboxesUpdateThreadEndpoint
   | typeof MailboxesGetThreadContentEndpoint
+  | typeof MailboxesListThreadFilterApplicationsEndpoint
   | typeof MailboxesAddThreadLabelsEndpoint
   | typeof MailboxesRemoveThreadLabelsEndpoint
   | typeof MailboxesListThreadMessagesEndpoint
@@ -1288,6 +1300,16 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesGetThreadReaderEndpoint
   | typeof MailboxesEmptyTrashEndpoint
   | typeof MailboxesListOrganizationDraftsEndpoint
+  | typeof MailboxesListFiltersEndpoint
+  | typeof MailboxesCreateFilterEndpoint
+  | typeof MailboxesUpdateFilterEndpoint
+  | typeof MailboxesDeleteFilterEndpoint
+  | typeof MailboxesApplyFilterEndpoint
+  | typeof MailboxesDraftFilterEndpoint
+  | typeof MailboxesReorderFiltersEndpoint
+  | typeof MailboxesPreviewFilterEndpoint
+  | typeof MailboxesGetFilterRunEndpoint
+  | typeof MailboxesUndoFilterRunEndpoint
   | typeof MailboxesGetNeedsYouEndpoint
   | typeof MailboxesListSplitsEndpoint
   | typeof MailboxesCreateSplitEndpoint
@@ -1360,6 +1382,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesDeleteThreadEndpoint,
     MailboxesUpdateThreadEndpoint,
     MailboxesGetThreadContentEndpoint,
+    MailboxesListThreadFilterApplicationsEndpoint,
     MailboxesAddThreadLabelsEndpoint,
     MailboxesRemoveThreadLabelsEndpoint,
     MailboxesListThreadMessagesEndpoint,
@@ -1370,6 +1393,16 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesGetThreadReaderEndpoint,
     MailboxesEmptyTrashEndpoint,
     MailboxesListOrganizationDraftsEndpoint,
+    MailboxesListFiltersEndpoint,
+    MailboxesCreateFilterEndpoint,
+    MailboxesUpdateFilterEndpoint,
+    MailboxesDeleteFilterEndpoint,
+    MailboxesApplyFilterEndpoint,
+    MailboxesDraftFilterEndpoint,
+    MailboxesReorderFiltersEndpoint,
+    MailboxesPreviewFilterEndpoint,
+    MailboxesGetFilterRunEndpoint,
+    MailboxesUndoFilterRunEndpoint,
     MailboxesGetNeedsYouEndpoint,
     MailboxesListSplitsEndpoint,
     MailboxesCreateSplitEndpoint,

@@ -502,6 +502,8 @@ import type {
   MailboxEndpointId,
   MailboxesAddThreadLabelsErrors,
   MailboxesAddThreadLabelsResponses,
+  MailboxesApplyFilterErrors,
+  MailboxesApplyFilterResponses,
   MailboxesApproveActionErrors,
   MailboxesApproveActionResponses,
   MailboxesCancelActionErrors,
@@ -517,6 +519,8 @@ import type {
   MailboxesCreateEndpointErrors,
   MailboxesCreateEndpointResponses,
   MailboxesCreateErrors,
+  MailboxesCreateFilterErrors,
+  MailboxesCreateFilterResponses,
   MailboxesCreateGrantErrors,
   MailboxesCreateGrantResponses,
   MailboxesCreateImportUploadErrors,
@@ -530,6 +534,8 @@ import type {
   MailboxesCreateSplitResponses,
   MailboxesDeleteDraftErrors,
   MailboxesDeleteDraftResponses,
+  MailboxesDeleteFilterErrors,
+  MailboxesDeleteFilterResponses,
   MailboxesDeleteLabelErrors,
   MailboxesDeleteLabelResponses,
   MailboxesDeleteNoteErrors,
@@ -546,6 +552,8 @@ import type {
   MailboxesDiscardImportUploadResponses,
   MailboxesDiscardSpamHeldErrors,
   MailboxesDiscardSpamHeldResponses,
+  MailboxesDraftFilterErrors,
+  MailboxesDraftFilterResponses,
   MailboxesEmptySpamErrors,
   MailboxesEmptySpamResponses,
   MailboxesEmptyTrashErrors,
@@ -559,6 +567,8 @@ import type {
   MailboxesGetDraftErrors,
   MailboxesGetDraftResponses,
   MailboxesGetErrors,
+  MailboxesGetFilterRunErrors,
+  MailboxesGetFilterRunResponses,
   MailboxesGetImportErrors,
   MailboxesGetImportResponses,
   MailboxesGetMessageAttachmentErrors,
@@ -585,6 +595,8 @@ import type {
   MailboxesListErrors,
   MailboxesListEventsErrors,
   MailboxesListEventsResponses,
+  MailboxesListFiltersErrors,
+  MailboxesListFiltersResponses,
   MailboxesListFoldersErrors,
   MailboxesListFoldersResponses,
   MailboxesListGrantsErrors,
@@ -604,6 +616,8 @@ import type {
   MailboxesListSpamHeldResponses,
   MailboxesListSplitsErrors,
   MailboxesListSplitsResponses,
+  MailboxesListThreadFilterApplicationsErrors,
+  MailboxesListThreadFilterApplicationsResponses,
   MailboxesListThreadMessagesErrors,
   MailboxesListThreadMessagesResponses,
   MailboxesListThreadNotesErrors,
@@ -612,12 +626,16 @@ import type {
   MailboxesListThreadsResponses,
   MailboxesPauseErrors,
   MailboxesPauseResponses,
+  MailboxesPreviewFilterErrors,
+  MailboxesPreviewFilterResponses,
   MailboxesRemoveEndpointErrors,
   MailboxesRemoveEndpointResponses,
   MailboxesRemoveErrors,
   MailboxesRemoveResponses,
   MailboxesRemoveThreadLabelsErrors,
   MailboxesRemoveThreadLabelsResponses,
+  MailboxesReorderFiltersErrors,
+  MailboxesReorderFiltersResponses,
   MailboxesReplyAllErrors,
   MailboxesReplyAllResponses,
   MailboxesReplyErrors,
@@ -642,6 +660,8 @@ import type {
   MailboxesSignImportUploadPartsResponses,
   MailboxesStartImportErrors,
   MailboxesStartImportResponses,
+  MailboxesUndoFilterRunErrors,
+  MailboxesUndoFilterRunResponses,
   MailboxesUnscheduleSendErrors,
   MailboxesUnscheduleSendResponses,
   MailboxesUpdateDraftErrors,
@@ -649,6 +669,8 @@ import type {
   MailboxesUpdateEndpointErrors,
   MailboxesUpdateEndpointResponses,
   MailboxesUpdateErrors,
+  MailboxesUpdateFilterErrors,
+  MailboxesUpdateFilterResponses,
   MailboxesUpdateGrantErrors,
   MailboxesUpdateGrantResponses,
   MailboxesUpdateLabelErrors,
@@ -670,6 +692,7 @@ import type {
   MailboxThreadFolder,
   MailboxThreadId,
   MailboxThreadPriority,
+  MailFilterCondition,
   MailOutboxItemId,
   MediaCompleteErrors,
   MediaCompleteResponses,
@@ -19458,6 +19481,529 @@ export class Mailboxes {
   }
 
   /**
+   * List Mail filters
+   *
+   * Returns the reader's filters in the order they apply to email.
+   */
+  public static listFilters<ThrowOnError extends boolean = false>(
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesListFiltersResponses, MailboxesListFiltersErrors, ThrowOnError> {
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListFilters",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListFiltersResponses,
+          MailboxesListFiltersErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters",
+          ...options,
+          headers: { ...headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Create a Mail filter
+   *
+   * Saves an email rule for the authenticated reader. A null mailboxId targets every mailbox the reader can read.
+   */
+  public static createFilter<ThrowOnError extends boolean = false>(
+    parameters: {
+      name: string;
+      mailboxId: MailboxId | null;
+      enabled: boolean;
+      position: number;
+      mode: "live" | "trial";
+      trigger:
+        | {
+            arrival: true;
+          }
+        | {
+            age: {
+              olderThanDays: number;
+            };
+          };
+      when: MailFilterCondition;
+      then: [
+        | {
+            label: MailboxLabelId;
+          }
+        | {
+            skipInbox: true;
+          }
+        | {
+            markRead: true;
+          }
+        | {
+            star: true;
+          }
+        | {
+            trash: true;
+          },
+      ];
+      source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesCreateFilterResponses, MailboxesCreateFilterErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "name" },
+            { in: "body", key: "mailboxId" },
+            { in: "body", key: "enabled" },
+            { in: "body", key: "position" },
+            { in: "body", key: "mode" },
+            { in: "body", key: "trigger" },
+            { in: "body", key: "when" },
+            { in: "body", key: "then" },
+            { in: "body", key: "source" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesCreateFilter",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesCreateFilterResponses,
+          MailboxesCreateFilterErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Delete a Mail filter
+   *
+   * Removes a saved filter. Use its apply run to undo effects on existing mail.
+   */
+  public static deleteFilter<ThrowOnError extends boolean = false>(
+    parameters: {
+      filterId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesDeleteFilterResponses, MailboxesDeleteFilterErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "filterId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesDeleteFilter",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).delete<
+          MailboxesDeleteFilterResponses,
+          MailboxesDeleteFilterErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/{filterId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Update a Mail filter
+   *
+   * Replaces the reader's filter using the last observed version.
+   */
+  public static updateFilter<ThrowOnError extends boolean = false>(
+    parameters: {
+      filterId: string;
+      ifVersion: number;
+      rule: {
+        name: string;
+        mailboxId: MailboxId | null;
+        enabled: boolean;
+        position: number;
+        mode: "live" | "trial";
+        trigger:
+          | {
+              arrival: true;
+            }
+          | {
+              age: {
+                olderThanDays: number;
+              };
+            };
+        when: MailFilterCondition;
+        then: [
+          | {
+              label: MailboxLabelId;
+            }
+          | {
+              skipInbox: true;
+            }
+          | {
+              markRead: true;
+            }
+          | {
+              star: true;
+            }
+          | {
+              trash: true;
+            },
+        ];
+        source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+      };
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesUpdateFilterResponses, MailboxesUpdateFilterErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "filterId" },
+            { in: "body", key: "ifVersion" },
+            { in: "body", key: "rule" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesUpdateFilter",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).put<
+          MailboxesUpdateFilterResponses,
+          MailboxesUpdateFilterErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/{filterId}",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Reorder Mail filters
+   *
+   * Saves the submitted filters in order and returns their current versions.
+   */
+  public static reorderFilters<ThrowOnError extends boolean = false>(
+    parameters: {
+      filterIds: [string, ...Array<string>];
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesReorderFiltersResponses, MailboxesReorderFiltersErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "body", key: "filterIds" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesReorderFilters",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).put<
+          MailboxesReorderFiltersResponses,
+          MailboxesReorderFiltersErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/order",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Draft a Mail filter from a sentence
+   *
+   * Uses inbound email from the selected threads to return a draft rule and preview, or asks a clarifying question. Assumptions identify readable threads skipped for lack of usable inbound email. If none can be used, the request returns a validation error. Proposed labels must be resolved to label IDs before saving.
+   */
+  public static draftFilter<ThrowOnError extends boolean = false>(
+    parameters: {
+      threadIds: [MailboxThreadId, ...Array<MailboxThreadId>];
+      instruction: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesDraftFilterResponses, MailboxesDraftFilterErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "threadIds" },
+            { in: "body", key: "instruction" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesDraftFilter",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesDraftFilterResponses,
+          MailboxesDraftFilterErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/draft",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Preview a Mail filter
+   *
+   * Counts candidate conversations and checks the newest 20 at most. For a description condition, only sampled conversations are judged and the count includes candidates that may fail that judgment.
+   */
+  public static previewFilter<ThrowOnError extends boolean = false>(
+    parameters: {
+      name: string;
+      mailboxId: MailboxId | null;
+      enabled: boolean;
+      position: number;
+      mode: "live" | "trial";
+      trigger:
+        | {
+            arrival: true;
+          }
+        | {
+            age: {
+              olderThanDays: number;
+            };
+          };
+      when: MailFilterCondition;
+      then: [
+        | {
+            label: MailboxLabelId;
+          }
+        | {
+            skipInbox: true;
+          }
+        | {
+            markRead: true;
+          }
+        | {
+            star: true;
+          }
+        | {
+            trash: true;
+          },
+      ];
+      source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesPreviewFilterResponses, MailboxesPreviewFilterErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "name" },
+            { in: "body", key: "mailboxId" },
+            { in: "body", key: "enabled" },
+            { in: "body", key: "position" },
+            { in: "body", key: "mode" },
+            { in: "body", key: "trigger" },
+            { in: "body", key: "when" },
+            { in: "body", key: "then" },
+            { in: "body", key: "source" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesPreviewFilter",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesPreviewFilterResponses,
+          MailboxesPreviewFilterErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/preview",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Apply a Mail filter to existing email
+   *
+   * Starts a durable run using the current filter version. Exact filters can match email of any age. Filters with description conditions consider the last 90 days.
+   */
+  public static applyFilter<ThrowOnError extends boolean = false>(
+    parameters: {
+      filterId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesApplyFilterResponses, MailboxesApplyFilterErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "filterId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesApplyFilter",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesApplyFilterResponses,
+          MailboxesApplyFilterErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/{filterId}/apply",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get a Mail filter run
+   *
+   * Returns progress and the number of conversations affected by a reader's run.
+   */
+  public static getFilterRun<ThrowOnError extends boolean = false>(
+    parameters: {
+      runId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesGetFilterRunResponses, MailboxesGetFilterRunErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "runId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesGetFilterRun",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesGetFilterRunResponses,
+          MailboxesGetFilterRunErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/runs/{runId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List a conversation's Mail filter applications
+   *
+   * Returns what the reader's filters did to the conversation, newest first. Arrival and age applications name the message they ran on; apply runs name their run. Undone runs are left out.
+   */
+  public static listThreadFilterApplications<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      threadId: MailboxThreadId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesListThreadFilterApplicationsResponses,
+    MailboxesListThreadFilterApplicationsErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "threadId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListThreadFilterApplications",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListThreadFilterApplicationsResponses,
+          MailboxesListThreadFilterApplicationsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/threads/{threadId}/filter-applications",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Undo a Mail filter run
+   *
+   * Reverses changes recorded for a completed run and preserves later changes to those conversations.
+   */
+  public static undoFilterRun<ThrowOnError extends boolean = false>(
+    parameters: {
+      runId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesUndoFilterRunResponses, MailboxesUndoFilterRunErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "runId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesUndoFilterRun",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesUndoFilterRunResponses,
+          MailboxesUndoFilterRunErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/runs/{runId}/undo",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * List Mail splits
    *
    * Returns the signed-in reader’s saved filters in sidebar order. Splits are private to this user and organization. Requires a person signed in through Mail or the CLI.
@@ -22482,6 +23028,30 @@ Object.assign(Mailboxes.denyAction, { operation: "mailboxesDenyAction" });
 Object.assign(Mailboxes.listEvents, { operation: "mailboxesListEvents" });
 
 Object.assign(Mailboxes.countSplits, { operation: "mailboxesCountSplits" });
+
+Object.assign(Mailboxes.listFilters, { operation: "mailboxesListFilters" });
+
+Object.assign(Mailboxes.createFilter, { operation: "mailboxesCreateFilter" });
+
+Object.assign(Mailboxes.deleteFilter, { operation: "mailboxesDeleteFilter" });
+
+Object.assign(Mailboxes.updateFilter, { operation: "mailboxesUpdateFilter" });
+
+Object.assign(Mailboxes.reorderFilters, { operation: "mailboxesReorderFilters" });
+
+Object.assign(Mailboxes.draftFilter, { operation: "mailboxesDraftFilter" });
+
+Object.assign(Mailboxes.previewFilter, { operation: "mailboxesPreviewFilter" });
+
+Object.assign(Mailboxes.applyFilter, { operation: "mailboxesApplyFilter" });
+
+Object.assign(Mailboxes.getFilterRun, { operation: "mailboxesGetFilterRun" });
+
+Object.assign(Mailboxes.listThreadFilterApplications, {
+  operation: "mailboxesListThreadFilterApplications",
+});
+
+Object.assign(Mailboxes.undoFilterRun, { operation: "mailboxesUndoFilterRun" });
 
 Object.assign(Mailboxes.listSplits, { operation: "mailboxesListSplits" });
 

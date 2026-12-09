@@ -18,6 +18,7 @@ const descriptorSource = (
   operations: Readonly<Record<string, string>>,
   metadata: Readonly<Record<string, EffectOperationMetadata>>,
   calls: Readonly<Record<string, { kind: string; paths?: string[] }>>,
+  bound: ReadonlySet<string>,
 ): string => {
   // One binding per operation, never a table: a focused import keeps only the descriptors it uses.
   const entries = [...new Set(Object.values(operations))].map((id) => {
@@ -25,7 +26,13 @@ const descriptorSource = (
     const call = calls[id];
     if (operation === undefined || call === undefined)
       throw new Error(`Missing generated metadata for ${id}`);
-    return `export const ${id} = ${JSON.stringify({ ...operation, call })} as const;`;
+    // A descriptor the facade binds is imported by name. One it routes through a hand-written
+    // wrapper, or shares with an aliased operation, stays in the table as the domain's complete
+    // descriptor set, which the parity suite reads, so knip must not call it unused.
+    const tag = bound.has(id)
+      ? ""
+      : "/** @public Part of the domain's complete descriptor table; no facade binding imports it. */\n";
+    return `${tag}export const ${id} = ${JSON.stringify({ ...operation, call })} as const;`;
   });
   return `${registryHeader}${entries.join("\n")}\n`;
 };
@@ -146,6 +153,7 @@ export const generateRegistry = (input: unknown, overrides = registryOverrides) 
   const registrySource =
     `${header}/**\n * Maps the public SDK facade to generated Effect client operations. Update the\n * source in codegen/generate-registry.ts.\n */\nexport const SDK_SERVICE_OPERATIONS = ${JSON.stringify(services, null, 2)} as const;\n${sharedDeclarations}\n/** How each generated Effect operation is adapted to the Promise facade's direct input shape. */\nexport const SDK_OPERATION_CALLS = {${callEntries.join(",\n")}} as const;\n` +
     `export const SDK_EFFECT_MODULES = ${JSON.stringify(Object.fromEntries(Object.entries(modules).map(([filename, module]) => [filename, module.service])), null, 2)} as const;\n`;
+  const boundDescriptors = new Map<string, ReadonlySet<string>>();
   const domainSources = Object.entries(services).map(([service, operations]) => {
     const schemaFilename = serviceFilenames[service];
     const filename = useOverride("facadeModuleNames", service) ?? schemaFilename;
@@ -179,6 +187,7 @@ export const generateRegistry = (input: unknown, overrides = registryOverrides) 
         ? `const ${localName} = ${expression};\nexport { ${localName} as ${name} };`
         : `export const ${name} = ${expression};`;
     });
+    boundDescriptors.set(service, new Set(descriptorImports));
     const preamble = [
       ...(descriptorImports.length > 0
         ? [
@@ -210,7 +219,13 @@ export const generateRegistry = (input: unknown, overrides = registryOverrides) 
     if (schemaFilename === undefined) throw new Error(`Missing group filename: ${service}`);
     return [
       `${schemaFilename}.ts`,
-      descriptorSource(service, operations, metadata, calls),
+      descriptorSource(
+        service,
+        operations,
+        metadata,
+        calls,
+        boundDescriptors.get(service) ?? new Set(),
+      ),
     ] as const;
   });
   return {

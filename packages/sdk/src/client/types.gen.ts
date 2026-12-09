@@ -657,6 +657,319 @@ export type PolicyReplacement = {
 
 export type MailboxId = string;
 
+export type AcceptedMailFilterRun = {
+  id: string;
+  filterId: string;
+  filterVersion: number;
+  mailboxId: MailboxId | null;
+  status: "applying" | "applied" | "undoing" | "undone" | "failed";
+  scanned: number;
+  matched: number;
+  applied: number;
+  undone: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MailFilterApplication = {
+  filterId: string;
+  filterName: string;
+  filterVersion: number;
+  mode: "live" | "trial";
+  effects: {
+    applied: Array<
+      | {
+          label: MailboxLabelId;
+        }
+      | {
+          skipInbox: true;
+        }
+      | {
+          markRead: true;
+        }
+      | {
+          star: true;
+        }
+      | {
+          trash: true;
+        }
+    >;
+    addedLabels?: Array<MailboxLabelId> | undefined;
+    skippedLabels: Array<MailboxLabelId>;
+    skippedTrash?: true | undefined;
+    skippedSkipInbox?: true | undefined;
+  };
+  messageId: MessageId | null;
+  runId: string | null;
+  appliedAt: string;
+};
+
+export type MessageId = string;
+
+export type MailboxLabelId = string;
+
+export type MailboxThreadId = string;
+
+export type MailFilterRun = {
+  id: string;
+  filterId: string;
+  filterVersion: number;
+  mailboxId: MailboxId | null;
+  status: "applying" | "applied" | "undoing" | "undone" | "failed";
+  scanned: number;
+  matched: number;
+  applied: number;
+  undone: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type FilterPreview = {
+  candidateCount: number;
+  sample: Array<{
+    threadId: MailboxThreadId;
+    mailboxId: MailboxId;
+    matches: boolean;
+  }>;
+};
+
+export type MailFilterInput = {
+  name: string;
+  mailboxId: MailboxId | null;
+  enabled: boolean;
+  position: number;
+  mode: "live" | "trial";
+  trigger:
+    | {
+        arrival: true;
+      }
+    | {
+        age: {
+          olderThanDays: number;
+        };
+      };
+  when: MailFilterCondition;
+  then: [
+    | {
+        label: MailboxLabelId;
+      }
+    | {
+        skipInbox: true;
+      }
+    | {
+        markRead: true;
+      }
+    | {
+        star: true;
+      }
+    | {
+        trash: true;
+      },
+  ];
+  source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+};
+
+export type DraftFilterResponse =
+  | {
+      kind: "draft";
+      rule: DraftedMailFilter;
+      assumptions: Array<string>;
+      sentence: string;
+      preview: FilterPreview;
+    }
+  | {
+      kind: "question";
+      question: string;
+      assumptions: Array<string>;
+    };
+
+export type DraftedMailFilter = {
+  name: string;
+  trigger:
+    | {
+        arrival: true;
+      }
+    | {
+        age: {
+          olderThanDays: number;
+        };
+      };
+  when: MailFilterCondition;
+  then: [
+    | {
+        label: MailboxLabelId;
+      }
+    | {
+        skipInbox: true;
+      }
+    | {
+        markRead: true;
+      }
+    | {
+        star: true;
+      }
+    | {
+        trash: true;
+      }
+    | {
+        proposedLabel: string;
+      },
+  ];
+  mailboxId: MailboxId | null;
+  enabled: boolean;
+  position: number;
+  mode: "live";
+  source: "sentence";
+};
+
+export type MailFilterCondition =
+  | {
+      from:
+        | {
+            is: string;
+          }
+        | {
+            domain: string;
+          }
+        | {
+            contains: string;
+          };
+    }
+  | {
+      to:
+        | {
+            is: string;
+          }
+        | {
+            contains: string;
+          };
+    }
+  | {
+      subject:
+        | {
+            contains: string;
+          }
+        | {
+            startsWith: string;
+          };
+    }
+  | {
+      listId:
+        | {
+            is: string;
+          }
+        | {
+            endsWith: string;
+          };
+    }
+  | {
+      bulk: true;
+    }
+  | {
+      hasAttachment: true;
+    }
+  | {
+      authenticated: true;
+    }
+  | {
+      describes: string;
+    }
+  | {
+      all: Array<MailFilterCondition>;
+    }
+  | {
+      any: Array<MailFilterCondition>;
+    }
+  | {
+      not: MailFilterCondition;
+    };
+
+export type DraftFilterInput = {
+  threadIds: [MailboxThreadId, ...Array<MailboxThreadId>];
+  instruction: string;
+};
+
+export type MailFilter = {
+  id: string;
+  version: number;
+  name: string;
+  mailboxId: MailboxId | null;
+  enabled: boolean;
+  position: number;
+  mode: "live" | "trial";
+  trigger:
+    | {
+        arrival: true;
+      }
+    | {
+        age: {
+          olderThanDays: number;
+        };
+      };
+  when: MailFilterCondition;
+  then: [
+    | {
+        label: MailboxLabelId;
+      }
+    | {
+        skipInbox: true;
+      }
+    | {
+        markRead: true;
+      }
+    | {
+        star: true;
+      }
+    | {
+        trash: true;
+      },
+  ];
+  source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+};
+
+export type ReorderMailFilters = {
+  filterIds: [string, ...Array<string>];
+};
+
+export type UpdateMailFilter = {
+  ifVersion: number;
+  rule: {
+    name: string;
+    mailboxId: MailboxId | null;
+    enabled: boolean;
+    position: number;
+    mode: "live" | "trial";
+    trigger:
+      | {
+          arrival: true;
+        }
+      | {
+          age: {
+            olderThanDays: number;
+          };
+        };
+    when: MailFilterCondition;
+    then: [
+      | {
+          label: MailboxLabelId;
+        }
+      | {
+          skipInbox: true;
+        }
+      | {
+          markRead: true;
+        }
+      | {
+          star: true;
+        }
+      | {
+          trash: true;
+        },
+    ];
+    source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+  };
+};
+
 export type MailboxEventPage = {
   items: Array<MailboxEvent>;
   nextCursor: string | null;
@@ -693,8 +1006,6 @@ export type MailboxEvent = {
 };
 
 export type MailboxActionId = string;
-
-export type MailboxThreadId = string;
 
 export type MailboxEventId = string;
 
@@ -874,8 +1185,6 @@ export type SkippedRecipient = {
 };
 
 export type TopicId = string;
-
-export type MessageId = string;
 
 export type MailboxDraftId = string;
 
@@ -1709,8 +2018,6 @@ export type MailboxThreadParticipant = {
   role: "recipient" | "sender" | "assignee" | "observer";
   address?: string | null | undefined;
 };
-
-export type MailboxLabelId = string;
 
 export type MailboxThreadPriority = "low" | "normal" | "high" | "urgent";
 
@@ -36003,6 +36310,722 @@ export type MailboxesCountSplitsResponses = {
 
 export type MailboxesCountSplitsResponse =
   MailboxesCountSplitsResponses[keyof MailboxesCountSplitsResponses];
+
+export type MailboxesListFiltersData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/filters";
+};
+
+export type MailboxesListFiltersErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListFiltersError =
+  MailboxesListFiltersErrors[keyof MailboxesListFiltersErrors];
+
+export type MailboxesListFiltersResponses = {
+  /**
+   * Success
+   */
+  200: Array<MailFilter>;
+};
+
+export type MailboxesListFiltersResponse =
+  MailboxesListFiltersResponses[keyof MailboxesListFiltersResponses];
+
+export type MailboxesCreateFilterData = {
+  body: {
+    name: string;
+    mailboxId: MailboxId | null;
+    enabled: boolean;
+    position: number;
+    mode: "live" | "trial";
+    trigger:
+      | {
+          arrival: true;
+        }
+      | {
+          age: {
+            olderThanDays: number;
+          };
+        };
+    when: MailFilterCondition;
+    then: [
+      | {
+          label: MailboxLabelId;
+        }
+      | {
+          skipInbox: true;
+        }
+      | {
+          markRead: true;
+        }
+      | {
+          star: true;
+        }
+      | {
+          trash: true;
+        },
+    ];
+    source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/filters";
+};
+
+export type MailboxesCreateFilterErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesCreateFilterError =
+  MailboxesCreateFilterErrors[keyof MailboxesCreateFilterErrors];
+
+export type MailboxesCreateFilterResponses = {
+  /**
+   * MailFilter
+   */
+  200: MailFilter;
+};
+
+export type MailboxesCreateFilterResponse =
+  MailboxesCreateFilterResponses[keyof MailboxesCreateFilterResponses];
+
+export type MailboxesDeleteFilterData = {
+  body?: never;
+  path: {
+    filterId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/{filterId}";
+};
+
+export type MailboxesDeleteFilterErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesDeleteFilterError =
+  MailboxesDeleteFilterErrors[keyof MailboxesDeleteFilterErrors];
+
+export type MailboxesDeleteFilterResponses = {
+  /**
+   * SuccessResponse
+   */
+  200: SuccessResponse;
+};
+
+export type MailboxesDeleteFilterResponse =
+  MailboxesDeleteFilterResponses[keyof MailboxesDeleteFilterResponses];
+
+export type MailboxesUpdateFilterData = {
+  body: {
+    ifVersion: number;
+    rule: {
+      name: string;
+      mailboxId: MailboxId | null;
+      enabled: boolean;
+      position: number;
+      mode: "live" | "trial";
+      trigger:
+        | {
+            arrival: true;
+          }
+        | {
+            age: {
+              olderThanDays: number;
+            };
+          };
+      when: MailFilterCondition;
+      then: [
+        | {
+            label: MailboxLabelId;
+          }
+        | {
+            skipInbox: true;
+          }
+        | {
+            markRead: true;
+          }
+        | {
+            star: true;
+          }
+        | {
+            trash: true;
+          },
+      ];
+      source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+    };
+  };
+  path: {
+    filterId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/{filterId}";
+};
+
+export type MailboxesUpdateFilterErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesUpdateFilterError =
+  MailboxesUpdateFilterErrors[keyof MailboxesUpdateFilterErrors];
+
+export type MailboxesUpdateFilterResponses = {
+  /**
+   * MailFilter
+   */
+  200: MailFilter;
+};
+
+export type MailboxesUpdateFilterResponse =
+  MailboxesUpdateFilterResponses[keyof MailboxesUpdateFilterResponses];
+
+export type MailboxesReorderFiltersData = {
+  body: {
+    filterIds: [string, ...Array<string>];
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/filters/order";
+};
+
+export type MailboxesReorderFiltersErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesReorderFiltersError =
+  MailboxesReorderFiltersErrors[keyof MailboxesReorderFiltersErrors];
+
+export type MailboxesReorderFiltersResponses = {
+  /**
+   * Success
+   */
+  200: Array<MailFilter>;
+};
+
+export type MailboxesReorderFiltersResponse =
+  MailboxesReorderFiltersResponses[keyof MailboxesReorderFiltersResponses];
+
+export type MailboxesDraftFilterData = {
+  body: {
+    threadIds: [MailboxThreadId, ...Array<MailboxThreadId>];
+    instruction: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/filters/draft";
+};
+
+export type MailboxesDraftFilterErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesDraftFilterError =
+  MailboxesDraftFilterErrors[keyof MailboxesDraftFilterErrors];
+
+export type MailboxesDraftFilterResponses = {
+  /**
+   * DraftFilterResponse
+   */
+  200: DraftFilterResponse;
+};
+
+export type MailboxesDraftFilterResponse =
+  MailboxesDraftFilterResponses[keyof MailboxesDraftFilterResponses];
+
+export type MailboxesPreviewFilterData = {
+  body: {
+    name: string;
+    mailboxId: MailboxId | null;
+    enabled: boolean;
+    position: number;
+    mode: "live" | "trial";
+    trigger:
+      | {
+          arrival: true;
+        }
+      | {
+          age: {
+            olderThanDays: number;
+          };
+        };
+    when: MailFilterCondition;
+    then: [
+      | {
+          label: MailboxLabelId;
+        }
+      | {
+          skipInbox: true;
+        }
+      | {
+          markRead: true;
+        }
+      | {
+          star: true;
+        }
+      | {
+          trash: true;
+        },
+    ];
+    source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/filters/preview";
+};
+
+export type MailboxesPreviewFilterErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesPreviewFilterError =
+  MailboxesPreviewFilterErrors[keyof MailboxesPreviewFilterErrors];
+
+export type MailboxesPreviewFilterResponses = {
+  /**
+   * FilterPreview
+   */
+  200: FilterPreview;
+};
+
+export type MailboxesPreviewFilterResponse =
+  MailboxesPreviewFilterResponses[keyof MailboxesPreviewFilterResponses];
+
+export type MailboxesApplyFilterData = {
+  body?: never;
+  path: {
+    filterId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/{filterId}/apply";
+};
+
+export type MailboxesApplyFilterErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesApplyFilterError =
+  MailboxesApplyFilterErrors[keyof MailboxesApplyFilterErrors];
+
+export type MailboxesApplyFilterResponses = {
+  /**
+   * AcceptedMailFilterRun
+   */
+  202: AcceptedMailFilterRun;
+};
+
+export type MailboxesApplyFilterResponse =
+  MailboxesApplyFilterResponses[keyof MailboxesApplyFilterResponses];
+
+export type MailboxesGetFilterRunData = {
+  body?: never;
+  path: {
+    runId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/runs/{runId}";
+};
+
+export type MailboxesGetFilterRunErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesGetFilterRunError =
+  MailboxesGetFilterRunErrors[keyof MailboxesGetFilterRunErrors];
+
+export type MailboxesGetFilterRunResponses = {
+  /**
+   * MailFilterRun
+   */
+  200: MailFilterRun;
+};
+
+export type MailboxesGetFilterRunResponse =
+  MailboxesGetFilterRunResponses[keyof MailboxesGetFilterRunResponses];
+
+export type MailboxesListThreadFilterApplicationsData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+    threadId: MailboxThreadId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/threads/{threadId}/filter-applications";
+};
+
+export type MailboxesListThreadFilterApplicationsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListThreadFilterApplicationsError =
+  MailboxesListThreadFilterApplicationsErrors[keyof MailboxesListThreadFilterApplicationsErrors];
+
+export type MailboxesListThreadFilterApplicationsResponses = {
+  /**
+   * Success
+   */
+  200: Array<MailFilterApplication>;
+};
+
+export type MailboxesListThreadFilterApplicationsResponse =
+  MailboxesListThreadFilterApplicationsResponses[keyof MailboxesListThreadFilterApplicationsResponses];
+
+export type MailboxesUndoFilterRunData = {
+  body?: never;
+  path: {
+    runId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/runs/{runId}/undo";
+};
+
+export type MailboxesUndoFilterRunErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesUndoFilterRunError =
+  MailboxesUndoFilterRunErrors[keyof MailboxesUndoFilterRunErrors];
+
+export type MailboxesUndoFilterRunResponses = {
+  /**
+   * AcceptedMailFilterRun
+   */
+  202: AcceptedMailFilterRun;
+};
+
+export type MailboxesUndoFilterRunResponse =
+  MailboxesUndoFilterRunResponses[keyof MailboxesUndoFilterRunResponses];
 
 export type MailboxesListSplitsData = {
   body?: never;

@@ -6,6 +6,7 @@ export const messagesList = {
   paginated: true,
   call: { kind: "params" },
 } as const;
+/** @public Part of the domain's complete descriptor table; no facade binding imports it. */
 export const messagesSend = {
   group: "Messages",
   method: "POST",

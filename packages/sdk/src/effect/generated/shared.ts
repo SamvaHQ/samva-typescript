@@ -22,6 +22,26 @@ export type JsonValue =
 export const JsonValue = /* @__PURE__ */ Schema.suspend(
   (): Schema.Codec<JsonValue> => __recursive_JsonValue,
 );
+export type MailFilterCondition =
+  | {
+      readonly from:
+        | { readonly is: string }
+        | { readonly domain: string }
+        | { readonly contains: string };
+    }
+  | { readonly to: { readonly is: string } | { readonly contains: string } }
+  | { readonly subject: { readonly contains: string } | { readonly startsWith: string } }
+  | { readonly listId: { readonly is: string } | { readonly endsWith: string } }
+  | { readonly bulk: true }
+  | { readonly hasAttachment: true }
+  | { readonly authenticated: true }
+  | { readonly describes: string }
+  | { readonly all: ReadonlyArray<MailFilterCondition> }
+  | { readonly any: ReadonlyArray<MailFilterCondition> }
+  | { readonly not: MailFilterCondition };
+export const MailFilterCondition = /* @__PURE__ */ Schema.suspend(
+  (): Schema.Codec<MailFilterCondition> => __recursive_MailFilterCondition,
+);
 export type IntegrationKey = string;
 export const IntegrationKey = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -3576,6 +3596,22 @@ export const ReapplyOnboardingReviewInput = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "ReapplyOnboardingReviewInput" }))();
+export type ReorderMailFilters = { readonly filterIds: readonly [string, ...Array<string>] };
+export const ReorderMailFilters = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    filterIds: Schema.TupleWithRest(
+      Schema.Tuple([
+        Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        ),
+      ]),
+      [
+        Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        ),
+      ],
+    ),
+  }).annotate({ identifier: "ReorderMailFilters" }))();
 export type RescheduleMailboxSend = {
   readonly idempotencyKey: string;
   readonly base: string;
@@ -6322,6 +6358,32 @@ export const UpdateMailboxPayload = /* @__PURE__ */ (() =>
     ),
     metadata: Schema.optionalKey(Schema.Union([MailboxMetadataPatch, Schema.Null])),
   }).annotate({ identifier: "UpdateMailboxPayload" }))();
+export type DraftFilterInput = {
+  readonly threadIds: readonly [MailboxThreadId, ...Array<MailboxThreadId>];
+  readonly instruction: string;
+};
+export const DraftFilterInput = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    threadIds: Schema.TupleWithRest(Schema.Tuple([MailboxThreadId]), [MailboxThreadId]).check(
+      Schema.isMaxLength(20).annotate({ expected: "a value with a length of at most 20" }),
+    ),
+    instruction: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(2000).annotate({
+          expected: "a string with at most 2000 code points",
+        }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(2000).annotate({ expected: "a value with a length of at most 2000" }),
+      ),
+  }).annotate({ identifier: "DraftFilterInput" }))();
 export type ApproveMailboxActionPayload = {
   readonly reviewRound: PolicyReviewRound;
   readonly always?: boolean | null;
@@ -6527,6 +6589,222 @@ export const MailboxThreadLabels = /* @__PURE__ */ (() =>
   Schema.Struct({
     labels: Schema.TupleWithRest(Schema.Tuple([MailboxLabelId]), [MailboxLabelId]),
   }).annotate({ identifier: "MailboxThreadLabels" }))();
+export type MailFilterInput = {
+  readonly name: string;
+  readonly mailboxId: MailboxId | null;
+  readonly enabled: boolean;
+  readonly position: number;
+  readonly mode: "live" | "trial";
+  readonly trigger:
+    | { readonly arrival: true }
+    | { readonly age: { readonly olderThanDays: number } };
+  readonly when: MailFilterCondition;
+  readonly then: readonly [
+    (
+      | { readonly label: MailboxLabelId }
+      | { readonly skipInbox: true }
+      | { readonly markRead: true }
+      | { readonly star: true }
+      | { readonly trash: true }
+    ),
+    ...Array<
+      | { readonly label: MailboxLabelId }
+      | { readonly skipInbox: true }
+      | { readonly markRead: true }
+      | { readonly star: true }
+      | { readonly trash: true }
+    >,
+  ];
+  readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+};
+export const MailFilterInput = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    name: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(100).annotate({ expected: "a string with at most 100 code points" }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
+      ),
+    mailboxId: Schema.Union([MailboxId, Schema.Null]),
+    enabled: Schema.Boolean,
+    position: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-2147483648).annotate({
+          expected: "a value greater than or equal to -2147483648",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(2147483647).annotate({
+          expected: "a value less than or equal to 2147483647",
+        }),
+      ),
+    mode: Schema.Union([Schema.Literal("live"), Schema.Literal("trial")]),
+    trigger: Schema.Union([
+      Schema.Struct({ arrival: Schema.Literal(true) }),
+      Schema.Struct({
+        age: Schema.Struct({
+          olderThanDays: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            )
+            .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        }),
+      }),
+    ]),
+    when: MailFilterCondition,
+    then: Schema.TupleWithRest(
+      Schema.Tuple([
+        Schema.Union([
+          Schema.Struct({ label: MailboxLabelId }),
+          Schema.Struct({ skipInbox: Schema.Literal(true) }),
+          Schema.Struct({ markRead: Schema.Literal(true) }),
+          Schema.Struct({ star: Schema.Literal(true) }),
+          Schema.Struct({ trash: Schema.Literal(true) }),
+        ]),
+      ]),
+      [
+        Schema.Union([
+          Schema.Struct({ label: MailboxLabelId }),
+          Schema.Struct({ skipInbox: Schema.Literal(true) }),
+          Schema.Struct({ markRead: Schema.Literal(true) }),
+          Schema.Struct({ star: Schema.Literal(true) }),
+          Schema.Struct({ trash: Schema.Literal(true) }),
+        ]),
+      ],
+    ),
+    source: Schema.Union([
+      Schema.Literal("manual"),
+      Schema.Literal("sentence"),
+      Schema.Literal("suggestion"),
+      Schema.Literal("agent"),
+      Schema.Literal("gmail"),
+    ]),
+  }).annotate({ identifier: "MailFilterInput" }))();
+export type UpdateMailFilter = {
+  readonly ifVersion: number;
+  readonly rule: {
+    readonly name: string;
+    readonly mailboxId: MailboxId | null;
+    readonly enabled: boolean;
+    readonly position: number;
+    readonly mode: "live" | "trial";
+    readonly trigger:
+      | { readonly arrival: true }
+      | { readonly age: { readonly olderThanDays: number } };
+    readonly when: MailFilterCondition;
+    readonly then: readonly [
+      (
+        | { readonly label: MailboxLabelId }
+        | { readonly skipInbox: true }
+        | { readonly markRead: true }
+        | { readonly star: true }
+        | { readonly trash: true }
+      ),
+      ...Array<
+        | { readonly label: MailboxLabelId }
+        | { readonly skipInbox: true }
+        | { readonly markRead: true }
+        | { readonly star: true }
+        | { readonly trash: true }
+      >,
+    ];
+    readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+  };
+};
+export const UpdateMailFilter = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    ifVersion: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      )
+      .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+    rule: Schema.Struct({
+      name: Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      )
+        .check(
+          Schema.isMaxCodePoints(100).annotate({
+            expected: "a string with at most 100 code points",
+          }),
+        )
+        .check(
+          Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+            expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
+        ),
+      mailboxId: Schema.Union([MailboxId, Schema.Null]),
+      enabled: Schema.Boolean,
+      position: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-2147483648).annotate({
+            expected: "a value greater than or equal to -2147483648",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(2147483647).annotate({
+            expected: "a value less than or equal to 2147483647",
+          }),
+        ),
+      mode: Schema.Union([Schema.Literal("live"), Schema.Literal("trial")]),
+      trigger: Schema.Union([
+        Schema.Struct({ arrival: Schema.Literal(true) }),
+        Schema.Struct({
+          age: Schema.Struct({
+            olderThanDays: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+              .check(
+                Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                  expected: "a value less than or equal to 9007199254740991",
+                }),
+              )
+              .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+          }),
+        }),
+      ]),
+      when: MailFilterCondition,
+      then: Schema.TupleWithRest(
+        Schema.Tuple([
+          Schema.Union([
+            Schema.Struct({ label: MailboxLabelId }),
+            Schema.Struct({ skipInbox: Schema.Literal(true) }),
+            Schema.Struct({ markRead: Schema.Literal(true) }),
+            Schema.Struct({ star: Schema.Literal(true) }),
+            Schema.Struct({ trash: Schema.Literal(true) }),
+          ]),
+        ]),
+        [
+          Schema.Union([
+            Schema.Struct({ label: MailboxLabelId }),
+            Schema.Struct({ skipInbox: Schema.Literal(true) }),
+            Schema.Struct({ markRead: Schema.Literal(true) }),
+            Schema.Struct({ star: Schema.Literal(true) }),
+            Schema.Struct({ trash: Schema.Literal(true) }),
+          ]),
+        ],
+      ),
+      source: Schema.Union([
+        Schema.Literal("manual"),
+        Schema.Literal("sentence"),
+        Schema.Literal("suggestion"),
+        Schema.Literal("agent"),
+        Schema.Literal("gmail"),
+      ]),
+    }),
+  }).annotate({ identifier: "UpdateMailFilter" }))();
 export type UpdateMailboxThreadPayload = {
   readonly folder?: MailboxThreadFolder | null;
   readonly priority?: MailboxThreadPriority | null;
@@ -9269,6 +9547,91 @@ const __recursive_JsonValue = /* @__PURE__ */ (() =>
       Schema.suspend((): Schema.Codec<JsonValue> => JsonValue),
     ),
   ]).annotate({ identifier: "JsonValue" }))();
+const __recursive_MailFilterCondition = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({
+      from: Schema.Union([
+        Schema.Struct({
+          is: Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        }),
+        Schema.Struct({
+          domain: Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        }),
+        Schema.Struct({
+          contains: Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        }),
+      ]),
+    }),
+    Schema.Struct({
+      to: Schema.Union([
+        Schema.Struct({
+          is: Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        }),
+        Schema.Struct({
+          contains: Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        }),
+      ]),
+    }),
+    Schema.Struct({
+      subject: Schema.Union([
+        Schema.Struct({
+          contains: Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        }),
+        Schema.Struct({
+          startsWith: Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        }),
+      ]),
+    }),
+    Schema.Struct({
+      listId: Schema.Union([
+        Schema.Struct({
+          is: Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        }),
+        Schema.Struct({
+          endsWith: Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        }),
+      ]),
+    }),
+    Schema.Struct({ bulk: Schema.Literal(true) }),
+    Schema.Struct({ hasAttachment: Schema.Literal(true) }),
+    Schema.Struct({ authenticated: Schema.Literal(true) }),
+    Schema.Struct({
+      describes: Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      ),
+    }),
+    Schema.Struct({
+      all: Schema.Array(
+        Schema.suspend((): Schema.Codec<MailFilterCondition> => MailFilterCondition),
+      ),
+    }),
+    Schema.Struct({
+      any: Schema.Array(
+        Schema.suspend((): Schema.Codec<MailFilterCondition> => MailFilterCondition),
+      ),
+    }),
+    Schema.Struct({
+      not: Schema.suspend((): Schema.Codec<MailFilterCondition> => MailFilterCondition),
+    }),
+  ]).annotate({ identifier: "MailFilterCondition" }))();
 
 export {
   __SamvaRuntimeAbsoluteInstant,

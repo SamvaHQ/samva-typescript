@@ -75,6 +75,17 @@ import {
   mailboxesDenyAction,
   mailboxesListEvents,
   mailboxesCountSplits,
+  mailboxesListFilters,
+  mailboxesCreateFilter,
+  mailboxesUpdateFilter,
+  mailboxesDeleteFilter,
+  mailboxesReorderFilters,
+  mailboxesDraftFilter,
+  mailboxesPreviewFilter,
+  mailboxesApplyFilter,
+  mailboxesGetFilterRun,
+  mailboxesListThreadFilterApplications,
+  mailboxesUndoFilterRun,
   mailboxesListSplits,
   mailboxesCreateSplit,
   mailboxesUpdateSplit,
@@ -157,6 +168,17 @@ import {
   MailboxesDenyActionEndpoint,
   MailboxesListEventsEndpoint,
   MailboxesCountSplitsEndpoint,
+  MailboxesListFiltersEndpoint,
+  MailboxesCreateFilterEndpoint,
+  MailboxesUpdateFilterEndpoint,
+  MailboxesDeleteFilterEndpoint,
+  MailboxesReorderFiltersEndpoint,
+  MailboxesDraftFilterEndpoint,
+  MailboxesPreviewFilterEndpoint,
+  MailboxesApplyFilterEndpoint,
+  MailboxesGetFilterRunEndpoint,
+  MailboxesListThreadFilterApplicationsEndpoint,
+  MailboxesUndoFilterRunEndpoint,
   MailboxesListSplitsEndpoint,
   MailboxesCreateSplitEndpoint,
   MailboxesUpdateSplitEndpoint,
@@ -547,6 +569,61 @@ export const countSplits = /* @__PURE__ */ operation(
   "mailboxesCountSplits",
   MailboxesCountSplitsEndpoint,
   mailboxesCountSplits,
+);
+export const listFilters = /* @__PURE__ */ operation(
+  "mailboxesListFilters",
+  MailboxesListFiltersEndpoint,
+  mailboxesListFilters,
+);
+export const createFilter = /* @__PURE__ */ operation(
+  "mailboxesCreateFilter",
+  MailboxesCreateFilterEndpoint,
+  mailboxesCreateFilter,
+);
+export const updateFilter = /* @__PURE__ */ operation(
+  "mailboxesUpdateFilter",
+  MailboxesUpdateFilterEndpoint,
+  mailboxesUpdateFilter,
+);
+export const deleteFilter = /* @__PURE__ */ operation(
+  "mailboxesDeleteFilter",
+  MailboxesDeleteFilterEndpoint,
+  mailboxesDeleteFilter,
+);
+export const reorderFilters = /* @__PURE__ */ operation(
+  "mailboxesReorderFilters",
+  MailboxesReorderFiltersEndpoint,
+  mailboxesReorderFilters,
+);
+export const draftFilter = /* @__PURE__ */ operation(
+  "mailboxesDraftFilter",
+  MailboxesDraftFilterEndpoint,
+  mailboxesDraftFilter,
+);
+export const previewFilter = /* @__PURE__ */ operation(
+  "mailboxesPreviewFilter",
+  MailboxesPreviewFilterEndpoint,
+  mailboxesPreviewFilter,
+);
+export const applyFilter = /* @__PURE__ */ operation(
+  "mailboxesApplyFilter",
+  MailboxesApplyFilterEndpoint,
+  mailboxesApplyFilter,
+);
+export const getFilterRun = /* @__PURE__ */ operation(
+  "mailboxesGetFilterRun",
+  MailboxesGetFilterRunEndpoint,
+  mailboxesGetFilterRun,
+);
+export const listThreadFilterApplications = /* @__PURE__ */ operation(
+  "mailboxesListThreadFilterApplications",
+  MailboxesListThreadFilterApplicationsEndpoint,
+  mailboxesListThreadFilterApplications,
+);
+export const undoFilterRun = /* @__PURE__ */ operation(
+  "mailboxesUndoFilterRun",
+  MailboxesUndoFilterRunEndpoint,
+  mailboxesUndoFilterRun,
 );
 export const listSplits = /* @__PURE__ */ operation(
   "mailboxesListSplits",
