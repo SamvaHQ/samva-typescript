@@ -28,28 +28,36 @@ const provide = <A, E>(
 const templateId = "tmpl_1234567890abcdef";
 
 describe("WhatsApp management transport parity", () => {
-  it("reads accounts, flows, setup links, and registrations through both clients", async () => {
+  it("reads accounts, numbers, flows, setup links, and registrations through both clients", async () => {
     const accounts = { items: [], nextCursor: "accounts-next" };
+    const numbers = { items: [], nextCursor: "numbers-next" };
     const records = { data: [] };
     const links = { items: [], nextCursor: null };
     const fake = fakeSamvaApi(SamvaApi)({
-      WhatsApp: { whatsappListBusinessAccounts: () => Effect.succeed(accounts) },
+      WhatsApp: {
+        whatsappListAccounts: () => Effect.succeed(accounts),
+        whatsappListNumbers: () => Effect.succeed(numbers),
+      },
       "WhatsApp flows": { whatsappFlowsList: () => Effect.succeed(records) },
       "WhatsApp setup links": { whatsappSetupLinksList: () => Effect.succeed(links) },
       "Template registrations": { templateRegistrationsList: () => Effect.succeed(records) },
     });
     const client = createClient({ apiKey: "samva_sk_test", fetch: fake.fetch });
-    expect(
-      await client.whatsapp.listBusinessAccounts({ limit: 2, cursor: "accounts-cursor" }),
-    ).toEqual(accounts);
+    expect(await client.whatsapp.listAccounts({ limit: 2, cursor: "accounts-cursor" })).toEqual(
+      accounts,
+    );
+    expect(await client.whatsapp.listNumbers({ limit: 2 })).toEqual(numbers);
     expect(await client.whatsappFlows.list()).toEqual(records);
     expect(await client.whatsappSetupLinks.list({ limit: 2, cursor: "next" })).toEqual(links);
     expect(await client.templateRegistrations.list({ id: templateId })).toEqual(records);
     expect(
       await Effect.runPromise(
-        provide(WhatsApp.listBusinessAccounts({ limit: 2, cursor: "accounts-cursor" }), fake.fetch),
+        provide(WhatsApp.listAccounts({ limit: 2, cursor: "accounts-cursor" }), fake.fetch),
       ),
     ).toEqual(accounts);
+    expect(
+      await Effect.runPromise(provide(WhatsApp.listNumbers({ limit: 2 }), fake.fetch)),
+    ).toEqual(numbers);
     expect(await Effect.runPromise(provide(Flows.list(), fake.fetch))).toEqual(records);
     expect(
       await Effect.runPromise(provide(SetupLinks.list({ limit: 2, cursor: "next" }), fake.fetch)),
@@ -59,7 +67,8 @@ describe("WhatsApp management transport parity", () => {
     ).toEqual(records);
     fake.assertComplete();
     const expected = [
-      { path: "/v1/whatsapp/business-accounts", query: { limit: "2", cursor: "accounts-cursor" } },
+      { path: "/v1/whatsapp/accounts", query: { limit: "2", cursor: "accounts-cursor" } },
+      { path: "/v1/whatsapp/numbers", query: { limit: "2" } },
       { path: "/v1/whatsapp/flows", query: {} },
       { path: "/v1/whatsapp/setup-links", query: { limit: "2", cursor: "next" } },
       { path: `/v1/templates/${templateId}/registrations`, query: {} },
@@ -85,7 +94,7 @@ describe("WhatsApp management transport parity", () => {
       organizationId: "org_1234567890abcdef",
       status: "pending",
       expiresAt: "2026-11-20T00:00:00.000Z",
-      businessAccountId: null,
+      numberId: null,
       completedAt: null,
       revokedAt: null,
       createdAt: "2026-11-14T00:00:00.000Z",
@@ -128,14 +137,16 @@ describe("WhatsApp management transport parity", () => {
       _tag: "ForbiddenError" as const,
       message: "The API key lacks permission to connect an account",
     };
+    const sessionId = "123e4567-e89b-42d3-a456-426614174000";
     const input = {
       code: "fixture-signup-code",
       wabaId: "fixture-account",
       phoneNumberId: "fixture-number",
+      event: "FINISH" as const,
     };
     const fake = fakeSamvaApi(SamvaApi)({
       WhatsApp: {
-        whatsappConnectBusinessAccount: ({ payload }) => {
+        whatsappCompleteSignupSession: ({ payload }) => {
           expect(Redacted.value(payload.code)).toBe(input.code);
           return Effect.fail(new ForbiddenError(body));
         },
@@ -145,14 +156,16 @@ describe("WhatsApp management transport parity", () => {
       createClient({
         apiKey: "samva_sk_test",
         fetch: fake.fetch,
-      }).whatsapp.connectBusinessAccount(input),
+      }).whatsapp.completeSignupSession({ sessionId, ...input }),
     ).rejects.toMatchObject(body);
     expect(
       await Effect.runPromise(
         provide(
-          WhatsApp.connectBusinessAccount({ ...input, code: Redacted.make(input.code) }).pipe(
-            Effect.catchTag("ForbiddenError", Effect.succeed),
-          ),
+          WhatsApp.completeSignupSession({
+            sessionId,
+            ...input,
+            code: Redacted.make(input.code),
+          }).pipe(Effect.catchTag("ForbiddenError", Effect.succeed)),
           fake.fetch,
         ),
       ),

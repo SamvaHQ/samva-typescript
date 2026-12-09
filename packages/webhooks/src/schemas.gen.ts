@@ -53,6 +53,7 @@ export const MessageSentEventSchema = Schema.StructWithRest(
               ),
               currency: Schema.String,
               category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
             }),
             [
               Schema.Record(
@@ -62,7 +63,33 @@ export const MessageSentEventSchema = Schema.StructWithRest(
                 }),
               ),
             ],
-          ),
+          ).annotate({
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          }),
+        ),
+        billedAmount: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d{1,6}$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d{1,6}$",
+                }),
+              ),
+              currency: Schema.Literal("USD"),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
+          }),
         ),
         recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -174,6 +201,7 @@ export const MessageDeliveredEventSchema = Schema.StructWithRest(
               ),
               currency: Schema.String,
               category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
             }),
             [
               Schema.Record(
@@ -183,7 +211,33 @@ export const MessageDeliveredEventSchema = Schema.StructWithRest(
                 }),
               ),
             ],
-          ),
+          ).annotate({
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          }),
+        ),
+        billedAmount: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d{1,6}$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d{1,6}$",
+                }),
+              ),
+              currency: Schema.Literal("USD"),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
+          }),
         ),
         recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -295,6 +349,7 @@ export const MessageReadEventSchema = Schema.StructWithRest(
               ),
               currency: Schema.String,
               category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
             }),
             [
               Schema.Record(
@@ -304,7 +359,33 @@ export const MessageReadEventSchema = Schema.StructWithRest(
                 }),
               ),
             ],
-          ),
+          ).annotate({
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          }),
+        ),
+        billedAmount: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d{1,6}$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d{1,6}$",
+                }),
+              ),
+              currency: Schema.Literal("USD"),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
+          }),
         ),
         recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -367,113 +448,292 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
   Schema.Struct({
     type: Schema.Literal("message.failed"),
     timestamp: Schema.String,
-    data: Schema.StructWithRest(
-      Schema.Struct({
-        mailboxId: Schema.optionalKey(
-          Schema.Union([
-            Schema.String.check(
-              Schema.isPattern(
-                new globalThis.RegExp("^mbx_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
-              ).annotate({
-                expected: "a string matching the RegExp ^mbx_[0-9a-hjkmnp-tv-z]{16,24}$",
-              }),
-            ),
-            Schema.Null,
-          ]),
-        ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
-        status: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        metadata: Schema.optionalKey(
-          Schema.Union([
-            Schema.Record(
-              Schema.String,
-              Schema.Json.annotate({
-                expected: "JSON value",
-              }),
-            ),
-            Schema.Null,
-          ]),
-        ),
-        cost: Schema.optionalKey(
-          Schema.Union([
-            Schema.Finite.annotate({
-              description: "The cost reported by the SMS provider, when available.",
-            }).check(
-              Schema.isFinite().annotate({
-                expected: "a finite number",
-              }),
-            ),
-            Schema.Null,
-          ]),
-        ),
-        estimatedProviderCost: Schema.optionalKey(
-          Schema.StructWithRest(
-            Schema.Struct({
-              amount: Schema.String.check(
-                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
-                  expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+    data: Schema.Union([
+      Schema.StructWithRest(
+        Schema.Struct({
+          mailboxId: Schema.optionalKey(
+            Schema.Union([
+              Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^mbx_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^mbx_[0-9a-hjkmnp-tv-z]{16,24}$",
                 }),
               ),
-              currency: Schema.String,
-              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
-            }),
-            [
+              Schema.Null,
+            ]),
+          ),
+          channel: Schema.Literal("whatsapp"),
+          status: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          metadata: Schema.optionalKey(
+            Schema.Union([
               Schema.Record(
                 Schema.String,
                 Schema.Json.annotate({
                   expected: "JSON value",
                 }),
               ),
-            ],
+              Schema.Null,
+            ]),
           ),
-        ),
-        recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        errorCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        conversationId: Schema.optionalKey(
-          Schema.Union([Schema.String, Schema.Null]).annotate({
-            description:
-              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
-          }),
-        ),
-        isBillable: Schema.optionalKey(
-          Schema.Union([Schema.Boolean, Schema.Null]).annotate({
-            description: "Whether the provider billed the message.",
-          }),
-        ),
-        messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        templateCategory: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
-        ),
-        subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        toEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
-        providerMessageId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        waId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        hasAttachments: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
-        isAutoReply: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
-        segments: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
-        to: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        direction: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
-        ),
-        errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
-        carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        messageId: Schema.String,
-        organizationId: Schema.String,
-      }),
-      [
-        Schema.Record(
-          Schema.String,
-          Schema.Json.annotate({
-            expected: "JSON value",
-          }),
-        ),
-      ],
-    ),
+          cost: Schema.optionalKey(
+            Schema.Union([
+              Schema.Finite.annotate({
+                description: "The cost reported by the SMS provider, when available.",
+              }).check(
+                Schema.isFinite().annotate({
+                  expected: "a finite number",
+                }),
+              ),
+              Schema.Null,
+            ]),
+          ),
+          estimatedProviderCost: Schema.optionalKey(
+            Schema.StructWithRest(
+              Schema.Struct({
+                amount: Schema.String.check(
+                  Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+                    expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+                  }),
+                ),
+                currency: Schema.String,
+                category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+                billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
+              }),
+              [
+                Schema.Record(
+                  Schema.String,
+                  Schema.Json.annotate({
+                    expected: "JSON value",
+                  }),
+                ),
+              ],
+            ).annotate({
+              description:
+                "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+            }),
+          ),
+          billedAmount: Schema.optionalKey(
+            Schema.StructWithRest(
+              Schema.Struct({
+                amount: Schema.String.check(
+                  Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d{1,6}$", "u")).annotate({
+                    expected: "a string matching the RegExp ^\\d+\\.\\d{1,6}$",
+                  }),
+                ),
+                currency: Schema.Literal("USD"),
+              }),
+              [
+                Schema.Record(
+                  Schema.String,
+                  Schema.Json.annotate({
+                    expected: "JSON value",
+                  }),
+                ),
+              ],
+            ).annotate({
+              description:
+                "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
+            }),
+          ),
+          recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          errorCode: Schema.Literals([
+            "sending-locked",
+            "recipient-unreachable",
+            "rate-limited",
+            "outside-service-window",
+            "template-rejected",
+            "customer-auth",
+            "partner-auth",
+            "transport",
+            "rejected",
+          ]),
+          conversationId: Schema.optionalKey(
+            Schema.Union([Schema.String, Schema.Null]).annotate({
+              description:
+                "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+            }),
+          ),
+          isBillable: Schema.optionalKey(
+            Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+              description: "Whether the provider billed the message.",
+            }),
+          ),
+          messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          templateCategory: Schema.optionalKey(
+            Schema.Union([
+              Schema.Literals(["marketing", "utility", "authentication"]),
+              Schema.Null,
+            ]),
+          ),
+          subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          toEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+          providerMessageId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          waId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          hasAttachments: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+          isAutoReply: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+          segments: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+          to: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          direction: Schema.optionalKey(
+            Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
+          ),
+          errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+          carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          messageId: Schema.String,
+          organizationId: Schema.String,
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({
+              expected: "JSON value",
+            }),
+          ),
+        ],
+      ),
+      Schema.StructWithRest(
+        Schema.Struct({
+          mailboxId: Schema.optionalKey(
+            Schema.Union([
+              Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^mbx_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^mbx_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              Schema.Null,
+            ]),
+          ),
+          channel: Schema.Literals(["email", "sms"]),
+          status: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          metadata: Schema.optionalKey(
+            Schema.Union([
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+              Schema.Null,
+            ]),
+          ),
+          cost: Schema.optionalKey(
+            Schema.Union([
+              Schema.Finite.annotate({
+                description: "The cost reported by the SMS provider, when available.",
+              }).check(
+                Schema.isFinite().annotate({
+                  expected: "a finite number",
+                }),
+              ),
+              Schema.Null,
+            ]),
+          ),
+          estimatedProviderCost: Schema.optionalKey(
+            Schema.StructWithRest(
+              Schema.Struct({
+                amount: Schema.String.check(
+                  Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+                    expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+                  }),
+                ),
+                currency: Schema.String,
+                category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+                billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
+              }),
+              [
+                Schema.Record(
+                  Schema.String,
+                  Schema.Json.annotate({
+                    expected: "JSON value",
+                  }),
+                ),
+              ],
+            ).annotate({
+              description:
+                "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+            }),
+          ),
+          billedAmount: Schema.optionalKey(
+            Schema.StructWithRest(
+              Schema.Struct({
+                amount: Schema.String.check(
+                  Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d{1,6}$", "u")).annotate({
+                    expected: "a string matching the RegExp ^\\d+\\.\\d{1,6}$",
+                  }),
+                ),
+                currency: Schema.Literal("USD"),
+              }),
+              [
+                Schema.Record(
+                  Schema.String,
+                  Schema.Json.annotate({
+                    expected: "JSON value",
+                  }),
+                ),
+              ],
+            ).annotate({
+              description:
+                "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
+            }),
+          ),
+          recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          errorCode: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          conversationId: Schema.optionalKey(
+            Schema.Union([Schema.String, Schema.Null]).annotate({
+              description:
+                "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+            }),
+          ),
+          isBillable: Schema.optionalKey(
+            Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+              description: "Whether the provider billed the message.",
+            }),
+          ),
+          messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          templateCategory: Schema.optionalKey(
+            Schema.Union([
+              Schema.Literals(["marketing", "utility", "authentication"]),
+              Schema.Null,
+            ]),
+          ),
+          subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          toEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+          providerMessageId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          waId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          hasAttachments: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+          isAutoReply: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+          segments: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+          to: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          direction: Schema.optionalKey(
+            Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
+          ),
+          errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+          carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          messageId: Schema.String,
+          organizationId: Schema.String,
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({
+              expected: "JSON value",
+            }),
+          ),
+        ],
+      ),
+    ]),
   }),
   [
     Schema.Record(
@@ -537,6 +797,7 @@ export const MessageBouncedEventSchema = Schema.StructWithRest(
               ),
               currency: Schema.String,
               category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
             }),
             [
               Schema.Record(
@@ -546,7 +807,33 @@ export const MessageBouncedEventSchema = Schema.StructWithRest(
                 }),
               ),
             ],
-          ),
+          ).annotate({
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          }),
+        ),
+        billedAmount: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d{1,6}$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d{1,6}$",
+                }),
+              ),
+              currency: Schema.Literal("USD"),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
+          }),
         ),
         recipient: Schema.String,
         occurredAt: Schema.String,
@@ -658,6 +945,7 @@ export const MessageComplainedEventSchema = Schema.StructWithRest(
               ),
               currency: Schema.String,
               category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
             }),
             [
               Schema.Record(
@@ -667,7 +955,33 @@ export const MessageComplainedEventSchema = Schema.StructWithRest(
                 }),
               ),
             ],
-          ),
+          ).annotate({
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          }),
+        ),
+        billedAmount: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d{1,6}$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d{1,6}$",
+                }),
+              ),
+              currency: Schema.Literal("USD"),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
+          }),
         ),
         recipient: Schema.String,
         occurredAt: Schema.String,
@@ -779,6 +1093,7 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
               ),
               currency: Schema.String,
               category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
+              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
             }),
             [
               Schema.Record(
@@ -788,7 +1103,33 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
                 }),
               ),
             ],
-          ),
+          ).annotate({
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          }),
+        ),
+        billedAmount: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              amount: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d{1,6}$", "u")).annotate({
+                  expected: "a string matching the RegExp ^\\d+\\.\\d{1,6}$",
+                }),
+              ),
+              currency: Schema.Literal("USD"),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
+          }),
         ),
         recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -3527,7 +3868,13 @@ export const TemplateRegistrationUpdatedEventSchema = Schema.StructWithRest(
           Schema.StructWithRest(
             Schema.Struct({
               provider: Schema.Literal("whatsapp"),
-              wabaId: Schema.String,
+              accountId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^waacct_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^waacct_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
             }),
             [
               Schema.Record(
@@ -3674,7 +4021,13 @@ export const FlowRegistrationUpdatedEventSchema = Schema.StructWithRest(
             expected: "a value less than or equal to 9007199254740991",
           }),
         ),
-        wabaId: Schema.String,
+        accountId: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^waacct_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^waacct_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
         providerFlowId: Schema.Union([Schema.String, Schema.Null]),
         name: Schema.String,
         status: Schema.Literals(["draft", "published", "throttled", "blocked", "deprecated"]),
@@ -3769,6 +4122,84 @@ export const FlowRegistrationUpdatedEventSchema = Schema.StructWithRest(
     ),
   ],
 );
+export const WhatsappAccountConnectedEventSchema = Schema.StructWithRest(
+  Schema.Struct({
+    type: Schema.Literal("whatsapp.account.connected"),
+    timestamp: Schema.String,
+    data: Schema.StructWithRest(
+      Schema.Struct({
+        organizationId: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^org_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+            expected: "a string matching the RegExp ^org_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        accountId: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^waacct_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^waacct_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        credentialStatus: Schema.Literals(["active", "reconnect_required"]),
+      }),
+      [
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({
+            expected: "JSON value",
+          }),
+        ),
+      ],
+    ),
+  }),
+  [
+    Schema.Record(
+      Schema.String,
+      Schema.Json.annotate({
+        expected: "JSON value",
+      }),
+    ),
+  ],
+);
+export const WhatsappAccountUpdatedEventSchema = Schema.StructWithRest(
+  Schema.Struct({
+    type: Schema.Literal("whatsapp.account.updated"),
+    timestamp: Schema.String,
+    data: Schema.StructWithRest(
+      Schema.Struct({
+        organizationId: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^org_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+            expected: "a string matching the RegExp ^org_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        accountId: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^waacct_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^waacct_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        credentialStatus: Schema.Literals(["active", "reconnect_required"]),
+      }),
+      [
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({
+            expected: "JSON value",
+          }),
+        ),
+      ],
+    ),
+  }),
+  [
+    Schema.Record(
+      Schema.String,
+      Schema.Json.annotate({
+        expected: "JSON value",
+      }),
+    ),
+  ],
+);
 export const WhatsappNumberConnectedEventSchema = Schema.StructWithRest(
   Schema.Struct({
     type: Schema.Literal("whatsapp.number.connected"),
@@ -3790,16 +4221,21 @@ export const WhatsappNumberConnectedEventSchema = Schema.StructWithRest(
           ),
           Schema.Null,
         ]),
-        businessAccountId: Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^waba_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate(
-            {
-              expected: "a string matching the RegExp ^waba_[0-9a-hjkmnp-tv-z]{16,24}$",
-            },
-          ),
+        accountId: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^waacct_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^waacct_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        numberId: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^wanum_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^wanum_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
         ),
         phoneNumber: Schema.String,
-        phoneNumberId: Schema.String,
-        whatsappBusinessAccountId: Schema.String,
         displayName: Schema.String,
         verificationStatus: Schema.Literals(["pending", "verified", "failed", "suspended"]),
         reconnected: Schema.Boolean,
@@ -3872,16 +4308,21 @@ export const WhatsappNumberUpdatedEventSchema = Schema.StructWithRest(
           ),
           Schema.Null,
         ]),
-        businessAccountId: Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^waba_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate(
-            {
-              expected: "a string matching the RegExp ^waba_[0-9a-hjkmnp-tv-z]{16,24}$",
-            },
-          ),
+        accountId: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^waacct_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^waacct_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        numberId: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^wanum_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^wanum_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
         ),
         phoneNumber: Schema.String,
-        phoneNumberId: Schema.String,
-        whatsappBusinessAccountId: Schema.String,
         displayName: Schema.String,
         verificationStatus: Schema.Literals(["pending", "verified", "failed", "suspended"]),
       }),
@@ -4368,6 +4809,7 @@ export const MailboxActionPendingApprovalEventSchema = Schema.StructWithRest(
                     Schema.Struct({
                       kind: Schema.Literals([
                         "organization",
+                        "connection",
                         "integration",
                         "mailbox",
                         "agent",
@@ -4397,6 +4839,7 @@ export const MailboxActionPendingApprovalEventSchema = Schema.StructWithRest(
                           Schema.Struct({
                             kind: Schema.Literals([
                               "organization",
+                              "connection",
                               "integration",
                               "mailbox",
                               "agent",
@@ -5458,6 +5901,8 @@ export const SamvaWebhookEventSchema = Schema.Union([
   EmailSendingResumedEventSchema,
   TemplateRegistrationUpdatedEventSchema,
   FlowRegistrationUpdatedEventSchema,
+  WhatsappAccountConnectedEventSchema,
+  WhatsappAccountUpdatedEventSchema,
   WhatsappNumberConnectedEventSchema,
   WhatsappNumberUpdatedEventSchema,
   MailboxMessageReceivedEventSchema,

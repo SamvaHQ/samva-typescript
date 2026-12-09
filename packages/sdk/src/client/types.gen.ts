@@ -105,8 +105,10 @@ export type DltRegistrationTarget = {
 
 export type WhatsAppRegistrationTarget = {
   provider: "whatsapp";
-  wabaId: string;
+  accountId: WhatsAppAccountId;
 };
+
+export type WhatsAppAccountId = string;
 
 export type TemplatePublicationId = string;
 
@@ -148,31 +150,28 @@ export type ConflictError = {
 };
 
 /**
- * For an immediate submission, `businessAccountId` is the connected number to register on and defaults to the number for the template's scope.
+ * For an immediate submission, `numberId` selects the account through a connected number and defaults to the number for the template's scope.
  */
 export type SubmitTemplateRegistrationPayload = {
   provider: "whatsapp";
-  businessAccountId?: WhatsAppBusinessAccountId | undefined;
+  numberId?: WhatsAppNumberId | undefined;
   approval?: TemplateRegistrationApproval | undefined;
 };
 
 /**
- * For a reviewed submission, the exact publication, workspace revision, number and Meta business account. Omit the separate businessAccountId when supplying approval.
+ * For a reviewed submission, the exact publication, workspace revision, number and account. Omit the separate numberId when supplying approval.
  */
 export type TemplateRegistrationApproval = {
   publicationId: TemplatePublicationId;
-  businessAccountId: WhatsAppBusinessAccountId;
-  /**
-   * The Meta business account ID shown for the selected number before approval.
-   */
-  expectedWabaId: string;
+  numberId: WhatsAppNumberId;
+  expectedAccountId: WhatsAppAccountId;
   /**
    * The workspace revision reviewed for this submission.
    */
   expectedWorkspaceRevision: string;
 };
 
-export type WhatsAppBusinessAccountId = string;
+export type WhatsAppNumberId = string;
 
 export type WhatsAppSetupLinkUnavailableError = {
   _tag: "WhatsAppSetupLinkUnavailableError";
@@ -188,7 +187,7 @@ export type WhatsAppSetupLink = {
   redirectUrl: string | null;
   metadata: WhatsAppSetupLinkMetadata;
   expiresAt: string;
-  businessAccountId: WhatsAppBusinessAccountId | null;
+  numberId: WhatsAppNumberId | null;
   completedAt: string | null;
   revokedAt: string | null;
   createdAt: string;
@@ -237,7 +236,7 @@ export type CreatedWhatsAppSetupLink = {
   redirectUrl: string | null;
   metadata: WhatsAppSetupLinkMetadata;
   expiresAt: string;
-  businessAccountId: WhatsAppBusinessAccountId | null;
+  numberId: WhatsAppNumberId | null;
   completedAt: string | null;
   revokedAt: string | null;
   createdAt: string;
@@ -263,7 +262,7 @@ export type WhatsAppFlowRegistration = {
   flowId: WhatsAppFlowId;
   versionId: WhatsAppFlowVersionId;
   versionNumber: number;
-  wabaId: string;
+  accountId: WhatsAppAccountId;
   providerFlowId: string | null;
   name: string;
   status: "draft" | "published" | "throttled" | "blocked" | "deprecated";
@@ -308,18 +307,18 @@ export type SetWhatsAppFlowEndpointPayload = {
 };
 
 export type WhatsAppFlowEncryptionKey = {
-  wabaId: string;
+  accountId: WhatsAppAccountId;
   publicKey: string;
-  phoneNumberIds: Array<string>;
+  numberIds: Array<WhatsAppNumberId>;
   createdAt: string;
 };
 
 export type RotateWhatsAppFlowEncryptionKeyPayload = {
-  businessAccountId?: WhatsAppBusinessAccountId | undefined;
+  numberId?: WhatsAppNumberId | undefined;
 };
 
 export type RegisterWhatsAppFlowPayload = {
-  businessAccountId?: WhatsAppBusinessAccountId | undefined;
+  numberId?: WhatsAppNumberId | undefined;
 };
 
 export type WhatsAppFlowVersionList = {
@@ -428,6 +427,9 @@ export type WhatsAppTemplateStatsRow = {
   delivered: number;
   read: number;
   failed: number;
+  /**
+   * Recorded WhatsApp charges for messages WhatsApp accepted, grouped by currency. The total includes undelivered messages and historical estimates. For sends billed through Samva, the recorded amount uses WhatsApp's USD list rate and is charged only on delivery.
+   */
   estimatedProviderCosts: Array<MoneyAmount>;
 };
 
@@ -698,6 +700,25 @@ export type MailFilterApplication = {
     skippedLabels: Array<MailboxLabelId>;
     skippedTrash?: true | undefined;
     skippedSkipInbox?: true | undefined;
+    wouldApply?:
+      | Array<
+          | {
+              label: MailboxLabelId;
+            }
+          | {
+              skipInbox: true;
+            }
+          | {
+              markRead: true;
+            }
+          | {
+              star: true;
+            }
+          | {
+              trash: true;
+            }
+        >
+      | undefined;
   };
   messageId: MessageId | null;
   runId: string | null;
@@ -709,6 +730,179 @@ export type MessageId = string;
 export type MailboxLabelId = string;
 
 export type MailboxThreadId = string;
+
+export type MailFilterSuggestion = {
+  id: string;
+  status: "pending" | "accepted" | "dismissed";
+  source: "habit" | "proposal";
+  proposedBy: MailFilterSuggestionProposer | null;
+  rule: SuggestedMailFilter;
+  sentence: string;
+  reason: string | null;
+  evidence: Array<MailFilterSuggestionEvidence>;
+  filterId: string | null;
+  trialEndsAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MailFilterSuggestionEvidence = {
+  mailboxId: MailboxId;
+  threadId: MailboxThreadId;
+  subject: string;
+  fromEmail: string;
+  occurredAt: string;
+};
+
+export type SuggestedMailFilter = {
+  name: string;
+  mailboxId: MailboxId | null;
+  trigger:
+    | {
+        arrival: true;
+      }
+    | {
+        age: {
+          olderThanDays: number;
+        };
+      };
+  when: MailFilterCondition;
+  then: [
+    | {
+        label: MailboxLabelId;
+      }
+    | {
+        skipInbox: true;
+      }
+    | {
+        markRead: true;
+      }
+    | {
+        star: true;
+      }
+    | {
+        trash: true;
+      },
+  ];
+};
+
+export type MailFilterCondition =
+  | {
+      from:
+        | {
+            is: string;
+          }
+        | {
+            domain: string;
+          }
+        | {
+            contains: string;
+          };
+    }
+  | {
+      to:
+        | {
+            is: string;
+          }
+        | {
+            contains: string;
+          };
+    }
+  | {
+      subject:
+        | {
+            contains: string;
+          }
+        | {
+            startsWith: string;
+          };
+    }
+  | {
+      listId:
+        | {
+            is: string;
+          }
+        | {
+            endsWith: string;
+          };
+    }
+  | {
+      bulk: true;
+    }
+  | {
+      hasAttachment: true;
+    }
+  | {
+      authenticated: true;
+    }
+  | {
+      describes: string;
+    }
+  | {
+      all: Array<MailFilterCondition>;
+    }
+  | {
+      any: Array<MailFilterCondition>;
+    }
+  | {
+      not: MailFilterCondition;
+    };
+
+export type MailFilterSuggestionProposer = {
+  kind: "person" | "apiKey" | "agent";
+  name: string;
+};
+
+export type AcceptedMailFilterSuggestion = {
+  suggestion: MailFilterSuggestion;
+  filter: MailFilter;
+};
+
+export type MailFilter = {
+  id: string;
+  version: number;
+  name: string;
+  mailboxId: MailboxId | null;
+  enabled: boolean;
+  position: number;
+  mode: "live" | "trial";
+  trigger:
+    | {
+        arrival: true;
+      }
+    | {
+        age: {
+          olderThanDays: number;
+        };
+      };
+  when: MailFilterCondition;
+  then: [
+    | {
+        label: MailboxLabelId;
+      }
+    | {
+        skipInbox: true;
+      }
+    | {
+        markRead: true;
+      }
+    | {
+        star: true;
+      }
+    | {
+        trash: true;
+      },
+  ];
+  source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+};
+
+export type ProposeMailFilter = {
+  rule: SuggestedMailFilter;
+  /**
+   * Why the member would want this filter, shown with the suggestion
+   */
+  reason?: string | null | undefined;
+};
 
 export type MailFilterRun = {
   id: string;
@@ -722,6 +916,117 @@ export type MailFilterRun = {
   undone: number;
   createdAt: string;
   updatedAt: string;
+};
+
+export type TurnedOnMailFilter = {
+  filter: MailFilter;
+  run: MailFilterRun | null;
+};
+
+export type TurnOnMailFilter = {
+  /**
+   * Also file the conversations the filter caught during its trial
+   */
+  fileCaught?: boolean | null | undefined;
+};
+
+export type GmailFilterImport = {
+  entries: Array<GmailFilterEntry>;
+};
+
+export type GmailFilterEntry = {
+  index: number;
+  criteria: string;
+  status: "ready" | "imported" | "skipped";
+  reason: string | null;
+  dropped: Array<string>;
+  rule: {
+    name: string;
+    trigger:
+      | {
+          arrival: true;
+        }
+      | {
+          age: {
+            olderThanDays: number;
+          };
+        };
+    when: MailFilterCondition;
+    then: [
+      | {
+          label: MailboxLabelId;
+        }
+      | {
+          skipInbox: true;
+        }
+      | {
+          markRead: true;
+        }
+      | {
+          star: true;
+        }
+      | {
+          trash: true;
+        }
+      | {
+          proposedLabel: string;
+        },
+    ];
+  } | null;
+  sentence: string | null;
+  filterId: string | null;
+};
+
+export type ImportGmailFilters = {
+  mailboxId: MailboxId;
+  /**
+   * The contents of mailFilters.xml from Gmail's Filters and Blocked Addresses settings
+   */
+  xml: string;
+  /**
+   * The digest the preview of this export returned
+   */
+  digest: string;
+};
+
+export type GmailFilterImportPreview = {
+  digest: string;
+  newLabels: Array<string>;
+  entries: Array<GmailFilterEntry>;
+};
+
+export type GmailFilterExport = {
+  mailboxId: MailboxId;
+  /**
+   * The contents of mailFilters.xml from Gmail's Filters and Blocked Addresses settings
+   */
+  xml: string;
+};
+
+export type CorrectedMailFilter = {
+  filter: MailFilter;
+  narrowed: boolean;
+  previousWhen: MailFilterCondition;
+  corrected: number;
+};
+
+export type CorrectMailFilterApplication = {
+  mailboxId: MailboxId;
+  threadId: MailboxThreadId;
+};
+
+export type MailFilterCatch = {
+  mailboxId: MailboxId;
+  threadId: MailboxThreadId;
+  caughtAt: string;
+};
+
+export type MailFilterHealth = {
+  filterId: string;
+  matchedThisWeek: number;
+  lastMatchedAt: string | null;
+  corrections: number;
+  caught: number;
 };
 
 export type FilterPreview = {
@@ -822,109 +1127,9 @@ export type DraftedMailFilter = {
   source: "sentence";
 };
 
-export type MailFilterCondition =
-  | {
-      from:
-        | {
-            is: string;
-          }
-        | {
-            domain: string;
-          }
-        | {
-            contains: string;
-          };
-    }
-  | {
-      to:
-        | {
-            is: string;
-          }
-        | {
-            contains: string;
-          };
-    }
-  | {
-      subject:
-        | {
-            contains: string;
-          }
-        | {
-            startsWith: string;
-          };
-    }
-  | {
-      listId:
-        | {
-            is: string;
-          }
-        | {
-            endsWith: string;
-          };
-    }
-  | {
-      bulk: true;
-    }
-  | {
-      hasAttachment: true;
-    }
-  | {
-      authenticated: true;
-    }
-  | {
-      describes: string;
-    }
-  | {
-      all: Array<MailFilterCondition>;
-    }
-  | {
-      any: Array<MailFilterCondition>;
-    }
-  | {
-      not: MailFilterCondition;
-    };
-
 export type DraftFilterInput = {
   threadIds: [MailboxThreadId, ...Array<MailboxThreadId>];
   instruction: string;
-};
-
-export type MailFilter = {
-  id: string;
-  version: number;
-  name: string;
-  mailboxId: MailboxId | null;
-  enabled: boolean;
-  position: number;
-  mode: "live" | "trial";
-  trigger:
-    | {
-        arrival: true;
-      }
-    | {
-        age: {
-          olderThanDays: number;
-        };
-      };
-  when: MailFilterCondition;
-  then: [
-    | {
-        label: MailboxLabelId;
-      }
-    | {
-        skipInbox: true;
-      }
-    | {
-        markRead: true;
-      }
-    | {
-        star: true;
-      }
-    | {
-        trash: true;
-      },
-  ];
-  source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
 };
 
 export type ReorderMailFilters = {
@@ -1371,7 +1576,7 @@ export type SmsPhoneNumberId = string;
 
 export type MailboxWhatsAppEndpointBinding = {
   channel: "whatsapp";
-  businessAccountId: WhatsAppBusinessAccountId;
+  numberId: WhatsAppNumberId;
 };
 
 export type MailboxEndpointId = string;
@@ -2601,7 +2806,7 @@ export type MailboxWhatsAppEndpoint = {
    * The phone number formatted for display in international form.
    */
   addressDisplay: string;
-  businessAccountId: WhatsAppBusinessAccountId;
+  numberId: WhatsAppNumberId;
 };
 
 export type MailboxEmailEndpoint = {
@@ -3067,6 +3272,8 @@ export type WebhookEndpoint = {
     | "email.sending.resumed"
     | "template.registration.updated"
     | "flow.registration.updated"
+    | "whatsapp.account.connected"
+    | "whatsapp.account.updated"
     | "whatsapp.number.connected"
     | "whatsapp.number.updated"
     | "mailbox.message.received"
@@ -3126,6 +3333,8 @@ export type UpdateWebhookPayload = {
         | "email.sending.resumed"
         | "template.registration.updated"
         | "flow.registration.updated"
+        | "whatsapp.account.connected"
+        | "whatsapp.account.updated"
         | "whatsapp.number.connected"
         | "whatsapp.number.updated"
         | "mailbox.message.received"
@@ -3193,6 +3402,8 @@ export type WebhookEndpointListItem = {
     | "email.sending.resumed"
     | "template.registration.updated"
     | "flow.registration.updated"
+    | "whatsapp.account.connected"
+    | "whatsapp.account.updated"
     | "whatsapp.number.connected"
     | "whatsapp.number.updated"
     | "mailbox.message.received"
@@ -3260,6 +3471,8 @@ export type CreateWebhookPayload = {
     | "email.sending.resumed"
     | "template.registration.updated"
     | "flow.registration.updated"
+    | "whatsapp.account.connected"
+    | "whatsapp.account.updated"
     | "whatsapp.number.connected"
     | "whatsapp.number.updated"
     | "mailbox.message.received"
@@ -5340,7 +5553,7 @@ export type JourneySendWhatsAppConfig = {
   template: TemplateId | string;
   templateData?: WhatsAppTemplateDispatchData | undefined;
   bindings?: WhatsAppTemplateBindings | undefined;
-  businessAccountId?: WhatsAppBusinessAccountId | undefined;
+  numberId?: WhatsAppNumberId | undefined;
   pinnedRegistration?:
     | {
         registrationId: TemplateRegistrationId;
@@ -5362,7 +5575,7 @@ export type JourneySendWhatsAppConfigWritable = {
   template: TemplateId | string;
   templateData?: WhatsAppTemplateDispatchDataWritable | undefined;
   bindings?: WhatsAppTemplateBindingsWritable | undefined;
-  businessAccountId?: WhatsAppBusinessAccountId | undefined;
+  numberId?: WhatsAppNumberId | undefined;
   pinnedRegistration?:
     | {
         registrationId: TemplateRegistrationId;
@@ -6969,14 +7182,14 @@ export type WhatsAppTemplateDispatch = {
   template: TemplateId | string;
   templateData?: WhatsAppTemplateDispatchData | undefined;
   bindings?: WhatsAppTemplateBindings | undefined;
-  businessAccountId?: WhatsAppBusinessAccountId | undefined;
+  numberId?: WhatsAppNumberId | undefined;
 };
 
 export type WhatsAppTemplateDispatchWritable = {
   template: TemplateId | string;
   templateData?: WhatsAppTemplateDispatchDataWritable | undefined;
   bindings?: WhatsAppTemplateBindingsWritable | undefined;
-  businessAccountId?: WhatsAppBusinessAccountId | undefined;
+  numberId?: WhatsAppNumberId | undefined;
 };
 
 /**
@@ -7747,7 +7960,7 @@ export type DispatchSendMessagePayload =
   | WhatsAppDispatchSendMessagePayload;
 
 /**
- * Send WhatsApp messages from your connected business account.
+ * Send WhatsApp messages from a connected number.
  */
 export type WhatsAppDispatchSendMessagePayload = {
   conversationId?: ConversationId | null | undefined;
@@ -8582,7 +8795,7 @@ export type SendMessagePayload =
   | WhatsAppSendMessagePayload;
 
 /**
- * Send WhatsApp messages from your connected business account.
+ * Send WhatsApp messages from a connected number.
  */
 export type WhatsAppSendMessagePayload = {
   conversationId?: ConversationId | null | undefined;
@@ -8686,10 +8899,13 @@ export type MessageDeliveryObservation = {
   queuedAt: string | null;
 };
 
+/**
+ * The amount calculated at send time from the provider's published rate card. In samva_pass_through mode, Samva charges this amount for a delivered WhatsApp message. In pass_through mode, the amount estimates the provider's charge.
+ */
 export type EstimatedProviderCost = {
   amount: string;
   currency: string;
-  billingMode: "pass_through";
+  billingMode: "pass_through" | "samva_pass_through";
   category?: "marketing" | "utility" | "authentication" | "service" | undefined;
 };
 
@@ -29829,6 +30045,8 @@ export type WebhooksCreateData = {
       | "email.sending.resumed"
       | "template.registration.updated"
       | "flow.registration.updated"
+      | "whatsapp.account.connected"
+      | "whatsapp.account.updated"
       | "whatsapp.number.connected"
       | "whatsapp.number.updated"
       | "mailbox.message.received"
@@ -30057,6 +30275,8 @@ export type WebhooksUpdateData = {
           | "email.sending.resumed"
           | "template.registration.updated"
           | "flow.registration.updated"
+          | "whatsapp.account.connected"
+          | "whatsapp.account.updated"
           | "whatsapp.number.connected"
           | "whatsapp.number.updated"
           | "mailbox.message.received"
@@ -36890,6 +37110,358 @@ export type MailboxesApplyFilterResponses = {
 export type MailboxesApplyFilterResponse =
   MailboxesApplyFilterResponses[keyof MailboxesApplyFilterResponses];
 
+export type MailboxesListFilterHealthData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/filters/health";
+};
+
+export type MailboxesListFilterHealthErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListFilterHealthError =
+  MailboxesListFilterHealthErrors[keyof MailboxesListFilterHealthErrors];
+
+export type MailboxesListFilterHealthResponses = {
+  /**
+   * Success
+   */
+  200: Array<MailFilterHealth>;
+};
+
+export type MailboxesListFilterHealthResponse =
+  MailboxesListFilterHealthResponses[keyof MailboxesListFilterHealthResponses];
+
+export type MailboxesListFilterCatchesData = {
+  body?: never;
+  path: {
+    filterId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/{filterId}/caught";
+};
+
+export type MailboxesListFilterCatchesErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListFilterCatchesError =
+  MailboxesListFilterCatchesErrors[keyof MailboxesListFilterCatchesErrors];
+
+export type MailboxesListFilterCatchesResponses = {
+  /**
+   * Success
+   */
+  200: Array<MailFilterCatch>;
+};
+
+export type MailboxesListFilterCatchesResponse =
+  MailboxesListFilterCatchesResponses[keyof MailboxesListFilterCatchesResponses];
+
+export type MailboxesCorrectFilterApplicationData = {
+  body: {
+    mailboxId: MailboxId;
+    threadId: MailboxThreadId;
+  };
+  path: {
+    filterId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/{filterId}/corrections";
+};
+
+export type MailboxesCorrectFilterApplicationErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesCorrectFilterApplicationError =
+  MailboxesCorrectFilterApplicationErrors[keyof MailboxesCorrectFilterApplicationErrors];
+
+export type MailboxesCorrectFilterApplicationResponses = {
+  /**
+   * CorrectedMailFilter
+   */
+  200: CorrectedMailFilter;
+};
+
+export type MailboxesCorrectFilterApplicationResponse =
+  MailboxesCorrectFilterApplicationResponses[keyof MailboxesCorrectFilterApplicationResponses];
+
+export type MailboxesPreviewGmailFilterImportData = {
+  body: {
+    mailboxId: MailboxId;
+    /**
+     * The contents of mailFilters.xml from Gmail's Filters and Blocked Addresses settings
+     */
+    xml: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/filters/gmail/preview";
+};
+
+export type MailboxesPreviewGmailFilterImportErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesPreviewGmailFilterImportError =
+  MailboxesPreviewGmailFilterImportErrors[keyof MailboxesPreviewGmailFilterImportErrors];
+
+export type MailboxesPreviewGmailFilterImportResponses = {
+  /**
+   * GmailFilterImportPreview
+   */
+  200: GmailFilterImportPreview;
+};
+
+export type MailboxesPreviewGmailFilterImportResponse =
+  MailboxesPreviewGmailFilterImportResponses[keyof MailboxesPreviewGmailFilterImportResponses];
+
+export type MailboxesImportGmailFiltersData = {
+  body: {
+    mailboxId: MailboxId;
+    /**
+     * The contents of mailFilters.xml from Gmail's Filters and Blocked Addresses settings
+     */
+    xml: string;
+    /**
+     * The digest the preview of this export returned
+     */
+    digest: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/filters/gmail/import";
+};
+
+export type MailboxesImportGmailFiltersErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesImportGmailFiltersError =
+  MailboxesImportGmailFiltersErrors[keyof MailboxesImportGmailFiltersErrors];
+
+export type MailboxesImportGmailFiltersResponses = {
+  /**
+   * GmailFilterImport
+   */
+  200: GmailFilterImport;
+};
+
+export type MailboxesImportGmailFiltersResponse =
+  MailboxesImportGmailFiltersResponses[keyof MailboxesImportGmailFiltersResponses];
+
+export type MailboxesTurnOnFilterData = {
+  body: {
+    /**
+     * Also file the conversations the filter caught during its trial
+     */
+    fileCaught?: boolean | null | undefined;
+  };
+  path: {
+    filterId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/{filterId}/turn-on";
+};
+
+export type MailboxesTurnOnFilterErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesTurnOnFilterError =
+  MailboxesTurnOnFilterErrors[keyof MailboxesTurnOnFilterErrors];
+
+export type MailboxesTurnOnFilterResponses = {
+  /**
+   * TurnedOnMailFilter
+   */
+  200: TurnedOnMailFilter;
+};
+
+export type MailboxesTurnOnFilterResponse =
+  MailboxesTurnOnFilterResponses[keyof MailboxesTurnOnFilterResponses];
+
 export type MailboxesGetFilterRunData = {
   body?: never;
   path: {
@@ -36942,6 +37514,234 @@ export type MailboxesGetFilterRunResponses = {
 
 export type MailboxesGetFilterRunResponse =
   MailboxesGetFilterRunResponses[keyof MailboxesGetFilterRunResponses];
+
+export type MailboxesListFilterSuggestionsData = {
+  body?: never;
+  path?: never;
+  query?: {
+    status?: "pending" | "accepted" | "dismissed" | undefined;
+  };
+  url: "/v1/mailboxes/filters/suggestions";
+};
+
+export type MailboxesListFilterSuggestionsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListFilterSuggestionsError =
+  MailboxesListFilterSuggestionsErrors[keyof MailboxesListFilterSuggestionsErrors];
+
+export type MailboxesListFilterSuggestionsResponses = {
+  /**
+   * Success
+   */
+  200: Array<MailFilterSuggestion>;
+};
+
+export type MailboxesListFilterSuggestionsResponse =
+  MailboxesListFilterSuggestionsResponses[keyof MailboxesListFilterSuggestionsResponses];
+
+export type MailboxesProposeFilterData = {
+  body: {
+    rule: SuggestedMailFilter;
+    /**
+     * Why the member would want this filter, shown with the suggestion
+     */
+    reason?: string | null | undefined;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/filters/suggestions";
+};
+
+export type MailboxesProposeFilterErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesProposeFilterError =
+  MailboxesProposeFilterErrors[keyof MailboxesProposeFilterErrors];
+
+export type MailboxesProposeFilterResponses = {
+  /**
+   * MailFilterSuggestion
+   */
+  200: MailFilterSuggestion;
+};
+
+export type MailboxesProposeFilterResponse =
+  MailboxesProposeFilterResponses[keyof MailboxesProposeFilterResponses];
+
+export type MailboxesAcceptFilterSuggestionData = {
+  body?: never;
+  path: {
+    suggestionId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/suggestions/{suggestionId}/accept";
+};
+
+export type MailboxesAcceptFilterSuggestionErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesAcceptFilterSuggestionError =
+  MailboxesAcceptFilterSuggestionErrors[keyof MailboxesAcceptFilterSuggestionErrors];
+
+export type MailboxesAcceptFilterSuggestionResponses = {
+  /**
+   * AcceptedMailFilterSuggestion
+   */
+  200: AcceptedMailFilterSuggestion;
+};
+
+export type MailboxesAcceptFilterSuggestionResponse =
+  MailboxesAcceptFilterSuggestionResponses[keyof MailboxesAcceptFilterSuggestionResponses];
+
+export type MailboxesDismissFilterSuggestionData = {
+  body?: never;
+  path: {
+    suggestionId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/suggestions/{suggestionId}/dismiss";
+};
+
+export type MailboxesDismissFilterSuggestionErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesDismissFilterSuggestionError =
+  MailboxesDismissFilterSuggestionErrors[keyof MailboxesDismissFilterSuggestionErrors];
+
+export type MailboxesDismissFilterSuggestionResponses = {
+  /**
+   * MailFilterSuggestion
+   */
+  200: MailFilterSuggestion;
+};
+
+export type MailboxesDismissFilterSuggestionResponse =
+  MailboxesDismissFilterSuggestionResponses[keyof MailboxesDismissFilterSuggestionResponses];
 
 export type MailboxesListThreadFilterApplicationsData = {
   body?: never;
@@ -38432,6 +39232,9 @@ export type WhatsappGetServiceWindowBillingResponses = {
     totalMessages: number;
     totalFreeMessages: number;
     totalPaidMessages: number;
+    /**
+     * Recorded WhatsApp charges for the window's nonfailed messages, grouped by currency. The total includes pending deliveries and historical estimates. For sends billed through Samva, the recorded amount uses WhatsApp's USD list rate and is charged only on delivery.
+     */
     estimatedProviderCosts: Array<MoneyAmount>;
   };
 };
@@ -38495,20 +39298,17 @@ export type WhatsappGetMediaDownloadUrlResponses = {
 export type WhatsappGetMediaDownloadUrlResponse =
   WhatsappGetMediaDownloadUrlResponses[keyof WhatsappGetMediaDownloadUrlResponses];
 
-export type WhatsappListBusinessAccountsData = {
+export type WhatsappListAccountsData = {
   body?: never;
   path?: never;
   query?: {
     limit?: number | null | undefined;
     cursor?: string | undefined;
-    isActive?: boolean | null | undefined;
-    verificationStatus?: "pending" | "verified" | "failed" | "suspended" | undefined;
-    namespaceId?: NamespaceId | undefined;
   };
-  url: "/v1/whatsapp/business-accounts";
+  url: "/v1/whatsapp/accounts";
 };
 
-export type WhatsappListBusinessAccountsErrors = {
+export type WhatsappListAccountsErrors = {
   /**
    * MalformedRequestError
    */
@@ -38535,16 +39335,156 @@ export type WhatsappListBusinessAccountsErrors = {
   504: GatewayTimeoutError;
 };
 
-export type WhatsappListBusinessAccountsError =
-  WhatsappListBusinessAccountsErrors[keyof WhatsappListBusinessAccountsErrors];
+export type WhatsappListAccountsError =
+  WhatsappListAccountsErrors[keyof WhatsappListAccountsErrors];
 
-export type WhatsappListBusinessAccountsResponses = {
+export type WhatsappListAccountsResponses = {
   /**
    * Success
    */
   200: {
     items: Array<{
-      id: WhatsAppBusinessAccountId;
+      id: WhatsAppAccountId;
+      businessCountry: string | null;
+      currency: string | null;
+      reviewStatus: string | null;
+      credentialStatus: "active" | "reconnect_required";
+      tokenExpiresAt: string | null;
+      /**
+       * The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.
+       */
+      sendingLock: {
+        lockedAt: string;
+        reason: string;
+      } | null;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+    nextCursor: string | null;
+  };
+};
+
+export type WhatsappListAccountsResponse =
+  WhatsappListAccountsResponses[keyof WhatsappListAccountsResponses];
+
+export type WhatsappGetAccountData = {
+  body?: never;
+  path: {
+    accountId: WhatsAppAccountId;
+  };
+  query?: never;
+  url: "/v1/whatsapp/accounts/{accountId}";
+};
+
+export type WhatsappGetAccountErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type WhatsappGetAccountError = WhatsappGetAccountErrors[keyof WhatsappGetAccountErrors];
+
+export type WhatsappGetAccountResponses = {
+  /**
+   * Success
+   */
+  200: {
+    id: WhatsAppAccountId;
+    businessCountry: string | null;
+    currency: string | null;
+    reviewStatus: string | null;
+    credentialStatus: "active" | "reconnect_required";
+    tokenExpiresAt: string | null;
+    /**
+     * The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.
+     */
+    sendingLock: {
+      lockedAt: string;
+      reason: string;
+    } | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type WhatsappGetAccountResponse =
+  WhatsappGetAccountResponses[keyof WhatsappGetAccountResponses];
+
+export type WhatsappListNumbersData = {
+  body?: never;
+  path?: never;
+  query?: {
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+    isActive?: boolean | null | undefined;
+    verificationStatus?: "pending" | "verified" | "failed" | "suspended" | undefined;
+    namespaceId?: NamespaceId | undefined;
+  };
+  url: "/v1/whatsapp/numbers";
+};
+
+export type WhatsappListNumbersErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type WhatsappListNumbersError = WhatsappListNumbersErrors[keyof WhatsappListNumbersErrors];
+
+export type WhatsappListNumbersResponses = {
+  /**
+   * Success
+   */
+  200: {
+    items: Array<{
+      id: WhatsAppNumberId;
+      accountId: WhatsAppAccountId;
       organizationId: string;
       namespaceId: NamespaceId | null;
       phoneNumber: string;
@@ -38554,11 +39494,10 @@ export type WhatsappListBusinessAccountsResponses = {
       phoneNumberDisplay: string;
       phoneNumberId: string;
       displayName: string;
-      whatsappBusinessAccountId: string;
       verificationStatus: "pending" | "verified" | "failed" | "suspended";
       credentialStatus: "active" | "reconnect_required";
       /**
-       * The account lock reported by Meta when sending, or null. A later successful message status clears it.
+       * The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.
        */
       sendingLock: {
         lockedAt: string;
@@ -38595,22 +39534,339 @@ export type WhatsappListBusinessAccountsResponses = {
   };
 };
 
-export type WhatsappListBusinessAccountsResponse =
-  WhatsappListBusinessAccountsResponses[keyof WhatsappListBusinessAccountsResponses];
+export type WhatsappListNumbersResponse =
+  WhatsappListNumbersResponses[keyof WhatsappListNumbersResponses];
 
-export type WhatsappConnectBusinessAccountData = {
+export type WhatsappDisconnectNumberData = {
+  body?: never;
+  path: {
+    numberId: WhatsAppNumberId;
+  };
+  query?: never;
+  url: "/v1/whatsapp/numbers/{numberId}";
+};
+
+export type WhatsappDisconnectNumberErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type WhatsappDisconnectNumberError =
+  WhatsappDisconnectNumberErrors[keyof WhatsappDisconnectNumberErrors];
+
+export type WhatsappDisconnectNumberResponses = {
+  /**
+   * Success
+   */
+  200: {
+    success: true;
+  };
+};
+
+export type WhatsappDisconnectNumberResponse =
+  WhatsappDisconnectNumberResponses[keyof WhatsappDisconnectNumberResponses];
+
+export type WhatsappGetNumberData = {
+  body?: never;
+  path: {
+    numberId: WhatsAppNumberId;
+  };
+  query?: never;
+  url: "/v1/whatsapp/numbers/{numberId}";
+};
+
+export type WhatsappGetNumberErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type WhatsappGetNumberError = WhatsappGetNumberErrors[keyof WhatsappGetNumberErrors];
+
+export type WhatsappGetNumberResponses = {
+  /**
+   * Success
+   */
+  200: {
+    id: WhatsAppNumberId;
+    accountId: WhatsAppAccountId;
+    organizationId: string;
+    namespaceId: NamespaceId | null;
+    phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
+    phoneNumberId: string;
+    displayName: string;
+    verificationStatus: "pending" | "verified" | "failed" | "suspended";
+    credentialStatus: "active" | "reconnect_required";
+    /**
+     * The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.
+     */
+    sendingLock: {
+      lockedAt: string;
+      reason: string;
+    } | null;
+    tokenExpiresAt: string | null;
+    isDefault: boolean;
+    webhookUrl: string | null;
+    qualityRating: "green" | "yellow" | "red" | "unknown";
+    messagingLimit: string | null;
+    currentLimit: number;
+    businessPortfolioId: string | null;
+    businessAppConnectedAt: string | null;
+    businessAppDisconnectedAt: string | null;
+    businessAppDisconnectReason:
+      | "partnerRemoved"
+      | "offboarded"
+      | "accountDisconnected"
+      | "businessDowngrade"
+      | "changeNumber"
+      | "companionInactivity"
+      | "primaryInactivity"
+      | "userReRegistered"
+      | null;
+    contactsSyncRequestedAt: string | null;
+    historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
+    historySyncProgress: number | null;
+    isActive: boolean;
+    releasedAt?: string | undefined;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type WhatsappGetNumberResponse =
+  WhatsappGetNumberResponses[keyof WhatsappGetNumberResponses];
+
+export type WhatsappUpdateNumberData = {
+  body: {
+    displayName?: string | null | undefined;
+    webhookUrl?: string | null | undefined;
+  };
+  path: {
+    numberId: WhatsAppNumberId;
+  };
+  query?: never;
+  url: "/v1/whatsapp/numbers/{numberId}";
+};
+
+export type WhatsappUpdateNumberErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type WhatsappUpdateNumberError =
+  WhatsappUpdateNumberErrors[keyof WhatsappUpdateNumberErrors];
+
+export type WhatsappUpdateNumberResponses = {
+  /**
+   * Success
+   */
+  200: {
+    id: WhatsAppNumberId;
+    accountId: WhatsAppAccountId;
+    organizationId: string;
+    namespaceId: NamespaceId | null;
+    phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
+    phoneNumberId: string;
+    displayName: string;
+    verificationStatus: "pending" | "verified" | "failed" | "suspended";
+    credentialStatus: "active" | "reconnect_required";
+    /**
+     * The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.
+     */
+    sendingLock: {
+      lockedAt: string;
+      reason: string;
+    } | null;
+    tokenExpiresAt: string | null;
+    isDefault: boolean;
+    webhookUrl: string | null;
+    qualityRating: "green" | "yellow" | "red" | "unknown";
+    messagingLimit: string | null;
+    currentLimit: number;
+    businessPortfolioId: string | null;
+    businessAppConnectedAt: string | null;
+    businessAppDisconnectedAt: string | null;
+    businessAppDisconnectReason:
+      | "partnerRemoved"
+      | "offboarded"
+      | "accountDisconnected"
+      | "businessDowngrade"
+      | "changeNumber"
+      | "companionInactivity"
+      | "primaryInactivity"
+      | "userReRegistered"
+      | null;
+    contactsSyncRequestedAt: string | null;
+    historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
+    historySyncProgress: number | null;
+    isActive: boolean;
+    releasedAt?: string | undefined;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type WhatsappUpdateNumberResponse =
+  WhatsappUpdateNumberResponses[keyof WhatsappUpdateNumberResponses];
+
+export type WhatsappCreateSignupSessionData = {
+  body: {
+    namespaceId?: NamespaceId | null | undefined;
+    accountId?: WhatsAppAccountId | null | undefined;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/whatsapp/signup-sessions";
+};
+
+export type WhatsappCreateSignupSessionErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type WhatsappCreateSignupSessionError =
+  WhatsappCreateSignupSessionErrors[keyof WhatsappCreateSignupSessionErrors];
+
+export type WhatsappCreateSignupSessionResponses = {
+  /**
+   * Success
+   */
+  201: {
+    sessionId: string;
+    solutionId: string;
+    configurationId: string;
+  };
+};
+
+export type WhatsappCreateSignupSessionResponse =
+  WhatsappCreateSignupSessionResponses[keyof WhatsappCreateSignupSessionResponses];
+
+export type WhatsappCompleteSignupSessionData = {
   body: {
     code: string;
     wabaId: string;
     phoneNumberId: string;
-    namespaceId?: NamespaceId | null | undefined;
+    event: "FINISH" | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
   };
-  path?: never;
+  path: {
+    sessionId: string;
+  };
   query?: never;
-  url: "/v1/whatsapp/business-accounts";
+  url: "/v1/whatsapp/signup-sessions/{sessionId}/complete";
 };
 
-export type WhatsappConnectBusinessAccountErrors = {
+export type WhatsappCompleteSignupSessionErrors = {
   /**
    * MalformedRequestError
    */
@@ -38653,234 +39909,31 @@ export type WhatsappConnectBusinessAccountErrors = {
   504: GatewayTimeoutError;
 };
 
-export type WhatsappConnectBusinessAccountError =
-  WhatsappConnectBusinessAccountErrors[keyof WhatsappConnectBusinessAccountErrors];
+export type WhatsappCompleteSignupSessionError =
+  WhatsappCompleteSignupSessionErrors[keyof WhatsappCompleteSignupSessionErrors];
 
-export type WhatsappConnectBusinessAccountResponses = {
+export type WhatsappCompleteSignupSessionResponses = {
   /**
    * Success
    */
-  201: {
-    id: WhatsAppBusinessAccountId;
-    organizationId: string;
-    namespaceId: NamespaceId | null;
-    phoneNumber: string;
-    /**
-     * The phone number formatted for display in international form.
-     */
-    phoneNumberDisplay: string;
-    phoneNumberId: string;
-    displayName: string;
-    whatsappBusinessAccountId: string;
-    verificationStatus: "pending" | "verified" | "failed" | "suspended";
-    credentialStatus: "active" | "reconnect_required";
-    /**
-     * The account lock reported by Meta when sending, or null. A later successful message status clears it.
-     */
-    sendingLock: {
-      lockedAt: string;
-      reason: string;
-    } | null;
-    tokenExpiresAt: string | null;
-    isDefault: boolean;
-    webhookUrl: string | null;
-    qualityRating: "green" | "yellow" | "red" | "unknown";
-    messagingLimit: string | null;
-    currentLimit: number;
-    businessPortfolioId: string | null;
-    businessAppConnectedAt: string | null;
-    businessAppDisconnectedAt: string | null;
-    businessAppDisconnectReason:
-      | "partnerRemoved"
-      | "offboarded"
-      | "accountDisconnected"
-      | "businessDowngrade"
-      | "changeNumber"
-      | "companionInactivity"
-      | "primaryInactivity"
-      | "userReRegistered"
-      | null;
-    contactsSyncRequestedAt: string | null;
-    historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
-    historySyncProgress: number | null;
-    isActive: boolean;
-    releasedAt?: string | undefined;
-    createdAt: string;
-    updatedAt: string;
+  202: {
+    signupId: string;
   };
 };
 
-export type WhatsappConnectBusinessAccountResponse =
-  WhatsappConnectBusinessAccountResponses[keyof WhatsappConnectBusinessAccountResponses];
+export type WhatsappCompleteSignupSessionResponse =
+  WhatsappCompleteSignupSessionResponses[keyof WhatsappCompleteSignupSessionResponses];
 
-export type WhatsappDisconnectBusinessAccountData = {
-  body?: never;
-  path: {
-    accountId: WhatsAppBusinessAccountId;
-  };
-  query?: never;
-  url: "/v1/whatsapp/business-accounts/{accountId}";
-};
-
-export type WhatsappDisconnectBusinessAccountErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type WhatsappDisconnectBusinessAccountError =
-  WhatsappDisconnectBusinessAccountErrors[keyof WhatsappDisconnectBusinessAccountErrors];
-
-export type WhatsappDisconnectBusinessAccountResponses = {
-  /**
-   * Success
-   */
-  200: {
-    success: true;
-  };
-};
-
-export type WhatsappDisconnectBusinessAccountResponse =
-  WhatsappDisconnectBusinessAccountResponses[keyof WhatsappDisconnectBusinessAccountResponses];
-
-export type WhatsappGetBusinessAccountData = {
-  body?: never;
-  path: {
-    accountId: WhatsAppBusinessAccountId;
-  };
-  query?: never;
-  url: "/v1/whatsapp/business-accounts/{accountId}";
-};
-
-export type WhatsappGetBusinessAccountErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type WhatsappGetBusinessAccountError =
-  WhatsappGetBusinessAccountErrors[keyof WhatsappGetBusinessAccountErrors];
-
-export type WhatsappGetBusinessAccountResponses = {
-  /**
-   * Success
-   */
-  200: {
-    id: WhatsAppBusinessAccountId;
-    organizationId: string;
-    namespaceId: NamespaceId | null;
-    phoneNumber: string;
-    /**
-     * The phone number formatted for display in international form.
-     */
-    phoneNumberDisplay: string;
-    phoneNumberId: string;
-    displayName: string;
-    whatsappBusinessAccountId: string;
-    verificationStatus: "pending" | "verified" | "failed" | "suspended";
-    credentialStatus: "active" | "reconnect_required";
-    /**
-     * The account lock reported by Meta when sending, or null. A later successful message status clears it.
-     */
-    sendingLock: {
-      lockedAt: string;
-      reason: string;
-    } | null;
-    tokenExpiresAt: string | null;
-    isDefault: boolean;
-    webhookUrl: string | null;
-    qualityRating: "green" | "yellow" | "red" | "unknown";
-    messagingLimit: string | null;
-    currentLimit: number;
-    businessPortfolioId: string | null;
-    businessAppConnectedAt: string | null;
-    businessAppDisconnectedAt: string | null;
-    businessAppDisconnectReason:
-      | "partnerRemoved"
-      | "offboarded"
-      | "accountDisconnected"
-      | "businessDowngrade"
-      | "changeNumber"
-      | "companionInactivity"
-      | "primaryInactivity"
-      | "userReRegistered"
-      | null;
-    contactsSyncRequestedAt: string | null;
-    historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
-    historySyncProgress: number | null;
-    isActive: boolean;
-    releasedAt?: string | undefined;
-    createdAt: string;
-    updatedAt: string;
-  };
-};
-
-export type WhatsappGetBusinessAccountResponse =
-  WhatsappGetBusinessAccountResponses[keyof WhatsappGetBusinessAccountResponses];
-
-export type WhatsappUpdateBusinessAccountData = {
+export type WhatsappGetSignupSessionStatusData = {
   body: {
-    displayName?: string | null | undefined;
-    webhookUrl?: string | null | undefined;
+    signupId: string;
   };
-  path: {
-    accountId: WhatsAppBusinessAccountId;
-  };
+  path?: never;
   query?: never;
-  url: "/v1/whatsapp/business-accounts/{accountId}";
+  url: "/v1/whatsapp/signup-sessions/status";
 };
 
-export type WhatsappUpdateBusinessAccountErrors = {
+export type WhatsappGetSignupSessionStatusErrors = {
   /**
    * MalformedRequestError
    */
@@ -38911,78 +39964,106 @@ export type WhatsappUpdateBusinessAccountErrors = {
   504: GatewayTimeoutError;
 };
 
-export type WhatsappUpdateBusinessAccountError =
-  WhatsappUpdateBusinessAccountErrors[keyof WhatsappUpdateBusinessAccountErrors];
+export type WhatsappGetSignupSessionStatusError =
+  WhatsappGetSignupSessionStatusErrors[keyof WhatsappGetSignupSessionStatusErrors];
 
-export type WhatsappUpdateBusinessAccountResponses = {
+export type WhatsappGetSignupSessionStatusResponses = {
   /**
    * Success
    */
-  200: {
-    id: WhatsAppBusinessAccountId;
-    organizationId: string;
-    namespaceId: NamespaceId | null;
-    phoneNumber: string;
-    /**
-     * The phone number formatted for display in international form.
-     */
-    phoneNumberDisplay: string;
-    phoneNumberId: string;
-    displayName: string;
-    whatsappBusinessAccountId: string;
-    verificationStatus: "pending" | "verified" | "failed" | "suspended";
-    credentialStatus: "active" | "reconnect_required";
-    /**
-     * The account lock reported by Meta when sending, or null. A later successful message status clears it.
-     */
-    sendingLock: {
-      lockedAt: string;
-      reason: string;
-    } | null;
-    tokenExpiresAt: string | null;
-    isDefault: boolean;
-    webhookUrl: string | null;
-    qualityRating: "green" | "yellow" | "red" | "unknown";
-    messagingLimit: string | null;
-    currentLimit: number;
-    businessPortfolioId: string | null;
-    businessAppConnectedAt: string | null;
-    businessAppDisconnectedAt: string | null;
-    businessAppDisconnectReason:
-      | "partnerRemoved"
-      | "offboarded"
-      | "accountDisconnected"
-      | "businessDowngrade"
-      | "changeNumber"
-      | "companionInactivity"
-      | "primaryInactivity"
-      | "userReRegistered"
-      | null;
-    contactsSyncRequestedAt: string | null;
-    historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
-    historySyncProgress: number | null;
-    isActive: boolean;
-    releasedAt?: string | undefined;
-    createdAt: string;
-    updatedAt: string;
-  };
+  200:
+    | {
+        status: "pending";
+      }
+    | {
+        status: "failed";
+        error: {
+          code:
+            | "already_has_payment_method"
+            | "billing_close"
+            | "outstanding_balance"
+            | "credit_line_share"
+            | "credit_line_verification"
+            | "webhook_subscription"
+            | "user_assignment"
+            | "phone_registration"
+            | "use_business_app_signup"
+            | "account_record"
+            | "phone_record"
+            | "sync_timeout"
+            | "provider_unavailable"
+            | "connection_refused";
+          message: string;
+        };
+      }
+    | {
+        status: "connected";
+        number: {
+          id: WhatsAppNumberId;
+          accountId: WhatsAppAccountId;
+          organizationId: string;
+          namespaceId: NamespaceId | null;
+          phoneNumber: string;
+          /**
+           * The phone number formatted for display in international form.
+           */
+          phoneNumberDisplay: string;
+          phoneNumberId: string;
+          displayName: string;
+          verificationStatus: "pending" | "verified" | "failed" | "suspended";
+          credentialStatus: "active" | "reconnect_required";
+          /**
+           * The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.
+           */
+          sendingLock: {
+            lockedAt: string;
+            reason: string;
+          } | null;
+          tokenExpiresAt: string | null;
+          isDefault: boolean;
+          webhookUrl: string | null;
+          qualityRating: "green" | "yellow" | "red" | "unknown";
+          messagingLimit: string | null;
+          currentLimit: number;
+          businessPortfolioId: string | null;
+          businessAppConnectedAt: string | null;
+          businessAppDisconnectedAt: string | null;
+          businessAppDisconnectReason:
+            | "partnerRemoved"
+            | "offboarded"
+            | "accountDisconnected"
+            | "businessDowngrade"
+            | "changeNumber"
+            | "companionInactivity"
+            | "primaryInactivity"
+            | "userReRegistered"
+            | null;
+          contactsSyncRequestedAt: string | null;
+          historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
+          historySyncProgress: number | null;
+          isActive: boolean;
+          releasedAt?: string | undefined;
+          createdAt: string;
+          updatedAt: string;
+        };
+      };
 };
 
-export type WhatsappUpdateBusinessAccountResponse =
-  WhatsappUpdateBusinessAccountResponses[keyof WhatsappUpdateBusinessAccountResponses];
+export type WhatsappGetSignupSessionStatusResponse =
+  WhatsappGetSignupSessionStatusResponses[keyof WhatsappGetSignupSessionStatusResponses];
 
-export type WhatsappReleaseBusinessAccountData = {
+export type WhatsappReleaseNumberData = {
   body: {
     targetOrganizationId: OrganizationId;
   };
   path: {
-    accountId: WhatsAppBusinessAccountId;
+    numberId: WhatsAppNumberId;
   };
   query?: never;
-  url: "/v1/whatsapp/business-accounts/{accountId}/release";
+  url: "/v1/whatsapp/numbers/{numberId}/release";
 };
 
-export type WhatsappReleaseBusinessAccountErrors = {
+export type WhatsappReleaseNumberErrors = {
   /**
    * MalformedRequestError
    */
@@ -39017,10 +40098,10 @@ export type WhatsappReleaseBusinessAccountErrors = {
   504: GatewayTimeoutError;
 };
 
-export type WhatsappReleaseBusinessAccountError =
-  WhatsappReleaseBusinessAccountErrors[keyof WhatsappReleaseBusinessAccountErrors];
+export type WhatsappReleaseNumberError =
+  WhatsappReleaseNumberErrors[keyof WhatsappReleaseNumberErrors];
 
-export type WhatsappReleaseBusinessAccountResponses = {
+export type WhatsappReleaseNumberResponses = {
   /**
    * Success
    */
@@ -39029,19 +40110,19 @@ export type WhatsappReleaseBusinessAccountResponses = {
   };
 };
 
-export type WhatsappReleaseBusinessAccountResponse =
-  WhatsappReleaseBusinessAccountResponses[keyof WhatsappReleaseBusinessAccountResponses];
+export type WhatsappReleaseNumberResponse =
+  WhatsappReleaseNumberResponses[keyof WhatsappReleaseNumberResponses];
 
-export type WhatsappSetDefaultBusinessAccountData = {
+export type WhatsappSetDefaultNumberData = {
   body?: never;
   path: {
-    accountId: WhatsAppBusinessAccountId;
+    numberId: WhatsAppNumberId;
   };
   query?: never;
-  url: "/v1/whatsapp/business-accounts/{accountId}/set-default";
+  url: "/v1/whatsapp/numbers/{numberId}/set-default";
 };
 
-export type WhatsappSetDefaultBusinessAccountErrors = {
+export type WhatsappSetDefaultNumberErrors = {
   /**
    * MalformedRequestError
    */
@@ -39072,15 +40153,16 @@ export type WhatsappSetDefaultBusinessAccountErrors = {
   504: GatewayTimeoutError;
 };
 
-export type WhatsappSetDefaultBusinessAccountError =
-  WhatsappSetDefaultBusinessAccountErrors[keyof WhatsappSetDefaultBusinessAccountErrors];
+export type WhatsappSetDefaultNumberError =
+  WhatsappSetDefaultNumberErrors[keyof WhatsappSetDefaultNumberErrors];
 
-export type WhatsappSetDefaultBusinessAccountResponses = {
+export type WhatsappSetDefaultNumberResponses = {
   /**
    * Success
    */
   200: {
-    id: WhatsAppBusinessAccountId;
+    id: WhatsAppNumberId;
+    accountId: WhatsAppAccountId;
     organizationId: string;
     namespaceId: NamespaceId | null;
     phoneNumber: string;
@@ -39090,11 +40172,10 @@ export type WhatsappSetDefaultBusinessAccountResponses = {
     phoneNumberDisplay: string;
     phoneNumberId: string;
     displayName: string;
-    whatsappBusinessAccountId: string;
     verificationStatus: "pending" | "verified" | "failed" | "suspended";
     credentialStatus: "active" | "reconnect_required";
     /**
-     * The account lock reported by Meta when sending, or null. A later successful message status clears it.
+     * The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.
      */
     sendingLock: {
       lockedAt: string;
@@ -39129,19 +40210,19 @@ export type WhatsappSetDefaultBusinessAccountResponses = {
   };
 };
 
-export type WhatsappSetDefaultBusinessAccountResponse =
-  WhatsappSetDefaultBusinessAccountResponses[keyof WhatsappSetDefaultBusinessAccountResponses];
+export type WhatsappSetDefaultNumberResponse =
+  WhatsappSetDefaultNumberResponses[keyof WhatsappSetDefaultNumberResponses];
 
-export type WhatsappSyncAccountStatusData = {
+export type WhatsappSyncNumberStatusData = {
   body?: never;
   path: {
-    accountId: WhatsAppBusinessAccountId;
+    numberId: WhatsAppNumberId;
   };
   query?: never;
-  url: "/v1/whatsapp/business-accounts/{accountId}/sync";
+  url: "/v1/whatsapp/numbers/{numberId}/sync";
 };
 
-export type WhatsappSyncAccountStatusErrors = {
+export type WhatsappSyncNumberStatusErrors = {
   /**
    * MalformedRequestError
    */
@@ -39176,15 +40257,15 @@ export type WhatsappSyncAccountStatusErrors = {
   504: GatewayTimeoutError;
 };
 
-export type WhatsappSyncAccountStatusError =
-  WhatsappSyncAccountStatusErrors[keyof WhatsappSyncAccountStatusErrors];
+export type WhatsappSyncNumberStatusError =
+  WhatsappSyncNumberStatusErrors[keyof WhatsappSyncNumberStatusErrors];
 
-export type WhatsappSyncAccountStatusResponses = {
+export type WhatsappSyncNumberStatusResponses = {
   /**
    * Success
    */
   200: {
-    id: WhatsAppBusinessAccountId;
+    id: WhatsAppNumberId;
     qualityRating: "green" | "yellow" | "red" | "unknown";
     messagingLimit: string | null;
     currentLimit: number;
@@ -39194,8 +40275,8 @@ export type WhatsappSyncAccountStatusResponses = {
   };
 };
 
-export type WhatsappSyncAccountStatusResponse =
-  WhatsappSyncAccountStatusResponses[keyof WhatsappSyncAccountStatusResponses];
+export type WhatsappSyncNumberStatusResponse =
+  WhatsappSyncNumberStatusResponses[keyof WhatsappSyncNumberStatusResponses];
 
 export type WhatsappFlowsListData = {
   body?: never;
@@ -39538,7 +40619,7 @@ export type WhatsappFlowsListRegistrationsResponse =
 
 export type WhatsappFlowsRegisterData = {
   body: {
-    businessAccountId?: WhatsAppBusinessAccountId | undefined;
+    numberId?: WhatsAppNumberId | undefined;
   };
   path: {
     id: WhatsAppFlowId;
@@ -39601,7 +40682,7 @@ export type WhatsappFlowsRegisterResponse =
 
 export type WhatsappFlowsRotateEncryptionKeyData = {
   body: {
-    businessAccountId?: WhatsAppBusinessAccountId | undefined;
+    numberId?: WhatsAppNumberId | undefined;
   };
   path?: never;
   query?: never;
@@ -40045,11 +41126,11 @@ export type TemplateRegistrationsListResponse =
 
 export type TemplateRegistrationsSubmitData = {
   /**
-   * For an immediate submission, `businessAccountId` is the connected number to register on and defaults to the number for the template's scope.
+   * For an immediate submission, `numberId` selects the account through a connected number and defaults to the number for the template's scope.
    */
   body: {
     provider: "whatsapp";
-    businessAccountId?: WhatsAppBusinessAccountId | undefined;
+    numberId?: WhatsAppNumberId | undefined;
     approval?: TemplateRegistrationApproval | undefined;
   };
   path: {

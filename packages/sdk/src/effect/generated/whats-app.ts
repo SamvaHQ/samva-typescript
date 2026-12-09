@@ -23,8 +23,9 @@ import {
   TemplateId,
   UnauthorizedError,
   ValidationError,
-  WhatsAppBusinessAccountId,
+  WhatsAppAccountId,
   WhatsAppChannelError,
+  WhatsAppNumberId,
   __SamvaRuntimeNonEmptySensitiveString,
   __SamvaRuntimeSensitiveString,
 } from "./shared";
@@ -129,21 +130,169 @@ export const WhatsAppTemplateStatsRow = /* @__PURE__ */ (() =>
           expected: "a value less than or equal to 9007199254740991",
         }),
       ),
-    estimatedProviderCosts: Schema.Array(MoneyAmount),
+    estimatedProviderCosts: Schema.Array(MoneyAmount).annotate({
+      description:
+        "Recorded WhatsApp charges for messages WhatsApp accepted, grouped by currency. The total includes undelivered messages and historical estimates. For sends billed through Samva, the recorded amount uses WhatsApp's USD list rate and is charged only on delivery.",
+    }),
   }).annotate({ identifier: "WhatsAppTemplateStatsRow" }))();
 export type WhatsAppTemplateStats = { readonly items: ReadonlyArray<WhatsAppTemplateStatsRow> };
 export const WhatsAppTemplateStats = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(WhatsAppTemplateStatsRow) }).annotate({
     identifier: "WhatsAppTemplateStats",
   }))();
-export type WhatsappListBusinessAccountsQuery = {
+export type WhatsappListAccountsQuery = {
+  readonly limit?: number | null;
+  readonly cursor?: string;
+};
+export const WhatsappListAccountsQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    limit: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isLessThanOrEqualTo(100).annotate({
+              expected: "a value less than or equal to 100",
+            }),
+          )
+          .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        Schema.Null,
+      ]),
+    ),
+    cursor: Schema.optionalKey(Schema.String),
+  }))();
+export type WhatsappListAccounts200 = {
+  readonly items: ReadonlyArray<{
+    readonly id: WhatsAppAccountId;
+    readonly businessCountry: string | null;
+    readonly currency: string | null;
+    readonly reviewStatus: string | null;
+    readonly credentialStatus: "active" | "reconnect_required";
+    readonly tokenExpiresAt: string | null;
+    readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
+    readonly createdAt: string;
+    readonly updatedAt: string;
+  }>;
+  readonly nextCursor: string | null;
+};
+export const WhatsappListAccounts200 = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(
+      Schema.Struct({
+        id: WhatsAppAccountId,
+        businessCountry: Schema.Union([Schema.String, Schema.Null]),
+        currency: Schema.Union([Schema.String, Schema.Null]),
+        reviewStatus: Schema.Union([Schema.String, Schema.Null]),
+        credentialStatus: Schema.Union([
+          Schema.Literal("active"),
+          Schema.Literal("reconnect_required"),
+        ]),
+        tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
+        sendingLock: Schema.Union([
+          Schema.Struct({ lockedAt: Schema.String, reason: Schema.String }),
+          Schema.Null,
+        ]).annotate({
+          description:
+            "The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.",
+        }),
+        createdAt: Schema.String,
+        updatedAt: Schema.String,
+      }),
+    ),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }))();
+export type WhatsappListAccounts400 = MalformedRequestError;
+export const WhatsappListAccounts400 = MalformedRequestError;
+export type WhatsappListAccounts401 = UnauthorizedError;
+export const WhatsappListAccounts401 = UnauthorizedError;
+export type WhatsappListAccounts403 = ForbiddenError;
+export const WhatsappListAccounts403 = ForbiddenError;
+export type WhatsappListAccounts422 = ValidationError;
+export const WhatsappListAccounts422 = ValidationError;
+export type WhatsappListAccounts500 = InternalError;
+export const WhatsappListAccounts500 = InternalError;
+export type WhatsappListAccounts504 = GatewayTimeoutError;
+export const WhatsappListAccounts504 = GatewayTimeoutError;
+export type WhatsappGetAccountPathParams = { readonly accountId: WhatsAppAccountId };
+export const WhatsappGetAccountPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ accountId: WhatsAppAccountId }))();
+export type WhatsappGetAccount200 = {
+  readonly id: WhatsAppAccountId;
+  readonly businessCountry: string | null;
+  readonly currency: string | null;
+  readonly reviewStatus: string | null;
+  readonly credentialStatus: "active" | "reconnect_required";
+  readonly tokenExpiresAt: string | null;
+  readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+};
+export const WhatsappGetAccount200 = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: WhatsAppAccountId,
+    businessCountry: Schema.Union([Schema.String, Schema.Null]),
+    currency: Schema.Union([Schema.String, Schema.Null]),
+    reviewStatus: Schema.Union([Schema.String, Schema.Null]),
+    credentialStatus: Schema.Union([
+      Schema.Literal("active"),
+      Schema.Literal("reconnect_required"),
+    ]),
+    tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
+    sendingLock: Schema.Union([
+      Schema.Struct({ lockedAt: Schema.String, reason: Schema.String }),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.",
+    }),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+  }))();
+export type WhatsappGetAccount400 = MalformedRequestError;
+export const WhatsappGetAccount400 = MalformedRequestError;
+export type WhatsappGetAccount401 = UnauthorizedError;
+export const WhatsappGetAccount401 = UnauthorizedError;
+export type WhatsappGetAccount403 = ForbiddenError;
+export const WhatsappGetAccount403 = ForbiddenError;
+export type WhatsappGetAccount404 = ResourceNotFoundError;
+export const WhatsappGetAccount404 = ResourceNotFoundError;
+export type WhatsappGetAccount422 = ValidationError;
+export const WhatsappGetAccount422 = ValidationError;
+export type WhatsappGetAccount500 = InternalError;
+export const WhatsappGetAccount500 = InternalError;
+export type WhatsappGetAccount504 = GatewayTimeoutError;
+export const WhatsappGetAccount504 = GatewayTimeoutError;
+export type WhatsappGetMediaDownloadUrlPathParams = { readonly deliveryId: MessageDeliveryId };
+export const WhatsappGetMediaDownloadUrlPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ deliveryId: MessageDeliveryId }))();
+export type WhatsappGetMediaDownloadUrl200 = {
+  readonly url: __SamvaRuntimeSensitiveString;
+  readonly expiresAt: string;
+};
+export const WhatsappGetMediaDownloadUrl200 = /* @__PURE__ */ (() =>
+  Schema.Struct({ url: __SamvaRuntimeSensitiveString, expiresAt: Schema.String }))();
+export type WhatsappGetMediaDownloadUrl400 = MalformedRequestError;
+export const WhatsappGetMediaDownloadUrl400 = MalformedRequestError;
+export type WhatsappGetMediaDownloadUrl401 = UnauthorizedError;
+export const WhatsappGetMediaDownloadUrl401 = UnauthorizedError;
+export type WhatsappGetMediaDownloadUrl403 = ForbiddenError;
+export const WhatsappGetMediaDownloadUrl403 = ForbiddenError;
+export type WhatsappGetMediaDownloadUrl404 = ResourceNotFoundError;
+export const WhatsappGetMediaDownloadUrl404 = ResourceNotFoundError;
+export type WhatsappGetMediaDownloadUrl422 = ValidationError;
+export const WhatsappGetMediaDownloadUrl422 = ValidationError;
+export type WhatsappGetMediaDownloadUrl500 = InternalError;
+export const WhatsappGetMediaDownloadUrl500 = InternalError;
+export type WhatsappGetMediaDownloadUrl504 = GatewayTimeoutError;
+export const WhatsappGetMediaDownloadUrl504 = GatewayTimeoutError;
+export type WhatsappListNumbersQuery = {
   readonly limit?: number | null;
   readonly cursor?: string;
   readonly isActive?: boolean | null;
   readonly verificationStatus?: "pending" | "verified" | "failed" | "suspended";
   readonly namespaceId?: NamespaceId;
 };
-export const WhatsappListBusinessAccountsQuery = /* @__PURE__ */ (() =>
+export const WhatsappListNumbersQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
@@ -170,16 +319,16 @@ export const WhatsappListBusinessAccountsQuery = /* @__PURE__ */ (() =>
     ),
     namespaceId: Schema.optionalKey(NamespaceId),
   }))();
-export type WhatsappListBusinessAccounts200 = {
+export type WhatsappListNumbers200 = {
   readonly items: ReadonlyArray<{
-    readonly id: WhatsAppBusinessAccountId;
+    readonly id: WhatsAppNumberId;
+    readonly accountId: WhatsAppAccountId;
     readonly organizationId: string;
     readonly namespaceId: NamespaceId | null;
     readonly phoneNumber: string;
     readonly phoneNumberDisplay: string;
     readonly phoneNumberId: string;
     readonly displayName: string;
-    readonly whatsappBusinessAccountId: string;
     readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
     readonly credentialStatus: "active" | "reconnect_required";
     readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
@@ -212,11 +361,12 @@ export type WhatsappListBusinessAccounts200 = {
   }>;
   readonly nextCursor: string | null;
 };
-export const WhatsappListBusinessAccounts200 = /* @__PURE__ */ (() =>
+export const WhatsappListNumbers200 = /* @__PURE__ */ (() =>
   Schema.Struct({
     items: Schema.Array(
       Schema.Struct({
-        id: WhatsAppBusinessAccountId,
+        id: WhatsAppNumberId,
+        accountId: WhatsAppAccountId,
         organizationId: Schema.String,
         namespaceId: Schema.Union([NamespaceId, Schema.Null]),
         phoneNumber: Schema.String,
@@ -225,7 +375,6 @@ export const WhatsappListBusinessAccounts200 = /* @__PURE__ */ (() =>
         }),
         phoneNumberId: Schema.String,
         displayName: Schema.String,
-        whatsappBusinessAccountId: Schema.String,
         verificationStatus: Schema.Union([
           Schema.Literal("pending"),
           Schema.Literal("verified"),
@@ -241,7 +390,7 @@ export const WhatsappListBusinessAccounts200 = /* @__PURE__ */ (() =>
           Schema.Null,
         ]).annotate({
           description:
-            "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
+            "The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.",
         }),
         tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
         isDefault: Schema.Boolean,
@@ -312,44 +461,30 @@ export const WhatsappListBusinessAccounts200 = /* @__PURE__ */ (() =>
     ),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }))();
-export type WhatsappListBusinessAccounts400 = MalformedRequestError;
-export const WhatsappListBusinessAccounts400 = MalformedRequestError;
-export type WhatsappListBusinessAccounts401 = UnauthorizedError;
-export const WhatsappListBusinessAccounts401 = UnauthorizedError;
-export type WhatsappListBusinessAccounts403 = ForbiddenError;
-export const WhatsappListBusinessAccounts403 = ForbiddenError;
-export type WhatsappListBusinessAccounts422 = ValidationError;
-export const WhatsappListBusinessAccounts422 = ValidationError;
-export type WhatsappListBusinessAccounts500 = InternalError;
-export const WhatsappListBusinessAccounts500 = InternalError;
-export type WhatsappListBusinessAccounts504 = GatewayTimeoutError;
-export const WhatsappListBusinessAccounts504 = GatewayTimeoutError;
-export type WhatsappConnectBusinessAccountRequestJson = {
-  readonly code: __SamvaRuntimeNonEmptySensitiveString;
-  readonly wabaId: string;
-  readonly phoneNumberId: string;
-  readonly namespaceId?: NamespaceId | null;
-};
-export const WhatsappConnectBusinessAccountRequestJson = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    code: __SamvaRuntimeNonEmptySensitiveString,
-    wabaId: Schema.String.check(
-      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-    ),
-    phoneNumberId: Schema.String.check(
-      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-    ),
-    namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
-  }))();
-export type WhatsappConnectBusinessAccount201 = {
-  readonly id: WhatsAppBusinessAccountId;
+export type WhatsappListNumbers400 = MalformedRequestError;
+export const WhatsappListNumbers400 = MalformedRequestError;
+export type WhatsappListNumbers401 = UnauthorizedError;
+export const WhatsappListNumbers401 = UnauthorizedError;
+export type WhatsappListNumbers403 = ForbiddenError;
+export const WhatsappListNumbers403 = ForbiddenError;
+export type WhatsappListNumbers422 = ValidationError;
+export const WhatsappListNumbers422 = ValidationError;
+export type WhatsappListNumbers500 = InternalError;
+export const WhatsappListNumbers500 = InternalError;
+export type WhatsappListNumbers504 = GatewayTimeoutError;
+export const WhatsappListNumbers504 = GatewayTimeoutError;
+export type WhatsappGetNumberPathParams = { readonly numberId: WhatsAppNumberId };
+export const WhatsappGetNumberPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ numberId: WhatsAppNumberId }))();
+export type WhatsappGetNumber200 = {
+  readonly id: WhatsAppNumberId;
+  readonly accountId: WhatsAppAccountId;
   readonly organizationId: string;
   readonly namespaceId: NamespaceId | null;
   readonly phoneNumber: string;
   readonly phoneNumberDisplay: string;
   readonly phoneNumberId: string;
   readonly displayName: string;
-  readonly whatsappBusinessAccountId: string;
   readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
   readonly credentialStatus: "active" | "reconnect_required";
   readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
@@ -380,9 +515,10 @@ export type WhatsappConnectBusinessAccount201 = {
   readonly createdAt: string;
   readonly updatedAt: string;
 };
-export const WhatsappConnectBusinessAccount201 = /* @__PURE__ */ (() =>
+export const WhatsappGetNumber200 = /* @__PURE__ */ (() =>
   Schema.Struct({
-    id: WhatsAppBusinessAccountId,
+    id: WhatsAppNumberId,
+    accountId: WhatsAppAccountId,
     organizationId: Schema.String,
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
     phoneNumber: Schema.String,
@@ -391,7 +527,6 @@ export const WhatsappConnectBusinessAccount201 = /* @__PURE__ */ (() =>
     }),
     phoneNumberId: Schema.String,
     displayName: Schema.String,
-    whatsappBusinessAccountId: Schema.String,
     verificationStatus: Schema.Union([
       Schema.Literal("pending"),
       Schema.Literal("verified"),
@@ -407,7 +542,7 @@ export const WhatsappConnectBusinessAccount201 = /* @__PURE__ */ (() =>
       Schema.Null,
     ]).annotate({
       description:
-        "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
+        "The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.",
     }),
     tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
     isDefault: Schema.Boolean,
@@ -475,213 +610,48 @@ export const WhatsappConnectBusinessAccount201 = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }))();
-export type WhatsappConnectBusinessAccount400 = MalformedRequestError;
-export const WhatsappConnectBusinessAccount400 = MalformedRequestError;
-export type WhatsappConnectBusinessAccount401 = UnauthorizedError;
-export const WhatsappConnectBusinessAccount401 = UnauthorizedError;
-export type WhatsappConnectBusinessAccount402 = PaymentRequiredError;
-export const WhatsappConnectBusinessAccount402 = PaymentRequiredError;
-export type WhatsappConnectBusinessAccount403 = ForbiddenError;
-export const WhatsappConnectBusinessAccount403 = ForbiddenError;
-export type WhatsappConnectBusinessAccount404 = ResourceNotFoundError;
-export const WhatsappConnectBusinessAccount404 = ResourceNotFoundError;
-export type WhatsappConnectBusinessAccount409 = ConflictError;
-export const WhatsappConnectBusinessAccount409 = ConflictError;
-export type WhatsappConnectBusinessAccount422 = ValidationError;
-export const WhatsappConnectBusinessAccount422 = ValidationError;
-export type WhatsappConnectBusinessAccount500 = InternalError | CredentialsError;
-export const WhatsappConnectBusinessAccount500 = /* @__PURE__ */ (() =>
-  Schema.Union([InternalError, CredentialsError]))();
-export type WhatsappConnectBusinessAccount502 = WhatsAppChannelError | BillingProviderError;
-export const WhatsappConnectBusinessAccount502 = /* @__PURE__ */ (() =>
-  Schema.Union([WhatsAppChannelError, BillingProviderError]))();
-export type WhatsappConnectBusinessAccount504 = GatewayTimeoutError;
-export const WhatsappConnectBusinessAccount504 = GatewayTimeoutError;
-export type WhatsappGetBusinessAccountPathParams = {
-  readonly accountId: WhatsAppBusinessAccountId;
-};
-export const WhatsappGetBusinessAccountPathParams = /* @__PURE__ */ (() =>
-  Schema.Struct({ accountId: WhatsAppBusinessAccountId }))();
-export type WhatsappGetBusinessAccount200 = {
-  readonly id: WhatsAppBusinessAccountId;
-  readonly organizationId: string;
-  readonly namespaceId: NamespaceId | null;
-  readonly phoneNumber: string;
-  readonly phoneNumberDisplay: string;
-  readonly phoneNumberId: string;
-  readonly displayName: string;
-  readonly whatsappBusinessAccountId: string;
-  readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
-  readonly credentialStatus: "active" | "reconnect_required";
-  readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
-  readonly tokenExpiresAt: string | null;
-  readonly isDefault: boolean;
-  readonly webhookUrl: string | null;
-  readonly qualityRating: "green" | "yellow" | "red" | "unknown";
-  readonly messagingLimit: string | null;
-  readonly currentLimit: number;
-  readonly businessPortfolioId: string | null;
-  readonly businessAppConnectedAt: string | null;
-  readonly businessAppDisconnectedAt: string | null;
-  readonly businessAppDisconnectReason:
-    | "partnerRemoved"
-    | "offboarded"
-    | "accountDisconnected"
-    | "businessDowngrade"
-    | "changeNumber"
-    | "companionInactivity"
-    | "primaryInactivity"
-    | "userReRegistered"
-    | null;
-  readonly contactsSyncRequestedAt: string | null;
-  readonly historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
-  readonly historySyncProgress: number | null;
-  readonly isActive: boolean;
-  readonly releasedAt?: string;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-};
-export const WhatsappGetBusinessAccount200 = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: WhatsAppBusinessAccountId,
-    organizationId: Schema.String,
-    namespaceId: Schema.Union([NamespaceId, Schema.Null]),
-    phoneNumber: Schema.String,
-    phoneNumberDisplay: Schema.String.annotate({
-      description: "The phone number formatted for display in international form.",
-    }),
-    phoneNumberId: Schema.String,
-    displayName: Schema.String,
-    whatsappBusinessAccountId: Schema.String,
-    verificationStatus: Schema.Union([
-      Schema.Literal("pending"),
-      Schema.Literal("verified"),
-      Schema.Literal("failed"),
-      Schema.Literal("suspended"),
-    ]),
-    credentialStatus: Schema.Union([
-      Schema.Literal("active"),
-      Schema.Literal("reconnect_required"),
-    ]),
-    sendingLock: Schema.Union([
-      Schema.Struct({ lockedAt: Schema.String, reason: Schema.String }),
-      Schema.Null,
-    ]).annotate({
-      description:
-        "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
-    }),
-    tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
-    isDefault: Schema.Boolean,
-    webhookUrl: Schema.Union([Schema.String, Schema.Null]),
-    qualityRating: Schema.Union([
-      Schema.Literal("green"),
-      Schema.Literal("yellow"),
-      Schema.Literal("red"),
-      Schema.Literal("unknown"),
-    ]),
-    messagingLimit: Schema.Union([Schema.String, Schema.Null]),
-    currentLimit: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(0).annotate({
-          expected: "a value greater than or equal to 0",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-    businessPortfolioId: Schema.Union([Schema.String, Schema.Null]),
-    businessAppConnectedAt: Schema.Union([Schema.String, Schema.Null]),
-    businessAppDisconnectedAt: Schema.Union([Schema.String, Schema.Null]),
-    businessAppDisconnectReason: Schema.Union([
-      Schema.Union([
-        Schema.Literal("partnerRemoved"),
-        Schema.Literal("offboarded"),
-        Schema.Literal("accountDisconnected"),
-        Schema.Literal("businessDowngrade"),
-        Schema.Literal("changeNumber"),
-        Schema.Literal("companionInactivity"),
-        Schema.Literal("primaryInactivity"),
-        Schema.Literal("userReRegistered"),
-      ]),
-      Schema.Null,
-    ]),
-    contactsSyncRequestedAt: Schema.Union([Schema.String, Schema.Null]),
-    historySyncStatus: Schema.Union([
-      Schema.Union([
-        Schema.Literal("requested"),
-        Schema.Literal("importing"),
-        Schema.Literal("completed"),
-        Schema.Literal("declined"),
-      ]),
-      Schema.Null,
-    ]),
-    historySyncProgress: Schema.Union([
-      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-        .check(
-          Schema.isGreaterThanOrEqualTo(0).annotate({
-            expected: "a value greater than or equal to 0",
-          }),
-        )
-        .check(
-          Schema.isLessThanOrEqualTo(100).annotate({
-            expected: "a value less than or equal to 100",
-          }),
-        ),
-      Schema.Null,
-    ]),
-    isActive: Schema.Boolean,
-    releasedAt: Schema.optionalKey(Schema.String),
-    createdAt: Schema.String,
-    updatedAt: Schema.String,
-  }))();
-export type WhatsappGetBusinessAccount400 = MalformedRequestError;
-export const WhatsappGetBusinessAccount400 = MalformedRequestError;
-export type WhatsappGetBusinessAccount401 = UnauthorizedError;
-export const WhatsappGetBusinessAccount401 = UnauthorizedError;
-export type WhatsappGetBusinessAccount403 = ForbiddenError;
-export const WhatsappGetBusinessAccount403 = ForbiddenError;
-export type WhatsappGetBusinessAccount404 = ResourceNotFoundError;
-export const WhatsappGetBusinessAccount404 = ResourceNotFoundError;
-export type WhatsappGetBusinessAccount422 = ValidationError;
-export const WhatsappGetBusinessAccount422 = ValidationError;
-export type WhatsappGetBusinessAccount500 = InternalError;
-export const WhatsappGetBusinessAccount500 = InternalError;
-export type WhatsappGetBusinessAccount504 = GatewayTimeoutError;
-export const WhatsappGetBusinessAccount504 = GatewayTimeoutError;
-export type WhatsappDisconnectBusinessAccountPathParams = {
-  readonly accountId: WhatsAppBusinessAccountId;
-};
-export const WhatsappDisconnectBusinessAccountPathParams = /* @__PURE__ */ (() =>
-  Schema.Struct({ accountId: WhatsAppBusinessAccountId }))();
-export type WhatsappDisconnectBusinessAccount200 = { readonly success: true };
-export const WhatsappDisconnectBusinessAccount200 = /* @__PURE__ */ (() =>
+export type WhatsappGetNumber400 = MalformedRequestError;
+export const WhatsappGetNumber400 = MalformedRequestError;
+export type WhatsappGetNumber401 = UnauthorizedError;
+export const WhatsappGetNumber401 = UnauthorizedError;
+export type WhatsappGetNumber403 = ForbiddenError;
+export const WhatsappGetNumber403 = ForbiddenError;
+export type WhatsappGetNumber404 = ResourceNotFoundError;
+export const WhatsappGetNumber404 = ResourceNotFoundError;
+export type WhatsappGetNumber422 = ValidationError;
+export const WhatsappGetNumber422 = ValidationError;
+export type WhatsappGetNumber500 = InternalError;
+export const WhatsappGetNumber500 = InternalError;
+export type WhatsappGetNumber504 = GatewayTimeoutError;
+export const WhatsappGetNumber504 = GatewayTimeoutError;
+export type WhatsappDisconnectNumberPathParams = { readonly numberId: WhatsAppNumberId };
+export const WhatsappDisconnectNumberPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ numberId: WhatsAppNumberId }))();
+export type WhatsappDisconnectNumber200 = { readonly success: true };
+export const WhatsappDisconnectNumber200 = /* @__PURE__ */ (() =>
   Schema.Struct({ success: Schema.Literal(true) }))();
-export type WhatsappDisconnectBusinessAccount400 = MalformedRequestError;
-export const WhatsappDisconnectBusinessAccount400 = MalformedRequestError;
-export type WhatsappDisconnectBusinessAccount401 = UnauthorizedError;
-export const WhatsappDisconnectBusinessAccount401 = UnauthorizedError;
-export type WhatsappDisconnectBusinessAccount403 = ForbiddenError;
-export const WhatsappDisconnectBusinessAccount403 = ForbiddenError;
-export type WhatsappDisconnectBusinessAccount404 = ResourceNotFoundError;
-export const WhatsappDisconnectBusinessAccount404 = ResourceNotFoundError;
-export type WhatsappDisconnectBusinessAccount422 = ValidationError;
-export const WhatsappDisconnectBusinessAccount422 = ValidationError;
-export type WhatsappDisconnectBusinessAccount500 = InternalError;
-export const WhatsappDisconnectBusinessAccount500 = InternalError;
-export type WhatsappDisconnectBusinessAccount504 = GatewayTimeoutError;
-export const WhatsappDisconnectBusinessAccount504 = GatewayTimeoutError;
-export type WhatsappUpdateBusinessAccountPathParams = {
-  readonly accountId: WhatsAppBusinessAccountId;
-};
-export const WhatsappUpdateBusinessAccountPathParams = /* @__PURE__ */ (() =>
-  Schema.Struct({ accountId: WhatsAppBusinessAccountId }))();
-export type WhatsappUpdateBusinessAccountRequestJson = {
+export type WhatsappDisconnectNumber400 = MalformedRequestError;
+export const WhatsappDisconnectNumber400 = MalformedRequestError;
+export type WhatsappDisconnectNumber401 = UnauthorizedError;
+export const WhatsappDisconnectNumber401 = UnauthorizedError;
+export type WhatsappDisconnectNumber403 = ForbiddenError;
+export const WhatsappDisconnectNumber403 = ForbiddenError;
+export type WhatsappDisconnectNumber404 = ResourceNotFoundError;
+export const WhatsappDisconnectNumber404 = ResourceNotFoundError;
+export type WhatsappDisconnectNumber422 = ValidationError;
+export const WhatsappDisconnectNumber422 = ValidationError;
+export type WhatsappDisconnectNumber500 = InternalError;
+export const WhatsappDisconnectNumber500 = InternalError;
+export type WhatsappDisconnectNumber504 = GatewayTimeoutError;
+export const WhatsappDisconnectNumber504 = GatewayTimeoutError;
+export type WhatsappUpdateNumberPathParams = { readonly numberId: WhatsAppNumberId };
+export const WhatsappUpdateNumberPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ numberId: WhatsAppNumberId }))();
+export type WhatsappUpdateNumberRequestJson = {
   readonly displayName?: string | null;
   readonly webhookUrl?: string | null;
 };
-export const WhatsappUpdateBusinessAccountRequestJson = /* @__PURE__ */ (() =>
+export const WhatsappUpdateNumberRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
     displayName: Schema.optionalKey(
       Schema.Union([
@@ -693,15 +663,15 @@ export const WhatsappUpdateBusinessAccountRequestJson = /* @__PURE__ */ (() =>
     ),
     webhookUrl: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
   }))();
-export type WhatsappUpdateBusinessAccount200 = {
-  readonly id: WhatsAppBusinessAccountId;
+export type WhatsappUpdateNumber200 = {
+  readonly id: WhatsAppNumberId;
+  readonly accountId: WhatsAppAccountId;
   readonly organizationId: string;
   readonly namespaceId: NamespaceId | null;
   readonly phoneNumber: string;
   readonly phoneNumberDisplay: string;
   readonly phoneNumberId: string;
   readonly displayName: string;
-  readonly whatsappBusinessAccountId: string;
   readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
   readonly credentialStatus: "active" | "reconnect_required";
   readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
@@ -732,9 +702,10 @@ export type WhatsappUpdateBusinessAccount200 = {
   readonly createdAt: string;
   readonly updatedAt: string;
 };
-export const WhatsappUpdateBusinessAccount200 = /* @__PURE__ */ (() =>
+export const WhatsappUpdateNumber200 = /* @__PURE__ */ (() =>
   Schema.Struct({
-    id: WhatsAppBusinessAccountId,
+    id: WhatsAppNumberId,
+    accountId: WhatsAppAccountId,
     organizationId: Schema.String,
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
     phoneNumber: Schema.String,
@@ -743,7 +714,6 @@ export const WhatsappUpdateBusinessAccount200 = /* @__PURE__ */ (() =>
     }),
     phoneNumberId: Schema.String,
     displayName: Schema.String,
-    whatsappBusinessAccountId: Schema.String,
     verificationStatus: Schema.Union([
       Schema.Literal("pending"),
       Schema.Literal("verified"),
@@ -759,7 +729,7 @@ export const WhatsappUpdateBusinessAccount200 = /* @__PURE__ */ (() =>
       Schema.Null,
     ]).annotate({
       description:
-        "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
+        "The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.",
     }),
     tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
     isDefault: Schema.Boolean,
@@ -827,63 +797,57 @@ export const WhatsappUpdateBusinessAccount200 = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }))();
-export type WhatsappUpdateBusinessAccount400 = MalformedRequestError;
-export const WhatsappUpdateBusinessAccount400 = MalformedRequestError;
-export type WhatsappUpdateBusinessAccount401 = UnauthorizedError;
-export const WhatsappUpdateBusinessAccount401 = UnauthorizedError;
-export type WhatsappUpdateBusinessAccount403 = ForbiddenError;
-export const WhatsappUpdateBusinessAccount403 = ForbiddenError;
-export type WhatsappUpdateBusinessAccount404 = ResourceNotFoundError;
-export const WhatsappUpdateBusinessAccount404 = ResourceNotFoundError;
-export type WhatsappUpdateBusinessAccount422 = ValidationError;
-export const WhatsappUpdateBusinessAccount422 = ValidationError;
-export type WhatsappUpdateBusinessAccount500 = InternalError;
-export const WhatsappUpdateBusinessAccount500 = InternalError;
-export type WhatsappUpdateBusinessAccount504 = GatewayTimeoutError;
-export const WhatsappUpdateBusinessAccount504 = GatewayTimeoutError;
-export type WhatsappReleaseBusinessAccountPathParams = {
-  readonly accountId: WhatsAppBusinessAccountId;
-};
-export const WhatsappReleaseBusinessAccountPathParams = /* @__PURE__ */ (() =>
-  Schema.Struct({ accountId: WhatsAppBusinessAccountId }))();
-export type WhatsappReleaseBusinessAccountRequestJson = {
-  readonly targetOrganizationId: OrganizationId;
-};
-export const WhatsappReleaseBusinessAccountRequestJson = /* @__PURE__ */ (() =>
+export type WhatsappUpdateNumber400 = MalformedRequestError;
+export const WhatsappUpdateNumber400 = MalformedRequestError;
+export type WhatsappUpdateNumber401 = UnauthorizedError;
+export const WhatsappUpdateNumber401 = UnauthorizedError;
+export type WhatsappUpdateNumber403 = ForbiddenError;
+export const WhatsappUpdateNumber403 = ForbiddenError;
+export type WhatsappUpdateNumber404 = ResourceNotFoundError;
+export const WhatsappUpdateNumber404 = ResourceNotFoundError;
+export type WhatsappUpdateNumber422 = ValidationError;
+export const WhatsappUpdateNumber422 = ValidationError;
+export type WhatsappUpdateNumber500 = InternalError;
+export const WhatsappUpdateNumber500 = InternalError;
+export type WhatsappUpdateNumber504 = GatewayTimeoutError;
+export const WhatsappUpdateNumber504 = GatewayTimeoutError;
+export type WhatsappReleaseNumberPathParams = { readonly numberId: WhatsAppNumberId };
+export const WhatsappReleaseNumberPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ numberId: WhatsAppNumberId }))();
+export type WhatsappReleaseNumberRequestJson = { readonly targetOrganizationId: OrganizationId };
+export const WhatsappReleaseNumberRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({ targetOrganizationId: OrganizationId }))();
-export type WhatsappReleaseBusinessAccount200 = { readonly success: true };
-export const WhatsappReleaseBusinessAccount200 = /* @__PURE__ */ (() =>
+export type WhatsappReleaseNumber200 = { readonly success: true };
+export const WhatsappReleaseNumber200 = /* @__PURE__ */ (() =>
   Schema.Struct({ success: Schema.Literal(true) }))();
-export type WhatsappReleaseBusinessAccount400 = MalformedRequestError;
-export const WhatsappReleaseBusinessAccount400 = MalformedRequestError;
-export type WhatsappReleaseBusinessAccount401 = UnauthorizedError;
-export const WhatsappReleaseBusinessAccount401 = UnauthorizedError;
-export type WhatsappReleaseBusinessAccount403 = ForbiddenError;
-export const WhatsappReleaseBusinessAccount403 = ForbiddenError;
-export type WhatsappReleaseBusinessAccount404 = ResourceNotFoundError;
-export const WhatsappReleaseBusinessAccount404 = ResourceNotFoundError;
-export type WhatsappReleaseBusinessAccount409 = ConflictError;
-export const WhatsappReleaseBusinessAccount409 = ConflictError;
-export type WhatsappReleaseBusinessAccount422 = ValidationError;
-export const WhatsappReleaseBusinessAccount422 = ValidationError;
-export type WhatsappReleaseBusinessAccount500 = InternalError;
-export const WhatsappReleaseBusinessAccount500 = InternalError;
-export type WhatsappReleaseBusinessAccount504 = GatewayTimeoutError;
-export const WhatsappReleaseBusinessAccount504 = GatewayTimeoutError;
-export type WhatsappSetDefaultBusinessAccountPathParams = {
-  readonly accountId: WhatsAppBusinessAccountId;
-};
-export const WhatsappSetDefaultBusinessAccountPathParams = /* @__PURE__ */ (() =>
-  Schema.Struct({ accountId: WhatsAppBusinessAccountId }))();
-export type WhatsappSetDefaultBusinessAccount200 = {
-  readonly id: WhatsAppBusinessAccountId;
+export type WhatsappReleaseNumber400 = MalformedRequestError;
+export const WhatsappReleaseNumber400 = MalformedRequestError;
+export type WhatsappReleaseNumber401 = UnauthorizedError;
+export const WhatsappReleaseNumber401 = UnauthorizedError;
+export type WhatsappReleaseNumber403 = ForbiddenError;
+export const WhatsappReleaseNumber403 = ForbiddenError;
+export type WhatsappReleaseNumber404 = ResourceNotFoundError;
+export const WhatsappReleaseNumber404 = ResourceNotFoundError;
+export type WhatsappReleaseNumber409 = ConflictError;
+export const WhatsappReleaseNumber409 = ConflictError;
+export type WhatsappReleaseNumber422 = ValidationError;
+export const WhatsappReleaseNumber422 = ValidationError;
+export type WhatsappReleaseNumber500 = InternalError;
+export const WhatsappReleaseNumber500 = InternalError;
+export type WhatsappReleaseNumber504 = GatewayTimeoutError;
+export const WhatsappReleaseNumber504 = GatewayTimeoutError;
+export type WhatsappSetDefaultNumberPathParams = { readonly numberId: WhatsAppNumberId };
+export const WhatsappSetDefaultNumberPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ numberId: WhatsAppNumberId }))();
+export type WhatsappSetDefaultNumber200 = {
+  readonly id: WhatsAppNumberId;
+  readonly accountId: WhatsAppAccountId;
   readonly organizationId: string;
   readonly namespaceId: NamespaceId | null;
   readonly phoneNumber: string;
   readonly phoneNumberDisplay: string;
   readonly phoneNumberId: string;
   readonly displayName: string;
-  readonly whatsappBusinessAccountId: string;
   readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
   readonly credentialStatus: "active" | "reconnect_required";
   readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
@@ -914,9 +878,10 @@ export type WhatsappSetDefaultBusinessAccount200 = {
   readonly createdAt: string;
   readonly updatedAt: string;
 };
-export const WhatsappSetDefaultBusinessAccount200 = /* @__PURE__ */ (() =>
+export const WhatsappSetDefaultNumber200 = /* @__PURE__ */ (() =>
   Schema.Struct({
-    id: WhatsAppBusinessAccountId,
+    id: WhatsAppNumberId,
+    accountId: WhatsAppAccountId,
     organizationId: Schema.String,
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
     phoneNumber: Schema.String,
@@ -925,7 +890,6 @@ export const WhatsappSetDefaultBusinessAccount200 = /* @__PURE__ */ (() =>
     }),
     phoneNumberId: Schema.String,
     displayName: Schema.String,
-    whatsappBusinessAccountId: Schema.String,
     verificationStatus: Schema.Union([
       Schema.Literal("pending"),
       Schema.Literal("verified"),
@@ -941,7 +905,7 @@ export const WhatsappSetDefaultBusinessAccount200 = /* @__PURE__ */ (() =>
       Schema.Null,
     ]).annotate({
       description:
-        "The account lock reported by Meta when sending, or null. A later successful message status clears it.",
+        "The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.",
     }),
     tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
     isDefault: Schema.Boolean,
@@ -1009,25 +973,25 @@ export const WhatsappSetDefaultBusinessAccount200 = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }))();
-export type WhatsappSetDefaultBusinessAccount400 = MalformedRequestError;
-export const WhatsappSetDefaultBusinessAccount400 = MalformedRequestError;
-export type WhatsappSetDefaultBusinessAccount401 = UnauthorizedError;
-export const WhatsappSetDefaultBusinessAccount401 = UnauthorizedError;
-export type WhatsappSetDefaultBusinessAccount403 = ForbiddenError;
-export const WhatsappSetDefaultBusinessAccount403 = ForbiddenError;
-export type WhatsappSetDefaultBusinessAccount404 = ResourceNotFoundError;
-export const WhatsappSetDefaultBusinessAccount404 = ResourceNotFoundError;
-export type WhatsappSetDefaultBusinessAccount422 = ValidationError;
-export const WhatsappSetDefaultBusinessAccount422 = ValidationError;
-export type WhatsappSetDefaultBusinessAccount500 = InternalError;
-export const WhatsappSetDefaultBusinessAccount500 = InternalError;
-export type WhatsappSetDefaultBusinessAccount504 = GatewayTimeoutError;
-export const WhatsappSetDefaultBusinessAccount504 = GatewayTimeoutError;
-export type WhatsappSyncAccountStatusPathParams = { readonly accountId: WhatsAppBusinessAccountId };
-export const WhatsappSyncAccountStatusPathParams = /* @__PURE__ */ (() =>
-  Schema.Struct({ accountId: WhatsAppBusinessAccountId }))();
-export type WhatsappSyncAccountStatus200 = {
-  readonly id: WhatsAppBusinessAccountId;
+export type WhatsappSetDefaultNumber400 = MalformedRequestError;
+export const WhatsappSetDefaultNumber400 = MalformedRequestError;
+export type WhatsappSetDefaultNumber401 = UnauthorizedError;
+export const WhatsappSetDefaultNumber401 = UnauthorizedError;
+export type WhatsappSetDefaultNumber403 = ForbiddenError;
+export const WhatsappSetDefaultNumber403 = ForbiddenError;
+export type WhatsappSetDefaultNumber404 = ResourceNotFoundError;
+export const WhatsappSetDefaultNumber404 = ResourceNotFoundError;
+export type WhatsappSetDefaultNumber422 = ValidationError;
+export const WhatsappSetDefaultNumber422 = ValidationError;
+export type WhatsappSetDefaultNumber500 = InternalError;
+export const WhatsappSetDefaultNumber500 = InternalError;
+export type WhatsappSetDefaultNumber504 = GatewayTimeoutError;
+export const WhatsappSetDefaultNumber504 = GatewayTimeoutError;
+export type WhatsappSyncNumberStatusPathParams = { readonly numberId: WhatsAppNumberId };
+export const WhatsappSyncNumberStatusPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ numberId: WhatsAppNumberId }))();
+export type WhatsappSyncNumberStatus200 = {
+  readonly id: WhatsAppNumberId;
   readonly qualityRating: "green" | "yellow" | "red" | "unknown";
   readonly messagingLimit: string | null;
   readonly currentLimit: number;
@@ -1035,9 +999,9 @@ export type WhatsappSyncAccountStatus200 = {
   readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
   readonly syncedAt: string;
 };
-export const WhatsappSyncAccountStatus200 = /* @__PURE__ */ (() =>
+export const WhatsappSyncNumberStatus200 = /* @__PURE__ */ (() =>
   Schema.Struct({
-    id: WhatsAppBusinessAccountId,
+    id: WhatsAppNumberId,
     qualityRating: Schema.Union([
       Schema.Literal("green"),
       Schema.Literal("yellow"),
@@ -1065,46 +1029,23 @@ export const WhatsappSyncAccountStatus200 = /* @__PURE__ */ (() =>
     ]),
     syncedAt: Schema.String,
   }))();
-export type WhatsappSyncAccountStatus400 = MalformedRequestError;
-export const WhatsappSyncAccountStatus400 = MalformedRequestError;
-export type WhatsappSyncAccountStatus401 = UnauthorizedError;
-export const WhatsappSyncAccountStatus401 = UnauthorizedError;
-export type WhatsappSyncAccountStatus403 = ForbiddenError;
-export const WhatsappSyncAccountStatus403 = ForbiddenError;
-export type WhatsappSyncAccountStatus404 = ResourceNotFoundError;
-export const WhatsappSyncAccountStatus404 = ResourceNotFoundError;
-export type WhatsappSyncAccountStatus422 = ValidationError;
-export const WhatsappSyncAccountStatus422 = ValidationError;
-export type WhatsappSyncAccountStatus500 = InternalError | CredentialsError;
-export const WhatsappSyncAccountStatus500 = /* @__PURE__ */ (() =>
+export type WhatsappSyncNumberStatus400 = MalformedRequestError;
+export const WhatsappSyncNumberStatus400 = MalformedRequestError;
+export type WhatsappSyncNumberStatus401 = UnauthorizedError;
+export const WhatsappSyncNumberStatus401 = UnauthorizedError;
+export type WhatsappSyncNumberStatus403 = ForbiddenError;
+export const WhatsappSyncNumberStatus403 = ForbiddenError;
+export type WhatsappSyncNumberStatus404 = ResourceNotFoundError;
+export const WhatsappSyncNumberStatus404 = ResourceNotFoundError;
+export type WhatsappSyncNumberStatus422 = ValidationError;
+export const WhatsappSyncNumberStatus422 = ValidationError;
+export type WhatsappSyncNumberStatus500 = InternalError | CredentialsError;
+export const WhatsappSyncNumberStatus500 = /* @__PURE__ */ (() =>
   Schema.Union([InternalError, CredentialsError]))();
-export type WhatsappSyncAccountStatus502 = WhatsAppChannelError;
-export const WhatsappSyncAccountStatus502 = WhatsAppChannelError;
-export type WhatsappSyncAccountStatus504 = GatewayTimeoutError;
-export const WhatsappSyncAccountStatus504 = GatewayTimeoutError;
-export type WhatsappGetMediaDownloadUrlPathParams = { readonly deliveryId: MessageDeliveryId };
-export const WhatsappGetMediaDownloadUrlPathParams = /* @__PURE__ */ (() =>
-  Schema.Struct({ deliveryId: MessageDeliveryId }))();
-export type WhatsappGetMediaDownloadUrl200 = {
-  readonly url: __SamvaRuntimeSensitiveString;
-  readonly expiresAt: string;
-};
-export const WhatsappGetMediaDownloadUrl200 = /* @__PURE__ */ (() =>
-  Schema.Struct({ url: __SamvaRuntimeSensitiveString, expiresAt: Schema.String }))();
-export type WhatsappGetMediaDownloadUrl400 = MalformedRequestError;
-export const WhatsappGetMediaDownloadUrl400 = MalformedRequestError;
-export type WhatsappGetMediaDownloadUrl401 = UnauthorizedError;
-export const WhatsappGetMediaDownloadUrl401 = UnauthorizedError;
-export type WhatsappGetMediaDownloadUrl403 = ForbiddenError;
-export const WhatsappGetMediaDownloadUrl403 = ForbiddenError;
-export type WhatsappGetMediaDownloadUrl404 = ResourceNotFoundError;
-export const WhatsappGetMediaDownloadUrl404 = ResourceNotFoundError;
-export type WhatsappGetMediaDownloadUrl422 = ValidationError;
-export const WhatsappGetMediaDownloadUrl422 = ValidationError;
-export type WhatsappGetMediaDownloadUrl500 = InternalError;
-export const WhatsappGetMediaDownloadUrl500 = InternalError;
-export type WhatsappGetMediaDownloadUrl504 = GatewayTimeoutError;
-export const WhatsappGetMediaDownloadUrl504 = GatewayTimeoutError;
+export type WhatsappSyncNumberStatus502 = WhatsAppChannelError;
+export const WhatsappSyncNumberStatus502 = WhatsAppChannelError;
+export type WhatsappSyncNumberStatus504 = GatewayTimeoutError;
+export const WhatsappSyncNumberStatus504 = GatewayTimeoutError;
 export type WhatsappGetServiceWindowBillingQuery = {
   readonly serviceWindowId: WhatsAppServiceWindowId;
 };
@@ -1151,7 +1092,10 @@ export const WhatsappGetServiceWindowBilling200 = /* @__PURE__ */ (() =>
           expected: "a value less than or equal to 9007199254740991",
         }),
       ),
-    estimatedProviderCosts: Schema.Array(MoneyAmount),
+    estimatedProviderCosts: Schema.Array(MoneyAmount).annotate({
+      description:
+        "Recorded WhatsApp charges for the window's nonfailed messages, grouped by currency. The total includes pending deliveries and historical estimates. For sends billed through Samva, the recorded amount uses WhatsApp's USD list rate and is charged only on delivery.",
+    }),
   }))();
 export type WhatsappGetServiceWindowBilling400 = MalformedRequestError;
 export const WhatsappGetServiceWindowBilling400 = MalformedRequestError;
@@ -1213,6 +1157,317 @@ export type WhatsappGetServiceWindowStatus500 = InternalError;
 export const WhatsappGetServiceWindowStatus500 = InternalError;
 export type WhatsappGetServiceWindowStatus504 = GatewayTimeoutError;
 export const WhatsappGetServiceWindowStatus504 = GatewayTimeoutError;
+export type WhatsappCreateSignupSessionRequestJson = {
+  readonly namespaceId?: NamespaceId | null;
+  readonly accountId?: WhatsAppAccountId | null;
+};
+export const WhatsappCreateSignupSessionRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
+    accountId: Schema.optionalKey(Schema.Union([WhatsAppAccountId, Schema.Null])),
+  }))();
+export type WhatsappCreateSignupSession201 = {
+  readonly sessionId: string;
+  readonly solutionId: string;
+  readonly configurationId: string;
+};
+export const WhatsappCreateSignupSession201 = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    sessionId: Schema.String.annotate({ format: "uuid" }).check(
+      Schema.isPattern(
+        new globalThis.RegExp(
+          "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
+          "u",
+        ),
+      ).annotate({
+        expected:
+          "a string matching the RegExp ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
+      }),
+    ),
+    solutionId: Schema.String,
+    configurationId: Schema.String,
+  }))();
+export type WhatsappCreateSignupSession400 = MalformedRequestError;
+export const WhatsappCreateSignupSession400 = MalformedRequestError;
+export type WhatsappCreateSignupSession401 = UnauthorizedError;
+export const WhatsappCreateSignupSession401 = UnauthorizedError;
+export type WhatsappCreateSignupSession403 = ForbiddenError;
+export const WhatsappCreateSignupSession403 = ForbiddenError;
+export type WhatsappCreateSignupSession404 = ResourceNotFoundError;
+export const WhatsappCreateSignupSession404 = ResourceNotFoundError;
+export type WhatsappCreateSignupSession422 = ValidationError;
+export const WhatsappCreateSignupSession422 = ValidationError;
+export type WhatsappCreateSignupSession500 = InternalError;
+export const WhatsappCreateSignupSession500 = InternalError;
+export type WhatsappCreateSignupSession504 = GatewayTimeoutError;
+export const WhatsappCreateSignupSession504 = GatewayTimeoutError;
+export type WhatsappCompleteSignupSessionPathParams = { readonly sessionId: string };
+export const WhatsappCompleteSignupSessionPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    sessionId: Schema.String.annotate({ format: "uuid" }).check(
+      Schema.isPattern(
+        new globalThis.RegExp(
+          "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
+          "u",
+        ),
+      ).annotate({
+        expected:
+          "a string matching the RegExp ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
+      }),
+    ),
+  }))();
+export type WhatsappCompleteSignupSessionRequestJson = {
+  readonly code: __SamvaRuntimeNonEmptySensitiveString;
+  readonly wabaId: string;
+  readonly phoneNumberId: string;
+  readonly event: "FINISH" | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
+};
+export const WhatsappCompleteSignupSessionRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    code: __SamvaRuntimeNonEmptySensitiveString,
+    wabaId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+    phoneNumberId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+    event: Schema.Union([
+      Schema.Literal("FINISH"),
+      Schema.Literal("FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"),
+    ]),
+  }))();
+export type WhatsappCompleteSignupSession202 = { readonly signupId: string };
+export const WhatsappCompleteSignupSession202 = /* @__PURE__ */ (() =>
+  Schema.Struct({ signupId: Schema.String }))();
+export type WhatsappCompleteSignupSession400 = MalformedRequestError;
+export const WhatsappCompleteSignupSession400 = MalformedRequestError;
+export type WhatsappCompleteSignupSession401 = UnauthorizedError;
+export const WhatsappCompleteSignupSession401 = UnauthorizedError;
+export type WhatsappCompleteSignupSession402 = PaymentRequiredError;
+export const WhatsappCompleteSignupSession402 = PaymentRequiredError;
+export type WhatsappCompleteSignupSession403 = ForbiddenError;
+export const WhatsappCompleteSignupSession403 = ForbiddenError;
+export type WhatsappCompleteSignupSession404 = ResourceNotFoundError;
+export const WhatsappCompleteSignupSession404 = ResourceNotFoundError;
+export type WhatsappCompleteSignupSession409 = ConflictError;
+export const WhatsappCompleteSignupSession409 = ConflictError;
+export type WhatsappCompleteSignupSession422 = ValidationError;
+export const WhatsappCompleteSignupSession422 = ValidationError;
+export type WhatsappCompleteSignupSession500 = InternalError | CredentialsError;
+export const WhatsappCompleteSignupSession500 = /* @__PURE__ */ (() =>
+  Schema.Union([InternalError, CredentialsError]))();
+export type WhatsappCompleteSignupSession502 = WhatsAppChannelError | BillingProviderError;
+export const WhatsappCompleteSignupSession502 = /* @__PURE__ */ (() =>
+  Schema.Union([WhatsAppChannelError, BillingProviderError]))();
+export type WhatsappCompleteSignupSession504 = GatewayTimeoutError;
+export const WhatsappCompleteSignupSession504 = GatewayTimeoutError;
+export type WhatsappGetSignupSessionStatusRequestJson = {
+  readonly signupId: __SamvaRuntimeNonEmptySensitiveString;
+};
+export const WhatsappGetSignupSessionStatusRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({ signupId: __SamvaRuntimeNonEmptySensitiveString }))();
+export type WhatsappGetSignupSessionStatus200 =
+  | { readonly status: "pending" }
+  | {
+      readonly status: "failed";
+      readonly error: {
+        readonly code:
+          | "already_has_payment_method"
+          | "billing_close"
+          | "outstanding_balance"
+          | "credit_line_share"
+          | "credit_line_verification"
+          | "webhook_subscription"
+          | "user_assignment"
+          | "phone_registration"
+          | "use_business_app_signup"
+          | "account_record"
+          | "phone_record"
+          | "sync_timeout"
+          | "provider_unavailable"
+          | "connection_refused";
+        readonly message: string;
+      };
+    }
+  | {
+      readonly status: "connected";
+      readonly number: {
+        readonly id: WhatsAppNumberId;
+        readonly accountId: WhatsAppAccountId;
+        readonly organizationId: string;
+        readonly namespaceId: NamespaceId | null;
+        readonly phoneNumber: string;
+        readonly phoneNumberDisplay: string;
+        readonly phoneNumberId: string;
+        readonly displayName: string;
+        readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
+        readonly credentialStatus: "active" | "reconnect_required";
+        readonly sendingLock: { readonly lockedAt: string; readonly reason: string } | null;
+        readonly tokenExpiresAt: string | null;
+        readonly isDefault: boolean;
+        readonly webhookUrl: string | null;
+        readonly qualityRating: "green" | "yellow" | "red" | "unknown";
+        readonly messagingLimit: string | null;
+        readonly currentLimit: number;
+        readonly businessPortfolioId: string | null;
+        readonly businessAppConnectedAt: string | null;
+        readonly businessAppDisconnectedAt: string | null;
+        readonly businessAppDisconnectReason:
+          | "partnerRemoved"
+          | "offboarded"
+          | "accountDisconnected"
+          | "businessDowngrade"
+          | "changeNumber"
+          | "companionInactivity"
+          | "primaryInactivity"
+          | "userReRegistered"
+          | null;
+        readonly contactsSyncRequestedAt: string | null;
+        readonly historySyncStatus: "requested" | "importing" | "completed" | "declined" | null;
+        readonly historySyncProgress: number | null;
+        readonly isActive: boolean;
+        readonly releasedAt?: string;
+        readonly createdAt: string;
+        readonly updatedAt: string;
+      };
+    };
+export const WhatsappGetSignupSessionStatus200 = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({ status: Schema.Literal("pending") }),
+    Schema.Struct({
+      status: Schema.Literal("failed"),
+      error: Schema.Struct({
+        code: Schema.Union([
+          Schema.Literal("already_has_payment_method"),
+          Schema.Literal("billing_close"),
+          Schema.Literal("outstanding_balance"),
+          Schema.Literal("credit_line_share"),
+          Schema.Literal("credit_line_verification"),
+          Schema.Literal("webhook_subscription"),
+          Schema.Literal("user_assignment"),
+          Schema.Literal("phone_registration"),
+          Schema.Literal("use_business_app_signup"),
+          Schema.Literal("account_record"),
+          Schema.Literal("phone_record"),
+          Schema.Literal("sync_timeout"),
+          Schema.Literal("provider_unavailable"),
+          Schema.Literal("connection_refused"),
+        ]),
+        message: Schema.String,
+      }),
+    }),
+    Schema.Struct({
+      status: Schema.Literal("connected"),
+      number: Schema.Struct({
+        id: WhatsAppNumberId,
+        accountId: WhatsAppAccountId,
+        organizationId: Schema.String,
+        namespaceId: Schema.Union([NamespaceId, Schema.Null]),
+        phoneNumber: Schema.String,
+        phoneNumberDisplay: Schema.String.annotate({
+          description: "The phone number formatted for display in international form.",
+        }),
+        phoneNumberId: Schema.String,
+        displayName: Schema.String,
+        verificationStatus: Schema.Union([
+          Schema.Literal("pending"),
+          Schema.Literal("verified"),
+          Schema.Literal("failed"),
+          Schema.Literal("suspended"),
+        ]),
+        credentialStatus: Schema.Union([
+          Schema.Literal("active"),
+          Schema.Literal("reconnect_required"),
+        ]),
+        sendingLock: Schema.Union([
+          Schema.Struct({ lockedAt: Schema.String, reason: Schema.String }),
+          Schema.Null,
+        ]).annotate({
+          description:
+            "The account lock reported by WhatsApp when sending, or null. A later successful message status clears it.",
+        }),
+        tokenExpiresAt: Schema.Union([Schema.String, Schema.Null]),
+        isDefault: Schema.Boolean,
+        webhookUrl: Schema.Union([Schema.String, Schema.Null]),
+        qualityRating: Schema.Union([
+          Schema.Literal("green"),
+          Schema.Literal("yellow"),
+          Schema.Literal("red"),
+          Schema.Literal("unknown"),
+        ]),
+        messagingLimit: Schema.Union([Schema.String, Schema.Null]),
+        currentLimit: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(0).annotate({
+              expected: "a value greater than or equal to 0",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        businessPortfolioId: Schema.Union([Schema.String, Schema.Null]),
+        businessAppConnectedAt: Schema.Union([Schema.String, Schema.Null]),
+        businessAppDisconnectedAt: Schema.Union([Schema.String, Schema.Null]),
+        businessAppDisconnectReason: Schema.Union([
+          Schema.Union([
+            Schema.Literal("partnerRemoved"),
+            Schema.Literal("offboarded"),
+            Schema.Literal("accountDisconnected"),
+            Schema.Literal("businessDowngrade"),
+            Schema.Literal("changeNumber"),
+            Schema.Literal("companionInactivity"),
+            Schema.Literal("primaryInactivity"),
+            Schema.Literal("userReRegistered"),
+          ]),
+          Schema.Null,
+        ]),
+        contactsSyncRequestedAt: Schema.Union([Schema.String, Schema.Null]),
+        historySyncStatus: Schema.Union([
+          Schema.Union([
+            Schema.Literal("requested"),
+            Schema.Literal("importing"),
+            Schema.Literal("completed"),
+            Schema.Literal("declined"),
+          ]),
+          Schema.Null,
+        ]),
+        historySyncProgress: Schema.Union([
+          Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(0).annotate({
+                expected: "a value greater than or equal to 0",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(100).annotate({
+                expected: "a value less than or equal to 100",
+              }),
+            ),
+          Schema.Null,
+        ]),
+        isActive: Schema.Boolean,
+        releasedAt: Schema.optionalKey(Schema.String),
+        createdAt: Schema.String,
+        updatedAt: Schema.String,
+      }),
+    }),
+  ]))();
+export type WhatsappGetSignupSessionStatus400 = MalformedRequestError;
+export const WhatsappGetSignupSessionStatus400 = MalformedRequestError;
+export type WhatsappGetSignupSessionStatus401 = UnauthorizedError;
+export const WhatsappGetSignupSessionStatus401 = UnauthorizedError;
+export type WhatsappGetSignupSessionStatus403 = ForbiddenError;
+export const WhatsappGetSignupSessionStatus403 = ForbiddenError;
+export type WhatsappGetSignupSessionStatus404 = ResourceNotFoundError;
+export const WhatsappGetSignupSessionStatus404 = ResourceNotFoundError;
+export type WhatsappGetSignupSessionStatus422 = ValidationError;
+export const WhatsappGetSignupSessionStatus422 = ValidationError;
+export type WhatsappGetSignupSessionStatus500 = InternalError;
+export const WhatsappGetSignupSessionStatus500 = InternalError;
+export type WhatsappGetSignupSessionStatus504 = GatewayTimeoutError;
+export const WhatsappGetSignupSessionStatus504 = GatewayTimeoutError;
 export type WhatsappGetStatsQuery = { readonly startDate?: string; readonly endDate?: string };
 export const WhatsappGetStatsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1320,199 +1575,46 @@ export const WhatsappGetTemplateStats500 = InternalError;
 export type WhatsappGetTemplateStats504 = GatewayTimeoutError;
 export const WhatsappGetTemplateStats504 = GatewayTimeoutError;
 
-export const WhatsappListBusinessAccountsEndpoint = /* @__PURE__ */ (() =>
-  HttpApiEndpoint.get("whatsappListBusinessAccounts", "/v1/whatsapp/business-accounts", {
-    query: WhatsappListBusinessAccountsQuery,
-    success: WhatsappListBusinessAccounts200,
+export const WhatsappListAccountsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappListAccounts", "/v1/whatsapp/accounts", {
+    query: WhatsappListAccountsQuery,
+    success: WhatsappListAccounts200,
     error: [
-      WhatsappListBusinessAccounts400.pipe(HttpApiSchema.status(400)),
-      WhatsappListBusinessAccounts401.pipe(HttpApiSchema.status(401)),
-      WhatsappListBusinessAccounts403.pipe(HttpApiSchema.status(403)),
-      WhatsappListBusinessAccounts422.pipe(HttpApiSchema.status(422)),
-      WhatsappListBusinessAccounts500,
-      WhatsappListBusinessAccounts504.pipe(HttpApiSchema.status(504)),
+      WhatsappListAccounts400.pipe(HttpApiSchema.status(400)),
+      WhatsappListAccounts401.pipe(HttpApiSchema.status(401)),
+      WhatsappListAccounts403.pipe(HttpApiSchema.status(403)),
+      WhatsappListAccounts422.pipe(HttpApiSchema.status(422)),
+      WhatsappListAccounts500,
+      WhatsappListAccounts504.pipe(HttpApiSchema.status(504)),
     ],
   })
     .middleware(ApiKeySecurityMiddleware)
-    .annotate(OpenApi.Identifier, "whatsapp.listBusinessAccounts")
-    .annotate(OpenApi.Summary, "List WhatsApp business accounts")
+    .annotate(OpenApi.Identifier, "whatsapp.listAccounts")
+    .annotate(OpenApi.Summary, "List WhatsApp accounts")
     .annotate(
       OpenApi.Description,
-      "Lists connected WhatsApp business accounts, newest first. Pass nextCursor back as cursor to continue.",
+      "Lists connected WhatsApp accounts in the organization. Pass nextCursor back as cursor to continue.",
     ))();
-export const WhatsappConnectBusinessAccountEndpoint = /* @__PURE__ */ (() =>
-  HttpApiEndpoint.post("whatsappConnectBusinessAccount", "/v1/whatsapp/business-accounts", {
-    payload: WhatsappConnectBusinessAccountRequestJson,
-    success: WhatsappConnectBusinessAccount201.pipe(HttpApiSchema.status(201)),
+export const WhatsappGetAccountEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappGetAccount", "/v1/whatsapp/accounts/:accountId", {
+    params: WhatsappGetAccountPathParams,
+    success: WhatsappGetAccount200,
     error: [
-      WhatsappConnectBusinessAccount400.pipe(HttpApiSchema.status(400)),
-      WhatsappConnectBusinessAccount401.pipe(HttpApiSchema.status(401)),
-      WhatsappConnectBusinessAccount402.pipe(HttpApiSchema.status(402)),
-      WhatsappConnectBusinessAccount403.pipe(HttpApiSchema.status(403)),
-      WhatsappConnectBusinessAccount404.pipe(HttpApiSchema.status(404)),
-      WhatsappConnectBusinessAccount409.pipe(HttpApiSchema.status(409)),
-      WhatsappConnectBusinessAccount422.pipe(HttpApiSchema.status(422)),
-      WhatsappConnectBusinessAccount500,
-      WhatsappConnectBusinessAccount502.pipe(HttpApiSchema.status(502)),
-      WhatsappConnectBusinessAccount504.pipe(HttpApiSchema.status(504)),
+      WhatsappGetAccount400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetAccount401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetAccount403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetAccount404.pipe(HttpApiSchema.status(404)),
+      WhatsappGetAccount422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetAccount500,
+      WhatsappGetAccount504.pipe(HttpApiSchema.status(504)),
     ],
   })
     .middleware(ApiKeySecurityMiddleware)
-    .annotate(OpenApi.Identifier, "whatsapp.connectBusinessAccount")
-    .annotate(OpenApi.Summary, "Connect a WhatsApp business account")
+    .annotate(OpenApi.Identifier, "whatsapp.getAccount")
+    .annotate(OpenApi.Summary, "Get a WhatsApp account")
     .annotate(
       OpenApi.Description,
-      "Completes embedded signup: exchanges its code for the business's Meta token, checks the token grants Samva both WhatsApp permissions over the WABA, subscribes Samva to the WABA's webhooks, and registers the phone number with the Cloud API. A number that stays on the WhatsApp Business app (coexistence) is already registered, so it skips registration and Samva asks Meta to sync its contacts and chat history. A number Meta has not verified yet connects as pending; sync it once verification finishes.",
-    ))();
-export const WhatsappGetBusinessAccountEndpoint = /* @__PURE__ */ (() =>
-  HttpApiEndpoint.get("whatsappGetBusinessAccount", "/v1/whatsapp/business-accounts/:accountId", {
-    params: WhatsappGetBusinessAccountPathParams,
-    success: WhatsappGetBusinessAccount200,
-    error: [
-      WhatsappGetBusinessAccount400.pipe(HttpApiSchema.status(400)),
-      WhatsappGetBusinessAccount401.pipe(HttpApiSchema.status(401)),
-      WhatsappGetBusinessAccount403.pipe(HttpApiSchema.status(403)),
-      WhatsappGetBusinessAccount404.pipe(HttpApiSchema.status(404)),
-      WhatsappGetBusinessAccount422.pipe(HttpApiSchema.status(422)),
-      WhatsappGetBusinessAccount500,
-      WhatsappGetBusinessAccount504.pipe(HttpApiSchema.status(504)),
-    ],
-  })
-    .middleware(ApiKeySecurityMiddleware)
-    .annotate(OpenApi.Identifier, "whatsapp.getBusinessAccount")
-    .annotate(OpenApi.Summary, "Get a WhatsApp business account")
-    .annotate(
-      OpenApi.Description,
-      "Returns a single connected WhatsApp business account by its identifier.",
-    ))();
-export const WhatsappDisconnectBusinessAccountEndpoint = /* @__PURE__ */ (() =>
-  HttpApiEndpoint.delete(
-    "whatsappDisconnectBusinessAccount",
-    "/v1/whatsapp/business-accounts/:accountId",
-    {
-      params: WhatsappDisconnectBusinessAccountPathParams,
-      success: WhatsappDisconnectBusinessAccount200,
-      error: [
-        WhatsappDisconnectBusinessAccount400.pipe(HttpApiSchema.status(400)),
-        WhatsappDisconnectBusinessAccount401.pipe(HttpApiSchema.status(401)),
-        WhatsappDisconnectBusinessAccount403.pipe(HttpApiSchema.status(403)),
-        WhatsappDisconnectBusinessAccount404.pipe(HttpApiSchema.status(404)),
-        WhatsappDisconnectBusinessAccount422.pipe(HttpApiSchema.status(422)),
-        WhatsappDisconnectBusinessAccount500,
-        WhatsappDisconnectBusinessAccount504.pipe(HttpApiSchema.status(504)),
-      ],
-    },
-  )
-    .middleware(ApiKeySecurityMiddleware)
-    .annotate(OpenApi.Identifier, "whatsapp.disconnectBusinessAccount")
-    .annotate(OpenApi.Summary, "Disconnect a WhatsApp business account")
-    .annotate(
-      OpenApi.Description,
-      "Disconnects a WhatsApp business account from the organization.",
-    ))();
-export const WhatsappUpdateBusinessAccountEndpoint = /* @__PURE__ */ (() =>
-  HttpApiEndpoint.patch(
-    "whatsappUpdateBusinessAccount",
-    "/v1/whatsapp/business-accounts/:accountId",
-    {
-      params: WhatsappUpdateBusinessAccountPathParams,
-      payload: WhatsappUpdateBusinessAccountRequestJson,
-      success: WhatsappUpdateBusinessAccount200,
-      error: [
-        WhatsappUpdateBusinessAccount400.pipe(HttpApiSchema.status(400)),
-        WhatsappUpdateBusinessAccount401.pipe(HttpApiSchema.status(401)),
-        WhatsappUpdateBusinessAccount403.pipe(HttpApiSchema.status(403)),
-        WhatsappUpdateBusinessAccount404.pipe(HttpApiSchema.status(404)),
-        WhatsappUpdateBusinessAccount422.pipe(HttpApiSchema.status(422)),
-        WhatsappUpdateBusinessAccount500,
-        WhatsappUpdateBusinessAccount504.pipe(HttpApiSchema.status(504)),
-      ],
-    },
-  )
-    .middleware(ApiKeySecurityMiddleware)
-    .annotate(OpenApi.Identifier, "whatsapp.updateBusinessAccount")
-    .annotate(OpenApi.Summary, "Update a WhatsApp business account")
-    .annotate(
-      OpenApi.Description,
-      "Updates the display name or webhook settings of a connected WhatsApp business account.",
-    ))();
-export const WhatsappReleaseBusinessAccountEndpoint = /* @__PURE__ */ (() =>
-  HttpApiEndpoint.post(
-    "whatsappReleaseBusinessAccount",
-    "/v1/whatsapp/business-accounts/:accountId/release",
-    {
-      params: WhatsappReleaseBusinessAccountPathParams,
-      payload: WhatsappReleaseBusinessAccountRequestJson,
-      success: WhatsappReleaseBusinessAccount200,
-      error: [
-        WhatsappReleaseBusinessAccount400.pipe(HttpApiSchema.status(400)),
-        WhatsappReleaseBusinessAccount401.pipe(HttpApiSchema.status(401)),
-        WhatsappReleaseBusinessAccount403.pipe(HttpApiSchema.status(403)),
-        WhatsappReleaseBusinessAccount404.pipe(HttpApiSchema.status(404)),
-        WhatsappReleaseBusinessAccount409.pipe(HttpApiSchema.status(409)),
-        WhatsappReleaseBusinessAccount422.pipe(HttpApiSchema.status(422)),
-        WhatsappReleaseBusinessAccount500,
-        WhatsappReleaseBusinessAccount504.pipe(HttpApiSchema.status(504)),
-      ],
-    },
-  )
-    .middleware(ApiKeySecurityMiddleware)
-    .annotate(OpenApi.Identifier, "whatsapp.releaseBusinessAccount")
-    .annotate(OpenApi.Summary, "Release a WhatsApp number to another organization")
-    .annotate(
-      OpenApi.Description,
-      "Reserves a disconnected WhatsApp number for the named Samva organization. The recipient claims it through fresh Meta Embedded Signup for the same WhatsApp Business Account, Meta phone number ID, and E.164 number. The old account remains in history and cannot reconnect.",
-    ))();
-export const WhatsappSetDefaultBusinessAccountEndpoint = /* @__PURE__ */ (() =>
-  HttpApiEndpoint.post(
-    "whatsappSetDefaultBusinessAccount",
-    "/v1/whatsapp/business-accounts/:accountId/set-default",
-    {
-      params: WhatsappSetDefaultBusinessAccountPathParams,
-      success: WhatsappSetDefaultBusinessAccount200,
-      error: [
-        WhatsappSetDefaultBusinessAccount400.pipe(HttpApiSchema.status(400)),
-        WhatsappSetDefaultBusinessAccount401.pipe(HttpApiSchema.status(401)),
-        WhatsappSetDefaultBusinessAccount403.pipe(HttpApiSchema.status(403)),
-        WhatsappSetDefaultBusinessAccount404.pipe(HttpApiSchema.status(404)),
-        WhatsappSetDefaultBusinessAccount422.pipe(HttpApiSchema.status(422)),
-        WhatsappSetDefaultBusinessAccount500,
-        WhatsappSetDefaultBusinessAccount504.pipe(HttpApiSchema.status(504)),
-      ],
-    },
-  )
-    .middleware(ApiKeySecurityMiddleware)
-    .annotate(OpenApi.Identifier, "whatsapp.setDefaultBusinessAccount")
-    .annotate(OpenApi.Summary, "Set the default WhatsApp business account")
-    .annotate(
-      OpenApi.Description,
-      "Marks a connected WhatsApp business account as the organization's default and returns it.",
-    ))();
-export const WhatsappSyncAccountStatusEndpoint = /* @__PURE__ */ (() =>
-  HttpApiEndpoint.post(
-    "whatsappSyncAccountStatus",
-    "/v1/whatsapp/business-accounts/:accountId/sync",
-    {
-      params: WhatsappSyncAccountStatusPathParams,
-      success: WhatsappSyncAccountStatus200,
-      error: [
-        WhatsappSyncAccountStatus400.pipe(HttpApiSchema.status(400)),
-        WhatsappSyncAccountStatus401.pipe(HttpApiSchema.status(401)),
-        WhatsappSyncAccountStatus403.pipe(HttpApiSchema.status(403)),
-        WhatsappSyncAccountStatus404.pipe(HttpApiSchema.status(404)),
-        WhatsappSyncAccountStatus422.pipe(HttpApiSchema.status(422)),
-        WhatsappSyncAccountStatus500,
-        WhatsappSyncAccountStatus502.pipe(HttpApiSchema.status(502)),
-        WhatsappSyncAccountStatus504.pipe(HttpApiSchema.status(504)),
-      ],
-    },
-  )
-    .middleware(ApiKeySecurityMiddleware)
-    .annotate(OpenApi.Identifier, "whatsapp.syncAccountStatus")
-    .annotate(OpenApi.Summary, "Sync a WhatsApp business account status")
-    .annotate(
-      OpenApi.Description,
-      "Reads the number's quality rating, messaging limit, and registration from Meta, and registers the number with the Cloud API if it is verified but not yet registered.",
+      "Returns an account by its Samva account ID, including its credential and sending status.",
     ))();
 export const WhatsappGetMediaDownloadUrlEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get(
@@ -1539,6 +1641,153 @@ export const WhatsappGetMediaDownloadUrlEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Returns a short-lived URL for the media an inbound WhatsApp delivery carried, when Samva stored it.",
     ))();
+export const WhatsappListNumbersEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappListNumbers", "/v1/whatsapp/numbers", {
+    query: WhatsappListNumbersQuery,
+    success: WhatsappListNumbers200,
+    error: [
+      WhatsappListNumbers400.pipe(HttpApiSchema.status(400)),
+      WhatsappListNumbers401.pipe(HttpApiSchema.status(401)),
+      WhatsappListNumbers403.pipe(HttpApiSchema.status(403)),
+      WhatsappListNumbers422.pipe(HttpApiSchema.status(422)),
+      WhatsappListNumbers500,
+      WhatsappListNumbers504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.listNumbers")
+    .annotate(OpenApi.Summary, "List WhatsApp numbers")
+    .annotate(
+      OpenApi.Description,
+      "Lists connected WhatsApp numbers, newest first. Pass nextCursor back as cursor to continue.",
+    ))();
+export const WhatsappGetNumberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappGetNumber", "/v1/whatsapp/numbers/:numberId", {
+    params: WhatsappGetNumberPathParams,
+    success: WhatsappGetNumber200,
+    error: [
+      WhatsappGetNumber400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetNumber401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetNumber403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetNumber404.pipe(HttpApiSchema.status(404)),
+      WhatsappGetNumber422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetNumber500,
+      WhatsappGetNumber504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getNumber")
+    .annotate(OpenApi.Summary, "Get a WhatsApp number")
+    .annotate(
+      OpenApi.Description,
+      "Returns a single connected WhatsApp number by its identifier.",
+    ))();
+export const WhatsappDisconnectNumberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.delete("whatsappDisconnectNumber", "/v1/whatsapp/numbers/:numberId", {
+    params: WhatsappDisconnectNumberPathParams,
+    success: WhatsappDisconnectNumber200,
+    error: [
+      WhatsappDisconnectNumber400.pipe(HttpApiSchema.status(400)),
+      WhatsappDisconnectNumber401.pipe(HttpApiSchema.status(401)),
+      WhatsappDisconnectNumber403.pipe(HttpApiSchema.status(403)),
+      WhatsappDisconnectNumber404.pipe(HttpApiSchema.status(404)),
+      WhatsappDisconnectNumber422.pipe(HttpApiSchema.status(422)),
+      WhatsappDisconnectNumber500,
+      WhatsappDisconnectNumber504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.disconnectNumber")
+    .annotate(OpenApi.Summary, "Disconnect a WhatsApp number")
+    .annotate(OpenApi.Description, "Disconnects a WhatsApp number from the organization."))();
+export const WhatsappUpdateNumberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("whatsappUpdateNumber", "/v1/whatsapp/numbers/:numberId", {
+    params: WhatsappUpdateNumberPathParams,
+    payload: WhatsappUpdateNumberRequestJson,
+    success: WhatsappUpdateNumber200,
+    error: [
+      WhatsappUpdateNumber400.pipe(HttpApiSchema.status(400)),
+      WhatsappUpdateNumber401.pipe(HttpApiSchema.status(401)),
+      WhatsappUpdateNumber403.pipe(HttpApiSchema.status(403)),
+      WhatsappUpdateNumber404.pipe(HttpApiSchema.status(404)),
+      WhatsappUpdateNumber422.pipe(HttpApiSchema.status(422)),
+      WhatsappUpdateNumber500,
+      WhatsappUpdateNumber504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.updateNumber")
+    .annotate(OpenApi.Summary, "Update a WhatsApp number")
+    .annotate(
+      OpenApi.Description,
+      "Updates the display name or webhook settings of a connected WhatsApp number.",
+    ))();
+export const WhatsappReleaseNumberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("whatsappReleaseNumber", "/v1/whatsapp/numbers/:numberId/release", {
+    params: WhatsappReleaseNumberPathParams,
+    payload: WhatsappReleaseNumberRequestJson,
+    success: WhatsappReleaseNumber200,
+    error: [
+      WhatsappReleaseNumber400.pipe(HttpApiSchema.status(400)),
+      WhatsappReleaseNumber401.pipe(HttpApiSchema.status(401)),
+      WhatsappReleaseNumber403.pipe(HttpApiSchema.status(403)),
+      WhatsappReleaseNumber404.pipe(HttpApiSchema.status(404)),
+      WhatsappReleaseNumber409.pipe(HttpApiSchema.status(409)),
+      WhatsappReleaseNumber422.pipe(HttpApiSchema.status(422)),
+      WhatsappReleaseNumber500,
+      WhatsappReleaseNumber504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.releaseNumber")
+    .annotate(OpenApi.Summary, "Release a WhatsApp number to another organization")
+    .annotate(
+      OpenApi.Description,
+      "Reserves a disconnected WhatsApp number for the named Samva organization. The recipient claims it through a new signup for the same WhatsApp account and number. The previous organization keeps its number history and loses access to reconnect it.",
+    ))();
+export const WhatsappSetDefaultNumberEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("whatsappSetDefaultNumber", "/v1/whatsapp/numbers/:numberId/set-default", {
+    params: WhatsappSetDefaultNumberPathParams,
+    success: WhatsappSetDefaultNumber200,
+    error: [
+      WhatsappSetDefaultNumber400.pipe(HttpApiSchema.status(400)),
+      WhatsappSetDefaultNumber401.pipe(HttpApiSchema.status(401)),
+      WhatsappSetDefaultNumber403.pipe(HttpApiSchema.status(403)),
+      WhatsappSetDefaultNumber404.pipe(HttpApiSchema.status(404)),
+      WhatsappSetDefaultNumber422.pipe(HttpApiSchema.status(422)),
+      WhatsappSetDefaultNumber500,
+      WhatsappSetDefaultNumber504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.setDefaultNumber")
+    .annotate(OpenApi.Summary, "Set the default WhatsApp number")
+    .annotate(
+      OpenApi.Description,
+      "Sets the default number for the number's organization or namespace and returns the updated number.",
+    ))();
+export const WhatsappSyncNumberStatusEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("whatsappSyncNumberStatus", "/v1/whatsapp/numbers/:numberId/sync", {
+    params: WhatsappSyncNumberStatusPathParams,
+    success: WhatsappSyncNumberStatus200,
+    error: [
+      WhatsappSyncNumberStatus400.pipe(HttpApiSchema.status(400)),
+      WhatsappSyncNumberStatus401.pipe(HttpApiSchema.status(401)),
+      WhatsappSyncNumberStatus403.pipe(HttpApiSchema.status(403)),
+      WhatsappSyncNumberStatus404.pipe(HttpApiSchema.status(404)),
+      WhatsappSyncNumberStatus422.pipe(HttpApiSchema.status(422)),
+      WhatsappSyncNumberStatus500,
+      WhatsappSyncNumberStatus502.pipe(HttpApiSchema.status(502)),
+      WhatsappSyncNumberStatus504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.syncNumberStatus")
+    .annotate(OpenApi.Summary, "Sync a WhatsApp number status")
+    .annotate(
+      OpenApi.Description,
+      "Reads the number's quality rating, messaging limit, and registration from WhatsApp, and advances setup for a number that is ready.",
+    ))();
 export const WhatsappGetServiceWindowBillingEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("whatsappGetServiceWindowBilling", "/v1/whatsapp/service-window/billing", {
     query: WhatsappGetServiceWindowBillingQuery,
@@ -1558,7 +1807,7 @@ export const WhatsappGetServiceWindowBillingEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Get WhatsApp service window billing")
     .annotate(
       OpenApi.Description,
-      "Returns message counts and the estimated Meta cost for a WhatsApp service window.",
+      "Returns message counts and recorded WhatsApp charges for a WhatsApp service window. The totals include pending deliveries. Samva charges the recorded amount only on delivery.",
     ))();
 export const WhatsappGetServiceWindowStatusEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("whatsappGetServiceWindowStatus", "/v1/whatsapp/service-window/status", {
@@ -1580,6 +1829,77 @@ export const WhatsappGetServiceWindowStatusEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Returns whether the service window and free entry point are active for a customer and business phone pair.",
+    ))();
+export const WhatsappCreateSignupSessionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("whatsappCreateSignupSession", "/v1/whatsapp/signup-sessions", {
+    payload: WhatsappCreateSignupSessionRequestJson,
+    success: WhatsappCreateSignupSession201.pipe(HttpApiSchema.status(201)),
+    error: [
+      WhatsappCreateSignupSession400.pipe(HttpApiSchema.status(400)),
+      WhatsappCreateSignupSession401.pipe(HttpApiSchema.status(401)),
+      WhatsappCreateSignupSession403.pipe(HttpApiSchema.status(403)),
+      WhatsappCreateSignupSession404.pipe(HttpApiSchema.status(404)),
+      WhatsappCreateSignupSession422.pipe(HttpApiSchema.status(422)),
+      WhatsappCreateSignupSession500,
+      WhatsappCreateSignupSession504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.createSignupSession")
+    .annotate(OpenApi.Summary, "Start a WhatsApp signup session")
+    .annotate(
+      OpenApi.Description,
+      "Starts a session to connect a WhatsApp number in the selected scope. Use the returned session details to open signup.",
+    ))();
+export const WhatsappCompleteSignupSessionEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "whatsappCompleteSignupSession",
+    "/v1/whatsapp/signup-sessions/:sessionId/complete",
+    {
+      params: WhatsappCompleteSignupSessionPathParams,
+      payload: WhatsappCompleteSignupSessionRequestJson,
+      success: WhatsappCompleteSignupSession202.pipe(HttpApiSchema.status(202)),
+      error: [
+        WhatsappCompleteSignupSession400.pipe(HttpApiSchema.status(400)),
+        WhatsappCompleteSignupSession401.pipe(HttpApiSchema.status(401)),
+        WhatsappCompleteSignupSession402.pipe(HttpApiSchema.status(402)),
+        WhatsappCompleteSignupSession403.pipe(HttpApiSchema.status(403)),
+        WhatsappCompleteSignupSession404.pipe(HttpApiSchema.status(404)),
+        WhatsappCompleteSignupSession409.pipe(HttpApiSchema.status(409)),
+        WhatsappCompleteSignupSession422.pipe(HttpApiSchema.status(422)),
+        WhatsappCompleteSignupSession500,
+        WhatsappCompleteSignupSession502.pipe(HttpApiSchema.status(502)),
+        WhatsappCompleteSignupSession504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.completeSignupSession")
+    .annotate(OpenApi.Summary, "Complete a WhatsApp signup session")
+    .annotate(
+      OpenApi.Description,
+      "Starts provisioning the selected WhatsApp number. Check signup status with the returned signup ID before using the number.",
+    ))();
+export const WhatsappGetSignupSessionStatusEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("whatsappGetSignupSessionStatus", "/v1/whatsapp/signup-sessions/status", {
+    payload: WhatsappGetSignupSessionStatusRequestJson,
+    success: WhatsappGetSignupSessionStatus200,
+    error: [
+      WhatsappGetSignupSessionStatus400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetSignupSessionStatus401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetSignupSessionStatus403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetSignupSessionStatus404.pipe(HttpApiSchema.status(404)),
+      WhatsappGetSignupSessionStatus422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetSignupSessionStatus500,
+      WhatsappGetSignupSessionStatus504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getSignupSessionStatus")
+    .annotate(OpenApi.Summary, "Check WhatsApp signup status")
+    .annotate(
+      OpenApi.Description,
+      "Use the signup ID returned by the connect endpoint. Returns a pending status, the connected number, or a failure with recovery guidance.",
     ))();
 export const WhatsappGetStatsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("whatsappGetStats", "/v1/whatsapp/stats", {
@@ -1619,5 +1939,5 @@ export const WhatsappGetTemplateStatsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Get WhatsApp template stats")
     .annotate(
       OpenApi.Description,
-      "Returns sent, delivered, read, and failed counts and Meta's estimated cost for each WhatsApp template, split by what sent it: a campaign, a journey step, or a direct send. Filter by template, campaign, journey, or the time the message was created.",
+      "Returns sent, delivered, read, and failed counts and recorded WhatsApp charges for each WhatsApp template, grouped by campaign, journey step, or direct send. Amounts include undelivered messages. Samva charges the recorded amount only on delivery. Filter by template, campaign, journey, or the time the message was created.",
     ))();

@@ -38,9 +38,23 @@ export const WebhookEventJsonSchemas: Readonly<
                 type: "string",
                 enum: ["marketing", "utility", "authentication", "service"],
               },
+              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
             },
-            required: ["amount", "currency", "category"],
+            required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          },
+          billedAmount: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d{1,6}$" },
+              currency: { type: "string", enum: ["USD"] },
+            },
+            required: ["amount", "currency"],
+            additionalProperties: true,
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
           },
           recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -123,9 +137,23 @@ export const WebhookEventJsonSchemas: Readonly<
                 type: "string",
                 enum: ["marketing", "utility", "authentication", "service"],
               },
+              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
             },
-            required: ["amount", "currency", "category"],
+            required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          },
+          billedAmount: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d{1,6}$" },
+              currency: { type: "string", enum: ["USD"] },
+            },
+            required: ["amount", "currency"],
+            additionalProperties: true,
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
           },
           recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -208,9 +236,23 @@ export const WebhookEventJsonSchemas: Readonly<
                 type: "string",
                 enum: ["marketing", "utility", "authentication", "service"],
               },
+              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
             },
-            required: ["amount", "currency", "category"],
+            required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          },
+          billedAmount: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d{1,6}$" },
+              currency: { type: "string", enum: ["USD"] },
+            },
+            required: ["amount", "currency"],
+            additionalProperties: true,
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
           },
           recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -264,80 +306,201 @@ export const WebhookEventJsonSchemas: Readonly<
       type: { type: "string", enum: ["message.failed"] },
       timestamp: { type: "string" },
       data: {
-        type: "object",
-        properties: {
-          mailboxId: {
-            anyOf: [
-              { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
-              { type: "null" },
-            ],
-          },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
-          status: { anyOf: [{ type: "string" }, { type: "null" }] },
-          metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
-          cost: {
-            anyOf: [
-              {
-                type: "number",
-                description: "The cost reported by the SMS provider, when available.",
-              },
-              { type: "null" },
-            ],
-          },
-          estimatedProviderCost: {
+        anyOf: [
+          {
             type: "object",
             properties: {
-              amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
-              currency: { type: "string" },
-              category: {
-                type: "string",
-                enum: ["marketing", "utility", "authentication", "service"],
+              mailboxId: {
+                anyOf: [
+                  { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
+                  { type: "null" },
+                ],
               },
+              channel: { type: "string", enum: ["whatsapp"] },
+              status: { anyOf: [{ type: "string" }, { type: "null" }] },
+              metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
+              cost: {
+                anyOf: [
+                  {
+                    type: "number",
+                    description: "The cost reported by the SMS provider, when available.",
+                  },
+                  { type: "null" },
+                ],
+              },
+              estimatedProviderCost: {
+                type: "object",
+                properties: {
+                  amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
+                  currency: { type: "string" },
+                  category: {
+                    type: "string",
+                    enum: ["marketing", "utility", "authentication", "service"],
+                  },
+                  billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                },
+                required: ["amount", "currency", "category", "billingMode"],
+                additionalProperties: true,
+                description:
+                  "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+              },
+              billedAmount: {
+                type: "object",
+                properties: {
+                  amount: { type: "string", pattern: "^\\d+\\.\\d{1,6}$" },
+                  currency: { type: "string", enum: ["USD"] },
+                },
+                required: ["amount", "currency"],
+                additionalProperties: true,
+                description:
+                  "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
+              },
+              recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
+              occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
+              failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
+              errorCode: {
+                type: "string",
+                enum: [
+                  "sending-locked",
+                  "recipient-unreachable",
+                  "rate-limited",
+                  "outside-service-window",
+                  "template-rejected",
+                  "customer-auth",
+                  "partner-auth",
+                  "transport",
+                  "rejected",
+                ],
+              },
+              conversationId: {
+                anyOf: [{ type: "string" }, { type: "null" }],
+                description:
+                  "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+              },
+              isBillable: {
+                anyOf: [{ type: "boolean" }, { type: "null" }],
+                description: "Whether the provider billed the message.",
+              },
+              messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
+              templateCategory: {
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication"] },
+                  { type: "null" },
+                ],
+              },
+              subject: { anyOf: [{ type: "string" }, { type: "null" }] },
+              toEmails: { anyOf: [{ type: "array", items: { type: "string" } }, { type: "null" }] },
+              providerMessageId: { anyOf: [{ type: "string" }, { type: "null" }] },
+              waId: { anyOf: [{ type: "string" }, { type: "null" }] },
+              hasAttachments: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+              isAutoReply: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+              segments: { anyOf: [{ type: "number" }, { type: "null" }] },
+              to: { anyOf: [{ type: "string" }, { type: "null" }] },
+              from: { anyOf: [{ type: "string" }, { type: "null" }] },
+              body: { anyOf: [{ type: "string" }, { type: "null" }] },
+              direction: {
+                anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
+              },
+              errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
+              parts: { anyOf: [{ type: "number" }, { type: "null" }] },
+              carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
+              messageId: { type: "string" },
+              organizationId: { type: "string" },
             },
-            required: ["amount", "currency", "category"],
+            required: ["channel", "errorCode", "messageId", "organizationId"],
             additionalProperties: true,
           },
-          recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
-          occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
-          failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
-          errorCode: { anyOf: [{ type: "string" }, { type: "null" }] },
-          conversationId: {
-            anyOf: [{ type: "string" }, { type: "null" }],
-            description:
-              "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+          {
+            type: "object",
+            properties: {
+              mailboxId: {
+                anyOf: [
+                  { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
+                  { type: "null" },
+                ],
+              },
+              channel: { type: "string", enum: ["email", "sms"] },
+              status: { anyOf: [{ type: "string" }, { type: "null" }] },
+              metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
+              cost: {
+                anyOf: [
+                  {
+                    type: "number",
+                    description: "The cost reported by the SMS provider, when available.",
+                  },
+                  { type: "null" },
+                ],
+              },
+              estimatedProviderCost: {
+                type: "object",
+                properties: {
+                  amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
+                  currency: { type: "string" },
+                  category: {
+                    type: "string",
+                    enum: ["marketing", "utility", "authentication", "service"],
+                  },
+                  billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                },
+                required: ["amount", "currency", "category", "billingMode"],
+                additionalProperties: true,
+                description:
+                  "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+              },
+              billedAmount: {
+                type: "object",
+                properties: {
+                  amount: { type: "string", pattern: "^\\d+\\.\\d{1,6}$" },
+                  currency: { type: "string", enum: ["USD"] },
+                },
+                required: ["amount", "currency"],
+                additionalProperties: true,
+                description:
+                  "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
+              },
+              recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
+              occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
+              failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
+              errorCode: { anyOf: [{ type: "string" }, { type: "null" }] },
+              conversationId: {
+                anyOf: [{ type: "string" }, { type: "null" }],
+                description:
+                  "The conversation the message belongs to. For WhatsApp status events this is WhatsApp's conversation ID, not a Samva conversation ID.",
+              },
+              isBillable: {
+                anyOf: [{ type: "boolean" }, { type: "null" }],
+                description: "Whether the provider billed the message.",
+              },
+              messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
+              templateCategory: {
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication"] },
+                  { type: "null" },
+                ],
+              },
+              subject: { anyOf: [{ type: "string" }, { type: "null" }] },
+              toEmails: { anyOf: [{ type: "array", items: { type: "string" } }, { type: "null" }] },
+              providerMessageId: { anyOf: [{ type: "string" }, { type: "null" }] },
+              waId: { anyOf: [{ type: "string" }, { type: "null" }] },
+              hasAttachments: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+              isAutoReply: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+              segments: { anyOf: [{ type: "number" }, { type: "null" }] },
+              to: { anyOf: [{ type: "string" }, { type: "null" }] },
+              from: { anyOf: [{ type: "string" }, { type: "null" }] },
+              body: { anyOf: [{ type: "string" }, { type: "null" }] },
+              direction: {
+                anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
+              },
+              errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
+              parts: { anyOf: [{ type: "number" }, { type: "null" }] },
+              carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
+              messageId: { type: "string" },
+              organizationId: { type: "string" },
+            },
+            required: ["channel", "messageId", "organizationId"],
+            additionalProperties: true,
           },
-          isBillable: {
-            anyOf: [{ type: "boolean" }, { type: "null" }],
-            description: "Whether the provider billed the message.",
-          },
-          messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
-          templateCategory: {
-            anyOf: [
-              { type: "string", enum: ["marketing", "utility", "authentication"] },
-              { type: "null" },
-            ],
-          },
-          subject: { anyOf: [{ type: "string" }, { type: "null" }] },
-          toEmails: { anyOf: [{ type: "array", items: { type: "string" } }, { type: "null" }] },
-          providerMessageId: { anyOf: [{ type: "string" }, { type: "null" }] },
-          waId: { anyOf: [{ type: "string" }, { type: "null" }] },
-          hasAttachments: { anyOf: [{ type: "boolean" }, { type: "null" }] },
-          isAutoReply: { anyOf: [{ type: "boolean" }, { type: "null" }] },
-          segments: { anyOf: [{ type: "number" }, { type: "null" }] },
-          to: { anyOf: [{ type: "string" }, { type: "null" }] },
-          from: { anyOf: [{ type: "string" }, { type: "null" }] },
-          body: { anyOf: [{ type: "string" }, { type: "null" }] },
-          direction: {
-            anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
-          },
-          errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
-          parts: { anyOf: [{ type: "number" }, { type: "null" }] },
-          carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
-          messageId: { type: "string" },
-          organizationId: { type: "string" },
-        },
-        required: ["channel", "messageId", "organizationId"],
-        additionalProperties: true,
+        ],
       },
     },
     required: ["type", "timestamp", "data"],
@@ -378,9 +541,23 @@ export const WebhookEventJsonSchemas: Readonly<
                 type: "string",
                 enum: ["marketing", "utility", "authentication", "service"],
               },
+              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
             },
-            required: ["amount", "currency", "category"],
+            required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          },
+          billedAmount: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d{1,6}$" },
+              currency: { type: "string", enum: ["USD"] },
+            },
+            required: ["amount", "currency"],
+            additionalProperties: true,
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
           },
           recipient: { type: "string" },
           occurredAt: { type: "string" },
@@ -463,9 +640,23 @@ export const WebhookEventJsonSchemas: Readonly<
                 type: "string",
                 enum: ["marketing", "utility", "authentication", "service"],
               },
+              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
             },
-            required: ["amount", "currency", "category"],
+            required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          },
+          billedAmount: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d{1,6}$" },
+              currency: { type: "string", enum: ["USD"] },
+            },
+            required: ["amount", "currency"],
+            additionalProperties: true,
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
           },
           recipient: { type: "string" },
           occurredAt: { type: "string" },
@@ -548,9 +739,23 @@ export const WebhookEventJsonSchemas: Readonly<
                 type: "string",
                 enum: ["marketing", "utility", "authentication", "service"],
               },
+              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
             },
-            required: ["amount", "currency", "category"],
+            required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
+            description:
+              "The Meta amount calculated at send time. In samva_pass_through mode it is included in billedAmount. In pass_through mode it estimates a charge billed separately. Failed deliveries carry no Meta charge.",
+          },
+          billedAmount: {
+            type: "object",
+            properties: {
+              amount: { type: "string", pattern: "^\\d+\\.\\d{1,6}$" },
+              currency: { type: "string", enum: ["USD"] },
+            },
+            required: ["amount", "currency"],
+            additionalProperties: true,
+            description:
+              "The per-delivery USD list price to pass through on message.delivered. It includes Samva's sending-credit fee at the list overage rate regardless of whether plan credits covered it, so it can differ from the net invoice charge. It includes Meta's fee in samva_pass_through mode. In pass_through mode it includes only Samva's sending-credit fee because Meta bills separately.",
           },
           recipient: { anyOf: [{ type: "string" }, { type: "null" }] },
           occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -2251,9 +2456,9 @@ export const WebhookEventJsonSchemas: Readonly<
                 type: "object",
                 properties: {
                   provider: { type: "string", enum: ["whatsapp"] },
-                  wabaId: { type: "string" },
+                  accountId: { type: "string", pattern: "^waacct_[0-9a-hjkmnp-tv-z]{16,24}$" },
                 },
-                required: ["provider", "wabaId"],
+                required: ["provider", "accountId"],
                 additionalProperties: true,
               },
               {
@@ -2363,7 +2568,7 @@ export const WebhookEventJsonSchemas: Readonly<
           flowId: { type: "string", pattern: "^waflow_[0-9a-hjkmnp-tv-z]{16,24}$" },
           versionId: { type: "string", pattern: "^wafver_[0-9a-hjkmnp-tv-z]{16,24}$" },
           versionNumber: { type: "integer", minimum: -9007199254740991, maximum: 9007199254740991 },
-          wabaId: { type: "string" },
+          accountId: { type: "string", pattern: "^waacct_[0-9a-hjkmnp-tv-z]{16,24}$" },
           providerFlowId: { anyOf: [{ type: "string" }, { type: "null" }] },
           name: { type: "string" },
           status: {
@@ -2420,7 +2625,7 @@ export const WebhookEventJsonSchemas: Readonly<
           "flowId",
           "versionId",
           "versionNumber",
-          "wabaId",
+          "accountId",
           "providerFlowId",
           "name",
           "status",
@@ -2433,6 +2638,44 @@ export const WebhookEventJsonSchemas: Readonly<
           "organizationId",
           "previousStatus",
         ],
+        additionalProperties: true,
+      },
+    },
+    required: ["type", "timestamp", "data"],
+    additionalProperties: true,
+  },
+  "whatsapp.account.connected": {
+    type: "object",
+    properties: {
+      type: { type: "string", enum: ["whatsapp.account.connected"] },
+      timestamp: { type: "string" },
+      data: {
+        type: "object",
+        properties: {
+          organizationId: { type: "string", pattern: "^org_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          accountId: { type: "string", pattern: "^waacct_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          credentialStatus: { type: "string", enum: ["active", "reconnect_required"] },
+        },
+        required: ["organizationId", "accountId", "credentialStatus"],
+        additionalProperties: true,
+      },
+    },
+    required: ["type", "timestamp", "data"],
+    additionalProperties: true,
+  },
+  "whatsapp.account.updated": {
+    type: "object",
+    properties: {
+      type: { type: "string", enum: ["whatsapp.account.updated"] },
+      timestamp: { type: "string" },
+      data: {
+        type: "object",
+        properties: {
+          organizationId: { type: "string", pattern: "^org_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          accountId: { type: "string", pattern: "^waacct_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          credentialStatus: { type: "string", enum: ["active", "reconnect_required"] },
+        },
+        required: ["organizationId", "accountId", "credentialStatus"],
         additionalProperties: true,
       },
     },
@@ -2454,10 +2697,9 @@ export const WebhookEventJsonSchemas: Readonly<
               { type: "null" },
             ],
           },
-          businessAccountId: { type: "string", pattern: "^waba_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          accountId: { type: "string", pattern: "^waacct_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          numberId: { type: "string", pattern: "^wanum_[0-9a-hjkmnp-tv-z]{16,24}$" },
           phoneNumber: { type: "string" },
-          phoneNumberId: { type: "string" },
-          whatsappBusinessAccountId: { type: "string" },
           displayName: { type: "string" },
           verificationStatus: {
             type: "string",
@@ -2482,10 +2724,9 @@ export const WebhookEventJsonSchemas: Readonly<
         required: [
           "organizationId",
           "namespaceId",
-          "businessAccountId",
+          "accountId",
+          "numberId",
           "phoneNumber",
-          "phoneNumberId",
-          "whatsappBusinessAccountId",
           "displayName",
           "verificationStatus",
           "reconnected",
@@ -2512,10 +2753,9 @@ export const WebhookEventJsonSchemas: Readonly<
               { type: "null" },
             ],
           },
-          businessAccountId: { type: "string", pattern: "^waba_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          accountId: { type: "string", pattern: "^waacct_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          numberId: { type: "string", pattern: "^wanum_[0-9a-hjkmnp-tv-z]{16,24}$" },
           phoneNumber: { type: "string" },
-          phoneNumberId: { type: "string" },
-          whatsappBusinessAccountId: { type: "string" },
           displayName: { type: "string" },
           verificationStatus: {
             type: "string",
@@ -2525,10 +2765,9 @@ export const WebhookEventJsonSchemas: Readonly<
         required: [
           "organizationId",
           "namespaceId",
-          "businessAccountId",
+          "accountId",
+          "numberId",
           "phoneNumber",
-          "phoneNumberId",
-          "whatsappBusinessAccountId",
           "displayName",
           "verificationStatus",
         ],
@@ -2829,7 +3068,14 @@ export const WebhookEventJsonSchemas: Readonly<
                       properties: {
                         kind: {
                           type: "string",
-                          enum: ["organization", "integration", "mailbox", "agent", "apiKey"],
+                          enum: [
+                            "organization",
+                            "connection",
+                            "integration",
+                            "mailbox",
+                            "agent",
+                            "apiKey",
+                          ],
                         },
                         id: { type: "string", minLength: 1 },
                       },
@@ -2847,7 +3093,14 @@ export const WebhookEventJsonSchemas: Readonly<
                             properties: {
                               kind: {
                                 type: "string",
-                                enum: ["organization", "integration", "mailbox", "agent", "apiKey"],
+                                enum: [
+                                  "organization",
+                                  "connection",
+                                  "integration",
+                                  "mailbox",
+                                  "agent",
+                                  "apiKey",
+                                ],
                               },
                               id: { type: "string", minLength: 1 },
                             },

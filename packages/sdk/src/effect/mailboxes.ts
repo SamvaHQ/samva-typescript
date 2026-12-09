@@ -83,7 +83,17 @@ import {
   mailboxesDraftFilter,
   mailboxesPreviewFilter,
   mailboxesApplyFilter,
+  mailboxesListFilterHealth,
+  mailboxesListFilterCatches,
+  mailboxesCorrectFilterApplication,
+  mailboxesPreviewGmailFilterImport,
+  mailboxesImportGmailFilters,
+  mailboxesTurnOnFilter,
   mailboxesGetFilterRun,
+  mailboxesListFilterSuggestions,
+  mailboxesProposeFilter,
+  mailboxesAcceptFilterSuggestion,
+  mailboxesDismissFilterSuggestion,
   mailboxesListThreadFilterApplications,
   mailboxesUndoFilterRun,
   mailboxesListSplits,
@@ -176,7 +186,17 @@ import {
   MailboxesDraftFilterEndpoint,
   MailboxesPreviewFilterEndpoint,
   MailboxesApplyFilterEndpoint,
+  MailboxesListFilterHealthEndpoint,
+  MailboxesListFilterCatchesEndpoint,
+  MailboxesCorrectFilterApplicationEndpoint,
+  MailboxesPreviewGmailFilterImportEndpoint,
+  MailboxesImportGmailFiltersEndpoint,
+  MailboxesTurnOnFilterEndpoint,
   MailboxesGetFilterRunEndpoint,
+  MailboxesListFilterSuggestionsEndpoint,
+  MailboxesProposeFilterEndpoint,
+  MailboxesAcceptFilterSuggestionEndpoint,
+  MailboxesDismissFilterSuggestionEndpoint,
   MailboxesListThreadFilterApplicationsEndpoint,
   MailboxesUndoFilterRunEndpoint,
   MailboxesListSplitsEndpoint,
@@ -610,10 +630,60 @@ export const applyFilter = /* @__PURE__ */ operation(
   MailboxesApplyFilterEndpoint,
   mailboxesApplyFilter,
 );
+export const listFilterHealth = /* @__PURE__ */ operation(
+  "mailboxesListFilterHealth",
+  MailboxesListFilterHealthEndpoint,
+  mailboxesListFilterHealth,
+);
+export const listFilterCatches = /* @__PURE__ */ operation(
+  "mailboxesListFilterCatches",
+  MailboxesListFilterCatchesEndpoint,
+  mailboxesListFilterCatches,
+);
+export const correctFilterApplication = /* @__PURE__ */ operation(
+  "mailboxesCorrectFilterApplication",
+  MailboxesCorrectFilterApplicationEndpoint,
+  mailboxesCorrectFilterApplication,
+);
+export const previewGmailFilterImport = /* @__PURE__ */ operation(
+  "mailboxesPreviewGmailFilterImport",
+  MailboxesPreviewGmailFilterImportEndpoint,
+  mailboxesPreviewGmailFilterImport,
+);
+export const importGmailFilters = /* @__PURE__ */ operation(
+  "mailboxesImportGmailFilters",
+  MailboxesImportGmailFiltersEndpoint,
+  mailboxesImportGmailFilters,
+);
+export const turnOnFilter = /* @__PURE__ */ operation(
+  "mailboxesTurnOnFilter",
+  MailboxesTurnOnFilterEndpoint,
+  mailboxesTurnOnFilter,
+);
 export const getFilterRun = /* @__PURE__ */ operation(
   "mailboxesGetFilterRun",
   MailboxesGetFilterRunEndpoint,
   mailboxesGetFilterRun,
+);
+export const listFilterSuggestions = /* @__PURE__ */ operation(
+  "mailboxesListFilterSuggestions",
+  MailboxesListFilterSuggestionsEndpoint,
+  mailboxesListFilterSuggestions,
+);
+export const proposeFilter = /* @__PURE__ */ operation(
+  "mailboxesProposeFilter",
+  MailboxesProposeFilterEndpoint,
+  mailboxesProposeFilter,
+);
+export const acceptFilterSuggestion = /* @__PURE__ */ operation(
+  "mailboxesAcceptFilterSuggestion",
+  MailboxesAcceptFilterSuggestionEndpoint,
+  mailboxesAcceptFilterSuggestion,
+);
+export const dismissFilterSuggestion = /* @__PURE__ */ operation(
+  "mailboxesDismissFilterSuggestion",
+  MailboxesDismissFilterSuggestionEndpoint,
+  mailboxesDismissFilterSuggestion,
 );
 export const listThreadFilterApplications = /* @__PURE__ */ operation(
   "mailboxesListThreadFilterApplications",

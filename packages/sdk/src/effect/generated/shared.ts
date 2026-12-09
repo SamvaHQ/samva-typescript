@@ -776,14 +776,14 @@ export const WhatsAppTemplateCustomFieldBinding = /* @__PURE__ */ (() =>
       Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
     ),
   }).annotate({ identifier: "WhatsAppTemplateCustomFieldBinding" }))();
-export type WhatsAppBusinessAccountId = string & EffectBrand.Brand<"WhatsAppBusinessAccountId">;
-export const WhatsAppBusinessAccountId = /* @__PURE__ */ (() =>
+export type WhatsAppNumberId = string & EffectBrand.Brand<"WhatsAppNumberId">;
+export const WhatsAppNumberId = /* @__PURE__ */ (() =>
   Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^waba_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^waba_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "WhatsAppBusinessAccountId",
+    Schema.isPattern(new globalThis.RegExp("^wanum_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^wanum_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "WhatsAppNumberId",
     }),
-  ).pipe(Schema.brand("WhatsAppBusinessAccountId")))();
+  ).pipe(Schema.brand("WhatsAppNumberId")))();
 export type ContactGroupId = string & EffectBrand.Brand<"ContactGroupId">;
 export const ContactGroupId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -2960,6 +2960,14 @@ export const TemplateFromDefaultInput = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "TemplateFromDefaultInput" }))();
+export type WhatsAppAccountId = string & EffectBrand.Brand<"WhatsAppAccountId">;
+export const WhatsAppAccountId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^waacct_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^waacct_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "WhatsAppAccountId",
+    }),
+  ).pipe(Schema.brand("WhatsAppAccountId")))();
 export class WhatsAppChannelError
   extends /* @__PURE__ */ (() =>
     Schema.TaggedError<WhatsAppChannelError>()(
@@ -3932,6 +3940,15 @@ export const TopicFormUpdatePayload = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "TopicFormUpdatePayload" }))();
+export type TurnOnMailFilter = { readonly fileCaught?: boolean | null };
+export const TurnOnMailFilter = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    fileCaught: Schema.optionalKey(
+      Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+        description: "Also file the conversations the filter caught during its trial",
+      }),
+    ),
+  }).annotate({ identifier: "TurnOnMailFilter" }))();
 export type UpdateDomainWarmingPolicyPayload = {
   readonly dailyGrowthPercent: number;
   readonly targetDailyRecipients: number;
@@ -4870,6 +4887,8 @@ export type CreateWebhookPayload = {
     | "email.sending.resumed"
     | "template.registration.updated"
     | "flow.registration.updated"
+    | "whatsapp.account.connected"
+    | "whatsapp.account.updated"
     | "whatsapp.number.connected"
     | "whatsapp.number.updated"
     | "mailbox.message.received"
@@ -4933,6 +4952,8 @@ export const CreateWebhookPayload = /* @__PURE__ */ (() =>
         Schema.Literal("email.sending.resumed"),
         Schema.Literal("template.registration.updated"),
         Schema.Literal("flow.registration.updated"),
+        Schema.Literal("whatsapp.account.connected"),
+        Schema.Literal("whatsapp.account.updated"),
         Schema.Literal("whatsapp.number.connected"),
         Schema.Literal("whatsapp.number.updated"),
         Schema.Literal("mailbox.message.received"),
@@ -4976,6 +4997,53 @@ export const CreateWebhookPayload = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "CreateWebhookPayload" }))();
+export type GmailFilterExport = { readonly mailboxId: MailboxId; readonly xml: string };
+export const GmailFilterExport = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    mailboxId: MailboxId,
+    xml: Schema.String.annotate({
+      description:
+        "The contents of mailFilters.xml from Gmail's Filters and Blocked Addresses settings",
+    })
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(
+        Schema.isMaxCodePoints(2000000).annotate({
+          expected: "a string with at most 2000000 code points",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(2000000).annotate({
+          expected: "a value with a length of at most 2000000",
+        }),
+      ),
+  }).annotate({ identifier: "GmailFilterExport" }))();
+export type ImportGmailFilters = {
+  readonly mailboxId: MailboxId;
+  readonly xml: string;
+  readonly digest: string;
+};
+export const ImportGmailFilters = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    mailboxId: MailboxId,
+    xml: Schema.String.annotate({
+      description:
+        "The contents of mailFilters.xml from Gmail's Filters and Blocked Addresses settings",
+    })
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(
+        Schema.isMaxCodePoints(2000000).annotate({
+          expected: "a string with at most 2000000 code points",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(2000000).annotate({
+          expected: "a value with a length of at most 2000000",
+        }),
+      ),
+    digest: Schema.String.annotate({
+      description: "The digest the preview of this export returned",
+    }),
+  }).annotate({ identifier: "ImportGmailFilters" }))();
 export type UpdateWebhookPayload = {
   readonly name?: string | null;
   readonly url?: string | null;
@@ -5009,6 +5077,8 @@ export type UpdateWebhookPayload = {
     | "email.sending.resumed"
     | "template.registration.updated"
     | "flow.registration.updated"
+    | "whatsapp.account.connected"
+    | "whatsapp.account.updated"
     | "whatsapp.number.connected"
     | "whatsapp.number.updated"
     | "mailbox.message.received"
@@ -5081,6 +5151,8 @@ export const UpdateWebhookPayload = /* @__PURE__ */ (() =>
             Schema.Literal("email.sending.resumed"),
             Schema.Literal("template.registration.updated"),
             Schema.Literal("flow.registration.updated"),
+            Schema.Literal("whatsapp.account.connected"),
+            Schema.Literal("whatsapp.account.updated"),
             Schema.Literal("whatsapp.number.connected"),
             Schema.Literal("whatsapp.number.updated"),
             Schema.Literal("mailbox.message.received"),
@@ -5637,53 +5709,14 @@ export const WhatsAppTemplateBinding = /* @__PURE__ */ (() =>
   Schema.Union([WhatsAppTemplateContactBinding, WhatsAppTemplateCustomFieldBinding]).annotate({
     identifier: "WhatsAppTemplateBinding",
   }))();
-export type TemplateRegistrationApproval = {
-  readonly publicationId: TemplatePublicationId;
-  readonly businessAccountId: WhatsAppBusinessAccountId;
-  readonly expectedWabaId: string;
-  readonly expectedWorkspaceRevision: string;
-};
-export const TemplateRegistrationApproval = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    publicationId: TemplatePublicationId,
-    businessAccountId: WhatsAppBusinessAccountId,
-    expectedWabaId: Schema.String.annotate({
-      description: "The Meta business account ID shown for the selected number before approval.",
-    })
-      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
-      .check(
-        Schema.isMaxCodePoints(128).annotate({ expected: "a string with at most 128 code points" }),
-      )
-      .check(
-        Schema.isMaxLength(128).annotate({ expected: "a value with a length of at most 128" }),
-      ),
-    expectedWorkspaceRevision: Schema.String.annotate({
-      description: "The workspace revision reviewed for this submission.",
-    })
-      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
-      .check(
-        Schema.isMaxCodePoints(128).annotate({ expected: "a string with at most 128 code points" }),
-      )
-      .check(
-        Schema.isMaxLength(128).annotate({ expected: "a value with a length of at most 128" }),
-      ),
-  }).annotate({
-    description:
-      "For a reviewed submission, the exact publication, workspace revision, number and Meta business account. Omit the separate businessAccountId when supplying approval.",
-    identifier: "TemplateRegistrationApproval",
-  }))();
-export type RegisterWhatsAppFlowPayload = {
-  readonly businessAccountId?: WhatsAppBusinessAccountId;
-};
+export type RegisterWhatsAppFlowPayload = { readonly numberId?: WhatsAppNumberId };
 export const RegisterWhatsAppFlowPayload = /* @__PURE__ */ (() =>
-  Schema.Struct({ businessAccountId: Schema.optionalKey(WhatsAppBusinessAccountId) }).annotate({
+  Schema.Struct({ numberId: Schema.optionalKey(WhatsAppNumberId) }).annotate({
     identifier: "RegisterWhatsAppFlowPayload",
   }))();
-export type RotateWhatsAppFlowEncryptionKeyPayload = {
-  readonly businessAccountId?: WhatsAppBusinessAccountId;
-};
+export type RotateWhatsAppFlowEncryptionKeyPayload = { readonly numberId?: WhatsAppNumberId };
 export const RotateWhatsAppFlowEncryptionKeyPayload = /* @__PURE__ */ (() =>
-  Schema.Struct({ businessAccountId: Schema.optionalKey(WhatsAppBusinessAccountId) }).annotate({
+  Schema.Struct({ numberId: Schema.optionalKey(WhatsAppNumberId) }).annotate({
     identifier: "RotateWhatsAppFlowEncryptionKeyPayload",
   }))();
 export type CampaignAudience = {
@@ -6353,6 +6386,14 @@ export const UpdateMailboxPayload = /* @__PURE__ */ (() =>
     ),
     metadata: Schema.optionalKey(Schema.Union([MailboxMetadataPatch, Schema.Null])),
   }).annotate({ identifier: "UpdateMailboxPayload" }))();
+export type CorrectMailFilterApplication = {
+  readonly mailboxId: MailboxId;
+  readonly threadId: MailboxThreadId;
+};
+export const CorrectMailFilterApplication = /* @__PURE__ */ (() =>
+  Schema.Struct({ mailboxId: MailboxId, threadId: MailboxThreadId }).annotate({
+    identifier: "CorrectMailFilterApplication",
+  }))();
 export type DraftFilterInput = {
   readonly threadIds: readonly [MailboxThreadId, ...Array<MailboxThreadId>];
   readonly instruction: string;
@@ -6577,6 +6618,83 @@ export const UpdateMailboxGrantPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
     role: Schema.optionalKey(Schema.Union([MailboxGrantRole, Schema.Null])),
   }).annotate({ identifier: "UpdateMailboxGrantPayload" }))();
+export type SuggestedMailFilter = {
+  readonly name: string;
+  readonly mailboxId: MailboxId | null;
+  readonly trigger:
+    | { readonly arrival: true }
+    | { readonly age: { readonly olderThanDays: number } };
+  readonly when: MailFilterCondition;
+  readonly then: readonly [
+    (
+      | { readonly label: MailboxLabelId }
+      | { readonly skipInbox: true }
+      | { readonly markRead: true }
+      | { readonly star: true }
+      | { readonly trash: true }
+    ),
+    ...Array<
+      | { readonly label: MailboxLabelId }
+      | { readonly skipInbox: true }
+      | { readonly markRead: true }
+      | { readonly star: true }
+      | { readonly trash: true }
+    >,
+  ];
+};
+export const SuggestedMailFilter = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    name: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(100).annotate({ expected: "a string with at most 100 code points" }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
+      ),
+    mailboxId: Schema.Union([MailboxId, Schema.Null]),
+    trigger: Schema.Union([
+      Schema.Struct({ arrival: Schema.Literal(true) }),
+      Schema.Struct({
+        age: Schema.Struct({
+          olderThanDays: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            )
+            .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        }),
+      }),
+    ]),
+    when: MailFilterCondition,
+    then: Schema.TupleWithRest(
+      Schema.Tuple([
+        Schema.Union([
+          Schema.Struct({ label: MailboxLabelId }),
+          Schema.Struct({ skipInbox: Schema.Literal(true) }),
+          Schema.Struct({ markRead: Schema.Literal(true) }),
+          Schema.Struct({ star: Schema.Literal(true) }),
+          Schema.Struct({ trash: Schema.Literal(true) }),
+        ]),
+      ]),
+      [
+        Schema.Union([
+          Schema.Struct({ label: MailboxLabelId }),
+          Schema.Struct({ skipInbox: Schema.Literal(true) }),
+          Schema.Struct({ markRead: Schema.Literal(true) }),
+          Schema.Struct({ star: Schema.Literal(true) }),
+          Schema.Struct({ trash: Schema.Literal(true) }),
+        ]),
+      ],
+    ),
+  }).annotate({ identifier: "SuggestedMailFilter" }))();
 export type MailboxThreadLabels = {
   readonly labels: readonly [MailboxLabelId, ...Array<MailboxLabelId>];
 };
@@ -7191,6 +7309,32 @@ export const UpdateTemplatePayload = /* @__PURE__ */ (() =>
       ),
     }),
   }).annotate({ identifier: "UpdateTemplatePayload" }))();
+export type TemplateRegistrationApproval = {
+  readonly publicationId: TemplatePublicationId;
+  readonly numberId: WhatsAppNumberId;
+  readonly expectedAccountId: WhatsAppAccountId;
+  readonly expectedWorkspaceRevision: string;
+};
+export const TemplateRegistrationApproval = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    publicationId: TemplatePublicationId,
+    numberId: WhatsAppNumberId,
+    expectedAccountId: WhatsAppAccountId,
+    expectedWorkspaceRevision: Schema.String.annotate({
+      description: "The workspace revision reviewed for this submission.",
+    })
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(
+        Schema.isMaxCodePoints(128).annotate({ expected: "a string with at most 128 code points" }),
+      )
+      .check(
+        Schema.isMaxLength(128).annotate({ expected: "a value with a length of at most 128" }),
+      ),
+  }).annotate({
+    description:
+      "For a reviewed submission, the exact publication, workspace revision, number and account. Omit the separate numberId when supplying approval.",
+    identifier: "TemplateRegistrationApproval",
+  }))();
 export type CreateWhatsAppSetupLinkPayload = {
   readonly namespaceId: NamespaceId;
   readonly redirectUrl?: WhatsAppSetupLinkRedirectUrl | null;
@@ -7807,21 +7951,6 @@ export const WhatsAppTemplateBindings = /* @__PURE__ */ (() =>
         identifier: "WhatsAppTemplateBindings",
       }),
     ))();
-export type SubmitTemplateRegistrationPayload = {
-  readonly provider: "whatsapp";
-  readonly businessAccountId?: WhatsAppBusinessAccountId;
-  readonly approval?: TemplateRegistrationApproval;
-};
-export const SubmitTemplateRegistrationPayload = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    provider: Schema.Literal("whatsapp"),
-    businessAccountId: Schema.optionalKey(WhatsAppBusinessAccountId),
-    approval: Schema.optionalKey(TemplateRegistrationApproval),
-  }).annotate({
-    description:
-      "For an immediate submission, `businessAccountId` is the connected number to register on and defaults to the number for the template's scope.",
-    identifier: "SubmitTemplateRegistrationPayload",
-  }))();
 export type MessagePage = {
   readonly items: ReadonlyArray<MessageSummary>;
   readonly nextCursor: string | null;
@@ -8132,6 +8261,37 @@ export const MailboxSendReceipt = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "MailboxSendReceipt" }))();
+export type ProposeMailFilter = {
+  readonly rule: SuggestedMailFilter;
+  readonly reason?: string | null;
+};
+export const ProposeMailFilter = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    rule: SuggestedMailFilter,
+    reason: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        )
+          .check(
+            Schema.isMaxCodePoints(500).annotate({
+              expected: "a string with at most 500 code points",
+            }),
+          )
+          .check(
+            Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+              expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+            }),
+          )
+          .check(
+            Schema.isMaxLength(500).annotate({ expected: "a value with a length of at most 500" }),
+          ),
+        Schema.Null,
+      ]).annotate({
+        description: "Why the member would want this filter, shown with the suggestion",
+      }),
+    ),
+  }).annotate({ identifier: "ProposeMailFilter" }))();
 export type OperationAccepted = {
   readonly operation: Operation;
   readonly links: { readonly self: string; readonly resource: OperationResourceLink };
@@ -8154,6 +8314,21 @@ export const OperationAccepted = /* @__PURE__ */ (() =>
       resource: OperationResourceLink,
     }),
   }).annotate({ identifier: "OperationAccepted" }))();
+export type SubmitTemplateRegistrationPayload = {
+  readonly provider: "whatsapp";
+  readonly numberId?: WhatsAppNumberId;
+  readonly approval?: TemplateRegistrationApproval;
+};
+export const SubmitTemplateRegistrationPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    provider: Schema.Literal("whatsapp"),
+    numberId: Schema.optionalKey(WhatsAppNumberId),
+    approval: Schema.optionalKey(TemplateRegistrationApproval),
+  }).annotate({
+    description:
+      "For an immediate submission, `numberId` selects the account through a connected number and defaults to the number for the template's scope.",
+    identifier: "SubmitTemplateRegistrationPayload",
+  }))();
 export type SmsCampaignContentInput = {
   readonly channel: "sms";
   readonly sms: SmsDispatchContent;
@@ -8443,7 +8618,7 @@ export type WhatsAppTemplateDispatch = {
   readonly template: TemplateId | string;
   readonly templateData?: WhatsAppTemplateDispatchData;
   readonly bindings?: WhatsAppTemplateBindings;
-  readonly businessAccountId?: WhatsAppBusinessAccountId;
+  readonly numberId?: WhatsAppNumberId;
 };
 export const WhatsAppTemplateDispatch = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -8457,13 +8632,13 @@ export const WhatsAppTemplateDispatch = /* @__PURE__ */ (() =>
     ]),
     templateData: Schema.optionalKey(WhatsAppTemplateDispatchData),
     bindings: Schema.optionalKey(WhatsAppTemplateBindings),
-    businessAccountId: Schema.optionalKey(WhatsAppBusinessAccountId),
+    numberId: Schema.optionalKey(WhatsAppNumberId),
   }).annotate({ identifier: "WhatsAppTemplateDispatch" }))();
 export type JourneySendWhatsAppConfig = {
   readonly template: TemplateId | string;
   readonly templateData?: WhatsAppTemplateDispatchData;
   readonly bindings?: WhatsAppTemplateBindings;
-  readonly businessAccountId?: WhatsAppBusinessAccountId;
+  readonly numberId?: WhatsAppNumberId;
   readonly pinnedRegistration?: {
     readonly registrationId: TemplateRegistrationId;
     readonly templateChannelVariantId: TemplateChannelVariantId;
@@ -8483,7 +8658,7 @@ export const JourneySendWhatsAppConfig = /* @__PURE__ */ (() =>
     ]),
     templateData: Schema.optionalKey(WhatsAppTemplateDispatchData),
     bindings: Schema.optionalKey(WhatsAppTemplateBindings),
-    businessAccountId: Schema.optionalKey(WhatsAppBusinessAccountId),
+    numberId: Schema.optionalKey(WhatsAppNumberId),
     pinnedRegistration: Schema.optionalKey(
       Schema.Struct({
         registrationId: TemplateRegistrationId,
@@ -9462,7 +9637,7 @@ export const WhatsAppSendMessagePayload = /* @__PURE__ */ (() =>
     to: WhatsAppRecipients,
     whatsapp: WhatsAppContent,
   }).annotate({
-    description: "Send WhatsApp messages from your connected business account.",
+    description: "Send WhatsApp messages from a connected number.",
     identifier: "WhatsAppSendMessagePayload",
   }))();
 export type JourneyDefinition = {

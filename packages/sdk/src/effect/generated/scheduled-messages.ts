@@ -332,7 +332,7 @@ export const WhatsAppDispatchSendMessagePayload = /* @__PURE__ */ (() =>
     to: WhatsAppRecipients,
     whatsapp: WhatsAppContent,
   }).annotate({
-    description: "Send WhatsApp messages from your connected business account.",
+    description: "Send WhatsApp messages from a connected number.",
     identifier: "WhatsAppDispatchSendMessagePayload",
   }))();
 export type StoredSendMessagePayload =

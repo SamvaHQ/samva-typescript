@@ -73,7 +73,7 @@ export const MessageDeliveryError = /* @__PURE__ */ (() =>
 export type EstimatedProviderCost = {
   readonly amount: string;
   readonly currency: string;
-  readonly billingMode: "pass_through";
+  readonly billingMode: "pass_through" | "samva_pass_through";
   readonly category?: "marketing" | "utility" | "authentication" | "service";
 };
 export const EstimatedProviderCost = /* @__PURE__ */ (() =>
@@ -84,7 +84,10 @@ export const EstimatedProviderCost = /* @__PURE__ */ (() =>
       }),
     ),
     currency: Schema.String,
-    billingMode: Schema.Literal("pass_through"),
+    billingMode: Schema.Union([
+      Schema.Literal("pass_through"),
+      Schema.Literal("samva_pass_through"),
+    ]),
     category: Schema.optionalKey(
       Schema.Union([
         Schema.Literal("marketing"),
@@ -93,7 +96,11 @@ export const EstimatedProviderCost = /* @__PURE__ */ (() =>
         Schema.Literal("service"),
       ]),
     ),
-  }).annotate({ identifier: "EstimatedProviderCost" }))();
+  }).annotate({
+    description:
+      "The amount calculated at send time from the provider's published rate card. In samva_pass_through mode, Samva charges this amount for a delivered WhatsApp message. In pass_through mode, the amount estimates the provider's charge.",
+    identifier: "EstimatedProviderCost",
+  }))();
 export type EmailAddress = { readonly email: string; readonly name: string | null };
 export const EmailAddress = /* @__PURE__ */ (() =>
   Schema.Struct({

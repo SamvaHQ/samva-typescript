@@ -6,14 +6,14 @@ import { Predicate, Redacted, Schema } from "effect";
 import { expectRecord } from "../codegen/promise-schema";
 import document from "../openapi.json";
 import {
-  WhatsappConnectBusinessAccountRequestJson,
+  WhatsappCompleteSignupSessionRequestJson,
   WhatsappGetMediaDownloadUrl200,
 } from "../src/effect/generated/whats-app";
 import { WhatsAppFlowEndpointSettings } from "../src/effect/generated/whats-app-flows";
 import { CreatedWhatsAppSetupLink } from "../src/effect/generated/whats-app-setup-links";
 
 const secretFields = [
-  ["signup code", WhatsappConnectBusinessAccountRequestJson.fields.code],
+  ["signup code", WhatsappCompleteSignupSessionRequestJson.fields.code],
   ["private media URL", WhatsappGetMediaDownloadUrl200.fields.url],
   ["setup-link URL", CreatedWhatsAppSetupLink.fields.url],
   ["flow signing secret", WhatsAppFlowEndpointSettings.fields.secret],
@@ -33,7 +33,7 @@ describe("public WhatsApp credential protection", () => {
 
   it("keeps the signup code nonempty", () => {
     expect(() =>
-      Schema.decodeSync(WhatsappConnectBusinessAccountRequestJson.fields.code)(""),
+      Schema.decodeSync(WhatsappCompleteSignupSessionRequestJson.fields.code)(""),
     ).toThrow();
   });
 
@@ -101,10 +101,11 @@ describe("public WhatsApp credential protection", () => {
         }
       }
     }
-    expect(operationCount).toBe(30);
+    expect(operationCount).toBe(34);
     expect(observed.sort()).toEqual([
-      "whatsapp.connectBusinessAccount.request.code",
+      "whatsapp.completeSignupSession.request.code",
       "whatsapp.getMediaDownloadUrl.response.url",
+      "whatsapp.getSignupSessionStatus.request.signupId",
       "whatsappFlows.rotateEndpointSecret.response.secret",
       "whatsappFlows.setEndpoint.response.secret",
       "whatsappSetupLinks.create.response.url",

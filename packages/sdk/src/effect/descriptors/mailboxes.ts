@@ -580,12 +580,82 @@ export const mailboxesApplyFilter = {
   paginated: false,
   call: { kind: "path", paths: ["filterId"] },
 } as const;
+export const mailboxesListFilterHealth = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "none" },
+} as const;
+export const mailboxesListFilterCatches = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["filterId"] },
+} as const;
+export const mailboxesCorrectFilterApplication = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["filterId"] },
+} as const;
+export const mailboxesPreviewGmailFilterImport = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "payload" },
+} as const;
+export const mailboxesImportGmailFilters = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "payload" },
+} as const;
+export const mailboxesTurnOnFilter = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["filterId"] },
+} as const;
 export const mailboxesGetFilterRun = {
   group: "Mailboxes",
   method: "GET",
   idempotent: false,
   paginated: false,
   call: { kind: "path", paths: ["runId"] },
+} as const;
+export const mailboxesListFilterSuggestions = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "params" },
+} as const;
+export const mailboxesProposeFilter = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "payload" },
+} as const;
+export const mailboxesAcceptFilterSuggestion = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["suggestionId"] },
+} as const;
+export const mailboxesDismissFilterSuggestion = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["suggestionId"] },
 } as const;
 export const mailboxesListThreadFilterApplications = {
   group: "Mailboxes",

@@ -500,6 +500,8 @@ import type {
   MailboxChannel,
   MailboxDraftId,
   MailboxEndpointId,
+  MailboxesAcceptFilterSuggestionErrors,
+  MailboxesAcceptFilterSuggestionResponses,
   MailboxesAddThreadLabelsErrors,
   MailboxesAddThreadLabelsResponses,
   MailboxesApplyFilterErrors,
@@ -512,6 +514,8 @@ import type {
   MailboxesCompleteImportUploadResponses,
   MailboxesCopyMessageAttachmentErrors,
   MailboxesCopyMessageAttachmentResponses,
+  MailboxesCorrectFilterApplicationErrors,
+  MailboxesCorrectFilterApplicationResponses,
   MailboxesCountSplitsErrors,
   MailboxesCountSplitsResponses,
   MailboxesCreateDraftErrors,
@@ -552,6 +556,8 @@ import type {
   MailboxesDiscardImportUploadResponses,
   MailboxesDiscardSpamHeldErrors,
   MailboxesDiscardSpamHeldResponses,
+  MailboxesDismissFilterSuggestionErrors,
+  MailboxesDismissFilterSuggestionResponses,
   MailboxesDraftFilterErrors,
   MailboxesDraftFilterResponses,
   MailboxesEmptySpamErrors,
@@ -586,6 +592,8 @@ import type {
   MailboxesGetThreadReaderErrors,
   MailboxesGetThreadReaderResponses,
   MailboxesGetThreadResponses,
+  MailboxesImportGmailFiltersErrors,
+  MailboxesImportGmailFiltersResponses,
   MailboxesListActionsErrors,
   MailboxesListActionsResponses,
   MailboxesListAddressesErrors,
@@ -595,8 +603,14 @@ import type {
   MailboxesListErrors,
   MailboxesListEventsErrors,
   MailboxesListEventsResponses,
+  MailboxesListFilterCatchesErrors,
+  MailboxesListFilterCatchesResponses,
+  MailboxesListFilterHealthErrors,
+  MailboxesListFilterHealthResponses,
   MailboxesListFiltersErrors,
   MailboxesListFiltersResponses,
+  MailboxesListFilterSuggestionsErrors,
+  MailboxesListFilterSuggestionsResponses,
   MailboxesListFoldersErrors,
   MailboxesListFoldersResponses,
   MailboxesListGrantsErrors,
@@ -628,6 +642,10 @@ import type {
   MailboxesPauseResponses,
   MailboxesPreviewFilterErrors,
   MailboxesPreviewFilterResponses,
+  MailboxesPreviewGmailFilterImportErrors,
+  MailboxesPreviewGmailFilterImportResponses,
+  MailboxesProposeFilterErrors,
+  MailboxesProposeFilterResponses,
   MailboxesRemoveEndpointErrors,
   MailboxesRemoveEndpointResponses,
   MailboxesRemoveErrors,
@@ -660,6 +678,8 @@ import type {
   MailboxesSignImportUploadPartsResponses,
   MailboxesStartImportErrors,
   MailboxesStartImportResponses,
+  MailboxesTurnOnFilterErrors,
+  MailboxesTurnOnFilterResponses,
   MailboxesUndoFilterRunErrors,
   MailboxesUndoFilterRunResponses,
   MailboxesUnscheduleSendErrors,
@@ -871,6 +891,7 @@ import type {
   SmsSendMessagePayload,
   SubscriptionsSubscribeErrors,
   SubscriptionsSubscribeResponses,
+  SuggestedMailFilter,
   SuppressionId,
   TemplateFamilyId,
   TemplateFromDefaultInput,
@@ -1027,11 +1048,13 @@ import type {
   WebhooksTestResponses,
   WebhooksUpdateErrors,
   WebhooksUpdateResponses,
-  WhatsAppBusinessAccountId,
-  WhatsappConnectBusinessAccountErrors,
-  WhatsappConnectBusinessAccountResponses,
-  WhatsappDisconnectBusinessAccountErrors,
-  WhatsappDisconnectBusinessAccountResponses,
+  WhatsAppAccountId,
+  WhatsappCompleteSignupSessionErrors,
+  WhatsappCompleteSignupSessionResponses,
+  WhatsappCreateSignupSessionErrors,
+  WhatsappCreateSignupSessionResponses,
+  WhatsappDisconnectNumberErrors,
+  WhatsappDisconnectNumberResponses,
   WhatsAppFlowId,
   WhatsappFlowsCreateErrors,
   WhatsappFlowsCreateResponses,
@@ -1053,26 +1076,33 @@ import type {
   WhatsappFlowsRotateEndpointSecretResponses,
   WhatsappFlowsSetEndpointErrors,
   WhatsappFlowsSetEndpointResponses,
-  WhatsappGetBusinessAccountErrors,
-  WhatsappGetBusinessAccountResponses,
+  WhatsappGetAccountErrors,
+  WhatsappGetAccountResponses,
   WhatsappGetMediaDownloadUrlErrors,
   WhatsappGetMediaDownloadUrlResponses,
+  WhatsappGetNumberErrors,
+  WhatsappGetNumberResponses,
   WhatsappGetServiceWindowBillingErrors,
   WhatsappGetServiceWindowBillingResponses,
   WhatsappGetServiceWindowStatusErrors,
   WhatsappGetServiceWindowStatusResponses,
+  WhatsappGetSignupSessionStatusErrors,
+  WhatsappGetSignupSessionStatusResponses,
   WhatsappGetStatsErrors,
   WhatsappGetStatsResponses,
   WhatsappGetTemplateStatsErrors,
   WhatsappGetTemplateStatsResponses,
-  WhatsappListBusinessAccountsErrors,
-  WhatsappListBusinessAccountsResponses,
-  WhatsappReleaseBusinessAccountErrors,
-  WhatsappReleaseBusinessAccountResponses,
+  WhatsappListAccountsErrors,
+  WhatsappListAccountsResponses,
+  WhatsappListNumbersErrors,
+  WhatsappListNumbersResponses,
+  WhatsAppNumberId,
+  WhatsappReleaseNumberErrors,
+  WhatsappReleaseNumberResponses,
   WhatsAppSendMessagePayload,
   WhatsAppServiceWindowId,
-  WhatsappSetDefaultBusinessAccountErrors,
-  WhatsappSetDefaultBusinessAccountResponses,
+  WhatsappSetDefaultNumberErrors,
+  WhatsappSetDefaultNumberResponses,
   WhatsAppSetupLinkId,
   WhatsAppSetupLinkMetadataWritable,
   WhatsAppSetupLinkRedirectUrl,
@@ -1085,10 +1115,10 @@ import type {
   WhatsappSetupLinksRevokeErrors,
   WhatsappSetupLinksRevokeResponses,
   WhatsAppSetupLinkStatus,
-  WhatsappSyncAccountStatusErrors,
-  WhatsappSyncAccountStatusResponses,
-  WhatsappUpdateBusinessAccountErrors,
-  WhatsappUpdateBusinessAccountResponses,
+  WhatsappSyncNumberStatusErrors,
+  WhatsappSyncNumberStatusResponses,
+  WhatsappUpdateNumberErrors,
+  WhatsappUpdateNumberResponses,
   WhoamiGetErrors,
   WhoamiGetResponses,
 } from "./types.gen";
@@ -14647,6 +14677,8 @@ export class Webhooks {
         | "email.sending.resumed"
         | "template.registration.updated"
         | "flow.registration.updated"
+        | "whatsapp.account.connected"
+        | "whatsapp.account.updated"
         | "whatsapp.number.connected"
         | "whatsapp.number.updated"
         | "mailbox.message.received"
@@ -14809,6 +14841,8 @@ export class Webhooks {
             | "email.sending.resumed"
             | "template.registration.updated"
             | "flow.registration.updated"
+            | "whatsapp.account.connected"
+            | "whatsapp.account.updated"
             | "whatsapp.number.connected"
             | "whatsapp.number.updated"
             | "mailbox.message.received"
@@ -19893,6 +19927,265 @@ export class Mailboxes {
   }
 
   /**
+   * List Mail filter health
+   *
+   * Returns, for each of the reader's filters in order, the conversations it filed on arrival in the last 7 days, when it last matched, the conversations the reader corrected, and the conversations it caught as a trial.
+   */
+  public static listFilterHealth<ThrowOnError extends boolean = false>(
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesListFilterHealthResponses,
+    MailboxesListFilterHealthErrors,
+    ThrowOnError
+  > {
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListFilterHealth",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListFilterHealthResponses,
+          MailboxesListFilterHealthErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/health",
+          ...options,
+          headers: { ...headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List what a trial Mail filter caught
+   *
+   * Returns the conversations the filter matched while it was a trial, newest first, up to 50. A trial changes nothing, so these are the conversations turning it on with fileCaught would file. listFilterHealth counts all of them.
+   */
+  public static listFilterCatches<ThrowOnError extends boolean = false>(
+    parameters: {
+      filterId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesListFilterCatchesResponses,
+    MailboxesListFilterCatchesErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "filterId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListFilterCatches",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListFilterCatchesResponses,
+          MailboxesListFilterCatchesErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/{filterId}/caught",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Correct a Mail filter
+   *
+   * Says "Not this one" about a conversation the filter touched: the filter stops matching email from that conversation's sender, and its applications there are marked corrected. A filter that already leaves the sender out is not changed again. The conversation's own state is unchanged; move it back with a thread update.
+   */
+  public static correctFilterApplication<ThrowOnError extends boolean = false>(
+    parameters: {
+      filterId: string;
+      mailboxId: MailboxId;
+      threadId: MailboxThreadId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesCorrectFilterApplicationResponses,
+    MailboxesCorrectFilterApplicationErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "filterId" },
+            { in: "body", key: "mailboxId" },
+            { in: "body", key: "threadId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesCorrectFilterApplication",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesCorrectFilterApplicationResponses,
+          MailboxesCorrectFilterApplicationErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/{filterId}/corrections",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Preview a Gmail filter import
+   *
+   * Reads a Gmail filter export for one mailbox without saving anything. Every Gmail filter is listed as ready or skipped with the reason, and any of its actions Mail has no equivalent for (forwarding, importance, categories, never spam) are named. Pass the returned digest to importGmailFilters.
+   */
+  public static previewGmailFilterImport<ThrowOnError extends boolean = false>(
+    parameters: {
+      mailboxId: MailboxId;
+      xml: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesPreviewGmailFilterImportResponses,
+    MailboxesPreviewGmailFilterImportErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "mailboxId" },
+            { in: "body", key: "xml" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesPreviewGmailFilterImport",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesPreviewGmailFilterImportResponses,
+          MailboxesPreviewGmailFilterImportErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/gmail/preview",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Import Gmail filters
+   *
+   * Saves the ready filters of a previewed Gmail export as live arrival filters after the reader's others, creating any Gmail labels the mailbox does not have. The digest must match the preview of the same export and mailbox. Every Gmail filter is returned as imported or skipped with the reason.
+   */
+  public static importGmailFilters<ThrowOnError extends boolean = false>(
+    parameters: {
+      mailboxId: MailboxId;
+      xml: string;
+      digest: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesImportGmailFiltersResponses,
+    MailboxesImportGmailFiltersErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "mailboxId" },
+            { in: "body", key: "xml" },
+            { in: "body", key: "digest" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesImportGmailFilters",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesImportGmailFiltersResponses,
+          MailboxesImportGmailFiltersErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/gmail/import",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Turn on a trial Mail filter
+   *
+   * Makes a trial filter live. With fileCaught, also starts an undoable run that files only the conversations the filter caught during its trial. Calling it again for a live filter changes nothing; with fileCaught it returns the run that filed what the filter caught, starting it if it never started. Only the member can turn a filter on.
+   */
+  public static turnOnFilter<ThrowOnError extends boolean = false>(
+    parameters: {
+      filterId: string;
+      fileCaught?: boolean | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesTurnOnFilterResponses, MailboxesTurnOnFilterErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "filterId" },
+            { in: "body", key: "fileCaught" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesTurnOnFilter",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesTurnOnFilterResponses,
+          MailboxesTurnOnFilterErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/{filterId}/turn-on",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Get a Mail filter run
    *
    * Returns progress and the number of conversations affected by a reader's run.
@@ -19916,6 +20209,164 @@ export class Mailboxes {
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
           url: "/v1/mailboxes/filters/runs/{runId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List Mail filter suggestions
+   *
+   * Returns filters Mail suggests to the reader, newest first: pending by default, or accepted or dismissed. Mail learns from what the reader does by hand over the last 30 days and from what agents propose. Listing pending suggestions also starts a fresh read of the reader's habits the first time and after an import finishes; new suggestions appear on a later list.
+   */
+  public static listFilterSuggestions<ThrowOnError extends boolean = false>(
+    parameters?: {
+      status?: "pending" | "accepted" | "dismissed" | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesListFilterSuggestionsResponses,
+    MailboxesListFilterSuggestionsErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "query", key: "status" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListFilterSuggestions",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListFilterSuggestionsResponses,
+          MailboxesListFilterSuggestionsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/suggestions",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Propose a Mail filter
+   *
+   * Suggests a filter to the member instead of saving it. The suggestion waits with the reason until the member accepts it as a trial or dismisses it; agents and restricted keys can propose but not accept. Proposing the same rule again returns the existing suggestion, and a dismissed rule is refused.
+   */
+  public static proposeFilter<ThrowOnError extends boolean = false>(
+    parameters: {
+      rule: SuggestedMailFilter;
+      reason?: string | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesProposeFilterResponses, MailboxesProposeFilterErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "rule" },
+            { in: "body", key: "reason" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesProposeFilter",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesProposeFilterResponses,
+          MailboxesProposeFilterErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/suggestions",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Accept a Mail filter suggestion
+   *
+   * Saves the suggestion as a trial filter after the reader's other filters. For three days the trial records what it would do to arriving email and changes nothing; the suggestion's trialEndsAt says when. Turn the filter on to make it live. Only the member can accept; connected agents and restricted keys cannot.
+   */
+  public static acceptFilterSuggestion<ThrowOnError extends boolean = false>(
+    parameters: {
+      suggestionId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesAcceptFilterSuggestionResponses,
+    MailboxesAcceptFilterSuggestionErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [{ args: [{ in: "path", key: "suggestionId" }] }],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesAcceptFilterSuggestion",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesAcceptFilterSuggestionResponses,
+          MailboxesAcceptFilterSuggestionErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/suggestions/{suggestionId}/accept",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Dismiss a Mail filter suggestion
+   *
+   * Declines a pending suggestion. Mail does not suggest the same pattern again. Only the member can dismiss; connected agents and restricted keys cannot.
+   */
+  public static dismissFilterSuggestion<ThrowOnError extends boolean = false>(
+    parameters: {
+      suggestionId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesDismissFilterSuggestionResponses,
+    MailboxesDismissFilterSuggestionErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [{ args: [{ in: "path", key: "suggestionId" }] }],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesDismissFilterSuggestion",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesDismissFilterSuggestionResponses,
+          MailboxesDismissFilterSuggestionErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/suggestions/{suggestionId}/dismiss",
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
@@ -20925,7 +21376,7 @@ export class Whatsapp {
   /**
    * Get WhatsApp template stats
    *
-   * Returns sent, delivered, read, and failed counts and Meta's estimated cost for each WhatsApp template, split by what sent it: a campaign, a journey step, or a direct send. Filter by template, campaign, journey, or the time the message was created.
+   * Returns sent, delivered, read, and failed counts and recorded WhatsApp charges for each WhatsApp template, grouped by campaign, journey step, or direct send. Amounts include undelivered messages. Samva charges the recorded amount only on delivery. Filter by template, campaign, journey, or the time the message was created.
    */
   public static getTemplateStats<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -21025,7 +21476,7 @@ export class Whatsapp {
   /**
    * Get WhatsApp service window billing
    *
-   * Returns message counts and the estimated Meta cost for a WhatsApp service window.
+   * Returns message counts and recorded WhatsApp charges for a WhatsApp service window. The totals include pending deliveries. Samva charges the recorded amount only on delivery.
    */
   public static getServiceWindowBilling<ThrowOnError extends boolean = false>(
     parameters: {
@@ -21098,11 +21549,86 @@ export class Whatsapp {
   }
 
   /**
-   * List WhatsApp business accounts
+   * List WhatsApp accounts
    *
-   * Lists connected WhatsApp business accounts, newest first. Pass nextCursor back as cursor to continue.
+   * Lists connected WhatsApp accounts in the organization. Pass nextCursor back as cursor to continue.
    */
-  public static listBusinessAccounts<ThrowOnError extends boolean = false>(
+  public static listAccounts<ThrowOnError extends boolean = false>(
+    parameters?: {
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<WhatsappListAccountsResponses, WhatsappListAccountsErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "whatsappListAccounts",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          WhatsappListAccountsResponses,
+          WhatsappListAccountsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/whatsapp/accounts",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get a WhatsApp account
+   *
+   * Returns an account by its Samva account ID, including its credential and sending status.
+   */
+  public static getAccount<ThrowOnError extends boolean = false>(
+    parameters: {
+      accountId: WhatsAppAccountId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<WhatsappGetAccountResponses, WhatsappGetAccountErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "accountId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "whatsappGetAccount",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          WhatsappGetAccountResponses,
+          WhatsappGetAccountErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/whatsapp/accounts/{accountId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List WhatsApp numbers
+   *
+   * Lists connected WhatsApp numbers, newest first. Pass nextCursor back as cursor to continue.
+   */
+  public static listNumbers<ThrowOnError extends boolean = false>(
     parameters?: {
       limit?: number | null | undefined;
       cursor?: string | undefined;
@@ -21111,11 +21637,7 @@ export class Whatsapp {
       namespaceId?: NamespaceId | undefined;
     },
     options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    WhatsappListBusinessAccountsResponses,
-    WhatsappListBusinessAccountsErrors,
-    ThrowOnError
-  > {
+  ): RequestResult<WhatsappListNumbersResponses, WhatsappListNumbersErrors, ThrowOnError> {
     const params = buildClientParams(
       [parameters],
       [
@@ -21132,16 +21654,16 @@ export class Whatsapp {
     );
     return requestWithPolicy(
       options?.client ?? client,
-      "whatsappListBusinessAccounts",
+      "whatsappListNumbers",
       options,
       (headers, signal) =>
         (options?.client ?? client).get<
-          WhatsappListBusinessAccountsResponses,
-          WhatsappListBusinessAccountsErrors,
+          WhatsappListNumbersResponses,
+          WhatsappListNumbersErrors,
           ThrowOnError
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/whatsapp/business-accounts",
+          url: "/v1/whatsapp/numbers",
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
@@ -21151,48 +21673,110 @@ export class Whatsapp {
   }
 
   /**
-   * Connect a WhatsApp business account
+   * Disconnect a WhatsApp number
    *
-   * Completes embedded signup: exchanges its code for the business's Meta token, checks the token grants Samva both WhatsApp permissions over the WABA, subscribes Samva to the WABA's webhooks, and registers the phone number with the Cloud API. A number that stays on the WhatsApp Business app (coexistence) is already registered, so it skips registration and Samva asks Meta to sync its contacts and chat history. A number Meta has not verified yet connects as pending; sync it once verification finishes.
+   * Disconnects a WhatsApp number from the organization.
    */
-  public static connectBusinessAccount<ThrowOnError extends boolean = false>(
+  public static disconnectNumber<ThrowOnError extends boolean = false>(
     parameters: {
-      code: string;
-      wabaId: string;
-      phoneNumberId: string;
-      namespaceId?: NamespaceId | null | undefined;
+      numberId: WhatsAppNumberId;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
-    WhatsappConnectBusinessAccountResponses,
-    WhatsappConnectBusinessAccountErrors,
+    WhatsappDisconnectNumberResponses,
+    WhatsappDisconnectNumberErrors,
     ThrowOnError
   > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "numberId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "whatsappDisconnectNumber",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).delete<
+          WhatsappDisconnectNumberResponses,
+          WhatsappDisconnectNumberErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/whatsapp/numbers/{numberId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get a WhatsApp number
+   *
+   * Returns a single connected WhatsApp number by its identifier.
+   */
+  public static getNumber<ThrowOnError extends boolean = false>(
+    parameters: {
+      numberId: WhatsAppNumberId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<WhatsappGetNumberResponses, WhatsappGetNumberErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "numberId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "whatsappGetNumber",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          WhatsappGetNumberResponses,
+          WhatsappGetNumberErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/whatsapp/numbers/{numberId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Update a WhatsApp number
+   *
+   * Updates the display name or webhook settings of a connected WhatsApp number.
+   */
+  public static updateNumber<ThrowOnError extends boolean = false>(
+    parameters: {
+      numberId: WhatsAppNumberId;
+      displayName?: string | null | undefined;
+      webhookUrl?: string | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<WhatsappUpdateNumberResponses, WhatsappUpdateNumberErrors, ThrowOnError> {
     const params = buildClientParams(
       [parameters],
       [
         {
           args: [
-            { in: "body", key: "code" },
-            { in: "body", key: "wabaId" },
-            { in: "body", key: "phoneNumberId" },
-            { in: "body", key: "namespaceId" },
+            { in: "path", key: "numberId" },
+            { in: "body", key: "displayName" },
+            { in: "body", key: "webhookUrl" },
           ],
         },
       ],
     );
     return requestWithPolicy(
       options?.client ?? client,
-      "whatsappConnectBusinessAccount",
+      "whatsappUpdateNumber",
       options,
       (headers, signal) =>
-        (options?.client ?? client).post<
-          WhatsappConnectBusinessAccountResponses,
-          WhatsappConnectBusinessAccountErrors,
+        (options?.client ?? client).patch<
+          WhatsappUpdateNumberResponses,
+          WhatsappUpdateNumberErrors,
           ThrowOnError
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/whatsapp/business-accounts",
+          url: "/v1/whatsapp/numbers/{numberId}",
           ...options,
           ...params,
           body: params.body ?? {},
@@ -21203,92 +21787,19 @@ export class Whatsapp {
   }
 
   /**
-   * Disconnect a WhatsApp business account
+   * Start a WhatsApp signup session
    *
-   * Disconnects a WhatsApp business account from the organization.
+   * Starts a session to connect a WhatsApp number in the selected scope. Use the returned session details to open signup.
    */
-  public static disconnectBusinessAccount<ThrowOnError extends boolean = false>(
-    parameters: {
-      accountId: WhatsAppBusinessAccountId;
+  public static createSignupSession<ThrowOnError extends boolean = false>(
+    parameters?: {
+      namespaceId?: NamespaceId | null | undefined;
+      accountId?: WhatsAppAccountId | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
-    WhatsappDisconnectBusinessAccountResponses,
-    WhatsappDisconnectBusinessAccountErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "accountId" }] }]);
-    return requestWithPolicy(
-      options?.client ?? client,
-      "whatsappDisconnectBusinessAccount",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).delete<
-          WhatsappDisconnectBusinessAccountResponses,
-          WhatsappDisconnectBusinessAccountErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/whatsapp/business-accounts/{accountId}",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Get a WhatsApp business account
-   *
-   * Returns a single connected WhatsApp business account by its identifier.
-   */
-  public static getBusinessAccount<ThrowOnError extends boolean = false>(
-    parameters: {
-      accountId: WhatsAppBusinessAccountId;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    WhatsappGetBusinessAccountResponses,
-    WhatsappGetBusinessAccountErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "accountId" }] }]);
-    return requestWithPolicy(
-      options?.client ?? client,
-      "whatsappGetBusinessAccount",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          WhatsappGetBusinessAccountResponses,
-          WhatsappGetBusinessAccountErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/whatsapp/business-accounts/{accountId}",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Update a WhatsApp business account
-   *
-   * Updates the display name or webhook settings of a connected WhatsApp business account.
-   */
-  public static updateBusinessAccount<ThrowOnError extends boolean = false>(
-    parameters: {
-      accountId: WhatsAppBusinessAccountId;
-      displayName?: string | null | undefined;
-      webhookUrl?: string | null | undefined;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    WhatsappUpdateBusinessAccountResponses,
-    WhatsappUpdateBusinessAccountErrors,
+    WhatsappCreateSignupSessionResponses,
+    WhatsappCreateSignupSessionErrors,
     ThrowOnError
   > {
     const params = buildClientParams(
@@ -21296,25 +21807,115 @@ export class Whatsapp {
       [
         {
           args: [
-            { in: "path", key: "accountId" },
-            { in: "body", key: "displayName" },
-            { in: "body", key: "webhookUrl" },
+            { in: "body", key: "namespaceId" },
+            { in: "body", key: "accountId" },
           ],
         },
       ],
     );
     return requestWithPolicy(
       options?.client ?? client,
-      "whatsappUpdateBusinessAccount",
+      "whatsappCreateSignupSession",
       options,
       (headers, signal) =>
-        (options?.client ?? client).patch<
-          WhatsappUpdateBusinessAccountResponses,
-          WhatsappUpdateBusinessAccountErrors,
+        (options?.client ?? client).post<
+          WhatsappCreateSignupSessionResponses,
+          WhatsappCreateSignupSessionErrors,
           ThrowOnError
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/whatsapp/business-accounts/{accountId}",
+          url: "/v1/whatsapp/signup-sessions",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Complete a WhatsApp signup session
+   *
+   * Starts provisioning the selected WhatsApp number. Check signup status with the returned signup ID before using the number.
+   */
+  public static completeSignupSession<ThrowOnError extends boolean = false>(
+    parameters: {
+      sessionId: string;
+      code: string;
+      wabaId: string;
+      phoneNumberId: string;
+      event: "FINISH" | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    WhatsappCompleteSignupSessionResponses,
+    WhatsappCompleteSignupSessionErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "sessionId" },
+            { in: "body", key: "code" },
+            { in: "body", key: "wabaId" },
+            { in: "body", key: "phoneNumberId" },
+            { in: "body", key: "event" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "whatsappCompleteSignupSession",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          WhatsappCompleteSignupSessionResponses,
+          WhatsappCompleteSignupSessionErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/whatsapp/signup-sessions/{sessionId}/complete",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Check WhatsApp signup status
+   *
+   * Use the signup ID returned by the connect endpoint. Returns a pending status, the connected number, or a failure with recovery guidance.
+   */
+  public static getSignupSessionStatus<ThrowOnError extends boolean = false>(
+    parameters: {
+      signupId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    WhatsappGetSignupSessionStatusResponses,
+    WhatsappGetSignupSessionStatusErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "body", key: "signupId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "whatsappGetSignupSessionStatus",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          WhatsappGetSignupSessionStatusResponses,
+          WhatsappGetSignupSessionStatusErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/whatsapp/signup-sessions/status",
           ...options,
           ...params,
           body: params.body ?? {},
@@ -21327,25 +21928,21 @@ export class Whatsapp {
   /**
    * Release a WhatsApp number to another organization
    *
-   * Reserves a disconnected WhatsApp number for the named Samva organization. The recipient claims it through fresh Meta Embedded Signup for the same WhatsApp Business Account, Meta phone number ID, and E.164 number. The old account remains in history and cannot reconnect.
+   * Reserves a disconnected WhatsApp number for the named Samva organization. The recipient claims it through a new signup for the same WhatsApp account and number. The previous organization keeps its number history and loses access to reconnect it.
    */
-  public static releaseBusinessAccount<ThrowOnError extends boolean = false>(
+  public static releaseNumber<ThrowOnError extends boolean = false>(
     parameters: {
-      accountId: WhatsAppBusinessAccountId;
+      numberId: WhatsAppNumberId;
       targetOrganizationId: OrganizationId;
     },
     options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    WhatsappReleaseBusinessAccountResponses,
-    WhatsappReleaseBusinessAccountErrors,
-    ThrowOnError
-  > {
+  ): RequestResult<WhatsappReleaseNumberResponses, WhatsappReleaseNumberErrors, ThrowOnError> {
     const params = buildClientParams(
       [parameters],
       [
         {
           args: [
-            { in: "path", key: "accountId" },
+            { in: "path", key: "numberId" },
             { in: "body", key: "targetOrganizationId" },
           ],
         },
@@ -21353,16 +21950,16 @@ export class Whatsapp {
     );
     return requestWithPolicy(
       options?.client ?? client,
-      "whatsappReleaseBusinessAccount",
+      "whatsappReleaseNumber",
       options,
       (headers, signal) =>
         (options?.client ?? client).post<
-          WhatsappReleaseBusinessAccountResponses,
-          WhatsappReleaseBusinessAccountErrors,
+          WhatsappReleaseNumberResponses,
+          WhatsappReleaseNumberErrors,
           ThrowOnError
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/whatsapp/business-accounts/{accountId}/release",
+          url: "/v1/whatsapp/numbers/{numberId}/release",
           ...options,
           ...params,
           body: params.body ?? {},
@@ -21373,33 +21970,33 @@ export class Whatsapp {
   }
 
   /**
-   * Set the default WhatsApp business account
+   * Set the default WhatsApp number
    *
-   * Marks a connected WhatsApp business account as the organization's default and returns it.
+   * Sets the default number for the number's organization or namespace and returns the updated number.
    */
-  public static setDefaultBusinessAccount<ThrowOnError extends boolean = false>(
+  public static setDefaultNumber<ThrowOnError extends boolean = false>(
     parameters: {
-      accountId: WhatsAppBusinessAccountId;
+      numberId: WhatsAppNumberId;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
-    WhatsappSetDefaultBusinessAccountResponses,
-    WhatsappSetDefaultBusinessAccountErrors,
+    WhatsappSetDefaultNumberResponses,
+    WhatsappSetDefaultNumberErrors,
     ThrowOnError
   > {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "accountId" }] }]);
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "numberId" }] }]);
     return requestWithPolicy(
       options?.client ?? client,
-      "whatsappSetDefaultBusinessAccount",
+      "whatsappSetDefaultNumber",
       options,
       (headers, signal) =>
         (options?.client ?? client).post<
-          WhatsappSetDefaultBusinessAccountResponses,
-          WhatsappSetDefaultBusinessAccountErrors,
+          WhatsappSetDefaultNumberResponses,
+          WhatsappSetDefaultNumberErrors,
           ThrowOnError
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/whatsapp/business-accounts/{accountId}/set-default",
+          url: "/v1/whatsapp/numbers/{numberId}/set-default",
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
@@ -21409,33 +22006,33 @@ export class Whatsapp {
   }
 
   /**
-   * Sync a WhatsApp business account status
+   * Sync a WhatsApp number status
    *
-   * Reads the number's quality rating, messaging limit, and registration from Meta, and registers the number with the Cloud API if it is verified but not yet registered.
+   * Reads the number's quality rating, messaging limit, and registration from WhatsApp, and advances setup for a number that is ready.
    */
-  public static syncAccountStatus<ThrowOnError extends boolean = false>(
+  public static syncNumberStatus<ThrowOnError extends boolean = false>(
     parameters: {
-      accountId: WhatsAppBusinessAccountId;
+      numberId: WhatsAppNumberId;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
-    WhatsappSyncAccountStatusResponses,
-    WhatsappSyncAccountStatusErrors,
+    WhatsappSyncNumberStatusResponses,
+    WhatsappSyncNumberStatusErrors,
     ThrowOnError
   > {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "accountId" }] }]);
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "numberId" }] }]);
     return requestWithPolicy(
       options?.client ?? client,
-      "whatsappSyncAccountStatus",
+      "whatsappSyncNumberStatus",
       options,
       (headers, signal) =>
         (options?.client ?? client).post<
-          WhatsappSyncAccountStatusResponses,
-          WhatsappSyncAccountStatusErrors,
+          WhatsappSyncNumberStatusResponses,
+          WhatsappSyncNumberStatusErrors,
           ThrowOnError
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/whatsapp/business-accounts/{accountId}/sync",
+          url: "/v1/whatsapp/numbers/{numberId}/sync",
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
@@ -21480,7 +22077,7 @@ export class WhatsappFlows {
   /**
    * Create a flow
    *
-   * Creates a WhatsApp flow whose versions read `flows/<handle>.json` in the template project. The handle is unique in its namespace or at organization level; the categories are Meta's and go with every version to Meta.
+   * Creates a WhatsApp flow whose versions read `flows/<handle>.json` in the template project. The handle is unique in its namespace or at organization level; the categories are WhatsApp's and go with every version to WhatsApp.
    */
   public static create<ThrowOnError extends boolean = false>(
     parameters: {
@@ -21659,7 +22256,7 @@ export class WhatsappFlows {
   /**
    * List a flow's registrations
    *
-   * Returns every Meta flow the flow's versions registered as, newest version first, with its status on its business account.
+   * Returns every WhatsApp flow the flow's versions registered as, newest version first, with its status on its account.
    */
   public static listRegistrations<ThrowOnError extends boolean = false>(
     parameters: {
@@ -21695,12 +22292,12 @@ export class WhatsappFlows {
   /**
    * Register and publish a flow
    *
-   * Creates the flow's current version as a Meta flow on the business account of the named number, or of the default number, and publishes it. A version already published there returns its registration. Meta's validator findings answer a validation error and stay on the draft registration.
+   * Creates the flow's current version as a WhatsApp flow on the account of the named number, or of the default number, and publishes it. A version already published there returns its registration. WhatsApp's validator findings answer a validation error and stay on the draft registration.
    */
   public static register<ThrowOnError extends boolean = false>(
     parameters: {
       id: WhatsAppFlowId;
-      businessAccountId?: WhatsAppBusinessAccountId | undefined;
+      numberId?: WhatsAppNumberId | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<WhatsappFlowsRegisterResponses, WhatsappFlowsRegisterErrors, ThrowOnError> {
@@ -21710,7 +22307,7 @@ export class WhatsappFlows {
         {
           args: [
             { in: "path", key: "id" },
-            { in: "body", key: "businessAccountId" },
+            { in: "body", key: "numberId" },
           ],
         },
       ],
@@ -21737,13 +22334,13 @@ export class WhatsappFlows {
   }
 
   /**
-   * Rotate a business account's flow encryption key
+   * Rotate a account's flow encryption key
    *
-   * Replaces the key WhatsApp encrypts data-exchange requests with on the business account of the named number, or of the default number, and uploads it to each of the account's numbers. The replaced key keeps decrypting for a day while clients fetch the new one.
+   * Replaces the key WhatsApp encrypts data-exchange requests with on the account of the named number, or of the default number, and uploads it to each of the account's numbers. The replaced key keeps decrypting for a day while clients fetch the new one.
    */
   public static rotateEncryptionKey<ThrowOnError extends boolean = false>(
     parameters?: {
-      businessAccountId?: WhatsAppBusinessAccountId | undefined;
+      numberId?: WhatsAppNumberId | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
@@ -21751,10 +22348,7 @@ export class WhatsappFlows {
     WhatsappFlowsRotateEncryptionKeyErrors,
     ThrowOnError
   > {
-    const params = buildClientParams(
-      [parameters],
-      [{ args: [{ in: "body", key: "businessAccountId" }] }],
-    );
+    const params = buildClientParams([parameters], [{ args: [{ in: "body", key: "numberId" }] }]);
     return requestWithPolicy(
       options?.client ?? client,
       "whatsappFlowsRotateEncryptionKey",
@@ -22078,13 +22672,13 @@ export class TemplateRegistrations {
   /**
    * Submit a template registration
    *
-   * Submits the template's current publication for review on a WhatsApp business account. Pass approval to bind a reviewed submission to the exact publication, workspace revision, connected number and Meta business account. A changed selection returns a conflict. An immediate submission uses the named or default number. A submission updates the existing provider template while it exists. When Meta confirms a deletion, you can submit the same handle again once Meta frees its name.
+   * Submits the template's current publication for review on a WhatsApp account. Pass approval to bind the submission to the exact publication, workspace revision, connected number and account. A changed selection returns a conflict. An immediate submission uses the named or default number. A submission updates the existing WhatsApp template while it exists. After WhatsApp confirms deletion and frees the name, you can submit the same handle again.
    */
   public static submit<ThrowOnError extends boolean = false>(
     parameters: {
       id: TemplateId;
       provider: "whatsapp";
-      businessAccountId?: WhatsAppBusinessAccountId | undefined;
+      numberId?: WhatsAppNumberId | undefined;
       approval?: TemplateRegistrationApproval | undefined;
     },
     options?: Options<never, ThrowOnError>,
@@ -22100,7 +22694,7 @@ export class TemplateRegistrations {
           args: [
             { in: "path", key: "id" },
             { in: "body", key: "provider" },
-            { in: "body", key: "businessAccountId" },
+            { in: "body", key: "numberId" },
             { in: "body", key: "approval" },
           ],
         },
@@ -23045,7 +23639,31 @@ Object.assign(Mailboxes.previewFilter, { operation: "mailboxesPreviewFilter" });
 
 Object.assign(Mailboxes.applyFilter, { operation: "mailboxesApplyFilter" });
 
+Object.assign(Mailboxes.listFilterHealth, { operation: "mailboxesListFilterHealth" });
+
+Object.assign(Mailboxes.listFilterCatches, { operation: "mailboxesListFilterCatches" });
+
+Object.assign(Mailboxes.correctFilterApplication, {
+  operation: "mailboxesCorrectFilterApplication",
+});
+
+Object.assign(Mailboxes.previewGmailFilterImport, {
+  operation: "mailboxesPreviewGmailFilterImport",
+});
+
+Object.assign(Mailboxes.importGmailFilters, { operation: "mailboxesImportGmailFilters" });
+
+Object.assign(Mailboxes.turnOnFilter, { operation: "mailboxesTurnOnFilter" });
+
 Object.assign(Mailboxes.getFilterRun, { operation: "mailboxesGetFilterRun" });
+
+Object.assign(Mailboxes.listFilterSuggestions, { operation: "mailboxesListFilterSuggestions" });
+
+Object.assign(Mailboxes.proposeFilter, { operation: "mailboxesProposeFilter" });
+
+Object.assign(Mailboxes.acceptFilterSuggestion, { operation: "mailboxesAcceptFilterSuggestion" });
+
+Object.assign(Mailboxes.dismissFilterSuggestion, { operation: "mailboxesDismissFilterSuggestion" });
 
 Object.assign(Mailboxes.listThreadFilterApplications, {
   operation: "mailboxesListThreadFilterApplications",
@@ -23101,25 +23719,29 @@ Object.assign(Whatsapp.getServiceWindowBilling, { operation: "whatsappGetService
 
 Object.assign(Whatsapp.getMediaDownloadUrl, { operation: "whatsappGetMediaDownloadUrl" });
 
-Object.assign(Whatsapp.listBusinessAccounts, { operation: "whatsappListBusinessAccounts" });
+Object.assign(Whatsapp.listAccounts, { operation: "whatsappListAccounts" });
 
-Object.assign(Whatsapp.connectBusinessAccount, { operation: "whatsappConnectBusinessAccount" });
+Object.assign(Whatsapp.getAccount, { operation: "whatsappGetAccount" });
 
-Object.assign(Whatsapp.disconnectBusinessAccount, {
-  operation: "whatsappDisconnectBusinessAccount",
-});
+Object.assign(Whatsapp.listNumbers, { operation: "whatsappListNumbers" });
 
-Object.assign(Whatsapp.getBusinessAccount, { operation: "whatsappGetBusinessAccount" });
+Object.assign(Whatsapp.disconnectNumber, { operation: "whatsappDisconnectNumber" });
 
-Object.assign(Whatsapp.updateBusinessAccount, { operation: "whatsappUpdateBusinessAccount" });
+Object.assign(Whatsapp.getNumber, { operation: "whatsappGetNumber" });
 
-Object.assign(Whatsapp.releaseBusinessAccount, { operation: "whatsappReleaseBusinessAccount" });
+Object.assign(Whatsapp.updateNumber, { operation: "whatsappUpdateNumber" });
 
-Object.assign(Whatsapp.setDefaultBusinessAccount, {
-  operation: "whatsappSetDefaultBusinessAccount",
-});
+Object.assign(Whatsapp.createSignupSession, { operation: "whatsappCreateSignupSession" });
 
-Object.assign(Whatsapp.syncAccountStatus, { operation: "whatsappSyncAccountStatus" });
+Object.assign(Whatsapp.completeSignupSession, { operation: "whatsappCompleteSignupSession" });
+
+Object.assign(Whatsapp.getSignupSessionStatus, { operation: "whatsappGetSignupSessionStatus" });
+
+Object.assign(Whatsapp.releaseNumber, { operation: "whatsappReleaseNumber" });
+
+Object.assign(Whatsapp.setDefaultNumber, { operation: "whatsappSetDefaultNumber" });
+
+Object.assign(Whatsapp.syncNumberStatus, { operation: "whatsappSyncNumberStatus" });
 
 Object.assign(WhatsappFlows.list, { operation: "whatsappFlowsList" });
 

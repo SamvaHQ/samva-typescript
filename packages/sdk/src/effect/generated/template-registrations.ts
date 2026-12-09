@@ -20,15 +20,11 @@ import {
   TemplateRegistrationId,
   UnauthorizedError,
   ValidationError,
-  WhatsAppBusinessAccountId,
+  WhatsAppAccountId,
   WhatsAppChannelError,
+  WhatsAppNumberId,
 } from "./shared";
 
-export type WhatsAppRegistrationTarget = { readonly provider: "whatsapp"; readonly wabaId: string };
-export const WhatsAppRegistrationTarget = /* @__PURE__ */ (() =>
-  Schema.Struct({ provider: Schema.Literal("whatsapp"), wabaId: Schema.String }).annotate({
-    identifier: "WhatsAppRegistrationTarget",
-  }))();
 export type DltRegistrationTarget = {
   readonly provider: "dlt";
   readonly entityId: string;
@@ -40,6 +36,14 @@ export const DltRegistrationTarget = /* @__PURE__ */ (() =>
     entityId: Schema.String,
     headerId: Schema.String,
   }).annotate({ identifier: "DltRegistrationTarget" }))();
+export type WhatsAppRegistrationTarget = {
+  readonly provider: "whatsapp";
+  readonly accountId: WhatsAppAccountId;
+};
+export const WhatsAppRegistrationTarget = /* @__PURE__ */ (() =>
+  Schema.Struct({ provider: Schema.Literal("whatsapp"), accountId: WhatsAppAccountId }).annotate({
+    identifier: "WhatsAppRegistrationTarget",
+  }))();
 export type TemplateRegistrationTarget = WhatsAppRegistrationTarget | DltRegistrationTarget;
 export const TemplateRegistrationTarget = /* @__PURE__ */ (() =>
   Schema.Union([WhatsAppRegistrationTarget, DltRegistrationTarget]).annotate({
@@ -165,17 +169,17 @@ export const TemplateRegistrationsSubmitPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: TemplateId }))();
 export type TemplateRegistrationsSubmitRequestJson = {
   readonly provider: "whatsapp";
-  readonly businessAccountId?: WhatsAppBusinessAccountId;
+  readonly numberId?: WhatsAppNumberId;
   readonly approval?: TemplateRegistrationApproval;
 };
 export const TemplateRegistrationsSubmitRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
     provider: Schema.Literal("whatsapp"),
-    businessAccountId: Schema.optionalKey(WhatsAppBusinessAccountId),
+    numberId: Schema.optionalKey(WhatsAppNumberId),
     approval: Schema.optionalKey(TemplateRegistrationApproval),
   }).annotate({
     description:
-      "For an immediate submission, `businessAccountId` is the connected number to register on and defaults to the number for the template's scope.",
+      "For an immediate submission, `numberId` selects the account through a connected number and defaults to the number for the template's scope.",
   }))();
 export type TemplateRegistrationsSubmit201 = TemplateRegistration;
 export const TemplateRegistrationsSubmit201 = TemplateRegistration;
@@ -267,7 +271,7 @@ export const TemplateRegistrationsSubmitEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Submit a template registration")
     .annotate(
       OpenApi.Description,
-      "Submits the template's current publication for review on a WhatsApp business account. Pass approval to bind a reviewed submission to the exact publication, workspace revision, connected number and Meta business account. A changed selection returns a conflict. An immediate submission uses the named or default number. A submission updates the existing provider template while it exists. When Meta confirms a deletion, you can submit the same handle again once Meta frees its name.",
+      "Submits the template's current publication for review on a WhatsApp account. Pass approval to bind the submission to the exact publication, workspace revision, connected number and account. A changed selection returns a conflict. An immediate submission uses the named or default number. A submission updates the existing WhatsApp template while it exists. After WhatsApp confirms deletion and frees the name, you can submit the same handle again.",
     ))();
 export const TemplateRegistrationsGetEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get(

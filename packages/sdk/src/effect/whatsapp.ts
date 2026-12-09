@@ -5,14 +5,18 @@ import {
   whatsappGetServiceWindowStatus,
   whatsappGetServiceWindowBilling,
   whatsappGetMediaDownloadUrl,
-  whatsappListBusinessAccounts,
-  whatsappConnectBusinessAccount,
-  whatsappGetBusinessAccount,
-  whatsappUpdateBusinessAccount,
-  whatsappDisconnectBusinessAccount,
-  whatsappReleaseBusinessAccount,
-  whatsappSetDefaultBusinessAccount,
-  whatsappSyncAccountStatus,
+  whatsappListAccounts,
+  whatsappGetAccount,
+  whatsappListNumbers,
+  whatsappGetNumber,
+  whatsappUpdateNumber,
+  whatsappDisconnectNumber,
+  whatsappCreateSignupSession,
+  whatsappCompleteSignupSession,
+  whatsappGetSignupSessionStatus,
+  whatsappReleaseNumber,
+  whatsappSetDefaultNumber,
+  whatsappSyncNumberStatus,
 } from "./descriptors/whats-app";
 import {
   WhatsappGetStatsEndpoint,
@@ -20,14 +24,18 @@ import {
   WhatsappGetServiceWindowStatusEndpoint,
   WhatsappGetServiceWindowBillingEndpoint,
   WhatsappGetMediaDownloadUrlEndpoint,
-  WhatsappListBusinessAccountsEndpoint,
-  WhatsappConnectBusinessAccountEndpoint,
-  WhatsappGetBusinessAccountEndpoint,
-  WhatsappUpdateBusinessAccountEndpoint,
-  WhatsappDisconnectBusinessAccountEndpoint,
-  WhatsappReleaseBusinessAccountEndpoint,
-  WhatsappSetDefaultBusinessAccountEndpoint,
-  WhatsappSyncAccountStatusEndpoint,
+  WhatsappListAccountsEndpoint,
+  WhatsappGetAccountEndpoint,
+  WhatsappListNumbersEndpoint,
+  WhatsappGetNumberEndpoint,
+  WhatsappUpdateNumberEndpoint,
+  WhatsappDisconnectNumberEndpoint,
+  WhatsappCreateSignupSessionEndpoint,
+  WhatsappCompleteSignupSessionEndpoint,
+  WhatsappGetSignupSessionStatusEndpoint,
+  WhatsappReleaseNumberEndpoint,
+  WhatsappSetDefaultNumberEndpoint,
+  WhatsappSyncNumberStatusEndpoint,
 } from "./generated/whats-app";
 import { operation } from "./internal/operation";
 
@@ -56,43 +64,63 @@ export const getMediaDownloadUrl = /* @__PURE__ */ operation(
   WhatsappGetMediaDownloadUrlEndpoint,
   whatsappGetMediaDownloadUrl,
 );
-export const listBusinessAccounts = /* @__PURE__ */ operation(
-  "whatsappListBusinessAccounts",
-  WhatsappListBusinessAccountsEndpoint,
-  whatsappListBusinessAccounts,
+export const listAccounts = /* @__PURE__ */ operation(
+  "whatsappListAccounts",
+  WhatsappListAccountsEndpoint,
+  whatsappListAccounts,
 );
-export const connectBusinessAccount = /* @__PURE__ */ operation(
-  "whatsappConnectBusinessAccount",
-  WhatsappConnectBusinessAccountEndpoint,
-  whatsappConnectBusinessAccount,
+export const getAccount = /* @__PURE__ */ operation(
+  "whatsappGetAccount",
+  WhatsappGetAccountEndpoint,
+  whatsappGetAccount,
 );
-export const getBusinessAccount = /* @__PURE__ */ operation(
-  "whatsappGetBusinessAccount",
-  WhatsappGetBusinessAccountEndpoint,
-  whatsappGetBusinessAccount,
+export const listNumbers = /* @__PURE__ */ operation(
+  "whatsappListNumbers",
+  WhatsappListNumbersEndpoint,
+  whatsappListNumbers,
 );
-export const updateBusinessAccount = /* @__PURE__ */ operation(
-  "whatsappUpdateBusinessAccount",
-  WhatsappUpdateBusinessAccountEndpoint,
-  whatsappUpdateBusinessAccount,
+export const getNumber = /* @__PURE__ */ operation(
+  "whatsappGetNumber",
+  WhatsappGetNumberEndpoint,
+  whatsappGetNumber,
 );
-export const disconnectBusinessAccount = /* @__PURE__ */ operation(
-  "whatsappDisconnectBusinessAccount",
-  WhatsappDisconnectBusinessAccountEndpoint,
-  whatsappDisconnectBusinessAccount,
+export const updateNumber = /* @__PURE__ */ operation(
+  "whatsappUpdateNumber",
+  WhatsappUpdateNumberEndpoint,
+  whatsappUpdateNumber,
 );
-export const releaseBusinessAccount = /* @__PURE__ */ operation(
-  "whatsappReleaseBusinessAccount",
-  WhatsappReleaseBusinessAccountEndpoint,
-  whatsappReleaseBusinessAccount,
+export const disconnectNumber = /* @__PURE__ */ operation(
+  "whatsappDisconnectNumber",
+  WhatsappDisconnectNumberEndpoint,
+  whatsappDisconnectNumber,
 );
-export const setDefaultBusinessAccount = /* @__PURE__ */ operation(
-  "whatsappSetDefaultBusinessAccount",
-  WhatsappSetDefaultBusinessAccountEndpoint,
-  whatsappSetDefaultBusinessAccount,
+export const createSignupSession = /* @__PURE__ */ operation(
+  "whatsappCreateSignupSession",
+  WhatsappCreateSignupSessionEndpoint,
+  whatsappCreateSignupSession,
 );
-export const syncAccountStatus = /* @__PURE__ */ operation(
-  "whatsappSyncAccountStatus",
-  WhatsappSyncAccountStatusEndpoint,
-  whatsappSyncAccountStatus,
+export const completeSignupSession = /* @__PURE__ */ operation(
+  "whatsappCompleteSignupSession",
+  WhatsappCompleteSignupSessionEndpoint,
+  whatsappCompleteSignupSession,
+);
+export const getSignupSessionStatus = /* @__PURE__ */ operation(
+  "whatsappGetSignupSessionStatus",
+  WhatsappGetSignupSessionStatusEndpoint,
+  whatsappGetSignupSessionStatus,
+);
+export const releaseNumber = /* @__PURE__ */ operation(
+  "whatsappReleaseNumber",
+  WhatsappReleaseNumberEndpoint,
+  whatsappReleaseNumber,
+);
+export const setDefaultNumber = /* @__PURE__ */ operation(
+  "whatsappSetDefaultNumber",
+  WhatsappSetDefaultNumberEndpoint,
+  whatsappSetDefaultNumber,
+);
+export const syncNumberStatus = /* @__PURE__ */ operation(
+  "whatsappSyncNumberStatus",
+  WhatsappSyncNumberStatusEndpoint,
+  whatsappSyncNumberStatus,
 );

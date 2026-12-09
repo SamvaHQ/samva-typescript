@@ -17,7 +17,7 @@ import {
   ResourceNotFoundError,
   UnauthorizedError,
   ValidationError,
-  WhatsAppBusinessAccountId,
+  WhatsAppNumberId,
   WhatsAppSetupLinkMetadata,
   WhatsAppSetupLinkRedirectUrl,
   WhatsAppSetupLinkUnavailableError,
@@ -48,7 +48,7 @@ export type WhatsAppSetupLink = {
   readonly redirectUrl: string | null;
   readonly metadata: WhatsAppSetupLinkMetadata;
   readonly expiresAt: string;
-  readonly businessAccountId: WhatsAppBusinessAccountId | null;
+  readonly numberId: WhatsAppNumberId | null;
   readonly completedAt: string | null;
   readonly revokedAt: string | null;
   readonly createdAt: string;
@@ -63,7 +63,7 @@ export const WhatsAppSetupLink = /* @__PURE__ */ (() =>
     redirectUrl: Schema.Union([Schema.String, Schema.Null]),
     metadata: WhatsAppSetupLinkMetadata,
     expiresAt: Schema.String,
-    businessAccountId: Schema.Union([WhatsAppBusinessAccountId, Schema.Null]),
+    numberId: Schema.Union([WhatsAppNumberId, Schema.Null]),
     completedAt: Schema.Union([Schema.String, Schema.Null]),
     revokedAt: Schema.Union([Schema.String, Schema.Null]),
     createdAt: Schema.String,
@@ -77,7 +77,7 @@ export type CreatedWhatsAppSetupLink = {
   readonly redirectUrl: string | null;
   readonly metadata: WhatsAppSetupLinkMetadata;
   readonly expiresAt: string;
-  readonly businessAccountId: WhatsAppBusinessAccountId | null;
+  readonly numberId: WhatsAppNumberId | null;
   readonly completedAt: string | null;
   readonly revokedAt: string | null;
   readonly createdAt: string;
@@ -93,7 +93,7 @@ export const CreatedWhatsAppSetupLink = /* @__PURE__ */ (() =>
     redirectUrl: Schema.Union([Schema.String, Schema.Null]),
     metadata: WhatsAppSetupLinkMetadata,
     expiresAt: Schema.String,
-    businessAccountId: Schema.Union([WhatsAppBusinessAccountId, Schema.Null]),
+    numberId: Schema.Union([WhatsAppNumberId, Schema.Null]),
     completedAt: Schema.Union([Schema.String, Schema.Null]),
     revokedAt: Schema.Union([Schema.String, Schema.Null]),
     createdAt: Schema.String,

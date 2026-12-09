@@ -10,11 +10,13 @@ describe("operation binding", () => {
   });
 
   it("refuses an endpoint that belongs to another operation", () => {
-    expect(() => operation("brandsList", BrandsGetEndpoint, brandsList)).toThrow(
-      "brandsList is bound to the brandsGet endpoint",
-    );
-    expect(() => operation("brandsGet", BrandsListEndpoint, brandsGet)).toThrow(
-      "brandsGet is bound to the brandsList endpoint",
-    );
+    // The thunks return nothing: comparing the wrappers' result types is beyond the checker's
+    // complexity limit, and only the throw matters here.
+    expect(() => {
+      operation("brandsList", BrandsGetEndpoint, brandsList);
+    }).toThrow("brandsList is bound to the brandsGet endpoint");
+    expect(() => {
+      operation("brandsGet", BrandsListEndpoint, brandsGet);
+    }).toThrow("brandsGet is bound to the brandsList endpoint");
   });
 });

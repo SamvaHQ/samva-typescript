@@ -27,7 +27,12 @@ const fixture = (input: unknown, definitions: Readonly<Record<string, unknown>>)
       return schema.items === undefined ? [] : [fixture(schema.items, definitions)];
     case "string": {
       if (typeof schema.pattern === "string") {
-        if (schema.pattern === String.raw`^\d+\.\d+$`) return "0.000000";
+        if (
+          schema.pattern === String.raw`^\d+\.\d+$` ||
+          schema.pattern === String.raw`^\d+\.\d{1,6}$`
+        ) {
+          return "0.000000";
+        }
         const hexLength = /^\^\[0-9a-f\]\{(\d+)\}\$$/.exec(schema.pattern)?.[1];
         if (hexLength !== undefined) return "0".repeat(Number(hexLength));
         const prefix = /^\^([a-z]+_)/.exec(schema.pattern)?.[1];

@@ -1259,49 +1259,49 @@ const operationMetadata151 = {
 
 const operationMetadata152 = {
   group: "WhatsApp",
-  method: "POST",
+  method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata153 = {
-  group: "WhatsApp",
+  group: "WhatsApp flows",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata154 = {
-  group: "WhatsApp",
-  method: "DELETE",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata155 = {
-  group: "WhatsApp",
-  method: "PATCH",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata156 = {
-  group: "WhatsApp flows",
-  method: "GET",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata157 = {
   group: "WhatsApp flows",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata158 = {
+const operationMetadata155 = {
   group: "WhatsApp flows",
   method: "PUT",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata156 = {
+  group: "WhatsApp",
+  method: "DELETE",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata157 = {
+  group: "WhatsApp",
+  method: "PATCH",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata158 = {
+  group: "WhatsApp",
+  method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
@@ -1623,11 +1623,21 @@ export const SamvaOperations = {
   mailboxesUpdateFilter: operationMetadata80,
   mailboxesDeleteFilter: operationMetadata77,
   mailboxesApplyFilter: operationMetadata79,
+  mailboxesListFilterCatches: operationMetadata76,
+  mailboxesCorrectFilterApplication: operationMetadata79,
+  mailboxesTurnOnFilter: operationMetadata79,
   mailboxesDraftFilter: operationMetadata79,
+  mailboxesImportGmailFilters: operationMetadata79,
+  mailboxesPreviewGmailFilterImport: operationMetadata79,
+  mailboxesListFilterHealth: operationMetadata76,
   mailboxesReorderFilters: operationMetadata80,
   mailboxesPreviewFilter: operationMetadata79,
   mailboxesGetFilterRun: operationMetadata76,
   mailboxesUndoFilterRun: operationMetadata79,
+  mailboxesListFilterSuggestions: operationMetadata76,
+  mailboxesProposeFilter: operationMetadata79,
+  mailboxesAcceptFilterSuggestion: operationMetadata79,
+  mailboxesDismissFilterSuggestion: operationMetadata79,
   mailboxesGetNeedsYou: operationMetadata74,
   mailboxesListSplits: operationMetadata76,
   mailboxesCreateSplit: operationMetadata79,
@@ -1780,32 +1790,36 @@ export const SamvaOperations = {
   webhooksGetSecret: operationMetadata148,
   webhooksGetStats: operationMetadata148,
   webhooksTest: operationMetadata147,
-  whatsappListBusinessAccounts: operationMetadata151,
-  whatsappConnectBusinessAccount: operationMetadata152,
-  whatsappGetBusinessAccount: operationMetadata153,
-  whatsappDisconnectBusinessAccount: operationMetadata154,
-  whatsappUpdateBusinessAccount: operationMetadata155,
-  whatsappReleaseBusinessAccount: operationMetadata152,
-  whatsappSetDefaultBusinessAccount: operationMetadata152,
-  whatsappSyncAccountStatus: operationMetadata152,
-  whatsappFlowsList: operationMetadata156,
-  whatsappFlowsCreate: operationMetadata157,
-  whatsappFlowsGet: operationMetadata156,
-  whatsappFlowsSetEndpoint: operationMetadata158,
-  whatsappFlowsRotateEndpointSecret: operationMetadata157,
-  whatsappFlowsListRegistrations: operationMetadata156,
-  whatsappFlowsRegister: operationMetadata157,
-  whatsappFlowsListVersions: operationMetadata156,
-  whatsappFlowsRecordVersion: operationMetadata157,
-  whatsappFlowsRotateEncryptionKey: operationMetadata157,
-  whatsappGetMediaDownloadUrl: operationMetadata153,
-  whatsappGetServiceWindowBilling: operationMetadata153,
-  whatsappGetServiceWindowStatus: operationMetadata153,
+  whatsappListAccounts: operationMetadata151,
+  whatsappGetAccount: operationMetadata152,
+  whatsappFlowsList: operationMetadata153,
+  whatsappFlowsCreate: operationMetadata154,
+  whatsappFlowsGet: operationMetadata153,
+  whatsappFlowsSetEndpoint: operationMetadata155,
+  whatsappFlowsRotateEndpointSecret: operationMetadata154,
+  whatsappFlowsListRegistrations: operationMetadata153,
+  whatsappFlowsRegister: operationMetadata154,
+  whatsappFlowsListVersions: operationMetadata153,
+  whatsappFlowsRecordVersion: operationMetadata154,
+  whatsappFlowsRotateEncryptionKey: operationMetadata154,
+  whatsappGetMediaDownloadUrl: operationMetadata152,
+  whatsappListNumbers: operationMetadata151,
+  whatsappGetNumber: operationMetadata152,
+  whatsappDisconnectNumber: operationMetadata156,
+  whatsappUpdateNumber: operationMetadata157,
+  whatsappReleaseNumber: operationMetadata158,
+  whatsappSetDefaultNumber: operationMetadata158,
+  whatsappSyncNumberStatus: operationMetadata158,
+  whatsappGetServiceWindowBilling: operationMetadata152,
+  whatsappGetServiceWindowStatus: operationMetadata152,
   whatsappSetupLinksList: operationMetadata159,
   whatsappSetupLinksCreate: operationMetadata160,
   whatsappSetupLinksGet: operationMetadata161,
   whatsappSetupLinksRevoke: operationMetadata160,
-  whatsappGetStats: operationMetadata153,
-  whatsappGetTemplateStats: operationMetadata153,
+  whatsappCreateSignupSession: operationMetadata158,
+  whatsappCompleteSignupSession: operationMetadata158,
+  whatsappGetSignupSessionStatus: operationMetadata158,
+  whatsappGetStats: operationMetadata152,
+  whatsappGetTemplateStats: operationMetadata152,
   whoamiGet: operationMetadata162,
 } as const;

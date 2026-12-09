@@ -214,6 +214,8 @@ export type WebhookEndpoint = {
     | "email.sending.resumed"
     | "template.registration.updated"
     | "flow.registration.updated"
+    | "whatsapp.account.connected"
+    | "whatsapp.account.updated"
     | "whatsapp.number.connected"
     | "whatsapp.number.updated"
     | "mailbox.message.received"
@@ -274,6 +276,8 @@ export const WebhookEndpoint = /* @__PURE__ */ (() =>
         Schema.Literal("email.sending.resumed"),
         Schema.Literal("template.registration.updated"),
         Schema.Literal("flow.registration.updated"),
+        Schema.Literal("whatsapp.account.connected"),
+        Schema.Literal("whatsapp.account.updated"),
         Schema.Literal("whatsapp.number.connected"),
         Schema.Literal("whatsapp.number.updated"),
         Schema.Literal("mailbox.message.received"),
@@ -338,6 +342,8 @@ export type WebhookEndpointListItem = {
     | "email.sending.resumed"
     | "template.registration.updated"
     | "flow.registration.updated"
+    | "whatsapp.account.connected"
+    | "whatsapp.account.updated"
     | "whatsapp.number.connected"
     | "whatsapp.number.updated"
     | "mailbox.message.received"
@@ -399,6 +405,8 @@ export const WebhookEndpointListItem = /* @__PURE__ */ (() =>
         Schema.Literal("email.sending.resumed"),
         Schema.Literal("template.registration.updated"),
         Schema.Literal("flow.registration.updated"),
+        Schema.Literal("whatsapp.account.connected"),
+        Schema.Literal("whatsapp.account.updated"),
         Schema.Literal("whatsapp.number.connected"),
         Schema.Literal("whatsapp.number.updated"),
         Schema.Literal("mailbox.message.received"),
@@ -723,6 +731,8 @@ export type WebhooksCreateRequestJson = {
     | "email.sending.resumed"
     | "template.registration.updated"
     | "flow.registration.updated"
+    | "whatsapp.account.connected"
+    | "whatsapp.account.updated"
     | "whatsapp.number.connected"
     | "whatsapp.number.updated"
     | "mailbox.message.received"
@@ -786,6 +796,8 @@ export const WebhooksCreateRequestJson = /* @__PURE__ */ (() =>
         Schema.Literal("email.sending.resumed"),
         Schema.Literal("template.registration.updated"),
         Schema.Literal("flow.registration.updated"),
+        Schema.Literal("whatsapp.account.connected"),
+        Schema.Literal("whatsapp.account.updated"),
         Schema.Literal("whatsapp.number.connected"),
         Schema.Literal("whatsapp.number.updated"),
         Schema.Literal("mailbox.message.received"),
@@ -931,6 +943,8 @@ export type WebhooksUpdateRequestJson = {
     | "email.sending.resumed"
     | "template.registration.updated"
     | "flow.registration.updated"
+    | "whatsapp.account.connected"
+    | "whatsapp.account.updated"
     | "whatsapp.number.connected"
     | "whatsapp.number.updated"
     | "mailbox.message.received"
@@ -1003,6 +1017,8 @@ export const WebhooksUpdateRequestJson = /* @__PURE__ */ (() =>
             Schema.Literal("email.sending.resumed"),
             Schema.Literal("template.registration.updated"),
             Schema.Literal("flow.registration.updated"),
+            Schema.Literal("whatsapp.account.connected"),
+            Schema.Literal("whatsapp.account.updated"),
             Schema.Literal("whatsapp.number.connected"),
             Schema.Literal("whatsapp.number.updated"),
             Schema.Literal("mailbox.message.received"),

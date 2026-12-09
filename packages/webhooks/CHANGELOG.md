@@ -1,3 +1,43 @@
+## @samva/webhooks@0.59.0
+
+### Manage WhatsApp accounts and numbers separately
+
+**Breaking.** Refresh saved WhatsApp IDs. Read numbers (`wanum_…`) with
+`listNumbers` and `getNumber`, and accounts (`waacct_…`) with `listAccounts` and `getAccount`.
+`samva whatsapp numbers list` replaces `samva whatsapp status`;
+`set-default` and `release` move under
+`samva whatsapp numbers` and take a number ID. Journey and campaign senders take `numberId`, defaulting to the organization's number; flow and template registrations take
+`accountId`. Webhooks carry `accountId` and `numberId` on `whatsapp.number.*`, add
+`whatsapp.account.*`, and WhatsApp `message.failed` reports Samva failure codes.
+
+### Mail filter suggestions, trials, and Gmail import
+
+Agents and restricted keys propose filters with `proposeFilter`; members accept
+(`acceptFilterSuggestion`) or dismiss (`dismissFilterSuggestion`) them.
+An accepted filter runs as a trial that records `wouldApply` without changing mail.
+`turnOnFilter` (`samva mailboxes filters turn-on`) makes it live, and `listFilterCatches`
+(`samva mailboxes filters caught`) lists what it caught. `listFilterHealth` and
+`correctFilterApplication` report and narrow filters. `previewGmailFilterImport` and
+`importGmailFilters` (`samva mailboxes filters gmail`) bring filters over from a Gmail export.
+
+### Connect WhatsApp numbers through signup sessions
+
+**Breaking.** `connectBusinessAccount` is gone. Start signup with `createSignupSession`, finish it
+with `completeSignupSession`, which answers `202` with a `signupId`, and poll
+`getSignupSessionStatus` until the number connects or the signup fails with a recovery code.
+Number operations are renamed: `updateNumber`, `releaseNumber`, `setDefaultNumber`,
+`syncNumberStatus`, and `disconnectNumber` replace their business-account forms. Setup links
+follow the same flow.
+
+### Read the WhatsApp delivery list price from webhooks
+
+**Breaking for saved payloads:** the webhook decoder requires `billingMode` whenever
+`estimatedProviderCost` is present; add it to older fixtures or drop the estimate.
+
+`billedAmount` on `message.delivered` is the USD list price of a delivery. It includes Samva's
+sending-credit fee at the overage rate even when included credits cover the send, and Meta's fee in
+`samva_pass_through` mode. In `pass_through` mode, Meta bills separately.
+
 ## @samva/webhooks@0.58.0
 
 ### Enquiry agents, team notes, and booking windows

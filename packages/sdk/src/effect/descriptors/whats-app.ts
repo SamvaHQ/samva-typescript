@@ -34,59 +34,87 @@ export const whatsappGetMediaDownloadUrl = {
   paginated: false,
   call: { kind: "path", paths: ["deliveryId"] },
 } as const;
-export const whatsappListBusinessAccounts = {
+export const whatsappListAccounts = {
   group: "WhatsApp",
   method: "GET",
   idempotent: false,
   paginated: true,
   call: { kind: "params" },
 } as const;
-export const whatsappConnectBusinessAccount = {
-  group: "WhatsApp",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-  call: { kind: "payload" },
-} as const;
-export const whatsappGetBusinessAccount = {
+export const whatsappGetAccount = {
   group: "WhatsApp",
   method: "GET",
   idempotent: false,
   paginated: false,
   call: { kind: "path", paths: ["accountId"] },
 } as const;
-export const whatsappUpdateBusinessAccount = {
+export const whatsappListNumbers = {
+  group: "WhatsApp",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+  call: { kind: "params" },
+} as const;
+export const whatsappGetNumber = {
+  group: "WhatsApp",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["numberId"] },
+} as const;
+export const whatsappUpdateNumber = {
   group: "WhatsApp",
   method: "PATCH",
   idempotent: false,
   paginated: false,
-  call: { kind: "pathPayload", paths: ["accountId"] },
+  call: { kind: "pathPayload", paths: ["numberId"] },
 } as const;
-export const whatsappDisconnectBusinessAccount = {
+export const whatsappDisconnectNumber = {
   group: "WhatsApp",
   method: "DELETE",
   idempotent: false,
   paginated: false,
-  call: { kind: "path", paths: ["accountId"] },
+  call: { kind: "path", paths: ["numberId"] },
 } as const;
-export const whatsappReleaseBusinessAccount = {
+export const whatsappCreateSignupSession = {
   group: "WhatsApp",
   method: "POST",
   idempotent: false,
   paginated: false,
-  call: { kind: "pathPayload", paths: ["accountId"] },
+  call: { kind: "payload" },
 } as const;
-export const whatsappSetDefaultBusinessAccount = {
+export const whatsappCompleteSignupSession = {
   group: "WhatsApp",
   method: "POST",
   idempotent: false,
   paginated: false,
-  call: { kind: "path", paths: ["accountId"] },
+  call: { kind: "pathPayload", paths: ["sessionId"] },
 } as const;
-export const whatsappSyncAccountStatus = {
+export const whatsappGetSignupSessionStatus = {
   group: "WhatsApp",
   method: "POST",
   idempotent: false,
   paginated: false,
-  call: { kind: "path", paths: ["accountId"] },
+  call: { kind: "payload" },
+} as const;
+export const whatsappReleaseNumber = {
+  group: "WhatsApp",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["numberId"] },
+} as const;
+export const whatsappSetDefaultNumber = {
+  group: "WhatsApp",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["numberId"] },
+} as const;
+export const whatsappSyncNumberStatus = {
+  group: "WhatsApp",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["numberId"] },
 } as const;

@@ -18,10 +18,11 @@ import {
   TemplateProjectId,
   UnauthorizedError,
   ValidationError,
-  WhatsAppBusinessAccountId,
+  WhatsAppAccountId,
   WhatsAppChannelError,
   WhatsAppFlowId,
   WhatsAppFlowVersionId,
+  WhatsAppNumberId,
   __SamvaRuntimeSensitiveString,
 } from "./shared";
 
@@ -98,19 +99,6 @@ export const WhatsAppFlowEndpointAlert = /* @__PURE__ */ (() =>
     ]),
     activatedAt: Schema.String,
   }).annotate({ identifier: "WhatsAppFlowEndpointAlert" }))();
-export type WhatsAppFlowEncryptionKey = {
-  readonly wabaId: string;
-  readonly publicKey: string;
-  readonly phoneNumberIds: ReadonlyArray<string>;
-  readonly createdAt: string;
-};
-export const WhatsAppFlowEncryptionKey = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    wabaId: Schema.String,
-    publicKey: Schema.String,
-    phoneNumberIds: Schema.Array(Schema.String),
-    createdAt: Schema.String,
-  }).annotate({ identifier: "WhatsAppFlowEncryptionKey" }))();
 export type WhatsAppFlowEndpointSettings = {
   readonly url: string;
   readonly updatedAt: string;
@@ -163,12 +151,25 @@ export const WhatsAppFlowVersion = /* @__PURE__ */ (() =>
     dataExchange: Schema.Boolean,
     createdAt: Schema.String,
   }).annotate({ identifier: "WhatsAppFlowVersion" }))();
+export type WhatsAppFlowEncryptionKey = {
+  readonly accountId: WhatsAppAccountId;
+  readonly publicKey: string;
+  readonly numberIds: ReadonlyArray<WhatsAppNumberId>;
+  readonly createdAt: string;
+};
+export const WhatsAppFlowEncryptionKey = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    accountId: WhatsAppAccountId,
+    publicKey: Schema.String,
+    numberIds: Schema.Array(WhatsAppNumberId),
+    createdAt: Schema.String,
+  }).annotate({ identifier: "WhatsAppFlowEncryptionKey" }))();
 export type WhatsAppFlowRegistration = {
   readonly id: WhatsAppFlowRegistrationId;
   readonly flowId: WhatsAppFlowId;
   readonly versionId: WhatsAppFlowVersionId;
   readonly versionNumber: number;
-  readonly wabaId: string;
+  readonly accountId: WhatsAppAccountId;
   readonly providerFlowId: string | null;
   readonly name: string;
   readonly status: "draft" | "published" | "throttled" | "blocked" | "deprecated";
@@ -195,7 +196,7 @@ export const WhatsAppFlowRegistration = /* @__PURE__ */ (() =>
           expected: "a value less than or equal to 9007199254740991",
         }),
       ),
-    wabaId: Schema.String,
+    accountId: WhatsAppAccountId,
     providerFlowId: Schema.Union([Schema.String, Schema.Null]),
     name: Schema.String,
     status: Schema.Union([
@@ -443,11 +444,9 @@ export const WhatsappFlowsListRegistrations504 = GatewayTimeoutError;
 export type WhatsappFlowsRegisterPathParams = { readonly id: WhatsAppFlowId };
 export const WhatsappFlowsRegisterPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: WhatsAppFlowId }))();
-export type WhatsappFlowsRegisterRequestJson = {
-  readonly businessAccountId?: WhatsAppBusinessAccountId;
-};
+export type WhatsappFlowsRegisterRequestJson = { readonly numberId?: WhatsAppNumberId };
 export const WhatsappFlowsRegisterRequestJson = /* @__PURE__ */ (() =>
-  Schema.Struct({ businessAccountId: Schema.optionalKey(WhatsAppBusinessAccountId) }))();
+  Schema.Struct({ numberId: Schema.optionalKey(WhatsAppNumberId) }))();
 export type WhatsappFlowsRegister201 = WhatsAppFlowRegistration;
 export const WhatsappFlowsRegister201 = WhatsAppFlowRegistration;
 export type WhatsappFlowsRegister400 = MalformedRequestError;
@@ -528,11 +527,9 @@ export type WhatsappFlowsRecordVersion503 = ServiceUnavailableError;
 export const WhatsappFlowsRecordVersion503 = ServiceUnavailableError;
 export type WhatsappFlowsRecordVersion504 = GatewayTimeoutError;
 export const WhatsappFlowsRecordVersion504 = GatewayTimeoutError;
-export type WhatsappFlowsRotateEncryptionKeyRequestJson = {
-  readonly businessAccountId?: WhatsAppBusinessAccountId;
-};
+export type WhatsappFlowsRotateEncryptionKeyRequestJson = { readonly numberId?: WhatsAppNumberId };
 export const WhatsappFlowsRotateEncryptionKeyRequestJson = /* @__PURE__ */ (() =>
-  Schema.Struct({ businessAccountId: Schema.optionalKey(WhatsAppBusinessAccountId) }))();
+  Schema.Struct({ numberId: Schema.optionalKey(WhatsAppNumberId) }))();
 export type WhatsappFlowsRotateEncryptionKey200 = WhatsAppFlowEncryptionKey;
 export const WhatsappFlowsRotateEncryptionKey200 = WhatsAppFlowEncryptionKey;
 export type WhatsappFlowsRotateEncryptionKey400 = MalformedRequestError;
@@ -592,7 +589,7 @@ export const WhatsappFlowsCreateEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Create a flow")
     .annotate(
       OpenApi.Description,
-      "Creates a WhatsApp flow whose versions read `flows/<handle>.json` in the template project. The handle is unique in its namespace or at organization level; the categories are Meta's and go with every version to Meta.",
+      "Creates a WhatsApp flow whose versions read `flows/<handle>.json` in the template project. The handle is unique in its namespace or at organization level; the categories are WhatsApp's and go with every version to WhatsApp.",
     ))();
 export const WhatsappFlowsGetEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("whatsappFlowsGet", "/v1/whatsapp/flows/:id", {
@@ -678,7 +675,7 @@ export const WhatsappFlowsListRegistrationsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List a flow's registrations")
     .annotate(
       OpenApi.Description,
-      "Returns every Meta flow the flow's versions registered as, newest version first, with its status on its business account.",
+      "Returns every WhatsApp flow the flow's versions registered as, newest version first, with its status on its account.",
     ))();
 export const WhatsappFlowsRegisterEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("whatsappFlowsRegister", "/v1/whatsapp/flows/:id/registrations", {
@@ -702,7 +699,7 @@ export const WhatsappFlowsRegisterEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Register and publish a flow")
     .annotate(
       OpenApi.Description,
-      "Creates the flow's current version as a Meta flow on the business account of the named number, or of the default number, and publishes it. A version already published there returns its registration. Meta's validator findings answer a validation error and stay on the draft registration.",
+      "Creates the flow's current version as a WhatsApp flow on the account of the named number, or of the default number, and publishes it. A version already published there returns its registration. WhatsApp's validator findings answer a validation error and stay on the draft registration.",
     ))();
 export const WhatsappFlowsListVersionsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("whatsappFlowsListVersions", "/v1/whatsapp/flows/:id/versions", {
@@ -767,8 +764,8 @@ export const WhatsappFlowsRotateEncryptionKeyEndpoint = /* @__PURE__ */ (() =>
   )
     .middleware(ApiKeySecurityMiddleware)
     .annotate(OpenApi.Identifier, "whatsappFlows.rotateEncryptionKey")
-    .annotate(OpenApi.Summary, "Rotate a business account's flow encryption key")
+    .annotate(OpenApi.Summary, "Rotate a account's flow encryption key")
     .annotate(
       OpenApi.Description,
-      "Replaces the key WhatsApp encrypts data-exchange requests with on the business account of the named number, or of the default number, and uploads it to each of the account's numbers. The replaced key keeps decrypting for a day while clients fetch the new one.",
+      "Replaces the key WhatsApp encrypts data-exchange requests with on the account of the named number, or of the default number, and uploads it to each of the account's numbers. The replaced key keeps decrypting for a day while clients fetch the new one.",
     ))();

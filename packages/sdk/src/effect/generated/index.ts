@@ -321,11 +321,21 @@ import {
   MailboxesUpdateFilterEndpoint,
   MailboxesDeleteFilterEndpoint,
   MailboxesApplyFilterEndpoint,
+  MailboxesListFilterCatchesEndpoint,
+  MailboxesCorrectFilterApplicationEndpoint,
+  MailboxesTurnOnFilterEndpoint,
   MailboxesDraftFilterEndpoint,
+  MailboxesImportGmailFiltersEndpoint,
+  MailboxesPreviewGmailFilterImportEndpoint,
+  MailboxesListFilterHealthEndpoint,
   MailboxesReorderFiltersEndpoint,
   MailboxesPreviewFilterEndpoint,
   MailboxesGetFilterRunEndpoint,
   MailboxesUndoFilterRunEndpoint,
+  MailboxesListFilterSuggestionsEndpoint,
+  MailboxesProposeFilterEndpoint,
+  MailboxesAcceptFilterSuggestionEndpoint,
+  MailboxesDismissFilterSuggestionEndpoint,
   MailboxesGetNeedsYouEndpoint,
   MailboxesListSplitsEndpoint,
   MailboxesCreateSplitEndpoint,
@@ -514,17 +524,21 @@ import {
   WebhooksTestEndpoint,
 } from "./webhooks";
 import {
-  WhatsappListBusinessAccountsEndpoint,
-  WhatsappConnectBusinessAccountEndpoint,
-  WhatsappGetBusinessAccountEndpoint,
-  WhatsappDisconnectBusinessAccountEndpoint,
-  WhatsappUpdateBusinessAccountEndpoint,
-  WhatsappReleaseBusinessAccountEndpoint,
-  WhatsappSetDefaultBusinessAccountEndpoint,
-  WhatsappSyncAccountStatusEndpoint,
+  WhatsappListAccountsEndpoint,
+  WhatsappGetAccountEndpoint,
   WhatsappGetMediaDownloadUrlEndpoint,
+  WhatsappListNumbersEndpoint,
+  WhatsappGetNumberEndpoint,
+  WhatsappDisconnectNumberEndpoint,
+  WhatsappUpdateNumberEndpoint,
+  WhatsappReleaseNumberEndpoint,
+  WhatsappSetDefaultNumberEndpoint,
+  WhatsappSyncNumberStatusEndpoint,
   WhatsappGetServiceWindowBillingEndpoint,
   WhatsappGetServiceWindowStatusEndpoint,
+  WhatsappCreateSignupSessionEndpoint,
+  WhatsappCompleteSignupSessionEndpoint,
+  WhatsappGetSignupSessionStatusEndpoint,
   WhatsappGetStatsEndpoint,
   WhatsappGetTemplateStatsEndpoint,
 } from "./whats-app";
@@ -1305,11 +1319,21 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesUpdateFilterEndpoint
   | typeof MailboxesDeleteFilterEndpoint
   | typeof MailboxesApplyFilterEndpoint
+  | typeof MailboxesListFilterCatchesEndpoint
+  | typeof MailboxesCorrectFilterApplicationEndpoint
+  | typeof MailboxesTurnOnFilterEndpoint
   | typeof MailboxesDraftFilterEndpoint
+  | typeof MailboxesImportGmailFiltersEndpoint
+  | typeof MailboxesPreviewGmailFilterImportEndpoint
+  | typeof MailboxesListFilterHealthEndpoint
   | typeof MailboxesReorderFiltersEndpoint
   | typeof MailboxesPreviewFilterEndpoint
   | typeof MailboxesGetFilterRunEndpoint
   | typeof MailboxesUndoFilterRunEndpoint
+  | typeof MailboxesListFilterSuggestionsEndpoint
+  | typeof MailboxesProposeFilterEndpoint
+  | typeof MailboxesAcceptFilterSuggestionEndpoint
+  | typeof MailboxesDismissFilterSuggestionEndpoint
   | typeof MailboxesGetNeedsYouEndpoint
   | typeof MailboxesListSplitsEndpoint
   | typeof MailboxesCreateSplitEndpoint
@@ -1398,11 +1422,21 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesUpdateFilterEndpoint,
     MailboxesDeleteFilterEndpoint,
     MailboxesApplyFilterEndpoint,
+    MailboxesListFilterCatchesEndpoint,
+    MailboxesCorrectFilterApplicationEndpoint,
+    MailboxesTurnOnFilterEndpoint,
     MailboxesDraftFilterEndpoint,
+    MailboxesImportGmailFiltersEndpoint,
+    MailboxesPreviewGmailFilterImportEndpoint,
+    MailboxesListFilterHealthEndpoint,
     MailboxesReorderFiltersEndpoint,
     MailboxesPreviewFilterEndpoint,
     MailboxesGetFilterRunEndpoint,
     MailboxesUndoFilterRunEndpoint,
+    MailboxesListFilterSuggestionsEndpoint,
+    MailboxesProposeFilterEndpoint,
+    MailboxesAcceptFilterSuggestionEndpoint,
+    MailboxesDismissFilterSuggestionEndpoint,
     MailboxesGetNeedsYouEndpoint,
     MailboxesListSplitsEndpoint,
     MailboxesCreateSplitEndpoint,
@@ -1853,39 +1887,44 @@ export class WebhooksGroup extends WebhooksGroupBase {}
 
 const WhatsAppGroupBase: HttpApiGroup.HttpApiGroup<
   "WhatsApp",
-  | typeof WhatsappListBusinessAccountsEndpoint
-  | typeof WhatsappConnectBusinessAccountEndpoint
-  | typeof WhatsappGetBusinessAccountEndpoint
-  | typeof WhatsappDisconnectBusinessAccountEndpoint
-  | typeof WhatsappUpdateBusinessAccountEndpoint
-  | typeof WhatsappReleaseBusinessAccountEndpoint
-  | typeof WhatsappSetDefaultBusinessAccountEndpoint
-  | typeof WhatsappSyncAccountStatusEndpoint
+  | typeof WhatsappListAccountsEndpoint
+  | typeof WhatsappGetAccountEndpoint
   | typeof WhatsappGetMediaDownloadUrlEndpoint
+  | typeof WhatsappListNumbersEndpoint
+  | typeof WhatsappGetNumberEndpoint
+  | typeof WhatsappDisconnectNumberEndpoint
+  | typeof WhatsappUpdateNumberEndpoint
+  | typeof WhatsappReleaseNumberEndpoint
+  | typeof WhatsappSetDefaultNumberEndpoint
+  | typeof WhatsappSyncNumberStatusEndpoint
   | typeof WhatsappGetServiceWindowBillingEndpoint
   | typeof WhatsappGetServiceWindowStatusEndpoint
+  | typeof WhatsappCreateSignupSessionEndpoint
+  | typeof WhatsappCompleteSignupSessionEndpoint
+  | typeof WhatsappGetSignupSessionStatusEndpoint
   | typeof WhatsappGetStatsEndpoint
   | typeof WhatsappGetTemplateStatsEndpoint
 > = HttpApiGroup.make("WhatsApp")
   .add(
-    WhatsappListBusinessAccountsEndpoint,
-    WhatsappConnectBusinessAccountEndpoint,
-    WhatsappGetBusinessAccountEndpoint,
-    WhatsappDisconnectBusinessAccountEndpoint,
-    WhatsappUpdateBusinessAccountEndpoint,
-    WhatsappReleaseBusinessAccountEndpoint,
-    WhatsappSetDefaultBusinessAccountEndpoint,
-    WhatsappSyncAccountStatusEndpoint,
+    WhatsappListAccountsEndpoint,
+    WhatsappGetAccountEndpoint,
     WhatsappGetMediaDownloadUrlEndpoint,
+    WhatsappListNumbersEndpoint,
+    WhatsappGetNumberEndpoint,
+    WhatsappDisconnectNumberEndpoint,
+    WhatsappUpdateNumberEndpoint,
+    WhatsappReleaseNumberEndpoint,
+    WhatsappSetDefaultNumberEndpoint,
+    WhatsappSyncNumberStatusEndpoint,
     WhatsappGetServiceWindowBillingEndpoint,
     WhatsappGetServiceWindowStatusEndpoint,
+    WhatsappCreateSignupSessionEndpoint,
+    WhatsappCompleteSignupSessionEndpoint,
+    WhatsappGetSignupSessionStatusEndpoint,
     WhatsappGetStatsEndpoint,
     WhatsappGetTemplateStatsEndpoint,
   )
-  .annotate(
-    OpenApi.Description,
-    "WhatsApp Cloud API messaging, service windows, and business accounts",
-  );
+  .annotate(OpenApi.Description, "WhatsApp messaging, service windows, accounts, and numbers");
 export class WhatsAppGroup extends WhatsAppGroupBase {}
 
 const WhatsAppFlowsGroupBase: HttpApiGroup.HttpApiGroup<
@@ -1915,7 +1954,7 @@ const WhatsAppFlowsGroupBase: HttpApiGroup.HttpApiGroup<
   )
   .annotate(
     OpenApi.Description,
-    "Flows authored in template projects, their versions, and their Meta registrations.",
+    "Flows authored in template projects, their versions, and their WhatsApp registrations.",
   );
 export class WhatsAppFlowsGroup extends WhatsAppFlowsGroupBase {}
 
