@@ -80,7 +80,7 @@ export type WhatsAppFlowVersion = {
   readonly commitSha: string;
   readonly digest: string;
   readonly jsonVersion: string;
-  readonly screens: ReadonlyArray<string>;
+  readonly screens: globalThis.ReadonlyArray<string>;
   readonly dataExchange: boolean;
   readonly createdAt: string;
 };
@@ -117,7 +117,7 @@ export const WhatsAppFlowVersion = /* @__PURE__ */ (() =>
 export type WhatsAppFlowEncryptionKey = {
   readonly accountId: WhatsAppAccountId;
   readonly publicKey: string;
-  readonly numberIds: ReadonlyArray<WhatsAppNumberId>;
+  readonly numberIds: globalThis.ReadonlyArray<WhatsAppNumberId>;
   readonly createdAt: string;
 };
 export const WhatsAppFlowEncryptionKey = /* @__PURE__ */ (() =>
@@ -136,8 +136,8 @@ export type WhatsAppFlowRegistration = {
   readonly providerFlowId: string | null;
   readonly name: string;
   readonly status: "draft" | "published" | "throttled" | "blocked" | "deprecated";
-  readonly validationErrors: ReadonlyArray<WhatsAppFlowValidationError>;
-  readonly endpointAlerts: ReadonlyArray<WhatsAppFlowEndpointAlert>;
+  readonly validationErrors: globalThis.ReadonlyArray<WhatsAppFlowValidationError>;
+  readonly endpointAlerts: globalThis.ReadonlyArray<WhatsAppFlowEndpointAlert>;
   readonly publishedAt: string | null;
   readonly statusChangedAt: string;
   readonly createdAt: string;
@@ -181,7 +181,7 @@ export type WhatsAppFlow = {
   readonly projectId: TemplateProjectId;
   readonly handle: string;
   readonly path: string;
-  readonly categories: ReadonlyArray<
+  readonly categories: globalThis.ReadonlyArray<
     | "SIGN_UP"
     | "SIGN_IN"
     | "APPOINTMENT_BOOKING"
@@ -231,19 +231,21 @@ export const WhatsAppFlow = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "WhatsAppFlow" }))();
-export type WhatsAppFlowVersionList = { readonly data: ReadonlyArray<WhatsAppFlowVersion> };
+export type WhatsAppFlowVersionList = {
+  readonly data: globalThis.ReadonlyArray<WhatsAppFlowVersion>;
+};
 export const WhatsAppFlowVersionList = /* @__PURE__ */ (() =>
   Schema.Struct({ data: Schema.Array(WhatsAppFlowVersion) }).annotate({
     identifier: "WhatsAppFlowVersionList",
   }))();
 export type WhatsAppFlowRegistrationList = {
-  readonly data: ReadonlyArray<WhatsAppFlowRegistration>;
+  readonly data: globalThis.ReadonlyArray<WhatsAppFlowRegistration>;
 };
 export const WhatsAppFlowRegistrationList = /* @__PURE__ */ (() =>
   Schema.Struct({ data: Schema.Array(WhatsAppFlowRegistration) }).annotate({
     identifier: "WhatsAppFlowRegistrationList",
   }))();
-export type WhatsAppFlowList = { readonly data: ReadonlyArray<WhatsAppFlow> };
+export type WhatsAppFlowList = { readonly data: globalThis.ReadonlyArray<WhatsAppFlow> };
 export const WhatsAppFlowList = /* @__PURE__ */ (() =>
   Schema.Struct({ data: Schema.Array(WhatsAppFlow) }).annotate({
     identifier: "WhatsAppFlowList",
@@ -265,7 +267,7 @@ export const WhatsappFlowsList504 = GatewayTimeoutError;
 export type WhatsappFlowsCreateRequestJson = {
   readonly projectId: TemplateProjectId;
   readonly handle: string;
-  readonly categories: ReadonlyArray<
+  readonly categories: globalThis.ReadonlyArray<
     | "SIGN_UP"
     | "SIGN_IN"
     | "APPOINTMENT_BOOKING"

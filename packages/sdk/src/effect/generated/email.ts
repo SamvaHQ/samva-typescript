@@ -329,8 +329,8 @@ export const EmailForwardingRuleId = /* @__PURE__ */ (() =>
     }),
   ).pipe(Schema.brand("EmailForwardingRuleId")))();
 export type ForwardingConditions = {
-  readonly subjectContains?: ReadonlyArray<string> | null;
-  readonly fromContains?: ReadonlyArray<string> | null;
+  readonly subjectContains?: globalThis.ReadonlyArray<string> | null;
+  readonly fromContains?: globalThis.ReadonlyArray<string> | null;
   readonly hasAttachments?: boolean | null;
 };
 export const ForwardingConditions = /* @__PURE__ */ (() =>
@@ -521,7 +521,7 @@ export const DomainWarmingDomainRef = /* @__PURE__ */ (() =>
     identifier: "DomainWarmingDomainRef",
   }))();
 export type BlockPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: BlockedEmailId;
     readonly blockType: "email" | "domain";
     readonly blockValue: string;
@@ -564,7 +564,7 @@ export const BlockPage = /* @__PURE__ */ (() =>
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "BlockPage" }))();
 export type BlockLogPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: BlockedEmailLogId;
     readonly fromAddress: string;
     readonly toAddress: string;
@@ -679,7 +679,10 @@ export type ReceivingStatus = {
     readonly satisfied: boolean;
     readonly state: "pointing-here" | "elsewhere" | "missing" | "unknown";
     readonly expected: { readonly exchange: string; readonly priority: number };
-    readonly current: ReadonlyArray<{ readonly exchange: string; readonly priority: number }>;
+    readonly current: globalThis.ReadonlyArray<{
+      readonly exchange: string;
+      readonly priority: number;
+    }>;
   };
   readonly ready: boolean;
 };
@@ -767,7 +770,7 @@ export const ReceivingStatus = /* @__PURE__ */ (() =>
     ready: Schema.Boolean,
   }).annotate({ identifier: "ReceivingStatus" }))();
 export type EmailDomainPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly unknownRecipientMailboxId: MailboxId | null;
     readonly id: EmailDomainId;
     readonly domain: string;
@@ -830,7 +833,7 @@ export type EmailDomainDetailed = {
   readonly phase: "dns-setup" | "provisioning" | "verifying" | "ready" | "degraded" | "failed";
   readonly dkimSelector?: string | null;
   readonly dkimPublicKey?: string | null;
-  readonly dnsRecords: ReadonlyArray<{
+  readonly dnsRecords: globalThis.ReadonlyArray<{
     readonly type: "A" | "AAAA" | "CNAME" | "MX" | "NS" | "SOA" | "PTR" | "SRV" | "TXT" | "CAA";
     readonly name: string;
     readonly value: string;
@@ -931,10 +934,10 @@ export type CustomTrackingStatus = {
       readonly dcvDelegation: CustomTrackingDnsRecord | null;
     };
     readonly caaBlocked: boolean;
-    readonly verificationErrors: ReadonlyArray<string>;
+    readonly verificationErrors: globalThis.ReadonlyArray<string>;
     readonly teardownScheduledAt: string | null;
   } | null;
-  readonly parentDomains: ReadonlyArray<string>;
+  readonly parentDomains: globalThis.ReadonlyArray<string>;
 };
 export const CustomTrackingStatus = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -970,7 +973,7 @@ export type DeliverabilityInsights = {
   readonly domain: string;
   readonly start: string;
   readonly end: string;
-  readonly providers: ReadonlyArray<{
+  readonly providers: globalThis.ReadonlyArray<{
     readonly mailboxProvider: string;
     readonly sent: number;
     readonly delivered: number;
@@ -983,7 +986,7 @@ export type DeliverabilityInsights = {
     readonly transientBounceRate: number | null;
     readonly complaintRate: number | null;
   }>;
-  readonly recommendations: ReadonlyArray<DeliverabilityRecommendation> | null;
+  readonly recommendations: globalThis.ReadonlyArray<DeliverabilityRecommendation> | null;
   readonly samvaTracking: {
     readonly openEligibleDeliveries: number;
     readonly clickEligibleDeliveries: number;
@@ -1317,7 +1320,7 @@ export type DomainWarmingEvidence = {
   readonly sent: number;
   readonly bounced: number;
   readonly complained: number;
-  readonly hourly: ReadonlyArray<DomainWarmingWindowHour>;
+  readonly hourly: globalThis.ReadonlyArray<DomainWarmingWindowHour>;
   readonly bounceThreshold: number;
   readonly complaintThreshold: number;
   readonly verdict: "insufficient-evidence" | "healthy" | "over-threshold";
@@ -1346,13 +1349,13 @@ export const DomainWarmingEvidence = /* @__PURE__ */ (() =>
     thresholdReason: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "DomainWarmingEvidence" }))();
 export type ForwardingRuleList = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: EmailForwardingRuleId;
     readonly name: string;
     readonly description: string | null;
     readonly domainId: EmailDomainId | null;
     readonly sourcePattern: string | null;
-    readonly forwardTo: ReadonlyArray<string>;
+    readonly forwardTo: globalThis.ReadonlyArray<string>;
     readonly preserveHeaders: boolean;
     readonly priority: number;
     readonly isActive: boolean;
@@ -1413,13 +1416,13 @@ export const ForwardingRuleList = /* @__PURE__ */ (() =>
     ).check(Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" })),
   }).annotate({ identifier: "ForwardingRuleList" }))();
 export type ForwardingLogPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: string;
     readonly forwardingRuleId: EmailForwardingRuleId | null;
     readonly originalFromAddress: string;
     readonly originalToAddress: string;
     readonly originalSubject: string | null;
-    readonly forwardedTo: ReadonlyArray<string>;
+    readonly forwardedTo: globalThis.ReadonlyArray<string>;
     readonly status: "pending" | "forwarded" | "failed";
     readonly errorMessage: string | null;
     readonly messageId: MessageId | null;
@@ -1481,11 +1484,11 @@ export type OnboardingReviewStatus = {
   readonly canReapply: boolean;
   readonly informationRequest: {
     readonly id: string;
-    readonly requestedFields: ReadonlyArray<string>;
+    readonly requestedFields: globalThis.ReadonlyArray<string>;
     readonly requestedAt: string;
     readonly canRespond: boolean;
   } | null;
-  readonly identities: ReadonlyArray<IdentityClearanceStatus>;
+  readonly identities: globalThis.ReadonlyArray<IdentityClearanceStatus>;
   readonly updatedAt: string | null;
 };
 export const OnboardingReviewStatus = /* @__PURE__ */ (() =>
@@ -1555,7 +1558,7 @@ export const OnboardingReviewStatus = /* @__PURE__ */ (() =>
     updatedAt: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "OnboardingReviewStatus" }))();
 export type EmailSenderPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: EmailSenderId;
     readonly organizationId: string;
     readonly email: string;
@@ -1569,7 +1572,7 @@ export type EmailSenderPage = {
     readonly providerLifecycle: "provisioning" | "active" | "deleting" | "failed";
     readonly providerFailureCode: string | null;
     readonly isDefault: boolean;
-    readonly replyToEmails: ReadonlyArray<string> | null;
+    readonly replyToEmails: globalThis.ReadonlyArray<string> | null;
     readonly deliverability: DeliverabilityFacts;
     readonly series: SendsSeries;
     readonly isActive: boolean;
@@ -1682,7 +1685,7 @@ export type EmailDomainVerification = {
     readonly mismatch: number;
     readonly unknown: number;
   };
-  readonly requirements: ReadonlyArray<{
+  readonly requirements: globalThis.ReadonlyArray<{
     readonly key: string;
     readonly record: {
       readonly type: "A" | "AAAA" | "CNAME" | "MX" | "NS" | "SOA" | "PTR" | "SRV" | "TXT" | "CAA";
@@ -1693,12 +1696,12 @@ export type EmailDomainVerification = {
       readonly priority?: number | null;
     };
     readonly status: "satisfied" | "missing" | "mismatch" | "unknown";
-    readonly evidence: ReadonlyArray<
+    readonly evidence: globalThis.ReadonlyArray<
       | {
           readonly _tag: "PublicDns";
           readonly resolver: string;
           readonly status: "satisfied" | "missing" | "mismatch" | "unknown";
-          readonly values: ReadonlyArray<string>;
+          readonly values: globalThis.ReadonlyArray<string>;
           readonly detail: string | null;
           readonly observedAt: string;
         }
@@ -1706,7 +1709,7 @@ export type EmailDomainVerification = {
           readonly _tag: "Provider";
           readonly provider: string;
           readonly status: "satisfied" | "missing" | "mismatch" | "unknown";
-          readonly values: ReadonlyArray<string>;
+          readonly values: globalThis.ReadonlyArray<string>;
           readonly detail: string | null;
           readonly observedAt: string;
         }
@@ -2088,8 +2091,8 @@ export const EmailDomainVerification = /* @__PURE__ */ (() =>
 export type DomainWarming = {
   readonly domain: DomainWarmingDomainRef;
   readonly plan: DomainWarmingPlan | null;
-  readonly batches: ReadonlyArray<DomainWarmingBatch>;
-  readonly decisions: ReadonlyArray<DomainWarmingDecision>;
+  readonly batches: globalThis.ReadonlyArray<DomainWarmingBatch>;
+  readonly decisions: globalThis.ReadonlyArray<DomainWarmingDecision>;
   readonly evidence: DomainWarmingEvidence;
   readonly holds: DomainWarmingHolds;
 };
@@ -2103,7 +2106,7 @@ export const DomainWarming = /* @__PURE__ */ (() =>
     holds: DomainWarmingHolds,
   }).annotate({ identifier: "DomainWarming" }))();
 export type SuppressionPage = {
-  readonly items: ReadonlyArray<SuppressionEntry>;
+  readonly items: globalThis.ReadonlyArray<SuppressionEntry>;
   readonly nextCursor: string | null;
 };
 export const SuppressionPage = /* @__PURE__ */ (() =>
@@ -2652,7 +2655,7 @@ export type EmailUpdateDomainConfigRequestJson = {
   readonly shared?: boolean | null;
   readonly openTracking?: boolean | null;
   readonly clickTracking?: boolean | null;
-  readonly replyTo?: ReadonlyArray<string> | null;
+  readonly replyTo?: globalThis.ReadonlyArray<string> | null;
   readonly topicId?: TopicId | null;
   readonly footerEnabled?: boolean | null;
   readonly brandSlug?: string | null;
@@ -2683,7 +2686,7 @@ export type EmailUpdateDomainConfig200 = {
   readonly shared: boolean;
   readonly openTracking: boolean | null;
   readonly clickTracking: boolean | null;
-  readonly replyTo: ReadonlyArray<string> | null;
+  readonly replyTo: globalThis.ReadonlyArray<string> | null;
   readonly topicId: TopicId | null;
   readonly footerEnabled: boolean | null;
   readonly brandSlug: string | null;
@@ -3128,7 +3131,7 @@ export const EmailEnableReceivingPathParams = /* @__PURE__ */ (() =>
 export type EmailEnableReceivingRequestJson = {
   readonly catchAll?: boolean | null;
   readonly endpointId?: WebhookEndpointId | null;
-  readonly addresses?: ReadonlyArray<string> | null;
+  readonly addresses?: globalThis.ReadonlyArray<string> | null;
 };
 export const EmailEnableReceivingRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -3138,7 +3141,7 @@ export const EmailEnableReceivingRequestJson = /* @__PURE__ */ (() =>
   }))();
 export type EmailEnableReceiving200 = {
   readonly success: true;
-  readonly recipients: ReadonlyArray<string>;
+  readonly recipients: globalThis.ReadonlyArray<string>;
 };
 export const EmailEnableReceiving200 = /* @__PURE__ */ (() =>
   Schema.Struct({ success: Schema.Literal(true), recipients: Schema.Array(Schema.String) }))();
@@ -3184,7 +3187,7 @@ export const EmailDetectRegistrarRequestJson = /* @__PURE__ */ (() =>
 export type EmailDetectRegistrar200 = {
   readonly provider: string;
   readonly name: string;
-  readonly nameservers: ReadonlyArray<string>;
+  readonly nameservers: globalThis.ReadonlyArray<string>;
   readonly docsUrl: string;
 };
 export const EmailDetectRegistrar200 = /* @__PURE__ */ (() =>
@@ -3589,7 +3592,7 @@ export type EmailCreateForwardingRuleRequestJson = {
   readonly description?: string | null;
   readonly domainId?: EmailDomainId | null;
   readonly sourcePattern?: string | null;
-  readonly forwardTo: ReadonlyArray<string>;
+  readonly forwardTo: globalThis.ReadonlyArray<string>;
   readonly preserveHeaders?: boolean | null;
   readonly appendNote?: string | null;
   readonly conditions?: ForwardingConditions | null;
@@ -3631,7 +3634,7 @@ export const EmailCreateForwardingRuleRequestJson = /* @__PURE__ */ (() =>
 export type EmailCreateForwardingRule201 = {
   readonly id: EmailForwardingRuleId;
   readonly name: string;
-  readonly forwardTo: ReadonlyArray<string>;
+  readonly forwardTo: globalThis.ReadonlyArray<string>;
   readonly priority: number;
   readonly isActive: boolean;
   readonly createdAt: string;
@@ -3698,7 +3701,7 @@ export type EmailUpdateForwardingRuleRequestJson = {
   readonly description?: string | null;
   readonly domainId?: EmailDomainId | null;
   readonly sourcePattern?: string | null;
-  readonly forwardTo?: ReadonlyArray<string> | null;
+  readonly forwardTo?: globalThis.ReadonlyArray<string> | null;
   readonly preserveHeaders?: boolean | null;
   readonly appendNote?: string | null;
   readonly conditions?: ForwardingConditions | null;
@@ -3740,7 +3743,7 @@ export const EmailUpdateForwardingRuleRequestJson = /* @__PURE__ */ (() =>
 export type EmailUpdateForwardingRule200 = {
   readonly id: EmailForwardingRuleId;
   readonly name: string;
-  readonly forwardTo: ReadonlyArray<string>;
+  readonly forwardTo: globalThis.ReadonlyArray<string>;
   readonly priority: number;
   readonly isActive: boolean;
   readonly updatedAt: string;
@@ -3875,7 +3878,7 @@ export const EmailReapplyOnboardingReview504 = GatewayTimeoutError;
 export type EmailRespondToOnboardingInformationRequestRequestJson = {
   readonly expectedGeneration: number;
   readonly responseText: string;
-  readonly evidenceMediaIds: ReadonlyArray<MediaId>;
+  readonly evidenceMediaIds: globalThis.ReadonlyArray<MediaId>;
 };
 export const EmailRespondToOnboardingInformationRequestRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -3983,7 +3986,7 @@ export type EmailAddSenderRequestJson = {
   readonly email: string;
   readonly domainId?: EmailDomainId | null;
   readonly name?: string | null;
-  readonly replyToEmails?: ReadonlyArray<string> | null;
+  readonly replyToEmails?: globalThis.ReadonlyArray<string> | null;
   readonly namespaceId?: NamespaceId | null;
 };
 export const EmailAddSenderRequestJson = /* @__PURE__ */ (() =>
@@ -4066,7 +4069,7 @@ export type EmailGetSender200 = {
   readonly providerLifecycle: "provisioning" | "active" | "deleting" | "failed";
   readonly providerFailureCode: string | null;
   readonly isDefault: boolean;
-  readonly replyToEmails: ReadonlyArray<string> | null;
+  readonly replyToEmails: globalThis.ReadonlyArray<string> | null;
   readonly deliverability: DeliverabilityFacts;
   readonly series: SendsSeries;
   readonly isActive: boolean;
@@ -4148,7 +4151,7 @@ export const EmailUpdateSenderPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: EmailSenderId }))();
 export type EmailUpdateSenderRequestJson = {
   readonly name?: string | null;
-  readonly replyToEmails?: ReadonlyArray<string> | null;
+  readonly replyToEmails?: globalThis.ReadonlyArray<string> | null;
 };
 export const EmailUpdateSenderRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({

@@ -64,7 +64,7 @@ export const ContactLocation = /* @__PURE__ */ (() =>
     timezone: Schema.String,
   }).annotate({ identifier: "ContactLocation" }))();
 export type ContactPreferences = {
-  readonly preferredChannels?: ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
+  readonly preferredChannels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
   readonly language?: string | null;
   readonly timezone?: string | null;
   readonly notifications?: {
@@ -167,7 +167,7 @@ export const ContactLookup = /* @__PURE__ */ (() =>
     }),
   ]).annotate({ identifier: "ContactLookup" }))();
 export type ContactActivityPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: MessageId;
     readonly channel: string;
     readonly direction: string;
@@ -217,7 +217,7 @@ export const ContactListMembership = /* @__PURE__ */ (() =>
     ]),
   }).annotate({ identifier: "ContactListMembership" }))();
 export type ContactGroupMembershipPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: ContactGroupId;
     readonly name: string;
     readonly type: string;
@@ -304,9 +304,9 @@ export type ContactSummary = {
   readonly displayName: string | null;
   readonly status: "active" | "paused" | "blocked" | "archived";
   readonly email: string | null;
-  readonly channels: ReadonlyArray<"sms" | "whatsapp" | "email">;
-  readonly tags: ReadonlyArray<string>;
-  readonly lists: ReadonlyArray<ContactListMembership>;
+  readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email">;
+  readonly tags: globalThis.ReadonlyArray<string>;
+  readonly lists: globalThis.ReadonlyArray<ContactListMembership>;
   readonly customFields?: ContactCustomFields | null;
   readonly lastActiveAt: string | null;
   readonly createdAt: string;
@@ -334,7 +334,7 @@ export const ContactSummary = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
   }).annotate({ identifier: "ContactSummary" }))();
 export type ContactPage = {
-  readonly items: ReadonlyArray<ContactSummary>;
+  readonly items: globalThis.ReadonlyArray<ContactSummary>;
   readonly nextCursor: string | null;
 };
 export const ContactPage = /* @__PURE__ */ (() =>
@@ -352,10 +352,10 @@ export type Contact = {
   readonly status: "active" | "paused" | "blocked" | "archived";
   readonly statusReason: string | null;
   readonly externalId: string | null;
-  readonly identities: ReadonlyArray<ContactIdentity>;
+  readonly identities: globalThis.ReadonlyArray<ContactIdentity>;
   readonly profile: ContactProfile | null;
   readonly preferences: ContactPreferences | null;
-  readonly tags: ReadonlyArray<string>;
+  readonly tags: globalThis.ReadonlyArray<string>;
   readonly metadata: JsonObject | null;
   readonly importProvenance: {
     readonly first: {
@@ -366,10 +366,10 @@ export type Contact = {
       readonly summary?: {
         readonly permissionAssumed?: boolean | null;
         readonly signupAt: { readonly value: string; readonly kind: "time" | "text" } | null;
-        readonly sources: ReadonlyArray<string>;
+        readonly sources: globalThis.ReadonlyArray<string>;
         readonly omittedSources: number;
       } | null;
-      readonly evidence: ReadonlyArray<{
+      readonly evidence: globalThis.ReadonlyArray<{
         readonly file: string;
         readonly row: number;
         readonly declared?:
@@ -394,10 +394,10 @@ export type Contact = {
       readonly summary?: {
         readonly permissionAssumed?: boolean | null;
         readonly signupAt: { readonly value: string; readonly kind: "time" | "text" } | null;
-        readonly sources: ReadonlyArray<string>;
+        readonly sources: globalThis.ReadonlyArray<string>;
         readonly omittedSources: number;
       } | null;
-      readonly evidence: ReadonlyArray<{
+      readonly evidence: globalThis.ReadonlyArray<{
         readonly file: string;
         readonly row: number;
         readonly declared?:
@@ -718,10 +718,10 @@ export type ContactsCreateRequestJson = {
   readonly name: string;
   readonly displayName?: string | null;
   readonly avatar?: string | null;
-  readonly identities?: ReadonlyArray<ContactIdentityInput> | null;
+  readonly identities?: globalThis.ReadonlyArray<ContactIdentityInput> | null;
   readonly profile?: ContactProfile | null;
   readonly preferences?: ContactPreferences | null;
-  readonly tags?: ReadonlyArray<string> | null;
+  readonly tags?: globalThis.ReadonlyArray<string> | null;
   readonly status?: "active" | "paused" | "blocked" | "archived" | null;
   readonly statusReason?: string | null;
   readonly externalId?: string | null;
@@ -1242,7 +1242,9 @@ export type ContactsMergeByConnection504 = GatewayTimeoutError;
 export const ContactsMergeByConnection504 = GatewayTimeoutError;
 export type ContactsAddTagsPathParams = { readonly id: ContactId };
 export const ContactsAddTagsPathParams = /* @__PURE__ */ (() => Schema.Struct({ id: ContactId }))();
-export type ContactsAddTagsRequestJson = { readonly tags: readonly [string, ...Array<string>] };
+export type ContactsAddTagsRequestJson = {
+  readonly tags: readonly [string, ...globalThis.Array<string>];
+};
 export const ContactsAddTagsRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({ tags: Schema.TupleWithRest(Schema.Tuple([Schema.String]), [Schema.String]) }))();
 export type ContactsAddTags200 = Contact;
@@ -1264,7 +1266,9 @@ export const ContactsAddTags504 = GatewayTimeoutError;
 export type ContactsRemoveTagsPathParams = { readonly id: ContactId };
 export const ContactsRemoveTagsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ContactId }))();
-export type ContactsRemoveTagsRequestJson = { readonly tags: readonly [string, ...Array<string>] };
+export type ContactsRemoveTagsRequestJson = {
+  readonly tags: readonly [string, ...globalThis.Array<string>];
+};
 export const ContactsRemoveTagsRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({ tags: Schema.TupleWithRest(Schema.Tuple([Schema.String]), [Schema.String]) }))();
 export type ContactsRemoveTags200 = Contact;
@@ -1284,7 +1288,7 @@ export const ContactsRemoveTags500 = InternalError;
 export type ContactsRemoveTags504 = GatewayTimeoutError;
 export const ContactsRemoveTags504 = GatewayTimeoutError;
 export type ContactsBulkDeleteRequestJson = {
-  readonly ids: readonly [ContactId, ...Array<ContactId>];
+  readonly ids: readonly [ContactId, ...globalThis.Array<ContactId>];
 };
 export const ContactsBulkDeleteRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1333,7 +1337,7 @@ export const ContactsBulkDelete502 = BillingProviderError;
 export type ContactsBulkDelete504 = GatewayTimeoutError;
 export const ContactsBulkDelete504 = GatewayTimeoutError;
 export type ContactsBulkUpdateStatusRequestJson = {
-  readonly ids: readonly [ContactId, ...Array<ContactId>];
+  readonly ids: readonly [ContactId, ...globalThis.Array<ContactId>];
   readonly status: "active" | "paused" | "blocked" | "archived";
 };
 export const ContactsBulkUpdateStatusRequestJson = /* @__PURE__ */ (() =>
@@ -1367,9 +1371,9 @@ export const ContactsBulkUpdateStatus502 = BillingProviderError;
 export type ContactsBulkUpdateStatus504 = GatewayTimeoutError;
 export const ContactsBulkUpdateStatus504 = GatewayTimeoutError;
 export type ContactsBulkUpdateTagsRequestJson = {
-  readonly ids: readonly [ContactId, ...Array<ContactId>];
+  readonly ids: readonly [ContactId, ...globalThis.Array<ContactId>];
   readonly operation: "add" | "remove" | "set";
-  readonly tags: readonly [string, ...Array<string>];
+  readonly tags: readonly [string, ...globalThis.Array<string>];
 };
 export const ContactsBulkUpdateTagsRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1398,13 +1402,13 @@ export const ContactsBulkUpdateTags500 = InternalError;
 export type ContactsBulkUpdateTags504 = GatewayTimeoutError;
 export const ContactsBulkUpdateTags504 = GatewayTimeoutError;
 export type ContactsExportRequestJson = {
-  readonly ids?: ReadonlyArray<ContactId> | null;
+  readonly ids?: globalThis.ReadonlyArray<ContactId> | null;
   readonly format?: "json" | "csv" | null;
   readonly filters?: {
     readonly status?: "active" | "paused" | "blocked" | "archived" | null;
-    readonly tags?: ReadonlyArray<string> | null;
+    readonly tags?: globalThis.ReadonlyArray<string> | null;
   } | null;
-  readonly fields?: ReadonlyArray<string> | null;
+  readonly fields?: globalThis.ReadonlyArray<string> | null;
 };
 export const ContactsExportRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1511,7 +1515,7 @@ export type ContactsFindOrCreateRequestJson = {
     readonly name?: string | null;
     readonly displayName?: string | null;
     readonly avatar?: string | null;
-    readonly identities?: ReadonlyArray<ContactIdentityInput> | null;
+    readonly identities?: globalThis.ReadonlyArray<ContactIdentityInput> | null;
     readonly profile?: ContactProfile | null;
     readonly externalId?: string | null;
   } | null;
@@ -1621,7 +1625,7 @@ export type ContactsStartImportRequestJson =
                 }
               | null;
           },
-          ...Array<{
+          ...globalThis.Array<{
             readonly name: string;
             readonly csv: string;
             readonly evidence?:
@@ -2186,7 +2190,7 @@ export type ContactsPlanImportRequestJson = {
           }
         | null;
     },
-    ...Array<{
+    ...globalThis.Array<{
       readonly name: string;
       readonly csv: string;
       readonly evidence?:
@@ -2299,7 +2303,7 @@ export type ContactsPlanImport200 = {
     readonly created: number;
     readonly existing: number;
   };
-  readonly diagnostics: ReadonlyArray<{
+  readonly diagnostics: globalThis.ReadonlyArray<{
     readonly file: string;
     readonly row: number;
     readonly code: string;

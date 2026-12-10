@@ -17,7 +17,7 @@ import {
 } from "./shared";
 
 export type ContactEventPage = {
-  readonly items: ReadonlyArray<ContactEvent>;
+  readonly items: globalThis.ReadonlyArray<ContactEvent>;
   readonly nextCursor: string | null;
 };
 export const ContactEventPage = /* @__PURE__ */ (() =>

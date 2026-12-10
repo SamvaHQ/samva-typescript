@@ -25,7 +25,7 @@ export type BatchEventsResult = {
   readonly total: number;
   readonly accepted: number;
   readonly errors: number;
-  readonly results: ReadonlyArray<{
+  readonly results: globalThis.ReadonlyArray<{
     readonly index: number;
     readonly status: "accepted" | "error";
     readonly event?: ContactEvent | null;
@@ -177,7 +177,7 @@ export const EventsBatchHeaders = /* @__PURE__ */ (() =>
     ),
   }))();
 export type EventsBatchRequestJson = {
-  readonly events: readonly [CreateEventPayload, ...Array<CreateEventPayload>];
+  readonly events: readonly [CreateEventPayload, ...globalThis.Array<CreateEventPayload>];
 };
 export const EventsBatchRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({

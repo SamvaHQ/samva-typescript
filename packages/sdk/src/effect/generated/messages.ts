@@ -171,7 +171,7 @@ export const SubmissionCredential = /* @__PURE__ */ (() =>
     Schema.Struct({ kind: Schema.Literal("session") }),
   ]).annotate({ identifier: "SubmissionCredential" }))();
 export type MessageReplyObservation = {
-  readonly endpoints: ReadonlyArray<{
+  readonly endpoints: globalThis.ReadonlyArray<{
     readonly mailboxId: MailboxId;
     readonly endpointId: MailboxEndpointId;
     readonly address: string;
@@ -287,7 +287,7 @@ export const MessageDeliveryObservation = /* @__PURE__ */ (() =>
     queuedAt: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MessageDeliveryObservation" }))();
 export type MessageEventPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: MessageEventId;
     readonly messageId: MessageId;
     readonly eventType: string;
@@ -373,7 +373,7 @@ export type MessageReceipt = {
     | "screening-unavailable"
     | null;
   readonly reviewExpectedAt: string | null;
-  readonly skippedRecipients: ReadonlyArray<SkippedRecipient>;
+  readonly skippedRecipients: globalThis.ReadonlyArray<SkippedRecipient>;
   readonly createdAt: string;
 };
 export const MessageReceipt = /* @__PURE__ */ (() =>
@@ -424,8 +424,8 @@ export type MessageDeliveryList = {
     | "failed"
     | "bounced"
     | "complained";
-  readonly skippedRecipients: ReadonlyArray<SkippedRecipient>;
-  readonly items: ReadonlyArray<MessageDeliveryObservation>;
+  readonly skippedRecipients: globalThis.ReadonlyArray<SkippedRecipient>;
+  readonly items: globalThis.ReadonlyArray<MessageDeliveryObservation>;
   readonly reply: MessageReplyObservation;
 };
 export const MessageDeliveryList = /* @__PURE__ */ (() =>
@@ -464,14 +464,14 @@ export type Message = {
     | "bounced"
     | "complained";
   readonly from: MessageSender | null;
-  readonly to: ReadonlyArray<MessageAddress>;
-  readonly cc: ReadonlyArray<MessageAddress>;
-  readonly bcc: ReadonlyArray<MessageAddress>;
-  readonly replyTo: ReadonlyArray<string>;
+  readonly to: globalThis.ReadonlyArray<MessageAddress>;
+  readonly cc: globalThis.ReadonlyArray<MessageAddress>;
+  readonly bcc: globalThis.ReadonlyArray<MessageAddress>;
+  readonly replyTo: globalThis.ReadonlyArray<string>;
   readonly subject: string | null;
   readonly conversationId: ConversationId | null;
   readonly inReplyToMessageId: MessageId | null;
-  readonly tags: ReadonlyArray<string>;
+  readonly tags: globalThis.ReadonlyArray<string>;
   readonly metadata: { readonly [x: string]: JsonValue } | null;
   readonly isTest: boolean;
   readonly scheduledAt: string | null;
@@ -490,7 +490,7 @@ export type Message = {
     | "screening-unavailable"
     | null;
   readonly reviewExpectedAt: string | null;
-  readonly skippedRecipients: ReadonlyArray<SkippedRecipient>;
+  readonly skippedRecipients: globalThis.ReadonlyArray<SkippedRecipient>;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -788,7 +788,7 @@ export const MessagesGetEmailQuery = /* @__PURE__ */ (() =>
     ),
   }))();
 export type MessagesGetEmail200 = {
-  readonly deliveries: ReadonlyArray<{
+  readonly deliveries: globalThis.ReadonlyArray<{
     readonly scheduling: {
       readonly dueAt: string;
       readonly expiresAt: string;
@@ -861,13 +861,13 @@ export type MessagesGetEmail200 = {
   readonly subject: string | null;
   readonly fromEmail: string;
   readonly fromName: string | null;
-  readonly toEmails: ReadonlyArray<EmailAddress>;
-  readonly ccEmails: ReadonlyArray<EmailAddress> | null;
-  readonly bccEmails: ReadonlyArray<EmailAddress> | null;
-  readonly replyToEmails: ReadonlyArray<string> | null;
+  readonly toEmails: globalThis.ReadonlyArray<EmailAddress>;
+  readonly ccEmails: globalThis.ReadonlyArray<EmailAddress> | null;
+  readonly bccEmails: globalThis.ReadonlyArray<EmailAddress> | null;
+  readonly replyToEmails: globalThis.ReadonlyArray<string> | null;
   readonly messageIdHeader: string;
   readonly inReplyTo: string | null;
-  readonly references: ReadonlyArray<string> | null;
+  readonly references: globalThis.ReadonlyArray<string> | null;
   readonly threadPosition: number | null;
   readonly newContent: string | null;
   readonly quotedContent: string | null;
@@ -912,11 +912,11 @@ export type MessagesGetEmail200 = {
   readonly listUnsubscribeUrl: string | null;
   readonly listUnsubscribeEmail: string | null;
   readonly priority: "high" | "normal" | "low" | null;
-  readonly parsingErrors: ReadonlyArray<string> | null;
+  readonly parsingErrors: globalThis.ReadonlyArray<string> | null;
   readonly parsingDuration: number | null;
   readonly hasAttachments: boolean;
   readonly attachmentCount: number;
-  readonly attachments: ReadonlyArray<{
+  readonly attachments: globalThis.ReadonlyArray<{
     readonly id: AttachmentId;
     readonly filename: string;
     readonly contentType: string;

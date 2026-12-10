@@ -19,7 +19,7 @@ import {
 } from "./shared";
 
 export type OperationPage = {
-  readonly items: ReadonlyArray<Operation>;
+  readonly items: globalThis.ReadonlyArray<Operation>;
   readonly nextCursor: string | null;
 };
 export const OperationPage = /* @__PURE__ */ (() =>

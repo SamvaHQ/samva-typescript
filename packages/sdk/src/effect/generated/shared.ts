@@ -17,7 +17,7 @@ export type JsonValue =
   | number
   | boolean
   | null
-  | ReadonlyArray<JsonValue>
+  | globalThis.ReadonlyArray<JsonValue>
   | { readonly [x: string]: JsonValue };
 export const JsonValue = /* @__PURE__ */ Schema.suspend(
   (): Schema.Codec<JsonValue> => __recursive_JsonValue,
@@ -36,8 +36,8 @@ export type MailFilterCondition =
   | { readonly hasAttachment: true }
   | { readonly authenticated: true }
   | { readonly describes: string }
-  | { readonly all: ReadonlyArray<MailFilterCondition> }
-  | { readonly any: ReadonlyArray<MailFilterCondition> }
+  | { readonly all: globalThis.ReadonlyArray<MailFilterCondition> }
+  | { readonly any: globalThis.ReadonlyArray<MailFilterCondition> }
   | { readonly not: MailFilterCondition };
 export const MailFilterCondition = /* @__PURE__ */ Schema.suspend(
   (): Schema.Codec<MailFilterCondition> => __recursive_MailFilterCondition,
@@ -227,7 +227,7 @@ export const MailboxEndpointId = /* @__PURE__ */ (() =>
 export type AgentToolScope =
   | { readonly kind: "all" }
   | { readonly kind: "readOnly" }
-  | { readonly kind: "selected"; readonly names: ReadonlyArray<string> };
+  | { readonly kind: "selected"; readonly names: globalThis.ReadonlyArray<string> };
 export const AgentToolScope = /* @__PURE__ */ (() =>
   Schema.Union([
     Schema.Struct({ kind: Schema.Literal("all") }),
@@ -672,7 +672,7 @@ export const RenderTimeZone = /* @__PURE__ */ (() =>
       identifier: "RenderTimeZone",
     }),
   ).check(Schema.isMaxLength(64).annotate({ expected: "a value with a length of at most 64" })))();
-export type StoredReplyToAddresses = ReadonlyArray<string> | null;
+export type StoredReplyToAddresses = globalThis.ReadonlyArray<string> | null;
 export const StoredReplyToAddresses = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Array(Schema.String), Schema.Null]).annotate({
     identifier: "StoredReplyToAddresses",
@@ -800,7 +800,7 @@ export const CampaignRunId = /* @__PURE__ */ (() =>
       identifier: "CampaignRunId",
     }),
   ).pipe(Schema.brand("CampaignRunId")))();
-export type SendsSeries = ReadonlyArray<number>;
+export type SendsSeries = globalThis.ReadonlyArray<number>;
 export const SendsSeries = /* @__PURE__ */ (() =>
   Schema.Array(
     Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
@@ -819,7 +819,7 @@ export const SendsSeries = /* @__PURE__ */ (() =>
       "Daily email sends for the last 14 calendar days in the organization's own timezone, oldest first and zero-filled. Always fourteen entries; an entity that has never sent reports fourteen zeroes.",
     identifier: "SendsSeries",
   }))();
-export type ReplyToAddresses = ReadonlyArray<string> | null;
+export type ReplyToAddresses = globalThis.ReadonlyArray<string> | null;
 export const ReplyToAddresses = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Array(Schema.String), Schema.Null]).annotate({
     identifier: "ReplyToAddresses",
@@ -1368,8 +1368,8 @@ export const JourneyPresenceComparison = /* @__PURE__ */ (() =>
     operator: Schema.Union([Schema.Literal("exists"), Schema.Literal("not_exists")]),
   }).annotate({ identifier: "JourneyPresenceComparison" }))();
 export type JourneyUpdateTagsConfig = {
-  readonly add: ReadonlyArray<string>;
-  readonly remove: ReadonlyArray<string>;
+  readonly add: globalThis.ReadonlyArray<string>;
+  readonly remove: globalThis.ReadonlyArray<string>;
 };
 export const JourneyUpdateTagsConfig = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1610,19 +1610,19 @@ export type WhatsAppStoredContactCard = {
     readonly prefix?: string;
     readonly suffix?: string;
   };
-  readonly phones?: ReadonlyArray<{
+  readonly phones?: globalThis.ReadonlyArray<{
     readonly phone?: string;
     readonly type?: string;
     readonly waId?: string;
   }>;
-  readonly emails?: ReadonlyArray<{ readonly email?: string; readonly type?: string }>;
-  readonly urls?: ReadonlyArray<{ readonly url?: string; readonly type?: string }>;
+  readonly emails?: globalThis.ReadonlyArray<{ readonly email?: string; readonly type?: string }>;
+  readonly urls?: globalThis.ReadonlyArray<{ readonly url?: string; readonly type?: string }>;
   readonly org?: {
     readonly company?: string;
     readonly department?: string;
     readonly title?: string;
   };
-  readonly addresses?: ReadonlyArray<{
+  readonly addresses?: globalThis.ReadonlyArray<{
     readonly street?: string;
     readonly city?: string;
     readonly state?: string;
@@ -1885,7 +1885,7 @@ export type MailboxSendError =
   | {
       readonly _tag: "ValidationError";
       readonly message: string;
-      readonly fields?: { readonly [x: string]: ReadonlyArray<string> } | null;
+      readonly fields?: { readonly [x: string]: globalThis.ReadonlyArray<string> } | null;
     }
   | { readonly _tag: "ForbiddenError"; readonly message: string }
   | {
@@ -2021,6 +2021,25 @@ export class UnsubscribeConfirmationRequiredError
       "UnsubscribeConfirmationRequiredError",
       Schema.Struct({ message: Schema.String, address: Schema.String }),
     ))() {}
+export type MailBundleCursor = string;
+export const MailBundleCursor = /* @__PURE__ */ (() =>
+  Schema.String.annotate({
+    description: "The cursor of a bundle from listBundles. Opaque: pass it back unchanged.",
+  })
+    .check(
+      Schema.isMaxCodePoints(16384).annotate({
+        expected: "a string with at most 16384 code points",
+      }),
+    )
+    .check(
+      Schema.isPattern(new globalThis.RegExp("^[A-Za-z0-9_-]+$", "u")).annotate({
+        expected: "a string matching the RegExp ^[A-Za-z0-9_-]+$",
+        identifier: "MailBundleCursor",
+      }),
+    )
+    .check(
+      Schema.isMaxLength(16384).annotate({ expected: "a value with a length of at most 16384" }),
+    ))();
 export type MessageMetadata = { readonly [x: string]: JsonValue } | null;
 export const MessageMetadata = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Record(Schema.String, JsonValue), Schema.Null]).annotate({
@@ -2260,19 +2279,19 @@ export type WhatsAppContactCard = {
     readonly prefix?: string;
     readonly suffix?: string;
   };
-  readonly phones?: ReadonlyArray<{
+  readonly phones?: globalThis.ReadonlyArray<{
     readonly phone: string;
     readonly type?: string;
     readonly waId?: string;
   }>;
-  readonly emails?: ReadonlyArray<{ readonly email: string; readonly type?: string }>;
-  readonly urls?: ReadonlyArray<{ readonly url: string; readonly type?: string }>;
+  readonly emails?: globalThis.ReadonlyArray<{ readonly email: string; readonly type?: string }>;
+  readonly urls?: globalThis.ReadonlyArray<{ readonly url: string; readonly type?: string }>;
   readonly org?: {
     readonly company?: string;
     readonly department?: string;
     readonly title?: string;
   };
-  readonly addresses?: ReadonlyArray<{
+  readonly addresses?: globalThis.ReadonlyArray<{
     readonly street?: string;
     readonly city?: string;
     readonly state?: string;
@@ -3175,12 +3194,14 @@ export const ChangeMailboxSchedule = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "ChangeMailboxSchedule" }))();
-export type ContactTags = { readonly tags: readonly [string, ...Array<string>] };
+export type ContactTags = { readonly tags: readonly [string, ...globalThis.Array<string>] };
 export const ContactTags = /* @__PURE__ */ (() =>
   Schema.Struct({
     tags: Schema.TupleWithRest(Schema.Tuple([Schema.String]), [Schema.String]),
   }).annotate({ identifier: "ContactTags" }))();
-export type ConversationCategories = { readonly categories: readonly [string, ...Array<string>] };
+export type ConversationCategories = {
+  readonly categories: readonly [string, ...globalThis.Array<string>];
+};
 export const ConversationCategories = /* @__PURE__ */ (() =>
   Schema.Struct({
     categories: Schema.TupleWithRest(Schema.Tuple([Schema.String]), [Schema.String]),
@@ -3188,7 +3209,7 @@ export const ConversationCategories = /* @__PURE__ */ (() =>
 export type ConversationChannels = {
   readonly channels: readonly [
     "sms" | "whatsapp" | "email",
-    ...Array<"sms" | "whatsapp" | "email">,
+    ...globalThis.Array<"sms" | "whatsapp" | "email">,
   ];
 };
 export const ConversationChannels = /* @__PURE__ */ (() =>
@@ -3200,7 +3221,7 @@ export const ConversationChannels = /* @__PURE__ */ (() =>
       [Schema.Union([Schema.Literal("sms"), Schema.Literal("whatsapp"), Schema.Literal("email")])],
     ),
   }).annotate({ identifier: "ConversationChannels" }))();
-export type ConversationTags = { readonly tags: readonly [string, ...Array<string>] };
+export type ConversationTags = { readonly tags: readonly [string, ...globalThis.Array<string>] };
 export const ConversationTags = /* @__PURE__ */ (() =>
   Schema.Struct({
     tags: Schema.TupleWithRest(Schema.Tuple([Schema.String]), [Schema.String]),
@@ -3644,7 +3665,9 @@ export const ReapplyOnboardingReviewInput = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "ReapplyOnboardingReviewInput" }))();
-export type ReorderMailFilters = { readonly filterIds: readonly [string, ...Array<string>] };
+export type ReorderMailFilters = {
+  readonly filterIds: readonly [string, ...globalThis.Array<string>];
+};
 export const ReorderMailFilters = /* @__PURE__ */ (() =>
   Schema.Struct({
     filterIds: Schema.TupleWithRest(
@@ -3781,7 +3804,7 @@ export const TestWebhookPayload = /* @__PURE__ */ (() =>
     data: Schema.optionalKey(Schema.Union([Schema.Record(Schema.String, JsonValue), Schema.Null])),
   }).annotate({ identifier: "TestWebhookPayload" }))();
 export type TopicFormCreatePayload = {
-  readonly allowedOrigins: ReadonlyArray<string>;
+  readonly allowedOrigins: globalThis.ReadonlyArray<string>;
   readonly confirmationTitle: string;
   readonly confirmationMessage: string;
   readonly successTitle: string;
@@ -3863,7 +3886,7 @@ export const TopicFormCreatePayload = /* @__PURE__ */ (() =>
     ]),
   }).annotate({ identifier: "TopicFormCreatePayload" }))();
 export type TopicFormUpdatePayload = {
-  readonly allowedOrigins?: ReadonlyArray<string> | null;
+  readonly allowedOrigins?: globalThis.ReadonlyArray<string> | null;
   readonly confirmationTitle?: string | null;
   readonly confirmationMessage?: string | null;
   readonly successTitle?: string | null;
@@ -4232,7 +4255,7 @@ export type ConnectAccountPayload = {
   readonly credentials?: { readonly [x: string]: string };
   readonly app?: IntegrationKey;
   readonly accountId?: IntegrationAccountId;
-  readonly expectedHosts?: ReadonlyArray<string>;
+  readonly expectedHosts?: globalThis.ReadonlyArray<string>;
   readonly returnTo: IntegrationReturnTo;
 };
 export const ConnectAccountPayload = /* @__PURE__ */ (() =>
@@ -4439,7 +4462,7 @@ export type TopicContactById = { readonly contactId: ContactId };
 export const TopicContactById = /* @__PURE__ */ (() =>
   Schema.Struct({ contactId: ContactId }).annotate({ identifier: "TopicContactById" }))();
 export type ConversationContacts = {
-  readonly contactIds: readonly [ContactId, ...Array<ContactId>];
+  readonly contactIds: readonly [ContactId, ...globalThis.Array<ContactId>];
 };
 export const ConversationContacts = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -4861,9 +4884,9 @@ export const UpdateAgentPayload = /* @__PURE__ */ (() =>
 export type ApiKeyMailboxAccess = {
   readonly permissions: readonly [
     "read" | "update" | "send" | "spam.read",
-    ...Array<"read" | "update" | "send" | "spam.read">,
+    ...globalThis.Array<"read" | "update" | "send" | "spam.read">,
   ];
-  readonly mailboxIds?: readonly [MailboxId, ...Array<MailboxId>] | null;
+  readonly mailboxIds?: readonly [MailboxId, ...globalThis.Array<MailboxId>] | null;
 };
 export const ApiKeyMailboxAccess = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -4907,7 +4930,7 @@ export const CampaignReplyMailbox = /* @__PURE__ */ (() =>
 export type CreateWebhookPayload = {
   readonly name: string;
   readonly url: string;
-  readonly eventTypes: ReadonlyArray<
+  readonly eventTypes: globalThis.ReadonlyArray<
     | "message.sent"
     | "message.delivered"
     | "message.read"
@@ -4953,8 +4976,8 @@ export type CreateWebhookPayload = {
     | "mailbox.message.failed"
     | "journey.webhook"
   >;
-  readonly channels?: ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
-  readonly mailboxIds?: readonly [MailboxId, ...Array<MailboxId>] | null;
+  readonly channels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
+  readonly mailboxIds?: readonly [MailboxId, ...globalThis.Array<MailboxId>] | null;
   readonly namespaceId?: NamespaceId | null;
   readonly headers?: { readonly [x: string]: string } | null;
   readonly status?: "active" | "disabled" | null;
@@ -5097,7 +5120,7 @@ export const ImportGmailFilters = /* @__PURE__ */ (() =>
 export type UpdateWebhookPayload = {
   readonly name?: string | null;
   readonly url?: string | null;
-  readonly eventTypes?: ReadonlyArray<
+  readonly eventTypes?: globalThis.ReadonlyArray<
     | "message.sent"
     | "message.delivered"
     | "message.read"
@@ -5143,8 +5166,8 @@ export type UpdateWebhookPayload = {
     | "mailbox.message.failed"
     | "journey.webhook"
   > | null;
-  readonly channels?: ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
-  readonly mailboxIds?: readonly [MailboxId, ...Array<MailboxId>] | null;
+  readonly channels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
+  readonly mailboxIds?: readonly [MailboxId, ...globalThis.Array<MailboxId>] | null;
   readonly namespaceId?: NamespaceId | null;
   readonly headers?: { readonly [x: string]: string } | null;
   readonly status?: "active" | "disabled" | null;
@@ -5293,7 +5316,7 @@ export type BrandFooter = {
   readonly companyName?: string | null;
   readonly websiteUrl?: string | null;
   readonly address?: BrandAddress | null;
-  readonly socialLinks?: ReadonlyArray<BrandSocialLink> | null;
+  readonly socialLinks?: globalThis.ReadonlyArray<BrandSocialLink> | null;
 };
 export const BrandFooter = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -5574,7 +5597,7 @@ export const WhatsAppStickerUpload = /* @__PURE__ */ (() =>
 export type RespondToOnboardingInformationRequestInput = {
   readonly expectedGeneration: number;
   readonly responseText: string;
-  readonly evidenceMediaIds: ReadonlyArray<MediaId>;
+  readonly evidenceMediaIds: globalThis.ReadonlyArray<MediaId>;
 };
 export const RespondToOnboardingInformationRequestInput = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -5771,10 +5794,10 @@ export const RotateWhatsAppFlowEncryptionKeyPayload = /* @__PURE__ */ (() =>
   }))();
 export type CampaignAudience = {
   readonly topicId: TopicId;
-  readonly includeTags?: ReadonlyArray<string> | null;
-  readonly excludeTags?: ReadonlyArray<string> | null;
-  readonly contactIds?: ReadonlyArray<ContactId> | null;
-  readonly groupIds?: ReadonlyArray<ContactGroupId> | null;
+  readonly includeTags?: globalThis.ReadonlyArray<string> | null;
+  readonly excludeTags?: globalThis.ReadonlyArray<string> | null;
+  readonly contactIds?: globalThis.ReadonlyArray<ContactId> | null;
+  readonly groupIds?: globalThis.ReadonlyArray<ContactGroupId> | null;
 };
 export const CampaignAudience = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -5869,7 +5892,7 @@ export type MessageSummary = {
     | "bounced"
     | "complained";
   readonly from: string | null;
-  readonly to: ReadonlyArray<string>;
+  readonly to: globalThis.ReadonlyArray<string>;
   readonly subject: string | null;
   readonly waitReason:
     | "rate"
@@ -6101,7 +6124,7 @@ export const SendFeedback = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "SendFeedback" }))();
 export type UpdateIntegrationPayload = {
   readonly answerWithoutApproval?: AnswerWithoutApproval;
-  readonly enabledTools?: ReadonlyArray<IntegrationTool>;
+  readonly enabledTools?: globalThis.ReadonlyArray<IntegrationTool>;
   readonly tool?: {
     readonly name: IntegrationTool;
     readonly enabled?: boolean;
@@ -6186,7 +6209,7 @@ export const JourneyComparison = /* @__PURE__ */ (() =>
   ]).annotate({ identifier: "JourneyComparison" }))();
 export type WhatsAppListSection = {
   readonly title?: string;
-  readonly rows: ReadonlyArray<WhatsAppListRow>;
+  readonly rows: globalThis.ReadonlyArray<WhatsAppListRow>;
 };
 export const WhatsAppListSection = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -6439,13 +6462,18 @@ export const UpdateMailboxPayload = /* @__PURE__ */ (() =>
 export type CorrectMailFilterApplication = {
   readonly mailboxId: MailboxId;
   readonly threadId: MailboxThreadId;
+  readonly applicationId: string;
 };
 export const CorrectMailFilterApplication = /* @__PURE__ */ (() =>
-  Schema.Struct({ mailboxId: MailboxId, threadId: MailboxThreadId }).annotate({
-    identifier: "CorrectMailFilterApplication",
-  }))();
+  Schema.Struct({
+    mailboxId: MailboxId,
+    threadId: MailboxThreadId,
+    applicationId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+  }).annotate({ identifier: "CorrectMailFilterApplication" }))();
 export type DraftFilterInput = {
-  readonly threadIds: readonly [MailboxThreadId, ...Array<MailboxThreadId>];
+  readonly threadIds: readonly [MailboxThreadId, ...globalThis.Array<MailboxThreadId>];
   readonly instruction: string;
 };
 export const DraftFilterInput = /* @__PURE__ */ (() =>
@@ -6470,17 +6498,6 @@ export const DraftFilterInput = /* @__PURE__ */ (() =>
         Schema.isMaxLength(2000).annotate({ expected: "a value with a length of at most 2000" }),
       ),
   }).annotate({ identifier: "DraftFilterInput" }))();
-export type WithdrawMailFilterCorrection = {
-  readonly mailboxId: MailboxId;
-  readonly threadId: MailboxThreadId;
-  readonly correctedAt: string;
-};
-export const WithdrawMailFilterCorrection = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    mailboxId: MailboxId,
-    threadId: MailboxThreadId,
-    correctedAt: Schema.String,
-  }).annotate({ identifier: "WithdrawMailFilterCorrection" }))();
 export type ApproveMailboxActionPayload = {
   readonly reviewRound: PolicyReviewRound;
   readonly always?: boolean | null;
@@ -6515,7 +6532,7 @@ export type MailboxActionDecision = {
   readonly decider: PolicyDecider;
   readonly outcome: "allow" | "hold" | "refuse";
   readonly reason: string;
-  readonly scopes: ReadonlyArray<{
+  readonly scopes: globalThis.ReadonlyArray<{
     readonly kind: "organization" | "connection" | "integration" | "mailbox" | "agent" | "apiKey";
     readonly id: string;
   }>;
@@ -6686,6 +6703,7 @@ export type SuggestedMailFilter = {
     | { readonly arrival: true }
     | { readonly age: { readonly olderThanDays: number } };
   readonly when: MailFilterCondition;
+  readonly unless?: MailFilterCondition;
   readonly then: readonly [
     (
       | { readonly label: MailboxLabelId }
@@ -6693,13 +6711,15 @@ export type SuggestedMailFilter = {
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     ),
-    ...Array<
+    ...globalThis.Array<
       | { readonly label: MailboxLabelId }
       | { readonly skipInbox: true }
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     >,
   ];
 };
@@ -6735,6 +6755,7 @@ export const SuggestedMailFilter = /* @__PURE__ */ (() =>
       }),
     ]),
     when: MailFilterCondition,
+    unless: Schema.optionalKey(MailFilterCondition),
     then: Schema.TupleWithRest(
       Schema.Tuple([
         Schema.Union([
@@ -6743,6 +6764,26 @@ export const SuggestedMailFilter = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ]),
       [
@@ -6752,12 +6793,32 @@ export const SuggestedMailFilter = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ],
     ),
   }).annotate({ identifier: "SuggestedMailFilter" }))();
 export type MailboxThreadLabels = {
-  readonly labels: readonly [MailboxLabelId, ...Array<MailboxLabelId>];
+  readonly labels: readonly [MailboxLabelId, ...globalThis.Array<MailboxLabelId>];
 };
 export const MailboxThreadLabels = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -6773,6 +6834,7 @@ export type MailFilterInput = {
     | { readonly arrival: true }
     | { readonly age: { readonly olderThanDays: number } };
   readonly when: MailFilterCondition;
+  readonly unless?: MailFilterCondition;
   readonly then: readonly [
     (
       | { readonly label: MailboxLabelId }
@@ -6780,13 +6842,15 @@ export type MailFilterInput = {
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     ),
-    ...Array<
+    ...globalThis.Array<
       | { readonly label: MailboxLabelId }
       | { readonly skipInbox: true }
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     >,
   ];
   readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -6836,6 +6900,7 @@ export const MailFilterInput = /* @__PURE__ */ (() =>
       }),
     ]),
     when: MailFilterCondition,
+    unless: Schema.optionalKey(MailFilterCondition),
     then: Schema.TupleWithRest(
       Schema.Tuple([
         Schema.Union([
@@ -6844,6 +6909,26 @@ export const MailFilterInput = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ]),
       [
@@ -6853,6 +6938,26 @@ export const MailFilterInput = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ],
     ),
@@ -6876,6 +6981,7 @@ export type UpdateMailFilter = {
       | { readonly arrival: true }
       | { readonly age: { readonly olderThanDays: number } };
     readonly when: MailFilterCondition;
+    readonly unless?: MailFilterCondition;
     readonly then: readonly [
       (
         | { readonly label: MailboxLabelId }
@@ -6883,13 +6989,15 @@ export type UpdateMailFilter = {
         | { readonly markRead: true }
         | { readonly star: true }
         | { readonly trash: true }
+        | { readonly bundle: string }
       ),
-      ...Array<
+      ...globalThis.Array<
         | { readonly label: MailboxLabelId }
         | { readonly skipInbox: true }
         | { readonly markRead: true }
         | { readonly star: true }
         | { readonly trash: true }
+        | { readonly bundle: string }
       >,
     ];
     readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -6950,6 +7058,7 @@ export const UpdateMailFilter = /* @__PURE__ */ (() =>
         }),
       ]),
       when: MailFilterCondition,
+      unless: Schema.optionalKey(MailFilterCondition),
       then: Schema.TupleWithRest(
         Schema.Tuple([
           Schema.Union([
@@ -6958,6 +7067,28 @@ export const UpdateMailFilter = /* @__PURE__ */ (() =>
             Schema.Struct({ markRead: Schema.Literal(true) }),
             Schema.Struct({ star: Schema.Literal(true) }),
             Schema.Struct({ trash: Schema.Literal(true) }),
+            Schema.Struct({
+              bundle: Schema.String.check(
+                Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+              )
+                .check(
+                  Schema.isMaxCodePoints(60).annotate({
+                    expected: "a string with at most 60 code points",
+                  }),
+                )
+                .check(
+                  Schema.isPattern(
+                    new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u"),
+                  ).annotate({
+                    expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                  }),
+                )
+                .check(
+                  Schema.isMaxLength(60).annotate({
+                    expected: "a value with a length of at most 60",
+                  }),
+                ),
+            }),
           ]),
         ]),
         [
@@ -6967,6 +7098,28 @@ export const UpdateMailFilter = /* @__PURE__ */ (() =>
             Schema.Struct({ markRead: Schema.Literal(true) }),
             Schema.Struct({ star: Schema.Literal(true) }),
             Schema.Struct({ trash: Schema.Literal(true) }),
+            Schema.Struct({
+              bundle: Schema.String.check(
+                Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+              )
+                .check(
+                  Schema.isMaxCodePoints(60).annotate({
+                    expected: "a string with at most 60 code points",
+                  }),
+                )
+                .check(
+                  Schema.isPattern(
+                    new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u"),
+                  ).annotate({
+                    expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                  }),
+                )
+                .check(
+                  Schema.isMaxLength(60).annotate({
+                    expected: "a value with a length of at most 60",
+                  }),
+                ),
+            }),
           ]),
         ],
       ),
@@ -7002,6 +7155,9 @@ export const UpdateMailboxThreadPayload = /* @__PURE__ */ (() =>
     ifNoReply: Schema.optionalKey(Schema.Boolean),
     reminderInboxAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
   }).annotate({ identifier: "UpdateMailboxThreadPayload" }))();
+export type OpenMailBundle = { readonly cursor: MailBundleCursor };
+export const OpenMailBundle = /* @__PURE__ */ (() =>
+  Schema.Struct({ cursor: MailBundleCursor }).annotate({ identifier: "OpenMailBundle" }))();
 export type WhatsAppTemplateIdContent = {
   readonly templateId: TemplateId;
   readonly templateData?: WhatsAppTemplateData;
@@ -7071,7 +7227,9 @@ export const WhatsAppLocationContent = /* @__PURE__ */ (() =>
   Schema.Struct({ location: WhatsAppLocation }).annotate({
     identifier: "WhatsAppLocationContent",
   }))();
-export type WhatsAppContactsContent = { readonly contacts: ReadonlyArray<WhatsAppContactCard> };
+export type WhatsAppContactsContent = {
+  readonly contacts: globalThis.ReadonlyArray<WhatsAppContactCard>;
+};
 export const WhatsAppContactsContent = /* @__PURE__ */ (() =>
   Schema.Struct({
     contacts: Schema.Array(WhatsAppContactCard)
@@ -7138,7 +7296,7 @@ export const AssignNamespaceResourcePayload = /* @__PURE__ */ (() =>
 export type CreateWhatsAppFlowPayload = {
   readonly projectId: TemplateProjectId;
   readonly handle: string;
-  readonly categories: ReadonlyArray<
+  readonly categories: globalThis.ReadonlyArray<
     | "SIGN_UP"
     | "SIGN_IN"
     | "APPOINTMENT_BOOKING"
@@ -7301,7 +7459,7 @@ export type UpdateTemplatePayload = {
       | "alert"
       | null;
     readonly fromDefault?: TemplateFromDefaultInput | null;
-    readonly replyToDefault?: ReadonlyArray<string> | null;
+    readonly replyToDefault?: globalThis.ReadonlyArray<string> | null;
     readonly trackingDefault?: TemplateTrackingDefault | null;
     readonly shared?: boolean | null;
   };
@@ -7527,7 +7685,7 @@ export const CreateEventPayload = /* @__PURE__ */ (() =>
     properties: Schema.optionalKey(Schema.Union([JsonObject, Schema.Null])),
     occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
   }).annotate({ identifier: "CreateEventPayload" }))();
-export type EmailRecipients = ReadonlyArray<EmailRecipient>;
+export type EmailRecipients = globalThis.ReadonlyArray<EmailRecipient>;
 export const EmailRecipients = /* @__PURE__ */ (() =>
   Schema.Array(EmailRecipient).check(
     Schema.isMinLength(1).annotate({
@@ -7535,17 +7693,17 @@ export const EmailRecipients = /* @__PURE__ */ (() =>
       identifier: "EmailRecipients",
     }),
   ))();
-export type EmailCcRecipients = ReadonlyArray<EmailRecipient> | null;
+export type EmailCcRecipients = globalThis.ReadonlyArray<EmailRecipient> | null;
 export const EmailCcRecipients = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Array(EmailRecipient), Schema.Null]).annotate({
     identifier: "EmailCcRecipients",
   }))();
-export type EmailBccRecipients = ReadonlyArray<EmailRecipient> | null;
+export type EmailBccRecipients = globalThis.ReadonlyArray<EmailRecipient> | null;
 export const EmailBccRecipients = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Array(EmailRecipient), Schema.Null]).annotate({
     identifier: "EmailBccRecipients",
   }))();
-export type SmsRecipients = ReadonlyArray<SmsRecipient>;
+export type SmsRecipients = globalThis.ReadonlyArray<SmsRecipient>;
 export const SmsRecipients = /* @__PURE__ */ (() =>
   Schema.Array(SmsRecipient)
     .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
@@ -7555,7 +7713,7 @@ export const SmsRecipients = /* @__PURE__ */ (() =>
         identifier: "SmsRecipients",
       }),
     ))();
-export type WhatsAppRecipients = ReadonlyArray<WhatsAppRecipient>;
+export type WhatsAppRecipients = globalThis.ReadonlyArray<WhatsAppRecipient>;
 export const WhatsAppRecipients = /* @__PURE__ */ (() =>
   Schema.Array(WhatsAppRecipient)
     .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
@@ -7661,7 +7819,7 @@ export const PolicyRuleMatch = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "PolicyRuleMatch" }))();
 export type WorkingHours = {
   readonly timeZone: TimeZone;
-  readonly ranges: ReadonlyArray<WorkingHoursRange>;
+  readonly ranges: globalThis.ReadonlyArray<WorkingHoursRange>;
 };
 export const WorkingHours = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -7803,7 +7961,7 @@ export const UpdateBrand = /* @__PURE__ */ (() =>
     assets: Schema.optionalKey(Schema.Union([BrandAssets, Schema.Null])),
     footer: Schema.optionalKey(Schema.Union([BrandFooter, Schema.Null])),
   }).annotate({ identifier: "UpdateBrand" }))();
-export type StoredEmailAttachments = ReadonlyArray<EmailAttachment> | null;
+export type StoredEmailAttachments = globalThis.ReadonlyArray<EmailAttachment> | null;
 export const StoredEmailAttachments = /* @__PURE__ */ (() =>
   Schema.Union([
     Schema.Array(EmailAttachment).check(
@@ -7811,7 +7969,7 @@ export const StoredEmailAttachments = /* @__PURE__ */ (() =>
     ),
     Schema.Null,
   ]).annotate({ identifier: "StoredEmailAttachments" }))();
-export type EmailAttachments = ReadonlyArray<EmailAttachment> | null;
+export type EmailAttachments = globalThis.ReadonlyArray<EmailAttachment> | null;
 export const EmailAttachments = /* @__PURE__ */ (() =>
   Schema.Union([
     Schema.Array(EmailAttachment).check(
@@ -7822,14 +7980,14 @@ export const EmailAttachments = /* @__PURE__ */ (() =>
 export type CreateMailboxEmailDraftPayload = {
   readonly channel?: "email" | null;
   readonly endpointId?: MailboxEndpointId | null;
-  readonly to?: ReadonlyArray<string> | null;
-  readonly cc?: ReadonlyArray<string> | null;
-  readonly bcc?: ReadonlyArray<string> | null;
-  readonly replyTo?: ReadonlyArray<string> | null;
+  readonly to?: globalThis.ReadonlyArray<string> | null;
+  readonly cc?: globalThis.ReadonlyArray<string> | null;
+  readonly bcc?: globalThis.ReadonlyArray<string> | null;
+  readonly replyTo?: globalThis.ReadonlyArray<string> | null;
   readonly subject?: string | null;
   readonly text?: string | null;
   readonly html?: string | null;
-  readonly attachments?: ReadonlyArray<EmailAttachment> | null;
+  readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
   readonly inReplyToMessageId?: MessageId | null;
   readonly replyAll?: boolean | null;
   readonly forwardedMessageId?: MessageId | null;
@@ -7859,14 +8017,14 @@ export const CreateMailboxEmailDraftPayload = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "CreateMailboxEmailDraftPayload" }))();
 export type SendMailboxEmailPayload = {
   readonly channel?: "email" | null;
-  readonly to: readonly [string, ...Array<string>];
-  readonly cc?: ReadonlyArray<string> | null;
-  readonly bcc?: ReadonlyArray<string> | null;
-  readonly replyTo?: ReadonlyArray<string> | null;
+  readonly to: readonly [string, ...globalThis.Array<string>];
+  readonly cc?: globalThis.ReadonlyArray<string> | null;
+  readonly bcc?: globalThis.ReadonlyArray<string> | null;
+  readonly replyTo?: globalThis.ReadonlyArray<string> | null;
   readonly subject: string;
   readonly text?: string | null;
   readonly html?: string | null;
-  readonly attachments?: ReadonlyArray<EmailAttachment> | null;
+  readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
 };
 export const SendMailboxEmailPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -7891,11 +8049,11 @@ export const SendMailboxEmailPayload = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "SendMailboxEmailPayload" }))();
 export type ReplyMailboxEmailPayload = {
   readonly channel?: "email" | null;
-  readonly cc?: ReadonlyArray<string> | null;
-  readonly bcc?: ReadonlyArray<string> | null;
+  readonly cc?: globalThis.ReadonlyArray<string> | null;
+  readonly bcc?: globalThis.ReadonlyArray<string> | null;
   readonly text?: string | null;
   readonly html?: string | null;
-  readonly attachments?: ReadonlyArray<EmailAttachment> | null;
+  readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
 };
 export const ReplyMailboxEmailPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -7914,12 +8072,12 @@ export const ReplyMailboxEmailPayload = /* @__PURE__ */ (() =>
     ),
   }).annotate({ identifier: "ReplyMailboxEmailPayload" }))();
 export type ForwardMailboxMessagePayload = {
-  readonly to: readonly [string, ...Array<string>];
-  readonly cc?: ReadonlyArray<string> | null;
-  readonly bcc?: ReadonlyArray<string> | null;
+  readonly to: readonly [string, ...globalThis.Array<string>];
+  readonly cc?: globalThis.ReadonlyArray<string> | null;
+  readonly bcc?: globalThis.ReadonlyArray<string> | null;
   readonly text?: string | null;
   readonly html?: string | null;
-  readonly attachments?: ReadonlyArray<EmailAttachment> | null;
+  readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
 };
 export const ForwardMailboxMessagePayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -7938,14 +8096,14 @@ export const ForwardMailboxMessagePayload = /* @__PURE__ */ (() =>
     ),
   }).annotate({ identifier: "ForwardMailboxMessagePayload" }))();
 export type UpdateMailboxDraftPayload = {
-  readonly to?: ReadonlyArray<string> | null;
-  readonly cc?: ReadonlyArray<string> | null;
-  readonly bcc?: ReadonlyArray<string> | null;
-  readonly replyTo?: ReadonlyArray<string> | null;
+  readonly to?: globalThis.ReadonlyArray<string> | null;
+  readonly cc?: globalThis.ReadonlyArray<string> | null;
+  readonly bcc?: globalThis.ReadonlyArray<string> | null;
+  readonly replyTo?: globalThis.ReadonlyArray<string> | null;
   readonly subject?: string | null;
   readonly text?: string | null;
   readonly html?: string | null;
-  readonly attachments?: ReadonlyArray<EmailAttachment> | null;
+  readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
 };
 export const UpdateMailboxDraftPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -8023,7 +8181,7 @@ export const WhatsAppTemplateBindings = /* @__PURE__ */ (() =>
       }),
     ))();
 export type MessagePage = {
-  readonly items: ReadonlyArray<MessageSummary>;
+  readonly items: globalThis.ReadonlyArray<MessageSummary>;
   readonly nextCursor: string | null;
 };
 export const MessagePage = /* @__PURE__ */ (() =>
@@ -8186,7 +8344,7 @@ export type WhatsAppListMessage = {
   readonly body: string;
   readonly footer?: string;
   readonly button: string;
-  readonly sections: ReadonlyArray<WhatsAppListSection>;
+  readonly sections: globalThis.ReadonlyArray<WhatsAppListSection>;
 };
 export const WhatsAppListMessage = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -8282,7 +8440,7 @@ export type MailboxSendReceipt = {
     | "screening-unavailable"
     | null;
   readonly reviewExpectedAt: string | null;
-  readonly skippedRecipients: ReadonlyArray<SkippedRecipient>;
+  readonly skippedRecipients: globalThis.ReadonlyArray<SkippedRecipient>;
   readonly executeUntil: string | null;
   readonly retryAt: string | null;
   readonly problem: MailboxSendOutcome | null;
@@ -8418,7 +8576,7 @@ export type ContactIdentity = {
   readonly type: "email" | "phone";
   readonly identifier: string;
   readonly verified: boolean;
-  readonly channels: ReadonlyArray<ContactIdentityChannel>;
+  readonly channels: globalThis.ReadonlyArray<ContactIdentityChannel>;
 };
 export const ContactIdentity = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -8429,7 +8587,7 @@ export const ContactIdentity = /* @__PURE__ */ (() =>
     channels: Schema.Array(ContactIdentityChannel),
   }).annotate({ identifier: "ContactIdentity" }))();
 export type BatchEventsPayload = {
-  readonly events: readonly [CreateEventPayload, ...Array<CreateEventPayload>];
+  readonly events: readonly [CreateEventPayload, ...globalThis.Array<CreateEventPayload>];
 };
 export const BatchEventsPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -8457,7 +8615,7 @@ export const SmsSendMessagePayload = /* @__PURE__ */ (() =>
     identifier: "SmsSendMessagePayload",
   }))();
 export type TopicSetSubscriptionsPayload = {
-  readonly contacts: ReadonlyArray<TopicContactRef>;
+  readonly contacts: globalThis.ReadonlyArray<TopicContactRef>;
   readonly channel: "sms" | "whatsapp" | "email";
   readonly status: "subscribed" | "unsubscribed";
   readonly source?: string | null;
@@ -8496,14 +8654,14 @@ export type PolicyRule =
   | {
       readonly match: PolicyRuleMatch;
       readonly note?: string | null;
-      readonly approvers?: ReadonlyArray<"owner" | "admin"> | null;
+      readonly approvers?: globalThis.ReadonlyArray<"owner" | "admin"> | null;
       readonly decide: PolicyRequirement;
       readonly atLeast?: never | null;
     }
   | {
       readonly match: PolicyRuleMatch;
       readonly note?: string | null;
-      readonly approvers?: ReadonlyArray<"owner" | "admin"> | null;
+      readonly approvers?: globalThis.ReadonlyArray<"owner" | "admin"> | null;
       readonly decide?: never | null;
       readonly atLeast: PolicyRequirement;
     };
@@ -8814,8 +8972,8 @@ export class MailboxSendConflictError
       }),
     ))() {}
 export type PolicyConfiguration = {
-  readonly presets: ReadonlyArray<string>;
-  readonly rules: ReadonlyArray<PolicyRule>;
+  readonly presets: globalThis.ReadonlyArray<string>;
+  readonly rules: globalThis.ReadonlyArray<PolicyRule>;
   readonly instructions?: string | null;
 };
 export const PolicyConfiguration = /* @__PURE__ */ (() =>
@@ -8829,8 +8987,8 @@ export const PolicyConfiguration = /* @__PURE__ */ (() =>
     instructions: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
   }).annotate({ identifier: "PolicyConfiguration" }))();
 export type PolicyReplacement = {
-  readonly presets: ReadonlyArray<string>;
-  readonly rules: ReadonlyArray<PolicyRule>;
+  readonly presets: globalThis.ReadonlyArray<string>;
+  readonly rules: globalThis.ReadonlyArray<PolicyRule>;
   readonly instructions?: string | null;
   readonly ifVersion: PolicyVersion;
 };
@@ -8918,7 +9076,7 @@ export type WhatsAppButtonsMessage = {
   readonly header?: WhatsAppInteractiveHeader;
   readonly body: string;
   readonly footer?: string;
-  readonly buttons: ReadonlyArray<WhatsAppReplyButton>;
+  readonly buttons: globalThis.ReadonlyArray<WhatsAppReplyButton>;
 };
 export const WhatsAppButtonsMessage = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -9045,7 +9203,7 @@ export const WhatsAppJourneySendNode = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "WhatsAppJourneySendNode" }))();
 export type JourneyCondition = {
   readonly match: "all" | "any";
-  readonly predicates: readonly [JourneyPredicate, ...Array<JourneyPredicate>];
+  readonly predicates: readonly [JourneyPredicate, ...globalThis.Array<JourneyPredicate>];
 };
 export const JourneyCondition = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -9055,15 +9213,15 @@ export const JourneyCondition = /* @__PURE__ */ (() =>
 export type AgentDefinition = {
   readonly instructions: string;
   readonly knowledge: string;
-  readonly knowledgeSourceIds?: ReadonlyArray<KnowledgeSourceId>;
-  readonly endpointIds: ReadonlyArray<MailboxEndpointId>;
-  readonly integrations: ReadonlyArray<AgentIntegrationGrant>;
+  readonly knowledgeSourceIds?: globalThis.ReadonlyArray<KnowledgeSourceId>;
+  readonly endpointIds: globalThis.ReadonlyArray<MailboxEndpointId>;
+  readonly integrations: globalThis.ReadonlyArray<AgentIntegrationGrant>;
   readonly policy: PolicyConfiguration;
   readonly model: AgentModelChoice;
   readonly reasoning: AgentReasoning;
   readonly workingHours: WorkingHours | null;
   readonly takeoverTimeoutMinutes: number;
-  readonly eventTriggers?: ReadonlyArray<string>;
+  readonly eventTriggers?: globalThis.ReadonlyArray<string>;
   readonly followUpTemplate?: TemplateId | string;
 };
 export const AgentDefinition = /* @__PURE__ */ (() =>
@@ -9142,20 +9300,20 @@ export const AgentDefinition = /* @__PURE__ */ (() =>
 export type AgentModuleManifest = {
   readonly name: AgentName;
   readonly version: string;
-  readonly knowledgeSourceIds?: ReadonlyArray<KnowledgeSourceId>;
-  readonly endpointIds: ReadonlyArray<MailboxEndpointId>;
-  readonly integrations: ReadonlyArray<AgentIntegrationGrant>;
+  readonly knowledgeSourceIds?: globalThis.ReadonlyArray<KnowledgeSourceId>;
+  readonly endpointIds: globalThis.ReadonlyArray<MailboxEndpointId>;
+  readonly integrations: globalThis.ReadonlyArray<AgentIntegrationGrant>;
   readonly policy: PolicyConfiguration;
   readonly model: AgentModelChoice;
   readonly reasoning: AgentReasoning;
   readonly workingHours: WorkingHours | null;
   readonly takeoverTimeoutMinutes: number;
-  readonly eventTriggers?: ReadonlyArray<string>;
+  readonly eventTriggers?: globalThis.ReadonlyArray<string>;
   readonly followUpTemplate?: TemplateId | string;
   readonly tools: { readonly [x: string]: AgentModuleTool };
-  readonly skills: ReadonlyArray<string>;
-  readonly events: ReadonlyArray<string>;
-  readonly schedules: ReadonlyArray<string>;
+  readonly skills: globalThis.ReadonlyArray<string>;
+  readonly events: globalThis.ReadonlyArray<string>;
+  readonly schedules: globalThis.ReadonlyArray<string>;
 };
 export const AgentModuleManifest = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -9389,11 +9547,11 @@ export type WhatsAppMessageContent = {
   readonly template?: {
     readonly name: string;
     readonly language: string;
-    readonly components: ReadonlyArray<{
+    readonly components: globalThis.ReadonlyArray<{
       readonly type: "header" | "body" | "footer" | "button";
       readonly sub_type?: "url" | "quick_reply" | "copy_code" | "flow" | null;
       readonly index?: string | null;
-      readonly parameters: ReadonlyArray<{
+      readonly parameters: globalThis.ReadonlyArray<{
         readonly type:
           | "text"
           | "currency"
@@ -9425,7 +9583,7 @@ export type WhatsAppMessageContent = {
   readonly media?: WhatsAppStoredMedia | null;
   readonly reaction?: WhatsAppStoredReaction;
   readonly location?: WhatsAppStoredLocation;
-  readonly contacts?: ReadonlyArray<WhatsAppStoredContactCard>;
+  readonly contacts?: globalThis.ReadonlyArray<WhatsAppStoredContactCard>;
   readonly reply?: WhatsAppReceivedReply;
   readonly flowResponse?: WhatsAppReceivedFlowResponse;
   readonly context?: WhatsAppMessageReference;
@@ -9548,7 +9706,7 @@ export const CampaignComposition = /* @__PURE__ */ (() =>
 export type JourneyBranchNode = {
   readonly type: "branch";
   readonly config: JourneyEmptyConfig;
-  readonly next: ReadonlyArray<JourneyBranchEdge>;
+  readonly next: globalThis.ReadonlyArray<JourneyBranchEdge>;
 };
 export const JourneyBranchNode = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -9581,7 +9739,7 @@ export type MessageContent = {
     readonly text?: string | null;
     readonly headers?: { readonly [x: string]: string } | null;
     readonly tracking?: EmailTrackingOverrideV1;
-    readonly attachments?: ReadonlyArray<{
+    readonly attachments?: globalThis.ReadonlyArray<{
       readonly filename: string;
       readonly contentId?: string | null;
       readonly isInline?: boolean | null;

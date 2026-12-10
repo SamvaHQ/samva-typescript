@@ -266,7 +266,8 @@ describe("structured Effect codegen driver", () => {
     expect(shared).not.toContain("export const MessagesGet200");
     expect(other).toContain("export const OtherOnly");
     expect(other).toContain("export const OtherGetEndpoint = /* @__PURE__ */");
-    expect(messages).toContain("export const MessagesGetEndpoint = /* @__PURE__ */");
+    // The fixture tags the operation with its own id prefix, so the endpoint takes a group-local name.
+    expect(messages).toContain("export const GetEndpoint = /* @__PURE__ */");
     expect(messages).toContain("export type MessagesGet429 = RateLimitedError");
     expect(messages).not.toContain("export const OtherOnly");
     // A focused import reaches a group module, so no binding there may reference every endpoint.

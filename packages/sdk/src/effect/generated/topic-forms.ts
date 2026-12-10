@@ -19,7 +19,7 @@ export type TopicForm = {
   readonly id: string;
   readonly publicKey: string;
   readonly topicId: TopicId;
-  readonly allowedOrigins: ReadonlyArray<string>;
+  readonly allowedOrigins: globalThis.ReadonlyArray<string>;
   readonly confirmationTitle: string;
   readonly confirmationMessage: string;
   readonly successTitle: string;
@@ -131,7 +131,7 @@ export const TopicForm = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "TopicForm" }))();
 export type TopicFormsListPathParams = { readonly id: TopicId };
 export const TopicFormsListPathParams = /* @__PURE__ */ (() => Schema.Struct({ id: TopicId }))();
-export type TopicFormsList200 = { readonly items: ReadonlyArray<TopicForm> };
+export type TopicFormsList200 = { readonly items: globalThis.ReadonlyArray<TopicForm> };
 export const TopicFormsList200 = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(TopicForm) }))();
 export type TopicFormsList400 = MalformedRequestError;
@@ -151,7 +151,7 @@ export const TopicFormsList504 = GatewayTimeoutError;
 export type TopicFormsCreatePathParams = { readonly id: TopicId };
 export const TopicFormsCreatePathParams = /* @__PURE__ */ (() => Schema.Struct({ id: TopicId }))();
 export type TopicFormsCreateRequestJson = {
-  readonly allowedOrigins: ReadonlyArray<string>;
+  readonly allowedOrigins: globalThis.ReadonlyArray<string>;
   readonly confirmationTitle: string;
   readonly confirmationMessage: string;
   readonly successTitle: string;
@@ -330,7 +330,7 @@ export const TopicFormsUpdatePathParams = /* @__PURE__ */ (() =>
     ),
   }))();
 export type TopicFormsUpdateRequestJson = {
-  readonly allowedOrigins?: ReadonlyArray<string> | null;
+  readonly allowedOrigins?: globalThis.ReadonlyArray<string> | null;
   readonly confirmationTitle?: string | null;
   readonly confirmationMessage?: string | null;
   readonly successTitle?: string | null;

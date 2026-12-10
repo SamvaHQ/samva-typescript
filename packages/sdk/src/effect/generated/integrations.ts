@@ -45,7 +45,7 @@ export type IntegrationToolView = {
   readonly title: string;
   readonly kind: IntegrationToolKind;
   readonly effect: "read" | "write" | "final";
-  readonly guards: ReadonlyArray<"pinnedDestination" | "insideHours" | "bookingWindow">;
+  readonly guards: globalThis.ReadonlyArray<"pinnedDestination" | "insideHours" | "bookingWindow">;
   readonly granted: boolean;
   readonly unavailableReason?: "input_schema_too_large";
   readonly enabled: boolean;
@@ -83,7 +83,7 @@ export type Integration = {
   readonly accounts: AccountLinks;
   readonly supportsContactAccounts: boolean;
   readonly answerWithoutApproval: AnswerWithoutApproval;
-  readonly tools: ReadonlyArray<IntegrationToolView>;
+  readonly tools: globalThis.ReadonlyArray<IntegrationToolView>;
   readonly toolPage: { readonly nextCursor: string | null; readonly revision: string };
   readonly installedBy: UserId | null;
   readonly createdAt: string;
@@ -112,7 +112,7 @@ export const Integration = /* @__PURE__ */ (() =>
     updatedAt: Schema.String,
   }).annotate({ identifier: "Integration" }))();
 export type IntegrationList = {
-  readonly items: ReadonlyArray<Integration>;
+  readonly items: globalThis.ReadonlyArray<Integration>;
   readonly nextCursor: string | null;
 };
 export const IntegrationList = /* @__PURE__ */ (() =>
@@ -222,7 +222,7 @@ export const IntegrationsUpdatePathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ integrationId: IntegrationId }))();
 export type IntegrationsUpdateRequestJson = {
   readonly answerWithoutApproval?: AnswerWithoutApproval;
-  readonly enabledTools?: ReadonlyArray<IntegrationTool>;
+  readonly enabledTools?: globalThis.ReadonlyArray<IntegrationTool>;
   readonly tool?: {
     readonly name: IntegrationTool;
     readonly enabled?: boolean;
@@ -289,7 +289,7 @@ export const IntegrationsListToolsQuery = /* @__PURE__ */ (() =>
     cursor: Schema.optionalKey(Schema.String),
   }))();
 export type IntegrationsListTools200 = {
-  readonly items: ReadonlyArray<IntegrationToolView>;
+  readonly items: globalThis.ReadonlyArray<IntegrationToolView>;
   readonly nextCursor: string | null;
 };
 export const IntegrationsListTools200 = /* @__PURE__ */ (() =>

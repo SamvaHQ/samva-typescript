@@ -19,7 +19,7 @@ import {
 } from "./shared";
 
 export type PublicationDomainPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly organizationId: OrganizationId;
     readonly topicId: TopicId;
     readonly hostname: string;
@@ -33,12 +33,12 @@ export type PublicationDomainPage = {
       readonly name: string;
       readonly value: string;
     };
-    readonly verificationRecords: ReadonlyArray<{
+    readonly verificationRecords: globalThis.ReadonlyArray<{
       readonly type: "CNAME" | "TXT";
       readonly name: string;
       readonly value: string;
     }>;
-    readonly verificationErrors: ReadonlyArray<string>;
+    readonly verificationErrors: globalThis.ReadonlyArray<string>;
   }>;
   readonly nextCursor: string | null;
 };
@@ -188,12 +188,12 @@ export type NewsletterDomainsAdd200 = {
   readonly hostnameStatus: string | null;
   readonly sslStatus: string | null;
   readonly cname: { readonly type: "CNAME" | "TXT"; readonly name: string; readonly value: string };
-  readonly verificationRecords: ReadonlyArray<{
+  readonly verificationRecords: globalThis.ReadonlyArray<{
     readonly type: "CNAME" | "TXT";
     readonly name: string;
     readonly value: string;
   }>;
-  readonly verificationErrors: ReadonlyArray<string>;
+  readonly verificationErrors: globalThis.ReadonlyArray<string>;
 };
 export const NewsletterDomainsAdd200 = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -292,12 +292,12 @@ export type NewsletterDomainsGet200 = {
   readonly hostnameStatus: string | null;
   readonly sslStatus: string | null;
   readonly cname: { readonly type: "CNAME" | "TXT"; readonly name: string; readonly value: string };
-  readonly verificationRecords: ReadonlyArray<{
+  readonly verificationRecords: globalThis.ReadonlyArray<{
     readonly type: "CNAME" | "TXT";
     readonly name: string;
     readonly value: string;
   }>;
-  readonly verificationErrors: ReadonlyArray<string>;
+  readonly verificationErrors: globalThis.ReadonlyArray<string>;
 };
 export const NewsletterDomainsGet200 = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -413,12 +413,12 @@ export type NewsletterDomainsRemove200 = {
   readonly hostnameStatus: string | null;
   readonly sslStatus: string | null;
   readonly cname: { readonly type: "CNAME" | "TXT"; readonly name: string; readonly value: string };
-  readonly verificationRecords: ReadonlyArray<{
+  readonly verificationRecords: globalThis.ReadonlyArray<{
     readonly type: "CNAME" | "TXT";
     readonly name: string;
     readonly value: string;
   }>;
-  readonly verificationErrors: ReadonlyArray<string>;
+  readonly verificationErrors: globalThis.ReadonlyArray<string>;
 };
 export const NewsletterDomainsRemove200 = /* @__PURE__ */ (() =>
   Schema.Struct({

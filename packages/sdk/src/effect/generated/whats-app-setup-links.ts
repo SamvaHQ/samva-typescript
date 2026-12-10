@@ -101,7 +101,7 @@ export const CreatedWhatsAppSetupLink = /* @__PURE__ */ (() =>
     url: __SamvaRuntimeSensitiveString,
   }).annotate({ identifier: "CreatedWhatsAppSetupLink" }))();
 export type WhatsAppSetupLinkPage = {
-  readonly items: ReadonlyArray<WhatsAppSetupLink>;
+  readonly items: globalThis.ReadonlyArray<WhatsAppSetupLink>;
   readonly nextCursor: string | null;
 };
 export const WhatsAppSetupLinkPage = /* @__PURE__ */ (() =>

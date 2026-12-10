@@ -80,7 +80,7 @@ export type WhatsAppTemplateButton =
       readonly type: "URL";
       readonly text: string;
       readonly url: string;
-      readonly example?: ReadonlyArray<string>;
+      readonly example?: globalThis.ReadonlyArray<string>;
     }
   | { readonly type: "PHONE_NUMBER"; readonly text: string; readonly phone_number: string }
   | { readonly type: "COPY_CODE"; readonly example: string }
@@ -159,7 +159,7 @@ export type TemplateStarterSuggestion = {
   readonly name: string;
   readonly description: string;
   readonly intent: string;
-  readonly tags: ReadonlyArray<string>;
+  readonly tags: globalThis.ReadonlyArray<string>;
   readonly structure: string;
   readonly imagery: "none" | "markup" | "pictures";
   readonly recreates?: string;
@@ -258,7 +258,7 @@ export const TemplateFamilyMember = /* @__PURE__ */ (() =>
     updatedAt: Schema.String,
   }).annotate({ identifier: "TemplateFamilyMember" }))();
 export type TemplateInputContractPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: TemplateInputContractId;
     readonly organizationId: OrganizationId;
     readonly templateId: TemplateId;
@@ -378,15 +378,20 @@ export type WhatsAppTemplateComponent =
       readonly type: "HEADER";
       readonly format: "TEXT";
       readonly text: string;
-      readonly example?: { readonly header_text: ReadonlyArray<string> };
+      readonly example?: { readonly header_text: globalThis.ReadonlyArray<string> };
     }
   | {
       readonly type: "BODY";
       readonly text: string;
-      readonly example?: { readonly body_text: ReadonlyArray<ReadonlyArray<string>> };
+      readonly example?: {
+        readonly body_text: globalThis.ReadonlyArray<globalThis.ReadonlyArray<string>>;
+      };
     }
   | { readonly type: "FOOTER"; readonly text: string }
-  | { readonly type: "BUTTONS"; readonly buttons: ReadonlyArray<WhatsAppTemplateButton> };
+  | {
+      readonly type: "BUTTONS";
+      readonly buttons: globalThis.ReadonlyArray<WhatsAppTemplateButton>;
+    };
 export const WhatsAppTemplateComponent = /* @__PURE__ */ (() =>
   Schema.Union([
     Schema.Struct({
@@ -409,7 +414,7 @@ export const WhatsAppTemplateComponent = /* @__PURE__ */ (() =>
     }),
   ]).annotate({ identifier: "WhatsAppTemplateComponent" }))();
 export type TemplateStarterSuggestions = {
-  readonly suggestions: ReadonlyArray<TemplateStarterSuggestion>;
+  readonly suggestions: globalThis.ReadonlyArray<TemplateStarterSuggestion>;
   readonly recreation: TemplateRecreationMatch | null;
 };
 export const TemplateStarterSuggestions = /* @__PURE__ */ (() =>
@@ -423,7 +428,7 @@ export type TemplateFamily = {
   readonly id: TemplateFamilyId;
   readonly name: string;
   readonly namespaceId: NamespaceId | null;
-  readonly members: ReadonlyArray<TemplateFamilyMember>;
+  readonly members: globalThis.ReadonlyArray<TemplateFamilyMember>;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -440,7 +445,7 @@ export const TemplateFamily = /* @__PURE__ */ (() =>
     updatedAt: Schema.String,
   }).annotate({ identifier: "TemplateFamily" }))();
 export type TemplatePage = {
-  readonly items: ReadonlyArray<TemplateSummary>;
+  readonly items: globalThis.ReadonlyArray<TemplateSummary>;
   readonly nextCursor: string | null;
 };
 export const TemplatePage = /* @__PURE__ */ (() =>
@@ -476,7 +481,7 @@ export type Template = {
     | "reminder"
     | "alert"
     | null;
-  readonly replyToDefault: ReadonlyArray<string> | null;
+  readonly replyToDefault: globalThis.ReadonlyArray<string> | null;
   readonly trackingDefault: TemplateTrackingDefault | null;
   readonly email: {
     readonly subject: string;
@@ -493,7 +498,7 @@ export type Template = {
     readonly name: string;
     readonly language: string;
     readonly category: "marketing" | "utility" | "authentication";
-    readonly components: ReadonlyArray<WhatsAppTemplateComponent>;
+    readonly components: globalThis.ReadonlyArray<WhatsAppTemplateComponent>;
   } | null;
   readonly publicationId: TemplatePublicationId | null;
   readonly inputContractId: TemplateInputContractId | null;
@@ -626,7 +631,7 @@ export const Template = /* @__PURE__ */ (() =>
     inputSchema: Schema.Union([Schema.Record(Schema.String, JsonValue), Schema.Null]),
   }).annotate({ identifier: "Template" }))();
 export type TemplateFamilyPage = {
-  readonly items: ReadonlyArray<TemplateFamily>;
+  readonly items: globalThis.ReadonlyArray<TemplateFamily>;
   readonly nextCursor: string | null;
 };
 export const TemplateFamilyPage = /* @__PURE__ */ (() =>
@@ -637,7 +642,7 @@ export const TemplateFamilyPage = /* @__PURE__ */ (() =>
 export type TemplateFromBrief = {
   readonly template: Template;
   readonly startedFrom: TemplateStarterSuggestion;
-  readonly alternatives: ReadonlyArray<TemplateStarterSuggestion>;
+  readonly alternatives: globalThis.ReadonlyArray<TemplateStarterSuggestion>;
   readonly recreation: TemplateRecreationMatch | null;
   readonly ask: string;
 };
@@ -991,7 +996,7 @@ export type TemplatesUpdateRequestJson = {
       | "alert"
       | null;
     readonly fromDefault?: TemplateFromDefaultInput | null;
-    readonly replyToDefault?: ReadonlyArray<string> | null;
+    readonly replyToDefault?: globalThis.ReadonlyArray<string> | null;
     readonly trackingDefault?: TemplateTrackingDefault | null;
     readonly shared?: boolean | null;
   };
@@ -1244,7 +1249,7 @@ export type TemplatesPublish201 = {
     readonly input: { readonly schemaDigest: string; readonly contractDigest: string };
     readonly assets: {
       readonly base: string;
-      readonly entries: ReadonlyArray<{
+      readonly entries: globalThis.ReadonlyArray<{
         readonly path: string;
         readonly fileName: string;
         readonly digest: string;
@@ -1272,7 +1277,7 @@ export type TemplatesPublish201 = {
     };
   };
   readonly compiled: { readonly key: string; readonly digest: string };
-  readonly assets: ReadonlyArray<{
+  readonly assets: globalThis.ReadonlyArray<{
     readonly path: string;
     readonly fileName: string;
     readonly digest: string;
@@ -1280,21 +1285,21 @@ export type TemplatesPublish201 = {
     readonly contentType: string;
     readonly url: string;
   }>;
-  readonly warnings: ReadonlyArray<{
+  readonly warnings: globalThis.ReadonlyArray<{
     readonly code: string;
     readonly severity: "error" | "warning" | "info";
     readonly message: string;
-    readonly origins: ReadonlyArray<{
+    readonly origins: globalThis.ReadonlyArray<{
       readonly fileName: string;
       readonly lineNumber: number;
       readonly columnNumber: number;
     }>;
-    readonly clients?: ReadonlyArray<string> | null;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
     readonly notes?: string | null;
     readonly provenance?: string | null;
-    readonly fixtures?: ReadonlyArray<string> | null;
-    readonly occurrences?: ReadonlyArray<
-      ReadonlyArray<{
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -1305,21 +1310,21 @@ export type TemplatesPublish201 = {
       readonly title: string;
     } | null;
   }>;
-  readonly incompatibilities: ReadonlyArray<{
+  readonly incompatibilities: globalThis.ReadonlyArray<{
     readonly code: string;
     readonly severity: "error" | "warning" | "info";
     readonly message: string;
-    readonly origins: ReadonlyArray<{
+    readonly origins: globalThis.ReadonlyArray<{
       readonly fileName: string;
       readonly lineNumber: number;
       readonly columnNumber: number;
     }>;
-    readonly clients?: ReadonlyArray<string> | null;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
     readonly notes?: string | null;
     readonly provenance?: string | null;
-    readonly fixtures?: ReadonlyArray<string> | null;
-    readonly occurrences?: ReadonlyArray<
-      ReadonlyArray<{
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -1853,7 +1858,7 @@ export type TemplatesGetPublication200 = {
     readonly input: { readonly schemaDigest: string; readonly contractDigest: string };
     readonly assets: {
       readonly base: string;
-      readonly entries: ReadonlyArray<{
+      readonly entries: globalThis.ReadonlyArray<{
         readonly path: string;
         readonly fileName: string;
         readonly digest: string;
@@ -1881,7 +1886,7 @@ export type TemplatesGetPublication200 = {
     };
   };
   readonly compiled: { readonly key: string; readonly digest: string };
-  readonly assets: ReadonlyArray<{
+  readonly assets: globalThis.ReadonlyArray<{
     readonly path: string;
     readonly fileName: string;
     readonly digest: string;
@@ -1889,21 +1894,21 @@ export type TemplatesGetPublication200 = {
     readonly contentType: string;
     readonly url: string;
   }>;
-  readonly warnings: ReadonlyArray<{
+  readonly warnings: globalThis.ReadonlyArray<{
     readonly code: string;
     readonly severity: "error" | "warning" | "info";
     readonly message: string;
-    readonly origins: ReadonlyArray<{
+    readonly origins: globalThis.ReadonlyArray<{
       readonly fileName: string;
       readonly lineNumber: number;
       readonly columnNumber: number;
     }>;
-    readonly clients?: ReadonlyArray<string> | null;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
     readonly notes?: string | null;
     readonly provenance?: string | null;
-    readonly fixtures?: ReadonlyArray<string> | null;
-    readonly occurrences?: ReadonlyArray<
-      ReadonlyArray<{
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -1914,21 +1919,21 @@ export type TemplatesGetPublication200 = {
       readonly title: string;
     } | null;
   }>;
-  readonly incompatibilities: ReadonlyArray<{
+  readonly incompatibilities: globalThis.ReadonlyArray<{
     readonly code: string;
     readonly severity: "error" | "warning" | "info";
     readonly message: string;
-    readonly origins: ReadonlyArray<{
+    readonly origins: globalThis.ReadonlyArray<{
       readonly fileName: string;
       readonly lineNumber: number;
       readonly columnNumber: number;
     }>;
-    readonly clients?: ReadonlyArray<string> | null;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
     readonly notes?: string | null;
     readonly provenance?: string | null;
-    readonly fixtures?: ReadonlyArray<string> | null;
-    readonly occurrences?: ReadonlyArray<
-      ReadonlyArray<{
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -2583,24 +2588,24 @@ export type TemplatesOpenWorkspace200 = {
     readonly revision: string;
     readonly overlay: { readonly [x: string]: string | null };
     readonly assetDigest?: string;
-    readonly assetChanges: ReadonlyArray<{
+    readonly assetChanges: globalThis.ReadonlyArray<{
       readonly path: string;
       readonly status: "added" | "modified" | "deleted";
     }>;
-    readonly conflicts: ReadonlyArray<{
+    readonly conflicts: globalThis.ReadonlyArray<{
       readonly path: string;
       readonly base: string | null;
       readonly draft: string | null;
       readonly main: string | null;
     }>;
     readonly provenance: {
-      readonly references: ReadonlyArray<{
+      readonly references: globalThis.ReadonlyArray<{
         readonly kind: string;
         readonly digest: string;
         readonly locator?: string;
       }>;
     };
-    readonly mounts: ReadonlyArray<
+    readonly mounts: globalThis.ReadonlyArray<
       | { readonly kind: "project"; readonly root: "/project"; readonly access: "read-write" }
       | {
           readonly root: string;
@@ -3025,7 +3030,10 @@ export const TemplatesPatchWorkspaceHeaders = /* @__PURE__ */ (() =>
   }))();
 export type TemplatesPatchWorkspaceRequestJson = {
   readonly expectedRevision: string;
-  readonly patches: ReadonlyArray<{ readonly path: string; readonly content: string | null }>;
+  readonly patches: globalThis.ReadonlyArray<{
+    readonly path: string;
+    readonly content: string | null;
+  }>;
 };
 export const TemplatesPatchWorkspaceRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -3081,24 +3089,24 @@ export type TemplatesPatchWorkspace200 = {
     readonly revision: string;
     readonly overlay: { readonly [x: string]: string | null };
     readonly assetDigest?: string;
-    readonly assetChanges: ReadonlyArray<{
+    readonly assetChanges: globalThis.ReadonlyArray<{
       readonly path: string;
       readonly status: "added" | "modified" | "deleted";
     }>;
-    readonly conflicts: ReadonlyArray<{
+    readonly conflicts: globalThis.ReadonlyArray<{
       readonly path: string;
       readonly base: string | null;
       readonly draft: string | null;
       readonly main: string | null;
     }>;
     readonly provenance: {
-      readonly references: ReadonlyArray<{
+      readonly references: globalThis.ReadonlyArray<{
         readonly kind: string;
         readonly digest: string;
         readonly locator?: string;
       }>;
     };
-    readonly mounts: ReadonlyArray<
+    readonly mounts: globalThis.ReadonlyArray<
       | { readonly kind: "project"; readonly root: "/project"; readonly access: "read-write" }
       | {
           readonly root: string;
@@ -3561,24 +3569,24 @@ export type TemplatesPutWorkspaceAsset200 = {
     readonly revision: string;
     readonly overlay: { readonly [x: string]: string | null };
     readonly assetDigest?: string;
-    readonly assetChanges: ReadonlyArray<{
+    readonly assetChanges: globalThis.ReadonlyArray<{
       readonly path: string;
       readonly status: "added" | "modified" | "deleted";
     }>;
-    readonly conflicts: ReadonlyArray<{
+    readonly conflicts: globalThis.ReadonlyArray<{
       readonly path: string;
       readonly base: string | null;
       readonly draft: string | null;
       readonly main: string | null;
     }>;
     readonly provenance: {
-      readonly references: ReadonlyArray<{
+      readonly references: globalThis.ReadonlyArray<{
         readonly kind: string;
         readonly digest: string;
         readonly locator?: string;
       }>;
     };
-    readonly mounts: ReadonlyArray<
+    readonly mounts: globalThis.ReadonlyArray<
       | { readonly kind: "project"; readonly root: "/project"; readonly access: "read-write" }
       | {
           readonly root: string;
@@ -4003,7 +4011,7 @@ export type TemplatesCheckWorkspace200 = {
       readonly schemaDigest: string;
       readonly contractDigest: string;
     };
-    readonly fixtures: ReadonlyArray<string>;
+    readonly fixtures: globalThis.ReadonlyArray<string>;
   } | null;
   readonly issue?: {
     readonly path: string;
@@ -4021,21 +4029,21 @@ export type TemplatesCheckWorkspace200 = {
       readonly gate?: { readonly leadIn: number };
     };
   };
-  readonly diagnostics: ReadonlyArray<{
+  readonly diagnostics: globalThis.ReadonlyArray<{
     readonly code: string;
     readonly severity: "error" | "warning" | "info";
     readonly message: string;
-    readonly origins: ReadonlyArray<{
+    readonly origins: globalThis.ReadonlyArray<{
       readonly fileName: string;
       readonly lineNumber: number;
       readonly columnNumber: number;
     }>;
-    readonly clients?: ReadonlyArray<string> | null;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
     readonly notes?: string | null;
     readonly provenance?: string | null;
-    readonly fixtures?: ReadonlyArray<string> | null;
-    readonly occurrences?: ReadonlyArray<
-      ReadonlyArray<{
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -4046,21 +4054,21 @@ export type TemplatesCheckWorkspace200 = {
       readonly title: string;
     } | null;
   }>;
-  readonly incompatibilities: ReadonlyArray<{
+  readonly incompatibilities: globalThis.ReadonlyArray<{
     readonly code: string;
     readonly severity: "error" | "warning" | "info";
     readonly message: string;
-    readonly origins: ReadonlyArray<{
+    readonly origins: globalThis.ReadonlyArray<{
       readonly fileName: string;
       readonly lineNumber: number;
       readonly columnNumber: number;
     }>;
-    readonly clients?: ReadonlyArray<string> | null;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
     readonly notes?: string | null;
     readonly provenance?: string | null;
-    readonly fixtures?: ReadonlyArray<string> | null;
-    readonly occurrences?: ReadonlyArray<
-      ReadonlyArray<{
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -4465,24 +4473,24 @@ export type TemplatesResolveWorkspaceConflict200 = {
     readonly revision: string;
     readonly overlay: { readonly [x: string]: string | null };
     readonly assetDigest?: string;
-    readonly assetChanges: ReadonlyArray<{
+    readonly assetChanges: globalThis.ReadonlyArray<{
       readonly path: string;
       readonly status: "added" | "modified" | "deleted";
     }>;
-    readonly conflicts: ReadonlyArray<{
+    readonly conflicts: globalThis.ReadonlyArray<{
       readonly path: string;
       readonly base: string | null;
       readonly draft: string | null;
       readonly main: string | null;
     }>;
     readonly provenance: {
-      readonly references: ReadonlyArray<{
+      readonly references: globalThis.ReadonlyArray<{
         readonly kind: string;
         readonly digest: string;
         readonly locator?: string;
       }>;
     };
-    readonly mounts: ReadonlyArray<
+    readonly mounts: globalThis.ReadonlyArray<
       | { readonly kind: "project"; readonly root: "/project"; readonly access: "read-write" }
       | {
           readonly root: string;
@@ -4899,13 +4907,13 @@ export type TemplatesDiffWorkspace200 = {
   readonly projectId: TemplateProjectId;
   readonly baseCommit: string;
   readonly revision: string;
-  readonly changes: ReadonlyArray<{
+  readonly changes: globalThis.ReadonlyArray<{
     readonly path: string;
     readonly before: string | null;
     readonly after: string | null;
     readonly status: "added" | "modified" | "deleted";
   }>;
-  readonly assetChanges: ReadonlyArray<{
+  readonly assetChanges: globalThis.ReadonlyArray<{
     readonly path: string;
     readonly status: "added" | "modified" | "deleted";
     readonly digest: string | null;
@@ -5041,7 +5049,7 @@ export type TemplatesRenderWorkspaceFixture200 = {
       readonly schemaDigest: string;
       readonly contractDigest: string;
     };
-    readonly fixtures: ReadonlyArray<string>;
+    readonly fixtures: globalThis.ReadonlyArray<string>;
   } | null;
   readonly issue?: {
     readonly path: string;
@@ -5059,21 +5067,21 @@ export type TemplatesRenderWorkspaceFixture200 = {
       readonly gate?: { readonly leadIn: number };
     };
   };
-  readonly diagnostics: ReadonlyArray<{
+  readonly diagnostics: globalThis.ReadonlyArray<{
     readonly code: string;
     readonly severity: "error" | "warning" | "info";
     readonly message: string;
-    readonly origins: ReadonlyArray<{
+    readonly origins: globalThis.ReadonlyArray<{
       readonly fileName: string;
       readonly lineNumber: number;
       readonly columnNumber: number;
     }>;
-    readonly clients?: ReadonlyArray<string> | null;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
     readonly notes?: string | null;
     readonly provenance?: string | null;
-    readonly fixtures?: ReadonlyArray<string> | null;
-    readonly occurrences?: ReadonlyArray<
-      ReadonlyArray<{
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -5084,21 +5092,21 @@ export type TemplatesRenderWorkspaceFixture200 = {
       readonly title: string;
     } | null;
   }>;
-  readonly incompatibilities: ReadonlyArray<{
+  readonly incompatibilities: globalThis.ReadonlyArray<{
     readonly code: string;
     readonly severity: "error" | "warning" | "info";
     readonly message: string;
-    readonly origins: ReadonlyArray<{
+    readonly origins: globalThis.ReadonlyArray<{
       readonly fileName: string;
       readonly lineNumber: number;
       readonly columnNumber: number;
     }>;
-    readonly clients?: ReadonlyArray<string> | null;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
     readonly notes?: string | null;
     readonly provenance?: string | null;
-    readonly fixtures?: ReadonlyArray<string> | null;
-    readonly occurrences?: ReadonlyArray<
-      ReadonlyArray<{
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -5115,10 +5123,10 @@ export type TemplatesRenderWorkspaceFixture200 = {
     readonly preheader?: string;
     readonly html: string;
     readonly text: string;
-    readonly selections: ReadonlyArray<{
+    readonly selections: globalThis.ReadonlyArray<{
       readonly instancePath: string;
       readonly tag: string;
-      readonly origins: ReadonlyArray<{
+      readonly origins: globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -5142,7 +5150,7 @@ export type TemplatesRenderWorkspaceFixture200 = {
     };
     readonly body: string;
     readonly footer?: string;
-    readonly buttons: ReadonlyArray<
+    readonly buttons: globalThis.ReadonlyArray<
       | { readonly type: "quick-reply"; readonly text: string }
       | { readonly type: "url"; readonly text: string; readonly url: string }
       | { readonly type: "phone"; readonly text: string; readonly phone: string }
@@ -5159,10 +5167,10 @@ export type TemplatesRenderWorkspaceFixture200 = {
   readonly page?: {
     readonly kind: "page";
     readonly html: string;
-    readonly selections: ReadonlyArray<{
+    readonly selections: globalThis.ReadonlyArray<{
       readonly instancePath: string;
       readonly tag: string;
-      readonly origins: ReadonlyArray<{
+      readonly origins: globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -5813,7 +5821,7 @@ export const TemplatesWorkspaceHistoryQuery = /* @__PURE__ */ (() =>
 export type TemplatesWorkspaceHistory200 = {
   readonly projectId: TemplateProjectId;
   readonly head: string;
-  readonly commits: ReadonlyArray<{
+  readonly commits: globalThis.ReadonlyArray<{
     readonly commit: string;
     readonly tree: string;
     readonly parentCommit: string | null;
@@ -5907,7 +5915,7 @@ export type TemplatesAttachWorkspaceResourceRequestJson = {
   readonly resource: {
     readonly resourceId: string;
     readonly name: string;
-    readonly files: ReadonlyArray<{
+    readonly files: globalThis.ReadonlyArray<{
       readonly path: string;
       readonly mediaType: string;
       readonly contentBase64: string;
@@ -5997,24 +6005,24 @@ export type TemplatesAttachWorkspaceResource200 = {
   readonly revision: string;
   readonly overlay: { readonly [x: string]: string | null };
   readonly assetDigest?: string;
-  readonly assetChanges: ReadonlyArray<{
+  readonly assetChanges: globalThis.ReadonlyArray<{
     readonly path: string;
     readonly status: "added" | "modified" | "deleted";
   }>;
-  readonly conflicts: ReadonlyArray<{
+  readonly conflicts: globalThis.ReadonlyArray<{
     readonly path: string;
     readonly base: string | null;
     readonly draft: string | null;
     readonly main: string | null;
   }>;
   readonly provenance: {
-    readonly references: ReadonlyArray<{
+    readonly references: globalThis.ReadonlyArray<{
       readonly kind: string;
       readonly digest: string;
       readonly locator?: string;
     }>;
   };
-  readonly mounts: ReadonlyArray<
+  readonly mounts: globalThis.ReadonlyArray<
     | { readonly kind: "project"; readonly root: "/project"; readonly access: "read-write" }
     | {
         readonly root: string;
@@ -6455,24 +6463,24 @@ export type TemplatesRemoveWorkspaceResource200 = {
   readonly revision: string;
   readonly overlay: { readonly [x: string]: string | null };
   readonly assetDigest?: string;
-  readonly assetChanges: ReadonlyArray<{
+  readonly assetChanges: globalThis.ReadonlyArray<{
     readonly path: string;
     readonly status: "added" | "modified" | "deleted";
   }>;
-  readonly conflicts: ReadonlyArray<{
+  readonly conflicts: globalThis.ReadonlyArray<{
     readonly path: string;
     readonly base: string | null;
     readonly draft: string | null;
     readonly main: string | null;
   }>;
   readonly provenance: {
-    readonly references: ReadonlyArray<{
+    readonly references: globalThis.ReadonlyArray<{
       readonly kind: string;
       readonly digest: string;
       readonly locator?: string;
     }>;
   };
-  readonly mounts: ReadonlyArray<
+  readonly mounts: globalThis.ReadonlyArray<
     | { readonly kind: "project"; readonly root: "/project"; readonly access: "read-write" }
     | {
         readonly root: string;
@@ -6915,24 +6923,24 @@ export type TemplatesRestoreWorkspace200 = {
       readonly revision: string;
       readonly overlay: { readonly [x: string]: string | null };
       readonly assetDigest?: string;
-      readonly assetChanges: ReadonlyArray<{
+      readonly assetChanges: globalThis.ReadonlyArray<{
         readonly path: string;
         readonly status: "added" | "modified" | "deleted";
       }>;
-      readonly conflicts: ReadonlyArray<{
+      readonly conflicts: globalThis.ReadonlyArray<{
         readonly path: string;
         readonly base: string | null;
         readonly draft: string | null;
         readonly main: string | null;
       }>;
       readonly provenance: {
-        readonly references: ReadonlyArray<{
+        readonly references: globalThis.ReadonlyArray<{
           readonly kind: string;
           readonly digest: string;
           readonly locator?: string;
         }>;
       };
-      readonly mounts: ReadonlyArray<
+      readonly mounts: globalThis.ReadonlyArray<
         | { readonly kind: "project"; readonly root: "/project"; readonly access: "read-write" }
         | {
             readonly root: string;
@@ -7413,24 +7421,24 @@ export type TemplatesSaveWorkspace200 = {
   readonly parentCommit: string;
   readonly tree: string;
   readonly revision: string;
-  readonly changedPaths: ReadonlyArray<string>;
+  readonly changedPaths: globalThis.ReadonlyArray<string>;
   readonly sourceDigest: string;
   readonly buildDigest: string;
-  readonly warnings: ReadonlyArray<{
+  readonly warnings: globalThis.ReadonlyArray<{
     readonly code: string;
     readonly severity: "error" | "warning" | "info";
     readonly message: string;
-    readonly origins: ReadonlyArray<{
+    readonly origins: globalThis.ReadonlyArray<{
       readonly fileName: string;
       readonly lineNumber: number;
       readonly columnNumber: number;
     }>;
-    readonly clients?: ReadonlyArray<string> | null;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
     readonly notes?: string | null;
     readonly provenance?: string | null;
-    readonly fixtures?: ReadonlyArray<string> | null;
-    readonly occurrences?: ReadonlyArray<
-      ReadonlyArray<{
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;
@@ -7441,21 +7449,21 @@ export type TemplatesSaveWorkspace200 = {
       readonly title: string;
     } | null;
   }>;
-  readonly incompatibilities: ReadonlyArray<{
+  readonly incompatibilities: globalThis.ReadonlyArray<{
     readonly code: string;
     readonly severity: "error" | "warning" | "info";
     readonly message: string;
-    readonly origins: ReadonlyArray<{
+    readonly origins: globalThis.ReadonlyArray<{
       readonly fileName: string;
       readonly lineNumber: number;
       readonly columnNumber: number;
     }>;
-    readonly clients?: ReadonlyArray<string> | null;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
     readonly notes?: string | null;
     readonly provenance?: string | null;
-    readonly fixtures?: ReadonlyArray<string> | null;
-    readonly occurrences?: ReadonlyArray<
-      ReadonlyArray<{
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
         readonly fileName: string;
         readonly lineNumber: number;
         readonly columnNumber: number;

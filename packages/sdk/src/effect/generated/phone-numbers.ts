@@ -25,14 +25,14 @@ import {
 export type PhoneNumbersListPhoneNumbersQuery = { readonly namespaceId?: NamespaceId };
 export const PhoneNumbersListPhoneNumbersQuery = /* @__PURE__ */ (() =>
   Schema.Struct({ namespaceId: Schema.optionalKey(NamespaceId) }))();
-export type PhoneNumbersListPhoneNumbers200 = ReadonlyArray<{
+export type PhoneNumbersListPhoneNumbers200 = globalThis.ReadonlyArray<{
   readonly id: SmsPhoneNumberId;
   readonly namespaceId: NamespaceId | null;
   readonly phoneNumber: string;
   readonly phoneNumberDisplay: string;
   readonly friendlyName: string | null;
   readonly capabilities: { readonly voice: boolean; readonly sms: boolean; readonly mms: boolean };
-  readonly uses: ReadonlyArray<"sms" | "whatsapp">;
+  readonly uses: globalThis.ReadonlyArray<"sms" | "whatsapp">;
   readonly numberType: "local" | "tollfree" | "mobile" | "shortcode";
   readonly country: string;
   readonly status: "pending" | "active" | "failed" | "suspended" | "released";
@@ -91,7 +91,7 @@ export const PhoneNumbersListPhoneNumbers504 = GatewayTimeoutError;
 export type PhoneNumbersPurchaseNumberRequestJson = {
   readonly phoneNumber: string;
   readonly friendlyName?: string | null;
-  readonly uses?: ReadonlyArray<"sms" | "whatsapp"> | null;
+  readonly uses?: globalThis.ReadonlyArray<"sms" | "whatsapp"> | null;
   readonly namespaceId?: NamespaceId | null;
 };
 export const PhoneNumbersPurchaseNumberRequestJson = /* @__PURE__ */ (() =>
@@ -117,7 +117,7 @@ export type PhoneNumbersPurchaseNumber201 = {
   readonly phoneNumberDisplay: string;
   readonly friendlyName: string | null;
   readonly capabilities: { readonly voice: boolean; readonly sms: boolean; readonly mms: boolean };
-  readonly uses: ReadonlyArray<"sms" | "whatsapp">;
+  readonly uses: globalThis.ReadonlyArray<"sms" | "whatsapp">;
   readonly numberType: "local" | "tollfree" | "mobile" | "shortcode";
   readonly country: string;
   readonly status: "pending" | "active" | "failed" | "suspended" | "released";
@@ -191,7 +191,7 @@ export type PhoneNumbersGetPhoneNumber200 = {
   readonly phoneNumberDisplay: string;
   readonly friendlyName: string | null;
   readonly capabilities: { readonly voice: boolean; readonly sms: boolean; readonly mms: boolean };
-  readonly uses: ReadonlyArray<"sms" | "whatsapp">;
+  readonly uses: globalThis.ReadonlyArray<"sms" | "whatsapp">;
   readonly numberType: "local" | "tollfree" | "mobile" | "shortcode";
   readonly country: string;
   readonly status: "pending" | "active" | "failed" | "suspended" | "released";
@@ -304,7 +304,7 @@ export const PhoneNumbersSearchAvailableNumbersQuery = /* @__PURE__ */ (() =>
       ]),
     ),
   }))();
-export type PhoneNumbersSearchAvailableNumbers200 = ReadonlyArray<{
+export type PhoneNumbersSearchAvailableNumbers200 = globalThis.ReadonlyArray<{
   readonly phoneNumber: string;
   readonly phoneNumberDisplay: string;
   readonly friendlyName: string;

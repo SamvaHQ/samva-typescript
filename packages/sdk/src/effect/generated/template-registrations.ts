@@ -140,7 +140,9 @@ export const TemplateRegistration = /* @__PURE__ */ (() =>
       "`templateChannelVariantId` identifies the exact content last submitted. A journey step or scheduled send pins it with `id` in `pinnedRegistration` and sends only while this registration holds that content approved.",
     identifier: "TemplateRegistration",
   }))();
-export type TemplateRegistrationList = { readonly data: ReadonlyArray<TemplateRegistration> };
+export type TemplateRegistrationList = {
+  readonly data: globalThis.ReadonlyArray<TemplateRegistration>;
+};
 export const TemplateRegistrationList = /* @__PURE__ */ (() =>
   Schema.Struct({ data: Schema.Array(TemplateRegistration) }).annotate({
     identifier: "TemplateRegistrationList",

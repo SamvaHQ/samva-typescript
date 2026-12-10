@@ -4,10 +4,11 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "@effect/vitest";
-import { type JsonSchema, SchemaRepresentation } from "effect";
+import type { JsonSchema } from "effect";
 import { parseSync } from "oxc-parser";
 
 import { expandSchemaObjects } from "../scripts/expand-schema-objects";
+import { printSchema } from "../scripts/print-schema";
 import { WebhookEventJsonSchemas } from "../src/json-schemas.gen";
 
 const ast = (source: string) => {
@@ -52,16 +53,8 @@ describe("generated schema formatting", () => {
       schema: { ...WebhookEventJsonSchemas["message.received"] },
       definitions: {},
     };
-    const represented = SchemaRepresentation.toRepresentation(
-      SchemaRepresentation.fromJsonSchemaDocument(document, { patterns: "apply" }).ast,
-      { referencePolicy: () => undefined },
-    );
-    const code = SchemaRepresentation.toCodeDocument(
-      SchemaRepresentation.toMultiDocument(represented),
-    );
-    const [generated] = code.codes;
-    expect(generated).toBeDefined();
-    const source = `export const MessageReceivedEventSchema = ${generated?.runtime};\n`;
+    const generated = printSchema("message.received", document);
+    const source = `export const MessageReceivedEventSchema = ${generated.runtime};\n`;
     const expanded = expandSchemaObjects(source);
     expect(ast(expanded)).toBe(ast(source));
 

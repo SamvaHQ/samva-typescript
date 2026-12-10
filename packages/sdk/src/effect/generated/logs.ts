@@ -58,7 +58,7 @@ export const LogApiRequest = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "LogApiRequest" }))();
 export type LogStatusTimeline = {
   readonly availability: "recorded" | "unavailable";
-  readonly entries: ReadonlyArray<{
+  readonly entries: globalThis.ReadonlyArray<{
     readonly status: string;
     readonly at: string;
     readonly reason: string | null;
@@ -257,7 +257,7 @@ export const LogLine = /* @__PURE__ */ (() =>
     errorTag: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "LogLine" }))();
 export type MessageLogPage = {
-  readonly items: ReadonlyArray<LogLine>;
+  readonly items: globalThis.ReadonlyArray<LogLine>;
   readonly nextCursor: string | null;
 };
 export const MessageLogPage = /* @__PURE__ */ (() =>
@@ -284,7 +284,7 @@ export type MessageLogDetail = {
   readonly kind: "message";
   readonly requestBody: string | null;
   readonly responseBody: string | null;
-  readonly deliveries: ReadonlyArray<{
+  readonly deliveries: globalThis.ReadonlyArray<{
     readonly scheduling: {
       readonly dueAt: string;
       readonly expiresAt: string;
@@ -352,7 +352,7 @@ export type MessageLogDetail = {
     | "failed"
     | "bounced"
     | "complained";
-  readonly recipients: ReadonlyArray<{ readonly id: string; readonly address: string }>;
+  readonly recipients: globalThis.ReadonlyArray<{ readonly id: string; readonly address: string }>;
   readonly recipientCount: number;
   readonly from: LogSender | null;
   readonly submission: LogSubmission | null;

@@ -33,7 +33,7 @@ export type MessageSentEvent = {
     readonly messageType?: string | null;
     readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
     readonly subject?: string | null;
-    readonly toEmails?: ReadonlyArray<string> | null;
+    readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
     readonly waId?: string | null;
     readonly hasAttachments?: boolean | null;
@@ -78,7 +78,7 @@ export type MessageDeliveredEvent = {
     readonly messageType?: string | null;
     readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
     readonly subject?: string | null;
-    readonly toEmails?: ReadonlyArray<string> | null;
+    readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
     readonly waId?: string | null;
     readonly hasAttachments?: boolean | null;
@@ -123,7 +123,7 @@ export type MessageReadEvent = {
     readonly messageType?: string | null;
     readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
     readonly subject?: string | null;
-    readonly toEmails?: ReadonlyArray<string> | null;
+    readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
     readonly waId?: string | null;
     readonly hasAttachments?: boolean | null;
@@ -178,7 +178,7 @@ export type MessageFailedEvent = {
         readonly messageType?: string | null;
         readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
         readonly subject?: string | null;
-        readonly toEmails?: ReadonlyArray<string> | null;
+        readonly toEmails?: globalThis.ReadonlyArray<string> | null;
         readonly providerMessageId?: string | null;
         readonly waId?: string | null;
         readonly hasAttachments?: boolean | null;
@@ -218,7 +218,7 @@ export type MessageFailedEvent = {
         readonly messageType?: string | null;
         readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
         readonly subject?: string | null;
-        readonly toEmails?: ReadonlyArray<string> | null;
+        readonly toEmails?: globalThis.ReadonlyArray<string> | null;
         readonly providerMessageId?: string | null;
         readonly waId?: string | null;
         readonly hasAttachments?: boolean | null;
@@ -263,7 +263,7 @@ export type MessageBouncedEvent = {
     readonly messageType?: string | null;
     readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
     readonly subject?: string | null;
-    readonly toEmails?: ReadonlyArray<string> | null;
+    readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
     readonly waId?: string | null;
     readonly hasAttachments?: boolean | null;
@@ -308,7 +308,7 @@ export type MessageComplainedEvent = {
     readonly messageType?: string | null;
     readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
     readonly subject?: string | null;
-    readonly toEmails?: ReadonlyArray<string> | null;
+    readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
     readonly waId?: string | null;
     readonly hasAttachments?: boolean | null;
@@ -353,7 +353,7 @@ export type MessageReceivedEvent = {
     readonly messageType?: string | null;
     readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
     readonly subject?: string | null;
-    readonly toEmails?: ReadonlyArray<string> | null;
+    readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
     readonly waId?: string | null;
     readonly hasAttachments?: boolean | null;
@@ -391,12 +391,12 @@ export type MessageReceivedEvent = {
             | ({
                 readonly name: string;
                 readonly language: string;
-                readonly components: ReadonlyArray<
+                readonly components: globalThis.ReadonlyArray<
                   {
                     readonly type: "header" | "body" | "footer" | "button";
                     readonly sub_type?: "url" | "quick_reply" | "copy_code" | "flow" | null;
                     readonly index?: string | null;
-                    readonly parameters: ReadonlyArray<
+                    readonly parameters: globalThis.ReadonlyArray<
                       {
                         readonly type:
                           | "text"
@@ -475,7 +475,7 @@ export type MessageReceivedEvent = {
                     } & { readonly [x: string]: JsonValue });
                 readonly body: string;
                 readonly footer?: string;
-                readonly buttons: ReadonlyArray<
+                readonly buttons: globalThis.ReadonlyArray<
                   { readonly id: string; readonly title: string } & {
                     readonly [x: string]: JsonValue;
                   }
@@ -489,10 +489,10 @@ export type MessageReceivedEvent = {
                 readonly body: string;
                 readonly footer?: string;
                 readonly button: string;
-                readonly sections: ReadonlyArray<
+                readonly sections: globalThis.ReadonlyArray<
                   {
                     readonly title?: string;
-                    readonly rows: ReadonlyArray<
+                    readonly rows: globalThis.ReadonlyArray<
                       {
                         readonly id: string;
                         readonly title: string;
@@ -584,7 +584,7 @@ export type MessageReceivedEvent = {
             readonly address?: string;
             readonly url?: string;
           } & { readonly [x: string]: JsonValue };
-          readonly contacts?: ReadonlyArray<
+          readonly contacts?: globalThis.ReadonlyArray<
             {
               readonly name?: {
                 readonly formattedName?: string;
@@ -594,17 +594,17 @@ export type MessageReceivedEvent = {
                 readonly prefix?: string;
                 readonly suffix?: string;
               } & { readonly [x: string]: JsonValue };
-              readonly phones?: ReadonlyArray<
+              readonly phones?: globalThis.ReadonlyArray<
                 { readonly phone?: string; readonly type?: string; readonly waId?: string } & {
                   readonly [x: string]: JsonValue;
                 }
               >;
-              readonly emails?: ReadonlyArray<
+              readonly emails?: globalThis.ReadonlyArray<
                 { readonly email?: string; readonly type?: string } & {
                   readonly [x: string]: JsonValue;
                 }
               >;
-              readonly urls?: ReadonlyArray<
+              readonly urls?: globalThis.ReadonlyArray<
                 { readonly url?: string; readonly type?: string } & {
                   readonly [x: string]: JsonValue;
                 }
@@ -614,7 +614,7 @@ export type MessageReceivedEvent = {
                 readonly department?: string;
                 readonly title?: string;
               } & { readonly [x: string]: JsonValue };
-              readonly addresses?: ReadonlyArray<
+              readonly addresses?: globalThis.ReadonlyArray<
                 {
                   readonly street?: string;
                   readonly city?: string;
@@ -697,7 +697,7 @@ export type MessageClickedEvent = {
     readonly userAgent?: string | null;
     readonly ipAddress?: string | null;
     readonly url: string;
-    readonly linkTags: { readonly [x: string]: ReadonlyArray<string> };
+    readonly linkTags: { readonly [x: string]: globalThis.ReadonlyArray<string> };
     readonly firstClick: boolean;
     readonly machine: boolean;
     readonly machineReason:
@@ -727,14 +727,14 @@ export type ContactCreatedEvent = {
     readonly status: "active" | "paused" | "blocked" | "archived";
     readonly name: string;
     readonly displayName?: string | null | null;
-    readonly identities: ReadonlyArray<
+    readonly identities: globalThis.ReadonlyArray<
       {
         readonly type: "email" | "phone";
         readonly identifier: string;
         readonly verified: boolean;
       } & { readonly [x: string]: JsonValue }
     >;
-    readonly tags: ReadonlyArray<string>;
+    readonly tags: globalThis.ReadonlyArray<string>;
     readonly externalId?: string | null | null;
     readonly createdAt: string;
     readonly updatedAt: string;
@@ -749,14 +749,14 @@ export type ContactUpdatedEvent = {
     readonly status: "active" | "paused" | "blocked" | "archived";
     readonly name: string;
     readonly displayName?: string | null | null;
-    readonly identities: ReadonlyArray<
+    readonly identities: globalThis.ReadonlyArray<
       {
         readonly type: "email" | "phone";
         readonly identifier: string;
         readonly verified: boolean;
       } & { readonly [x: string]: JsonValue }
     >;
-    readonly tags: ReadonlyArray<string>;
+    readonly tags: globalThis.ReadonlyArray<string>;
     readonly externalId?: string | null | null;
     readonly createdAt: string;
     readonly updatedAt: string;
@@ -771,14 +771,14 @@ export type ContactDeletedEvent = {
     readonly status: "active" | "paused" | "blocked" | "archived";
     readonly name: string;
     readonly displayName?: string | null | null;
-    readonly identities: ReadonlyArray<
+    readonly identities: globalThis.ReadonlyArray<
       {
         readonly type: "email" | "phone";
         readonly identifier: string;
         readonly verified: boolean;
       } & { readonly [x: string]: JsonValue }
     >;
-    readonly tags: ReadonlyArray<string>;
+    readonly tags: globalThis.ReadonlyArray<string>;
     readonly externalId?: string | null | null;
     readonly createdAt: string;
     readonly updatedAt: string;
@@ -880,7 +880,7 @@ export type ConversationCreatedEvent = {
     readonly conversationId: string;
     readonly organizationId: string;
     readonly title?: string | null | null;
-    readonly channels: ReadonlyArray<"sms" | "whatsapp" | "email">;
+    readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email">;
     readonly primaryChannel: "sms" | "whatsapp" | "email";
     readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived";
     readonly primaryContactId?: string | null | null;
@@ -896,7 +896,7 @@ export type ConversationUpdatedEvent = {
     readonly conversationId: string;
     readonly organizationId: string;
     readonly title?: string | null | null;
-    readonly channels: ReadonlyArray<"sms" | "whatsapp" | "email">;
+    readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email">;
     readonly primaryChannel: "sms" | "whatsapp" | "email";
     readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived";
     readonly primaryContactId?: string | null | null;
@@ -912,7 +912,7 @@ export type ConversationArchivedEvent = {
     readonly conversationId: string;
     readonly organizationId: string;
     readonly title?: string | null | null;
-    readonly channels: ReadonlyArray<"sms" | "whatsapp" | "email">;
+    readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email">;
     readonly primaryChannel: "sms" | "whatsapp" | "email";
     readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived";
     readonly primaryContactId?: string | null | null;
@@ -929,8 +929,8 @@ export type WebhookCreatedEvent = {
     readonly organizationId: string;
     readonly name: string;
     readonly url: string;
-    readonly eventTypes: ReadonlyArray<string>;
-    readonly channels: ReadonlyArray<string> | null;
+    readonly eventTypes: globalThis.ReadonlyArray<string>;
+    readonly channels: globalThis.ReadonlyArray<string> | null;
     readonly status: "active" | "disabled";
     readonly createdAt: string;
     readonly updatedAt: string;
@@ -945,8 +945,8 @@ export type WebhookUpdatedEvent = {
     readonly organizationId: string;
     readonly name: string;
     readonly url: string;
-    readonly eventTypes: ReadonlyArray<string>;
-    readonly channels: ReadonlyArray<string> | null;
+    readonly eventTypes: globalThis.ReadonlyArray<string>;
+    readonly channels: globalThis.ReadonlyArray<string> | null;
     readonly status: "active" | "disabled";
     readonly createdAt: string;
     readonly updatedAt: string;
@@ -961,8 +961,8 @@ export type WebhookDeletedEvent = {
     readonly organizationId: string;
     readonly name: string;
     readonly url: string;
-    readonly eventTypes: ReadonlyArray<string>;
-    readonly channels: ReadonlyArray<string> | null;
+    readonly eventTypes: globalThis.ReadonlyArray<string>;
+    readonly channels: globalThis.ReadonlyArray<string> | null;
     readonly status: "active" | "disabled";
     readonly createdAt: string;
     readonly updatedAt: string;
@@ -1139,7 +1139,7 @@ export type FlowRegistrationUpdatedEvent = {
     readonly providerFlowId: string | null;
     readonly name: string;
     readonly status: "draft" | "published" | "throttled" | "blocked" | "deprecated";
-    readonly validationErrors: ReadonlyArray<
+    readonly validationErrors: globalThis.ReadonlyArray<
       {
         readonly error: string;
         readonly message: string;
@@ -1148,7 +1148,7 @@ export type FlowRegistrationUpdatedEvent = {
         readonly column?: number;
       } & { readonly [x: string]: JsonValue }
     >;
-    readonly endpointAlerts: ReadonlyArray<
+    readonly endpointAlerts: globalThis.ReadonlyArray<
       {
         readonly kind: string;
         readonly message: string;
@@ -1239,12 +1239,12 @@ export type MailboxMessageReceivedEvent = {
       readonly from: { readonly address: string; readonly name?: string | null } & {
         readonly [x: string]: JsonValue;
       };
-      readonly to: ReadonlyArray<string>;
-      readonly cc: ReadonlyArray<string>;
+      readonly to: globalThis.ReadonlyArray<string>;
+      readonly cc: globalThis.ReadonlyArray<string>;
       readonly subject: string | null;
       readonly text: string | null;
       readonly replyText: string | null;
-      readonly attachments: ReadonlyArray<
+      readonly attachments: globalThis.ReadonlyArray<
         {
           readonly id: string;
           readonly filename: string;
@@ -1297,12 +1297,12 @@ export type MailboxMessageSentEvent = {
       readonly from: { readonly address: string; readonly name?: string | null } & {
         readonly [x: string]: JsonValue;
       };
-      readonly to: ReadonlyArray<string>;
-      readonly cc: ReadonlyArray<string>;
+      readonly to: globalThis.ReadonlyArray<string>;
+      readonly cc: globalThis.ReadonlyArray<string>;
       readonly subject: string | null;
       readonly text: string | null;
       readonly replyText: string | null;
-      readonly attachments: ReadonlyArray<
+      readonly attachments: globalThis.ReadonlyArray<
         {
           readonly id: string;
           readonly filename: string;
@@ -1343,7 +1343,7 @@ export type MailboxActionPendingApprovalEvent = {
         readonly decider: "rule" | "model" | "person" | "agent";
         readonly outcome: "allow" | "hold" | "refuse";
         readonly reason: string;
-        readonly scopes: ReadonlyArray<
+        readonly scopes: globalThis.ReadonlyArray<
           {
             readonly kind:
               | "organization"
@@ -1412,8 +1412,8 @@ export type MailboxActionPendingApprovalEvent = {
     } & { readonly [x: string]: JsonValue };
     readonly draft:
       | ({
-          readonly to: ReadonlyArray<string>;
-          readonly cc: ReadonlyArray<string>;
+          readonly to: globalThis.ReadonlyArray<string>;
+          readonly cc: globalThis.ReadonlyArray<string>;
           readonly subject: string | null;
         } & { readonly [x: string]: JsonValue })
       | null;

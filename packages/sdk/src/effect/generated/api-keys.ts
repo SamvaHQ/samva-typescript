@@ -28,7 +28,7 @@ export const ApiKeyOwner = /* @__PURE__ */ (() =>
     identifier: "ApiKeyOwner",
   }))();
 export type ApiKeyActivityPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: string;
     readonly timestamp: string;
     readonly method: string;
@@ -131,7 +131,7 @@ export const ApiKeyWithSecret = /* @__PURE__ */ (() =>
     owner: Schema.Union([ApiKeyOwner, Schema.Null]),
   }).annotate({ identifier: "ApiKeyWithSecret" }))();
 export type ApiKeyPage = {
-  readonly items: ReadonlyArray<ApiKey>;
+  readonly items: globalThis.ReadonlyArray<ApiKey>;
   readonly nextCursor: string | null;
 };
 export const ApiKeyPage = /* @__PURE__ */ (() =>
@@ -373,7 +373,10 @@ export type ApiKeysGetStats200 = {
   readonly totalRequests: number;
   readonly successfulRequests: number;
   readonly failedRequests: number;
-  readonly dailyVolume: ReadonlyArray<{ readonly date: string; readonly requests: number }>;
+  readonly dailyVolume: globalThis.ReadonlyArray<{
+    readonly date: string;
+    readonly requests: number;
+  }>;
 };
 export const ApiKeysGetStats200 = /* @__PURE__ */ (() =>
   Schema.Struct({

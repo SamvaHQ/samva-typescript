@@ -18,8 +18,8 @@ import {
 } from "./shared";
 
 export type PolicySnapshot = {
-  readonly presets: ReadonlyArray<string>;
-  readonly rules: ReadonlyArray<PolicyRule>;
+  readonly presets: globalThis.ReadonlyArray<string>;
+  readonly rules: globalThis.ReadonlyArray<PolicyRule>;
   readonly instructions?: string | null;
   readonly version: PolicyVersion;
 };
@@ -87,8 +87,8 @@ export const PoliciesSetPolicyPathParams = /* @__PURE__ */ (() =>
     ),
   }))();
 export type PoliciesSetPolicyRequestJson = {
-  readonly presets: ReadonlyArray<string>;
-  readonly rules: ReadonlyArray<PolicyRule>;
+  readonly presets: globalThis.ReadonlyArray<string>;
+  readonly rules: globalThis.ReadonlyArray<PolicyRule>;
   readonly instructions?: string | null;
   readonly ifVersion: PolicyVersion;
 };

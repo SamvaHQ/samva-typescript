@@ -671,7 +671,7 @@ export type AcceptedMailFilterRun = {
   filterId: string;
   filterVersion: number;
   mailboxId: MailboxId | null;
-  status: "applying" | "applied" | "undoing" | "undone" | "failed";
+  status: "applying" | "applied" | "undoing" | "undone" | "failed" | "undo_failed";
   scanned: number;
   matched: number;
   applied: number;
@@ -681,6 +681,7 @@ export type AcceptedMailFilterRun = {
 };
 
 export type MailFilterApplication = {
+  id: string;
   filterId: string;
   filterName: string;
   filterVersion: number;
@@ -701,6 +702,9 @@ export type MailFilterApplication = {
         }
       | {
           trash: true;
+        }
+      | {
+          bundle: string;
         }
     >;
     addedLabels?: Array<MailboxLabelId> | undefined;
@@ -724,7 +728,16 @@ export type MailFilterApplication = {
           | {
               trash: true;
             }
+          | {
+              bundle: string;
+            }
         >
+      | undefined;
+    kept?:
+      | {
+          reason: string;
+          source: "exception" | "conversation" | "correction";
+        }
       | undefined;
   };
   messageId: MessageId | null;
@@ -774,6 +787,7 @@ export type SuggestedMailFilter = {
         };
       };
   when: MailFilterCondition;
+  unless?: MailFilterCondition | undefined;
   then: [
     | {
         label: MailboxLabelId;
@@ -789,6 +803,9 @@ export type SuggestedMailFilter = {
       }
     | {
         trash: true;
+      }
+    | {
+        bundle: string;
       },
   ];
 };
@@ -883,6 +900,7 @@ export type MailFilter = {
         };
       };
   when: MailFilterCondition;
+  unless?: MailFilterCondition | undefined;
   then: [
     | {
         label: MailboxLabelId;
@@ -898,6 +916,9 @@ export type MailFilter = {
       }
     | {
         trash: true;
+      }
+    | {
+        bundle: string;
       },
   ];
   source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -916,7 +937,7 @@ export type MailFilterRun = {
   filterId: string;
   filterVersion: number;
   mailboxId: MailboxId | null;
-  status: "applying" | "applied" | "undoing" | "undone" | "failed";
+  status: "applying" | "applied" | "undoing" | "undone" | "failed" | "undo_failed";
   scanned: number;
   matched: number;
   applied: number;
@@ -959,6 +980,7 @@ export type GmailFilterEntry = {
           };
         };
     when: MailFilterCondition;
+    unless?: MailFilterCondition | undefined;
     then: [
       | {
           label: MailboxLabelId;
@@ -974,6 +996,9 @@ export type GmailFilterEntry = {
         }
       | {
           trash: true;
+        }
+      | {
+          bundle: string;
         }
       | {
           proposedLabel: string;
@@ -1010,33 +1035,54 @@ export type GmailFilterExport = {
   xml: string;
 };
 
-export type WithdrawnMailFilterCorrection = {
-  withdrawn: number;
-};
-
-export type WithdrawMailFilterCorrection = {
+export type MailFilterCorrection = {
+  id: string;
+  filterId: string;
   mailboxId: MailboxId;
   threadId: MailboxThreadId;
-  correctedAt: string;
-};
-
-export type CorrectedMailFilter = {
-  filter: MailFilter;
+  applicationId: string;
+  sender: string;
   narrowed: boolean;
-  previousWhen: MailFilterCondition;
-  corrected: number;
-  correctedAt: string | null;
+  previousUnless: MailFilterCondition | null;
+  filterVersion: number;
+  corrected: Array<string>;
+  correctedAt: string;
+  undoneAt: string | null;
 };
 
 export type CorrectMailFilterApplication = {
   mailboxId: MailboxId;
   threadId: MailboxThreadId;
+  applicationId: string;
 };
 
 export type MailFilterCatch = {
   mailboxId: MailboxId;
   threadId: MailboxThreadId;
   caughtAt: string;
+};
+
+export type MailBundle = {
+  id: string;
+  name: string;
+  openedAt: string | null;
+  newCount: number;
+  keptCount: number;
+  cursor: MailBundleCursor;
+  latest: {
+    mailboxId: MailboxId;
+    threadId: MailboxThreadId;
+    at: string;
+  } | null;
+};
+
+/**
+ * The cursor of a bundle from listBundles. Opaque: pass it back unchanged.
+ */
+export type MailBundleCursor = string;
+
+export type OpenMailBundle = {
+  cursor: MailBundleCursor;
 };
 
 export type MailFilterHealth = {
@@ -1048,11 +1094,33 @@ export type MailFilterHealth = {
 };
 
 export type FilterPreview = {
+  /**
+   * Conversations the filter may change, including those a description or a list ID still being read leaves undecided
+   */
   candidateCount: number;
+  /**
+   * Conversations the filter changes for certain; candidateCount minus matchCount are undecided
+   */
+  matchCount: number;
+  /**
+   * Conversations the rule may match that a saved filter is held off, by a correction or mail its exception kept; counted in neither candidateCount nor matchCount. Always 0 outside a saved filter's preview
+   */
+  protectedCount: number;
+  /**
+   * Conversations the rule may match that its own unless keeps for certain, in the newest email or another email of the conversation, so the filter leaves them alone; counted in none of candidateCount, matchCount, and protectedCount, which takes a conversation the saved filter is held off. A described unless, or a list ID still being read, decides only sampled conversations, so it leaves the rest undecided among the candidates rather than counted here. Always 0 for a rule without unless
+   */
+  exceptedCount: number;
   sample: Array<{
     threadId: MailboxThreadId;
     mailboxId: MailboxId;
+    /**
+     * Whether the rule matches the conversation
+     */
     matches: boolean;
+    /**
+     * Whether the saved filter is held off the conversation, so it changes nothing
+     */
+    protected: boolean;
   }>;
 };
 
@@ -1072,6 +1140,7 @@ export type MailFilterInput = {
         };
       };
   when: MailFilterCondition;
+  unless?: MailFilterCondition | undefined;
   then: [
     | {
         label: MailboxLabelId;
@@ -1087,6 +1156,9 @@ export type MailFilterInput = {
       }
     | {
         trash: true;
+      }
+    | {
+        bundle: string;
       },
   ];
   source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -1118,6 +1190,7 @@ export type DraftedMailFilter = {
         };
       };
   when: MailFilterCondition;
+  unless?: MailFilterCondition | undefined;
   then: [
     | {
         label: MailboxLabelId;
@@ -1133,6 +1206,9 @@ export type DraftedMailFilter = {
       }
     | {
         trash: true;
+      }
+    | {
+        bundle: string;
       }
     | {
         proposedLabel: string;
@@ -1172,6 +1248,7 @@ export type UpdateMailFilter = {
           };
         };
     when: MailFilterCondition;
+    unless?: MailFilterCondition | undefined;
     then: [
       | {
           label: MailboxLabelId;
@@ -1187,6 +1264,9 @@ export type UpdateMailFilter = {
         }
       | {
           trash: true;
+        }
+      | {
+          bundle: string;
         },
     ];
     source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -2359,13 +2439,17 @@ export type UnsubscribeConfirmationRequiredError = {
 export type UnsubscribeThreadResult =
   | {
       method: "oneClick";
-      state: "done" | "failed";
+      state: "done" | "failed" | "pending";
       status: number | null;
     }
   | {
       method: "mailto";
       state: "done" | "held" | "queued" | "failed";
       actionId: MailboxActionId;
+    }
+  | {
+      method: "mailto";
+      state: "pending";
     }
   | {
       open: string;
@@ -33788,6 +33872,10 @@ export type MailboxesListOrganizationThreadsData = {
     state?: "active" | "done" | undefined;
     folder?: MailboxThreadFolder | undefined;
     label?: MailboxLabelId | undefined;
+    /**
+     * A bundle ID from listBundles: the conversations your filters put in that bundle. Another reader's bundle lists nothing.
+     */
+    bundle?: string | undefined;
     unread?: boolean | null | undefined;
     starred?: boolean | null | undefined;
     snoozed?: boolean | null | undefined;
@@ -33866,6 +33954,10 @@ export type MailboxesListThreadsData = {
     state?: "active" | "done" | undefined;
     folder?: MailboxThreadFolder | undefined;
     label?: MailboxLabelId | undefined;
+    /**
+     * A bundle ID from listBundles: the conversations your filters put in that bundle. Another reader's bundle lists nothing.
+     */
+    bundle?: string | undefined;
     unread?: boolean | null | undefined;
     starred?: boolean | null | undefined;
     snoozed?: boolean | null | undefined;
@@ -36752,6 +36844,7 @@ export type MailboxesCreateFilterData = {
           };
         };
     when: MailFilterCondition;
+    unless?: MailFilterCondition | undefined;
     then: [
       | {
           label: MailboxLabelId;
@@ -36767,6 +36860,9 @@ export type MailboxesCreateFilterData = {
         }
       | {
           trash: true;
+        }
+      | {
+          bundle: string;
         },
     ];
     source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -36900,6 +36996,7 @@ export type MailboxesUpdateFilterData = {
             };
           };
       when: MailFilterCondition;
+      unless?: MailFilterCondition | undefined;
       then: [
         | {
             label: MailboxLabelId;
@@ -36915,6 +37012,9 @@ export type MailboxesUpdateFilterData = {
           }
         | {
             trash: true;
+          }
+        | {
+            bundle: string;
           },
       ];
       source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -37107,6 +37207,7 @@ export type MailboxesPreviewFilterData = {
           };
         };
     when: MailFilterCondition;
+    unless?: MailFilterCondition | undefined;
     then: [
       | {
           label: MailboxLabelId;
@@ -37122,6 +37223,9 @@ export type MailboxesPreviewFilterData = {
         }
       | {
           trash: true;
+        }
+      | {
+          bundle: string;
         },
     ];
     source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -37178,6 +37282,101 @@ export type MailboxesPreviewFilterResponses = {
 
 export type MailboxesPreviewFilterResponse =
   MailboxesPreviewFilterResponses[keyof MailboxesPreviewFilterResponses];
+
+export type MailboxesPreviewSavedFilterData = {
+  body: {
+    name: string;
+    mailboxId: MailboxId | null;
+    enabled: boolean;
+    position: number;
+    mode: "live" | "trial";
+    trigger:
+      | {
+          arrival: true;
+        }
+      | {
+          age: {
+            olderThanDays: number;
+          };
+        };
+    when: MailFilterCondition;
+    unless?: MailFilterCondition | undefined;
+    then: [
+      | {
+          label: MailboxLabelId;
+        }
+      | {
+          skipInbox: true;
+        }
+      | {
+          markRead: true;
+        }
+      | {
+          star: true;
+        }
+      | {
+          trash: true;
+        }
+      | {
+          bundle: string;
+        },
+    ];
+    source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+  };
+  path: {
+    filterId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/{filterId}/preview";
+};
+
+export type MailboxesPreviewSavedFilterErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesPreviewSavedFilterError =
+  MailboxesPreviewSavedFilterErrors[keyof MailboxesPreviewSavedFilterErrors];
+
+export type MailboxesPreviewSavedFilterResponses = {
+  /**
+   * FilterPreview
+   */
+  200: FilterPreview;
+};
+
+export type MailboxesPreviewSavedFilterResponse =
+  MailboxesPreviewSavedFilterResponses[keyof MailboxesPreviewSavedFilterResponses];
 
 export type MailboxesApplyFilterData = {
   body?: never;
@@ -37287,6 +37486,111 @@ export type MailboxesListFilterHealthResponses = {
 export type MailboxesListFilterHealthResponse =
   MailboxesListFilterHealthResponses[keyof MailboxesListFilterHealthResponses];
 
+export type MailboxesListBundlesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/filters/bundles";
+};
+
+export type MailboxesListBundlesErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListBundlesError =
+  MailboxesListBundlesErrors[keyof MailboxesListBundlesErrors];
+
+export type MailboxesListBundlesResponses = {
+  /**
+   * Success
+   */
+  200: Array<MailBundle>;
+};
+
+export type MailboxesListBundlesResponse =
+  MailboxesListBundlesResponses[keyof MailboxesListBundlesResponses];
+
+export type MailboxesOpenBundleData = {
+  body: {
+    cursor: MailBundleCursor;
+  };
+  path: {
+    bundleId: string;
+  };
+  query?: never;
+  url: "/v1/mailboxes/filters/bundles/{bundleId}/open";
+};
+
+export type MailboxesOpenBundleErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesOpenBundleError = MailboxesOpenBundleErrors[keyof MailboxesOpenBundleErrors];
+
+export type MailboxesOpenBundleResponses = {
+  /**
+   * MailBundle
+   */
+  200: MailBundle;
+};
+
+export type MailboxesOpenBundleResponse =
+  MailboxesOpenBundleResponses[keyof MailboxesOpenBundleResponses];
+
 export type MailboxesListFilterCatchesData = {
   body?: never;
   path: {
@@ -37344,6 +37648,7 @@ export type MailboxesCorrectFilterApplicationData = {
   body: {
     mailboxId: MailboxId;
     threadId: MailboxThreadId;
+    applicationId: string;
   };
   path: {
     filterId: string;
@@ -37392,28 +37697,25 @@ export type MailboxesCorrectFilterApplicationError =
 
 export type MailboxesCorrectFilterApplicationResponses = {
   /**
-   * CorrectedMailFilter
+   * MailFilterCorrection
    */
-  200: CorrectedMailFilter;
+  200: MailFilterCorrection;
 };
 
 export type MailboxesCorrectFilterApplicationResponse =
   MailboxesCorrectFilterApplicationResponses[keyof MailboxesCorrectFilterApplicationResponses];
 
-export type MailboxesWithdrawFilterCorrectionData = {
-  body: {
-    mailboxId: MailboxId;
-    threadId: MailboxThreadId;
-    correctedAt: string;
-  };
+export type MailboxesUndoFilterCorrectionData = {
+  body?: never;
   path: {
     filterId: string;
+    correctionId: string;
   };
   query?: never;
-  url: "/v1/mailboxes/filters/{filterId}/corrections/withdraw";
+  url: "/v1/mailboxes/filters/{filterId}/corrections/{correctionId}/undo";
 };
 
-export type MailboxesWithdrawFilterCorrectionErrors = {
+export type MailboxesUndoFilterCorrectionErrors = {
   /**
    * MalformedRequestError
    */
@@ -37448,18 +37750,18 @@ export type MailboxesWithdrawFilterCorrectionErrors = {
   504: GatewayTimeoutError;
 };
 
-export type MailboxesWithdrawFilterCorrectionError =
-  MailboxesWithdrawFilterCorrectionErrors[keyof MailboxesWithdrawFilterCorrectionErrors];
+export type MailboxesUndoFilterCorrectionError =
+  MailboxesUndoFilterCorrectionErrors[keyof MailboxesUndoFilterCorrectionErrors];
 
-export type MailboxesWithdrawFilterCorrectionResponses = {
+export type MailboxesUndoFilterCorrectionResponses = {
   /**
-   * WithdrawnMailFilterCorrection
+   * MailFilterCorrection
    */
-  200: WithdrawnMailFilterCorrection;
+  200: MailFilterCorrection;
 };
 
-export type MailboxesWithdrawFilterCorrectionResponse =
-  MailboxesWithdrawFilterCorrectionResponses[keyof MailboxesWithdrawFilterCorrectionResponses];
+export type MailboxesUndoFilterCorrectionResponse =
+  MailboxesUndoFilterCorrectionResponses[keyof MailboxesUndoFilterCorrectionResponses];
 
 export type MailboxesPreviewGmailFilterImportData = {
   body: {

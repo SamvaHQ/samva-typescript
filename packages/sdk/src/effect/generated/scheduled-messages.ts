@@ -86,7 +86,7 @@ export type StoredSmsSendMessage = {
   readonly conversationId?: ConversationId | null;
   readonly metadata?: MessageMetadata;
   readonly channel: "sms";
-  readonly to: ReadonlyArray<SavedPhoneRecipient>;
+  readonly to: globalThis.ReadonlyArray<SavedPhoneRecipient>;
   readonly sms: SmsContent;
 };
 export const StoredSmsSendMessage = /* @__PURE__ */ (() =>
@@ -228,9 +228,9 @@ export type StoredEmailSendMessage = {
   readonly conversationId?: ConversationId | null;
   readonly metadata?: MessageMetadata;
   readonly channel: "email";
-  readonly to: ReadonlyArray<SavedEmailRecipient>;
-  readonly cc?: ReadonlyArray<SavedEmailRecipient> | null;
-  readonly bcc?: ReadonlyArray<SavedEmailRecipient> | null;
+  readonly to: globalThis.ReadonlyArray<SavedEmailRecipient>;
+  readonly cc?: globalThis.ReadonlyArray<SavedEmailRecipient> | null;
+  readonly bcc?: globalThis.ReadonlyArray<SavedEmailRecipient> | null;
   readonly from?: { readonly email: string; readonly name?: string | null } | null;
   readonly email: StoredEmailContent;
 };
@@ -283,7 +283,7 @@ export type StoredWhatsAppSendMessage = {
   readonly metadata?: MessageMetadata;
   readonly channel: "whatsapp";
   readonly from?: string;
-  readonly to: ReadonlyArray<SavedPhoneRecipient>;
+  readonly to: globalThis.ReadonlyArray<SavedPhoneRecipient>;
   readonly whatsapp: WhatsAppContent;
 };
 export const StoredWhatsAppSendMessage = /* @__PURE__ */ (() =>
@@ -397,7 +397,7 @@ export const ScheduledMessage = /* @__PURE__ */ (() =>
     updatedAt: Schema.String,
   }).annotate({ identifier: "ScheduledMessage" }))();
 export type ScheduledMessagePage = {
-  readonly items: ReadonlyArray<ScheduledMessage>;
+  readonly items: globalThis.ReadonlyArray<ScheduledMessage>;
   readonly nextCursor: string | null;
 };
 export const ScheduledMessagePage = /* @__PURE__ */ (() =>

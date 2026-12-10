@@ -598,6 +598,8 @@ import type {
   MailboxesListActionsResponses,
   MailboxesListAddressesErrors,
   MailboxesListAddressesResponses,
+  MailboxesListBundlesErrors,
+  MailboxesListBundlesResponses,
   MailboxesListDraftsErrors,
   MailboxesListDraftsResponses,
   MailboxesListErrors,
@@ -638,12 +640,16 @@ import type {
   MailboxesListThreadNotesResponses,
   MailboxesListThreadsErrors,
   MailboxesListThreadsResponses,
+  MailboxesOpenBundleErrors,
+  MailboxesOpenBundleResponses,
   MailboxesPauseErrors,
   MailboxesPauseResponses,
   MailboxesPreviewFilterErrors,
   MailboxesPreviewFilterResponses,
   MailboxesPreviewGmailFilterImportErrors,
   MailboxesPreviewGmailFilterImportResponses,
+  MailboxesPreviewSavedFilterErrors,
+  MailboxesPreviewSavedFilterResponses,
   MailboxesProposeFilterErrors,
   MailboxesProposeFilterResponses,
   MailboxesRemoveEndpointErrors,
@@ -680,6 +686,8 @@ import type {
   MailboxesStartImportResponses,
   MailboxesTurnOnFilterErrors,
   MailboxesTurnOnFilterResponses,
+  MailboxesUndoFilterCorrectionErrors,
+  MailboxesUndoFilterCorrectionResponses,
   MailboxesUndoFilterRunErrors,
   MailboxesUndoFilterRunResponses,
   MailboxesUnscheduleSendErrors,
@@ -704,8 +712,6 @@ import type {
   MailboxesUpdateSplitResponses,
   MailboxesUpdateThreadErrors,
   MailboxesUpdateThreadResponses,
-  MailboxesWithdrawFilterCorrectionErrors,
-  MailboxesWithdrawFilterCorrectionResponses,
   MailboxGrantId,
   MailboxGrantRole,
   MailboxId,
@@ -716,6 +722,7 @@ import type {
   MailboxThreadFolder,
   MailboxThreadId,
   MailboxThreadPriority,
+  MailBundleCursor,
   MailFilterCondition,
   MailOutboxItemId,
   MediaCompleteErrors,
@@ -17359,6 +17366,7 @@ export class Mailboxes {
       state?: "active" | "done" | undefined;
       folder?: MailboxThreadFolder | undefined;
       label?: MailboxLabelId | undefined;
+      bundle?: string | undefined;
       unread?: boolean | null | undefined;
       starred?: boolean | null | undefined;
       snoozed?: boolean | null | undefined;
@@ -17389,6 +17397,7 @@ export class Mailboxes {
             { in: "query", key: "state" },
             { in: "query", key: "folder" },
             { in: "query", key: "label" },
+            { in: "query", key: "bundle" },
             { in: "query", key: "unread" },
             { in: "query", key: "starred" },
             { in: "query", key: "snoozed" },
@@ -17439,6 +17448,7 @@ export class Mailboxes {
       state?: "active" | "done" | undefined;
       folder?: MailboxThreadFolder | undefined;
       label?: MailboxLabelId | undefined;
+      bundle?: string | undefined;
       unread?: boolean | null | undefined;
       starred?: boolean | null | undefined;
       snoozed?: boolean | null | undefined;
@@ -17463,6 +17473,7 @@ export class Mailboxes {
             { in: "query", key: "state" },
             { in: "query", key: "folder" },
             { in: "query", key: "label" },
+            { in: "query", key: "bundle" },
             { in: "query", key: "unread" },
             { in: "query", key: "starred" },
             { in: "query", key: "snoozed" },
@@ -17642,7 +17653,7 @@ export class Mailboxes {
   /**
    * Unsubscribe from a conversation
    *
-   * Uses the latest inbound email with unsubscribe instructions. Verified one-click requests return the sender's response status. An email request requires confirm: true after Samva names the mailbox address and follows its send approval rules. A page link is returned for you to open. Requires thread read access and action:propose in a shared mailbox.
+   * Uses the latest inbound email with unsubscribe instructions. Verified one-click requests return the sender's response status. An email request requires confirm: true after Samva names the mailbox address and follows its send approval rules. A page link is returned for you to open. When another request for the same sender is in progress, a one-click or email request returns state pending without contacting the sender; read the thread's unsubscribed flag or call again for the outcome. Requires thread read access and action:propose in a shared mailbox.
    */
   public static unsubscribeThread<ThrowOnError extends boolean = false>(
     parameters: {
@@ -19617,6 +19628,7 @@ export class Mailboxes {
             };
           };
       when: MailFilterCondition;
+      unless?: MailFilterCondition | undefined;
       then: [
         | {
             label: MailboxLabelId;
@@ -19632,6 +19644,9 @@ export class Mailboxes {
           }
         | {
             trash: true;
+          }
+        | {
+            bundle: string;
           },
       ];
       source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -19650,6 +19665,7 @@ export class Mailboxes {
             { in: "body", key: "mode" },
             { in: "body", key: "trigger" },
             { in: "body", key: "when" },
+            { in: "body", key: "unless" },
             { in: "body", key: "then" },
             { in: "body", key: "source" },
           ],
@@ -19734,6 +19750,7 @@ export class Mailboxes {
               };
             };
         when: MailFilterCondition;
+        unless?: MailFilterCondition | undefined;
         then: [
           | {
               label: MailboxLabelId;
@@ -19749,6 +19766,9 @@ export class Mailboxes {
             }
           | {
               trash: true;
+            }
+          | {
+              bundle: string;
             },
         ];
         source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -19869,7 +19889,7 @@ export class Mailboxes {
   /**
    * Preview a Mail filter
    *
-   * Counts candidate conversations and checks the newest 20 at most. For a description condition, only sampled conversations are judged and the count includes candidates that may fail that judgment.
+   * Counts the conversations the filter changes for certain, the candidates it may change, and those its unless keeps for certain, and checks the newest 20 candidates at most. A description condition, or a list ID still being read from older mail, leaves a candidate undecided; only sampled conversations are judged.
    */
   public static previewFilter<ThrowOnError extends boolean = false>(
     parameters: {
@@ -19888,6 +19908,7 @@ export class Mailboxes {
             };
           };
       when: MailFilterCondition;
+      unless?: MailFilterCondition | undefined;
       then: [
         | {
             label: MailboxLabelId;
@@ -19903,6 +19924,9 @@ export class Mailboxes {
           }
         | {
             trash: true;
+          }
+        | {
+            bundle: string;
           },
       ];
       source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -19921,6 +19945,7 @@ export class Mailboxes {
             { in: "body", key: "mode" },
             { in: "body", key: "trigger" },
             { in: "body", key: "when" },
+            { in: "body", key: "unless" },
             { in: "body", key: "then" },
             { in: "body", key: "source" },
           ],
@@ -19939,6 +19964,99 @@ export class Mailboxes {
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
           url: "/v1/mailboxes/filters/preview",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Preview an edit to a Mail filter
+   *
+   * Previews the rule as an edit to the saved filter: counts and samples as Preview a Mail filter does, except that conversations the saved filter is held off, by a correction or mail its exception kept, count in protectedCount instead, since applying it changes none of them.
+   */
+  public static previewSavedFilter<ThrowOnError extends boolean = false>(
+    parameters: {
+      filterId: string;
+      name: string;
+      mailboxId: MailboxId | null;
+      enabled: boolean;
+      position: number;
+      mode: "live" | "trial";
+      trigger:
+        | {
+            arrival: true;
+          }
+        | {
+            age: {
+              olderThanDays: number;
+            };
+          };
+      when: MailFilterCondition;
+      unless?: MailFilterCondition | undefined;
+      then: [
+        | {
+            label: MailboxLabelId;
+          }
+        | {
+            skipInbox: true;
+          }
+        | {
+            markRead: true;
+          }
+        | {
+            star: true;
+          }
+        | {
+            trash: true;
+          }
+        | {
+            bundle: string;
+          },
+      ];
+      source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesPreviewSavedFilterResponses,
+    MailboxesPreviewSavedFilterErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "filterId" },
+            { in: "body", key: "name" },
+            { in: "body", key: "mailboxId" },
+            { in: "body", key: "enabled" },
+            { in: "body", key: "position" },
+            { in: "body", key: "mode" },
+            { in: "body", key: "trigger" },
+            { in: "body", key: "when" },
+            { in: "body", key: "unless" },
+            { in: "body", key: "then" },
+            { in: "body", key: "source" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesPreviewSavedFilter",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesPreviewSavedFilterResponses,
+          MailboxesPreviewSavedFilterErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/{filterId}/preview",
           ...options,
           ...params,
           body: params.body ?? {},
@@ -20012,6 +20130,77 @@ export class Mailboxes {
   }
 
   /**
+   * List Mail bundles
+   *
+   * Returns the reader's bundles by name: the conversations their filters put in each since they last opened it, the conversations a bundle filter left in the inbox because its unless matched, the newest member, and a cursor to open it with. A filter's bundle action makes the bundle on its first match. List a bundle's conversations with listThreads or listOrganizationThreads and its id as bundle.
+   */
+  public static listBundles<ThrowOnError extends boolean = false>(
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesListBundlesResponses, MailboxesListBundlesErrors, ThrowOnError> {
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListBundles",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListBundlesResponses,
+          MailboxesListBundlesErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/bundles",
+          ...options,
+          headers: { ...headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Open a Mail bundle
+   *
+   * Marks read what the bundle's listing counted, up to its cursor from listBundles, so its counts start over. The cursor records, per mailbox, the newest member that listing counted; mail that joined the bundle after it stays new. A credential scoped to some mailboxes opens the bundle there only. A cursor from another bundle, or one the listing did not return, is refused. Its conversations stay in it and keep their own state.
+   */
+  public static openBundle<ThrowOnError extends boolean = false>(
+    parameters: {
+      bundleId: string;
+      cursor: MailBundleCursor;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesOpenBundleResponses, MailboxesOpenBundleErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "bundleId" },
+            { in: "body", key: "cursor" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesOpenBundle",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesOpenBundleResponses,
+          MailboxesOpenBundleErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/filters/bundles/{bundleId}/open",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * List what a trial Mail filter caught
    *
    * Returns the conversations the filter matched while it was a trial, newest first, up to 50. A trial changes nothing, so these are the conversations turning it on with fileCaught would file. listFilterHealth counts all of them.
@@ -20050,13 +20239,14 @@ export class Mailboxes {
   /**
    * Correct a Mail filter
    *
-   * Says "Not this one" about a conversation the filter touched: the filter stops matching email from that conversation's sender, and its applications there are marked corrected. A filter that already leaves the sender out is not changed again. The conversation's own state is unchanged; move it back with a thread update.
+   * Says "Not this one" about one of the filter's applications on a conversation: the sender of the email it ran on (else of the conversation's newest received email) joins the filter's exceptions (unless), so it stops acting on their email, the filter's applications there are marked corrected, and the filter stays off that conversation until the correction is undone. A filter that already leaves the sender out is not changed again. Returns the correction's receipt; repeating the call while the correction stands returns the same receipt. The conversation's own state is unchanged; move it back with a thread update.
    */
   public static correctFilterApplication<ThrowOnError extends boolean = false>(
     parameters: {
       filterId: string;
       mailboxId: MailboxId;
       threadId: MailboxThreadId;
+      applicationId: string;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
@@ -20072,6 +20262,7 @@ export class Mailboxes {
             { in: "path", key: "filterId" },
             { in: "body", key: "mailboxId" },
             { in: "body", key: "threadId" },
+            { in: "body", key: "applicationId" },
           ],
         },
       ],
@@ -20098,21 +20289,19 @@ export class Mailboxes {
   }
 
   /**
-   * Withdraw a Mail filter correction
+   * Undo a Mail filter correction
    *
-   * Undoes one "Not this one": the applications that correction marked on the conversation, named by its correctedAt, stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions. An earlier correction of the conversation stays. It does not widen the filter again; save the correction's previousWhen with updateFilter for that.
+   * Takes back one "Not this one" in a single step: the filter gets back the exceptions it had just before (previousUnless), and the applications the correction marked stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions, and the filter may act on the conversation again. Fails with a conflict, changing nothing, when the filter was edited after the correction. Undoing it again returns the same receipt.
    */
-  public static withdrawFilterCorrection<ThrowOnError extends boolean = false>(
+  public static undoFilterCorrection<ThrowOnError extends boolean = false>(
     parameters: {
       filterId: string;
-      mailboxId: MailboxId;
-      threadId: MailboxThreadId;
-      correctedAt: string;
+      correctionId: string;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
-    MailboxesWithdrawFilterCorrectionResponses,
-    MailboxesWithdrawFilterCorrectionErrors,
+    MailboxesUndoFilterCorrectionResponses,
+    MailboxesUndoFilterCorrectionErrors,
     ThrowOnError
   > {
     const params = buildClientParams(
@@ -20121,29 +20310,26 @@ export class Mailboxes {
         {
           args: [
             { in: "path", key: "filterId" },
-            { in: "body", key: "mailboxId" },
-            { in: "body", key: "threadId" },
-            { in: "body", key: "correctedAt" },
+            { in: "path", key: "correctionId" },
           ],
         },
       ],
     );
     return requestWithPolicy(
       options?.client ?? client,
-      "mailboxesWithdrawFilterCorrection",
+      "mailboxesUndoFilterCorrection",
       options,
       (headers, signal) =>
         (options?.client ?? client).post<
-          MailboxesWithdrawFilterCorrectionResponses,
-          MailboxesWithdrawFilterCorrectionErrors,
+          MailboxesUndoFilterCorrectionResponses,
+          MailboxesUndoFilterCorrectionErrors,
           ThrowOnError
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/mailboxes/filters/{filterId}/corrections/withdraw",
+          url: "/v1/mailboxes/filters/{filterId}/corrections/{correctionId}/undo",
           ...options,
           ...params,
-          body: params.body ?? {},
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          headers: { ...headers, ...params.headers },
           signal,
         }),
     );
@@ -20362,7 +20548,7 @@ export class Mailboxes {
   /**
    * Propose a Mail filter
    *
-   * Suggests a filter to the member instead of saving it. The suggestion waits with the reason until the member accepts it as a trial or dismisses it; agents and restricted keys can propose but not accept. Proposing the same rule again returns the existing suggestion, and a dismissed rule is refused.
+   * Suggests a filter to the member instead of saving it. The rule may carry exceptions in unless, and accepting saves them with it; a field the rule does not take is refused. The suggestion waits with the reason until the member accepts it as a trial or dismisses it; agents and restricted keys can propose but not accept. Proposing the same rule again returns the existing suggestion, and a dismissed rule is refused.
    */
   public static proposeFilter<ThrowOnError extends boolean = false>(
     parameters: {
@@ -23745,9 +23931,15 @@ Object.assign(Mailboxes.draftFilter, { operation: "mailboxesDraftFilter" });
 
 Object.assign(Mailboxes.previewFilter, { operation: "mailboxesPreviewFilter" });
 
+Object.assign(Mailboxes.previewSavedFilter, { operation: "mailboxesPreviewSavedFilter" });
+
 Object.assign(Mailboxes.applyFilter, { operation: "mailboxesApplyFilter" });
 
 Object.assign(Mailboxes.listFilterHealth, { operation: "mailboxesListFilterHealth" });
+
+Object.assign(Mailboxes.listBundles, { operation: "mailboxesListBundles" });
+
+Object.assign(Mailboxes.openBundle, { operation: "mailboxesOpenBundle" });
 
 Object.assign(Mailboxes.listFilterCatches, { operation: "mailboxesListFilterCatches" });
 
@@ -23755,9 +23947,7 @@ Object.assign(Mailboxes.correctFilterApplication, {
   operation: "mailboxesCorrectFilterApplication",
 });
 
-Object.assign(Mailboxes.withdrawFilterCorrection, {
-  operation: "mailboxesWithdrawFilterCorrection",
-});
+Object.assign(Mailboxes.undoFilterCorrection, { operation: "mailboxesUndoFilterCorrection" });
 
 Object.assign(Mailboxes.previewGmailFilterImport, {
   operation: "mailboxesPreviewGmailFilterImport",

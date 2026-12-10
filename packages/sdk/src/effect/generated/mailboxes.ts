@@ -23,6 +23,7 @@ import {
   InternalError,
   JsonObject,
   JsonValue,
+  MailBundleCursor,
   MailFilterCondition,
   MailboxActionDecision,
   MailboxActionId,
@@ -186,7 +187,7 @@ export const MailboxHandoff = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "MailboxHandoff" }))();
 export type MailboxAgentActivity = {
   readonly actions: {
-    readonly byType: ReadonlyArray<{
+    readonly byType: globalThis.ReadonlyArray<{
       readonly type:
         | "sendMessage"
         | "reply"
@@ -200,7 +201,7 @@ export type MailboxAgentActivity = {
         | "handoff";
       readonly count: number;
     }>;
-    readonly byState: ReadonlyArray<{
+    readonly byState: globalThis.ReadonlyArray<{
       readonly state:
         | "proposed"
         | "allowed"
@@ -220,7 +221,7 @@ export type MailboxAgentActivity = {
     }>;
   };
   readonly events: {
-    readonly byType: ReadonlyArray<{
+    readonly byType: globalThis.ReadonlyArray<{
       readonly type:
         | "mailbox.created"
         | "endpoint.attached"
@@ -696,21 +697,6 @@ export const MailboxEmptyTrashAccepted = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "MailboxEmptyTrashAccepted" }))();
-export type WithdrawnMailFilterCorrection = { readonly withdrawn: number };
-export const WithdrawnMailFilterCorrection = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    withdrawn: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
-          expected: "a value greater than or equal to -9007199254740991",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-  }).annotate({ identifier: "WithdrawnMailFilterCorrection" }))();
 export type MailFilterHealth = {
   readonly filterId: string;
   readonly matchedThisWeek: number;
@@ -807,7 +793,10 @@ export type MailHistoryImportJob = {
   readonly skippedDuplicate: number;
   readonly skippedSpamTrash: number;
   readonly failed: number;
-  readonly failures: ReadonlyArray<{ readonly offset: number; readonly message: string }>;
+  readonly failures: globalThis.ReadonlyArray<{
+    readonly offset: number;
+    readonly message: string;
+  }>;
 };
 export const MailHistoryImportJob = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -886,7 +875,7 @@ export type AcceptedMailFilterRun = {
   readonly filterId: string;
   readonly filterVersion: number;
   readonly mailboxId: MailboxId | null;
-  readonly status: "applying" | "applied" | "undoing" | "undone" | "failed";
+  readonly status: "applying" | "applied" | "undoing" | "undone" | "failed" | "undo_failed";
   readonly scanned: number;
   readonly matched: number;
   readonly applied: number;
@@ -916,6 +905,7 @@ export const AcceptedMailFilterRun = /* @__PURE__ */ (() =>
       Schema.Literal("undoing"),
       Schema.Literal("undone"),
       Schema.Literal("failed"),
+      Schema.Literal("undo_failed"),
     ]),
     scanned: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
       .check(
@@ -969,7 +959,7 @@ export type MailFilterRun = {
   readonly filterId: string;
   readonly filterVersion: number;
   readonly mailboxId: MailboxId | null;
-  readonly status: "applying" | "applied" | "undoing" | "undone" | "failed";
+  readonly status: "applying" | "applied" | "undoing" | "undone" | "failed" | "undo_failed";
   readonly scanned: number;
   readonly matched: number;
   readonly applied: number;
@@ -999,6 +989,7 @@ export const MailFilterRun = /* @__PURE__ */ (() =>
       Schema.Literal("undoing"),
       Schema.Literal("undone"),
       Schema.Literal("failed"),
+      Schema.Literal("undo_failed"),
     ]),
     scanned: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
       .check(
@@ -1466,17 +1457,111 @@ export const MailFilterCatch = /* @__PURE__ */ (() =>
     threadId: MailboxThreadId,
     caughtAt: Schema.String,
   }).annotate({ identifier: "MailFilterCatch" }))();
+export type MailFilterCorrection = {
+  readonly id: string;
+  readonly filterId: string;
+  readonly mailboxId: MailboxId;
+  readonly threadId: MailboxThreadId;
+  readonly applicationId: string;
+  readonly sender: string;
+  readonly narrowed: boolean;
+  readonly previousUnless: MailFilterCondition | null;
+  readonly filterVersion: number;
+  readonly corrected: globalThis.ReadonlyArray<string>;
+  readonly correctedAt: string;
+  readonly undoneAt: string | null;
+};
+export const MailFilterCorrection = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: Schema.String,
+    filterId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+    mailboxId: MailboxId,
+    threadId: MailboxThreadId,
+    applicationId: Schema.String,
+    sender: Schema.String,
+    narrowed: Schema.Boolean,
+    previousUnless: Schema.Union([MailFilterCondition, Schema.Null]),
+    filterVersion: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    corrected: Schema.Array(Schema.String),
+    correctedAt: Schema.String,
+    undoneAt: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "MailFilterCorrection" }))();
 export type FilterPreview = {
   readonly candidateCount: number;
-  readonly sample: ReadonlyArray<{
+  readonly matchCount: number;
+  readonly protectedCount: number;
+  readonly exceptedCount: number;
+  readonly sample: globalThis.ReadonlyArray<{
     readonly threadId: MailboxThreadId;
     readonly mailboxId: MailboxId;
     readonly matches: boolean;
+    readonly protected: boolean;
   }>;
 };
 export const FilterPreview = /* @__PURE__ */ (() =>
   Schema.Struct({
-    candidateCount: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+    candidateCount: Schema.Finite.annotate({
+      description:
+        "Conversations the filter may change, including those a description or a list ID still being read leaves undecided",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    matchCount: Schema.Finite.annotate({
+      description:
+        "Conversations the filter changes for certain; candidateCount minus matchCount are undecided",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    protectedCount: Schema.Finite.annotate({
+      description:
+        "Conversations the rule may match that a saved filter is held off, by a correction or mail its exception kept; counted in neither candidateCount nor matchCount. Always 0 outside a saved filter's preview",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    exceptedCount: Schema.Finite.annotate({
+      description:
+        "Conversations the rule may match that its own unless keeps for certain, in the newest email or another email of the conversation, so the filter leaves them alone; counted in none of candidateCount, matchCount, and protectedCount, which takes a conversation the saved filter is held off. A described unless, or a list ID still being read, decides only sampled conversations, so it leaves the rest undecided among the candidates rather than counted here. Always 0 for a rule without unless",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
       .check(
         Schema.isGreaterThanOrEqualTo(0).annotate({
           expected: "a value greater than or equal to 0",
@@ -1488,7 +1573,17 @@ export const FilterPreview = /* @__PURE__ */ (() =>
         }),
       ),
     sample: Schema.Array(
-      Schema.Struct({ threadId: MailboxThreadId, mailboxId: MailboxId, matches: Schema.Boolean }),
+      Schema.Struct({
+        threadId: MailboxThreadId,
+        mailboxId: MailboxId,
+        matches: Schema.Boolean.annotate({
+          description: "Whether the rule matches the conversation",
+        }),
+        protected: Schema.Boolean.annotate({
+          description:
+            "Whether the saved filter is held off the conversation, so it changes nothing",
+        }),
+      }),
     ),
   }).annotate({ identifier: "FilterPreview" }))();
 export type MailFilterSuggestionEvidence = {
@@ -1509,7 +1604,7 @@ export const MailFilterSuggestionEvidence = /* @__PURE__ */ (() =>
 export type UnsubscribeThreadResult =
   | {
       readonly method: "oneClick";
-      readonly state: "done" | "failed";
+      readonly state: "done" | "failed" | "pending";
       readonly status: number | null;
     }
   | {
@@ -1517,12 +1612,17 @@ export type UnsubscribeThreadResult =
       readonly state: "done" | "held" | "queued" | "failed";
       readonly actionId: MailboxActionId;
     }
+  | { readonly method: "mailto"; readonly state: "pending" }
   | { readonly open: string };
 export const UnsubscribeThreadResult = /* @__PURE__ */ (() =>
   Schema.Union([
     Schema.Struct({
       method: Schema.Literal("oneClick"),
-      state: Schema.Union([Schema.Literal("done"), Schema.Literal("failed")]),
+      state: Schema.Union([
+        Schema.Literal("done"),
+        Schema.Literal("failed"),
+        Schema.Literal("pending"),
+      ]),
       status: Schema.Union([
         Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
@@ -1548,6 +1648,7 @@ export const UnsubscribeThreadResult = /* @__PURE__ */ (() =>
       ]),
       actionId: MailboxActionId,
     }),
+    Schema.Struct({ method: Schema.Literal("mailto"), state: Schema.Literal("pending") }),
     Schema.Struct({ open: Schema.String }),
   ]).annotate({ identifier: "UnsubscribeThreadResult" }))();
 export type MailboxDraftSummary = {
@@ -1557,7 +1658,7 @@ export type MailboxDraftSummary = {
   readonly inReplyToMessageId: MessageId | null;
   readonly state: MailboxDraftState;
   readonly lockedByActionId: MailboxActionId | null;
-  readonly to: ReadonlyArray<string>;
+  readonly to: globalThis.ReadonlyArray<string>;
   readonly subject: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -1582,7 +1683,7 @@ export type MailboxChatDraft = {
   readonly inReplyToMessageId: MessageId | null;
   readonly state: MailboxDraftState;
   readonly lockedByActionId: MailboxActionId | null;
-  readonly to: ReadonlyArray<string>;
+  readonly to: globalThis.ReadonlyArray<string>;
   readonly subject: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -1620,7 +1721,10 @@ export type MailOutboxItem = {
   readonly threadId: MailboxThreadId | null;
   readonly draftId: MailboxDraftId;
   readonly draftRevision: number;
-  readonly draftSummary?: { readonly to: ReadonlyArray<string>; readonly subject: string };
+  readonly draftSummary?: {
+    readonly to: globalThis.ReadonlyArray<string>;
+    readonly subject: string;
+  };
   readonly status: "queued" | "held" | "dispatched" | "cancelled" | "failed";
   readonly scheduledFor?: string | null;
   readonly holdReason: "threadChanged" | null;
@@ -1803,7 +1907,7 @@ export type MailboxGrant = {
     readonly id: string;
     readonly displayName?: string | null;
   };
-  readonly permissions: ReadonlyArray<
+  readonly permissions: globalThis.ReadonlyArray<
     | "mailbox:read"
     | "mailbox:configure"
     | "thread:read"
@@ -1880,29 +1984,36 @@ export const MailboxLabel = /* @__PURE__ */ (() =>
     updatedAt: Schema.String,
   }).annotate({ identifier: "MailboxLabel" }))();
 export type MailFilterApplication = {
+  readonly id: string;
   readonly filterId: string;
   readonly filterName: string;
   readonly filterVersion: number;
   readonly mode: "live" | "trial";
   readonly effects: {
-    readonly applied: ReadonlyArray<
+    readonly applied: globalThis.ReadonlyArray<
       | { readonly label: MailboxLabelId }
       | { readonly skipInbox: true }
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     >;
-    readonly addedLabels?: ReadonlyArray<MailboxLabelId>;
-    readonly skippedLabels: ReadonlyArray<MailboxLabelId>;
+    readonly addedLabels?: globalThis.ReadonlyArray<MailboxLabelId>;
+    readonly skippedLabels: globalThis.ReadonlyArray<MailboxLabelId>;
     readonly skippedTrash?: true;
     readonly skippedSkipInbox?: true;
-    readonly wouldApply?: ReadonlyArray<
+    readonly wouldApply?: globalThis.ReadonlyArray<
       | { readonly label: MailboxLabelId }
       | { readonly skipInbox: true }
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     >;
+    readonly kept?: {
+      readonly reason: string;
+      readonly source: "exception" | "conversation" | "correction";
+    };
   };
   readonly messageId: MessageId | null;
   readonly runId: string | null;
@@ -1910,6 +2021,7 @@ export type MailFilterApplication = {
 };
 export const MailFilterApplication = /* @__PURE__ */ (() =>
   Schema.Struct({
+    id: Schema.String,
     filterId: Schema.String,
     filterName: Schema.String,
     filterVersion: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
@@ -1932,6 +2044,26 @@ export const MailFilterApplication = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ),
       addedLabels: Schema.optionalKey(Schema.Array(MailboxLabelId)),
@@ -1946,8 +2078,40 @@ export const MailFilterApplication = /* @__PURE__ */ (() =>
             Schema.Struct({ markRead: Schema.Literal(true) }),
             Schema.Struct({ star: Schema.Literal(true) }),
             Schema.Struct({ trash: Schema.Literal(true) }),
+            Schema.Struct({
+              bundle: Schema.String.check(
+                Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+              )
+                .check(
+                  Schema.isMaxCodePoints(60).annotate({
+                    expected: "a string with at most 60 code points",
+                  }),
+                )
+                .check(
+                  Schema.isPattern(
+                    new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u"),
+                  ).annotate({
+                    expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                  }),
+                )
+                .check(
+                  Schema.isMaxLength(60).annotate({
+                    expected: "a value with a length of at most 60",
+                  }),
+                ),
+            }),
           ]),
         ),
+      ),
+      kept: Schema.optionalKey(
+        Schema.Struct({
+          reason: Schema.String,
+          source: Schema.Union([
+            Schema.Literal("exception"),
+            Schema.Literal("conversation"),
+            Schema.Literal("correction"),
+          ]),
+        }),
       ),
     }),
     messageId: Schema.Union([MessageId, Schema.Null]),
@@ -1966,6 +2130,7 @@ export type MailFilter = {
     | { readonly arrival: true }
     | { readonly age: { readonly olderThanDays: number } };
   readonly when: MailFilterCondition;
+  readonly unless?: MailFilterCondition;
   readonly then: readonly [
     (
       | { readonly label: MailboxLabelId }
@@ -1973,13 +2138,15 @@ export type MailFilter = {
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     ),
-    ...Array<
+    ...globalThis.Array<
       | { readonly label: MailboxLabelId }
       | { readonly skipInbox: true }
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     >,
   ];
   readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -2037,6 +2204,7 @@ export const MailFilter = /* @__PURE__ */ (() =>
       }),
     ]),
     when: MailFilterCondition,
+    unless: Schema.optionalKey(MailFilterCondition),
     then: Schema.TupleWithRest(
       Schema.Tuple([
         Schema.Union([
@@ -2045,6 +2213,26 @@ export const MailFilter = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ]),
       [
@@ -2054,6 +2242,26 @@ export const MailFilter = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ],
     ),
@@ -2071,6 +2279,7 @@ export type DraftedMailFilter = {
     | { readonly arrival: true }
     | { readonly age: { readonly olderThanDays: number } };
   readonly when: MailFilterCondition;
+  readonly unless?: MailFilterCondition;
   readonly then: readonly [
     (
       | { readonly label: MailboxLabelId }
@@ -2078,14 +2287,16 @@ export type DraftedMailFilter = {
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
       | { readonly proposedLabel: string }
     ),
-    ...Array<
+    ...globalThis.Array<
       | { readonly label: MailboxLabelId }
       | { readonly skipInbox: true }
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
       | { readonly proposedLabel: string }
     >,
   ];
@@ -2126,6 +2337,7 @@ export const DraftedMailFilter = /* @__PURE__ */ (() =>
       }),
     ]),
     when: MailFilterCondition,
+    unless: Schema.optionalKey(MailFilterCondition),
     then: Schema.TupleWithRest(
       Schema.Tuple([
         Schema.Union([
@@ -2134,6 +2346,26 @@ export const DraftedMailFilter = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
           Schema.Struct({
             proposedLabel: Schema.String.check(
               Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
@@ -2163,6 +2395,26 @@ export const DraftedMailFilter = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
           Schema.Struct({
             proposedLabel: Schema.String.check(
               Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
@@ -2207,13 +2459,14 @@ export type GmailFilterEntry = {
   readonly criteria: string;
   readonly status: "ready" | "imported" | "skipped";
   readonly reason: string | null;
-  readonly dropped: ReadonlyArray<string>;
+  readonly dropped: globalThis.ReadonlyArray<string>;
   readonly rule: {
     readonly name: string;
     readonly trigger:
       | { readonly arrival: true }
       | { readonly age: { readonly olderThanDays: number } };
     readonly when: MailFilterCondition;
+    readonly unless?: MailFilterCondition;
     readonly then: readonly [
       (
         | { readonly label: MailboxLabelId }
@@ -2221,14 +2474,16 @@ export type GmailFilterEntry = {
         | { readonly markRead: true }
         | { readonly star: true }
         | { readonly trash: true }
+        | { readonly bundle: string }
         | { readonly proposedLabel: string }
       ),
-      ...Array<
+      ...globalThis.Array<
         | { readonly label: MailboxLabelId }
         | { readonly skipInbox: true }
         | { readonly markRead: true }
         | { readonly star: true }
         | { readonly trash: true }
+        | { readonly bundle: string }
         | { readonly proposedLabel: string }
       >,
     ];
@@ -2292,6 +2547,7 @@ export const GmailFilterEntry = /* @__PURE__ */ (() =>
           }),
         ]),
         when: MailFilterCondition,
+        unless: Schema.optionalKey(MailFilterCondition),
         then: Schema.TupleWithRest(
           Schema.Tuple([
             Schema.Union([
@@ -2300,6 +2556,30 @@ export const GmailFilterEntry = /* @__PURE__ */ (() =>
               Schema.Struct({ markRead: Schema.Literal(true) }),
               Schema.Struct({ star: Schema.Literal(true) }),
               Schema.Struct({ trash: Schema.Literal(true) }),
+              Schema.Struct({
+                bundle: Schema.String.check(
+                  Schema.isMinLength(1).annotate({
+                    expected: "a value with a length of at least 1",
+                  }),
+                )
+                  .check(
+                    Schema.isMaxCodePoints(60).annotate({
+                      expected: "a string with at most 60 code points",
+                    }),
+                  )
+                  .check(
+                    Schema.isPattern(
+                      new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u"),
+                    ).annotate({
+                      expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                    }),
+                  )
+                  .check(
+                    Schema.isMaxLength(60).annotate({
+                      expected: "a value with a length of at most 60",
+                    }),
+                  ),
+              }),
               Schema.Struct({
                 proposedLabel: Schema.String.check(
                   Schema.isMinLength(1).annotate({
@@ -2333,6 +2613,30 @@ export const GmailFilterEntry = /* @__PURE__ */ (() =>
               Schema.Struct({ markRead: Schema.Literal(true) }),
               Schema.Struct({ star: Schema.Literal(true) }),
               Schema.Struct({ trash: Schema.Literal(true) }),
+              Schema.Struct({
+                bundle: Schema.String.check(
+                  Schema.isMinLength(1).annotate({
+                    expected: "a value with a length of at least 1",
+                  }),
+                )
+                  .check(
+                    Schema.isMaxCodePoints(60).annotate({
+                      expected: "a string with at most 60 code points",
+                    }),
+                  )
+                  .check(
+                    Schema.isPattern(
+                      new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u"),
+                    ).annotate({
+                      expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                    }),
+                  )
+                  .check(
+                    Schema.isMaxLength(60).annotate({
+                      expected: "a value with a length of at most 60",
+                    }),
+                  ),
+              }),
               Schema.Struct({
                 proposedLabel: Schema.String.check(
                   Schema.isMinLength(1).annotate({
@@ -2372,7 +2676,7 @@ export type MailboxMessageSummary = {
   readonly channel: MailboxChannel;
   readonly direction: "inbound" | "outbound";
   readonly from: MailboxMessageSender;
-  readonly to: ReadonlyArray<string>;
+  readonly to: globalThis.ReadonlyArray<string>;
   readonly subject: string | null;
   readonly preview: string | null;
   readonly hasAttachments: boolean;
@@ -2407,8 +2711,8 @@ export type MailboxEmailMessage = {
   } | null;
   readonly occurredAt: string;
   readonly channel: "email";
-  readonly recipients: ReadonlyArray<MailboxMessageRecipient>;
-  readonly replyTo: ReadonlyArray<string>;
+  readonly recipients: globalThis.ReadonlyArray<MailboxMessageRecipient>;
+  readonly replyTo: globalThis.ReadonlyArray<string>;
   readonly subject?: string | null;
   readonly text?: string | null;
   readonly html?: string | null;
@@ -2416,10 +2720,10 @@ export type MailboxEmailMessage = {
   readonly headers: {
     readonly messageId: string | null;
     readonly inReplyTo: string | null;
-    readonly references: ReadonlyArray<string>;
+    readonly references: globalThis.ReadonlyArray<string>;
   };
   readonly authentication: MailboxMessageAuthentication | null;
-  readonly attachments: ReadonlyArray<{
+  readonly attachments: globalThis.ReadonlyArray<{
     readonly id: AttachmentId;
     readonly filename: string;
     readonly contentType: string;
@@ -2502,9 +2806,9 @@ export type MailboxChatMessage = {
   } | null;
   readonly occurredAt: string;
   readonly channel: "whatsapp" | "sms";
-  readonly to: ReadonlyArray<string>;
+  readonly to: globalThis.ReadonlyArray<string>;
   readonly text: string | null;
-  readonly media: ReadonlyArray<MailboxChatMedia>;
+  readonly media: globalThis.ReadonlyArray<MailboxChatMedia>;
   readonly template: MailboxChatMessageTemplate | null;
   readonly summary: string | null;
   readonly contextMessageId: MessageId | null;
@@ -2561,7 +2865,7 @@ export type MailboxThreadSummary = {
   readonly folder: MailboxThreadFolder;
   readonly spam?: MailboxThreadSpam;
   readonly priority: MailboxThreadPriority;
-  readonly labels: ReadonlyArray<MailboxLabelId>;
+  readonly labels: globalThis.ReadonlyArray<MailboxLabelId>;
   readonly read: boolean;
   readonly starred: boolean;
   readonly snoozedUntil: string | null;
@@ -2633,7 +2937,7 @@ export type MailboxThreadState = {
   readonly id: MailboxThreadId;
   readonly folder: MailboxThreadFolder;
   readonly priority: MailboxThreadPriority;
-  readonly labels: ReadonlyArray<MailboxLabelId>;
+  readonly labels: globalThis.ReadonlyArray<MailboxLabelId>;
   readonly read: boolean;
   readonly starred: boolean;
   readonly snoozedUntil: string | null;
@@ -2690,7 +2994,7 @@ export type MailboxThread = {
   readonly folder: MailboxThreadFolder;
   readonly spam?: MailboxThreadSpam;
   readonly priority: MailboxThreadPriority;
-  readonly labels: ReadonlyArray<MailboxLabelId>;
+  readonly labels: globalThis.ReadonlyArray<MailboxLabelId>;
   readonly read: boolean;
   readonly starred: boolean;
   readonly snoozedUntil: string | null;
@@ -2705,7 +3009,7 @@ export type MailboxThread = {
   } | null;
   readonly lastActivityAt: string;
   readonly conversationId: ConversationId;
-  readonly participants: ReadonlyArray<MailboxThreadParticipant>;
+  readonly participants: globalThis.ReadonlyArray<MailboxThreadParticipant>;
   readonly whatsappServiceWindow: MailboxWhatsAppServiceWindow | null;
   readonly unsubscribe?: { readonly method: "oneClick" | "mailto" | "link" } | null;
   readonly unsubscribed?: boolean;
@@ -2815,6 +3119,63 @@ export const MailboxNote = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "MailboxNote" }))();
+export type MailBundle = {
+  readonly id: string;
+  readonly name: string;
+  readonly openedAt: string | null;
+  readonly newCount: number;
+  readonly keptCount: number;
+  readonly cursor: MailBundleCursor;
+  readonly latest: {
+    readonly mailboxId: MailboxId;
+    readonly threadId: MailboxThreadId;
+    readonly at: string;
+  } | null;
+};
+export const MailBundle = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: Schema.String,
+    name: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(60).annotate({ expected: "a string with at most 60 code points" }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        }),
+      )
+      .check(Schema.isMaxLength(60).annotate({ expected: "a value with a length of at most 60" })),
+    openedAt: Schema.Union([Schema.String, Schema.Null]),
+    newCount: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    keptCount: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    cursor: MailBundleCursor,
+    latest: Schema.Union([
+      Schema.Struct({ mailboxId: MailboxId, threadId: MailboxThreadId, at: Schema.String }),
+      Schema.Null,
+    ]),
+  }).annotate({ identifier: "MailBundle" }))();
 export type OrganizationMailboxDraftSummary = {
   readonly id: MailboxDraftId;
   readonly channel: MailboxChannel;
@@ -2822,7 +3183,7 @@ export type OrganizationMailboxDraftSummary = {
   readonly inReplyToMessageId: MessageId | null;
   readonly state: MailboxDraftState;
   readonly lockedByActionId: MailboxActionId | null;
-  readonly to: ReadonlyArray<string>;
+  readonly to: globalThis.ReadonlyArray<string>;
   readonly subject: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -2856,7 +3217,7 @@ export type OrganizationMailboxThreadSummary = {
   readonly folder: MailboxThreadFolder;
   readonly spam?: MailboxThreadSpam;
   readonly priority: MailboxThreadPriority;
-  readonly labels: ReadonlyArray<MailboxLabelId>;
+  readonly labels: globalThis.ReadonlyArray<MailboxLabelId>;
   readonly read: boolean;
   readonly starred: boolean;
   readonly snoozedUntil: string | null;
@@ -2931,7 +3292,7 @@ export type PolicyDecision = {
   readonly decider: PolicyDecider;
   readonly outcome: "allow" | "hold" | "refuse";
   readonly reason: string;
-  readonly scopes: ReadonlyArray<{
+  readonly scopes: globalThis.ReadonlyArray<{
     readonly kind: "organization" | "connection" | "integration" | "mailbox" | "agent" | "apiKey";
     readonly id: string;
   }>;
@@ -2944,7 +3305,7 @@ export type PolicyDecision = {
   } | null;
   readonly guard?: string | null;
   readonly guardReason?: string | null;
-  readonly approvers?: ReadonlyArray<"owner" | "admin"> | null;
+  readonly approvers?: globalThis.ReadonlyArray<"owner" | "admin"> | null;
   readonly id: PolicyDecisionId;
   readonly reviewRound: PolicyReviewRound;
   readonly subject: PolicySubject;
@@ -3130,14 +3491,14 @@ export type MailboxEmailSendSnapshot = {
   readonly draftRevision: number;
   readonly from: string;
   readonly fromName: string | null;
-  readonly to: readonly [string, ...Array<string>];
-  readonly cc: ReadonlyArray<string>;
-  readonly bcc: ReadonlyArray<string>;
-  readonly replyTo: ReadonlyArray<string>;
+  readonly to: readonly [string, ...globalThis.Array<string>];
+  readonly cc: globalThis.ReadonlyArray<string>;
+  readonly bcc: globalThis.ReadonlyArray<string>;
+  readonly replyTo: globalThis.ReadonlyArray<string>;
   readonly subject: string;
   readonly text: string | null;
   readonly html: string | null;
-  readonly attachments: ReadonlyArray<EmailAttachment>;
+  readonly attachments: globalThis.ReadonlyArray<EmailAttachment>;
   readonly threadId: MailboxThreadId | null;
   readonly conversationId: ConversationId | null;
   readonly inReplyToMessageId: MessageId | null;
@@ -3175,18 +3536,18 @@ export type MailboxEmailDraft = {
   readonly inReplyToMessageId: MessageId | null;
   readonly state: MailboxDraftState;
   readonly lockedByActionId: MailboxActionId | null;
-  readonly to: ReadonlyArray<string>;
+  readonly to: globalThis.ReadonlyArray<string>;
   readonly subject: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly revision: number;
   readonly endpointId: MailboxEndpointId | null;
-  readonly cc: ReadonlyArray<string>;
-  readonly bcc: ReadonlyArray<string>;
-  readonly replyTo: ReadonlyArray<string>;
+  readonly cc: globalThis.ReadonlyArray<string>;
+  readonly bcc: globalThis.ReadonlyArray<string>;
+  readonly replyTo: globalThis.ReadonlyArray<string>;
   readonly html: string | null;
   readonly text: string | null;
-  readonly attachments: ReadonlyArray<EmailAttachment>;
+  readonly attachments: globalThis.ReadonlyArray<EmailAttachment>;
   readonly forwarded: MailboxDraftForward | null;
 };
 export const MailboxEmailDraft = /* @__PURE__ */ (() =>
@@ -3224,7 +3585,7 @@ export const MailboxEmailDraft = /* @__PURE__ */ (() =>
     forwarded: Schema.Union([MailboxDraftForward, Schema.Null]),
   }).annotate({ identifier: "MailboxEmailDraft" }))();
 export type MailboxPage = {
-  readonly items: ReadonlyArray<MailboxSummary>;
+  readonly items: globalThis.ReadonlyArray<MailboxSummary>;
   readonly nextCursor: string | null;
 };
 export const MailboxPage = /* @__PURE__ */ (() =>
@@ -3271,7 +3632,7 @@ export const MailboxChatSendIntent = /* @__PURE__ */ (() =>
     inReplyToMessageId: Schema.Union([MessageId, Schema.Null]),
   }).annotate({ identifier: "MailboxChatSendIntent" }))();
 export type MailboxSpamHeldPage = {
-  readonly items: ReadonlyArray<MailboxSpamHeldMessage>;
+  readonly items: globalThis.ReadonlyArray<MailboxSpamHeldMessage>;
   readonly nextCursor: string | null;
 };
 export const MailboxSpamHeldPage = /* @__PURE__ */ (() =>
@@ -3421,7 +3782,7 @@ export type MailboxPendingSendReceipt = {
     | "screening-unavailable"
     | null;
   readonly reviewExpectedAt: string | null;
-  readonly skippedRecipients: ReadonlyArray<SkippedRecipient>;
+  readonly skippedRecipients: globalThis.ReadonlyArray<SkippedRecipient>;
   readonly executeUntil: string | null;
   readonly retryAt: string | null;
   readonly problem: MailboxSendOutcome | null;
@@ -3472,7 +3833,7 @@ export const MailboxPendingSendReceipt = /* @__PURE__ */ (() =>
     updatedAt: Schema.String,
   }).annotate({ identifier: "MailboxPendingSendReceipt" }))();
 export type MailboxDraftPage = {
-  readonly items: ReadonlyArray<MailboxDraftSummary>;
+  readonly items: globalThis.ReadonlyArray<MailboxDraftSummary>;
   readonly nextCursor: string | null;
 };
 export const MailboxDraftPage = /* @__PURE__ */ (() =>
@@ -3481,7 +3842,7 @@ export const MailboxDraftPage = /* @__PURE__ */ (() =>
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxDraftPage" }))();
 export type MailboxScheduledSendPage = {
-  readonly items: ReadonlyArray<MailOutboxItem>;
+  readonly items: globalThis.ReadonlyArray<MailOutboxItem>;
   readonly nextCursor: string | null;
 };
 export const MailboxScheduledSendPage = /* @__PURE__ */ (() =>
@@ -3490,7 +3851,7 @@ export const MailboxScheduledSendPage = /* @__PURE__ */ (() =>
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxScheduledSendPage" }))();
 export type MailboxEventPage = {
-  readonly items: ReadonlyArray<MailboxEvent>;
+  readonly items: globalThis.ReadonlyArray<MailboxEvent>;
   readonly nextCursor: string | null;
 };
 export const MailboxEventPage = /* @__PURE__ */ (() =>
@@ -3498,13 +3859,15 @@ export const MailboxEventPage = /* @__PURE__ */ (() =>
     items: Schema.Array(MailboxEvent),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxEventPage" }))();
-export type MailboxFolderCountList = { readonly items: ReadonlyArray<MailboxFolderCount> };
+export type MailboxFolderCountList = {
+  readonly items: globalThis.ReadonlyArray<MailboxFolderCount>;
+};
 export const MailboxFolderCountList = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(MailboxFolderCount) }).annotate({
     identifier: "MailboxFolderCountList",
   }))();
 export type MailboxGrantPage = {
-  readonly items: ReadonlyArray<MailboxGrant>;
+  readonly items: globalThis.ReadonlyArray<MailboxGrant>;
   readonly nextCursor: string | null;
 };
 export const MailboxGrantPage = /* @__PURE__ */ (() =>
@@ -3512,36 +3875,11 @@ export const MailboxGrantPage = /* @__PURE__ */ (() =>
     items: Schema.Array(MailboxGrant),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxGrantPage" }))();
-export type MailboxLabelList = { readonly items: ReadonlyArray<MailboxLabel> };
+export type MailboxLabelList = { readonly items: globalThis.ReadonlyArray<MailboxLabel> };
 export const MailboxLabelList = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(MailboxLabel) }).annotate({
     identifier: "MailboxLabelList",
   }))();
-export type CorrectedMailFilter = {
-  readonly filter: MailFilter;
-  readonly narrowed: boolean;
-  readonly previousWhen: MailFilterCondition;
-  readonly corrected: number;
-  readonly correctedAt: string | null;
-};
-export const CorrectedMailFilter = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    filter: MailFilter,
-    narrowed: Schema.Boolean,
-    previousWhen: MailFilterCondition,
-    corrected: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
-          expected: "a value greater than or equal to -9007199254740991",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-    correctedAt: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "CorrectedMailFilter" }))();
 export type TurnedOnMailFilter = {
   readonly filter: MailFilter;
   readonly run: MailFilterRun | null;
@@ -3554,14 +3892,14 @@ export type DraftFilterResponse =
   | {
       readonly kind: "draft";
       readonly rule: DraftedMailFilter;
-      readonly assumptions: ReadonlyArray<string>;
+      readonly assumptions: globalThis.ReadonlyArray<string>;
       readonly sentence: string;
       readonly preview: FilterPreview;
     }
   | {
       readonly kind: "question";
       readonly question: string;
-      readonly assumptions: ReadonlyArray<string>;
+      readonly assumptions: globalThis.ReadonlyArray<string>;
     };
 export const DraftFilterResponse = /* @__PURE__ */ (() =>
   Schema.Union([
@@ -3627,15 +3965,15 @@ export const DraftFilterResponse = /* @__PURE__ */ (() =>
       ).check(Schema.isMaxLength(27).annotate({ expected: "a value with a length of at most 27" })),
     }),
   ]).annotate({ identifier: "DraftFilterResponse" }))();
-export type GmailFilterImport = { readonly entries: ReadonlyArray<GmailFilterEntry> };
+export type GmailFilterImport = { readonly entries: globalThis.ReadonlyArray<GmailFilterEntry> };
 export const GmailFilterImport = /* @__PURE__ */ (() =>
   Schema.Struct({ entries: Schema.Array(GmailFilterEntry) }).annotate({
     identifier: "GmailFilterImport",
   }))();
 export type GmailFilterImportPreview = {
   readonly digest: string;
-  readonly newLabels: ReadonlyArray<string>;
-  readonly entries: ReadonlyArray<GmailFilterEntry>;
+  readonly newLabels: globalThis.ReadonlyArray<string>;
+  readonly entries: globalThis.ReadonlyArray<GmailFilterEntry>;
 };
 export const GmailFilterImportPreview = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -3651,7 +3989,7 @@ export type MailFilterSuggestion = {
   readonly rule: SuggestedMailFilter;
   readonly sentence: string;
   readonly reason: string | null;
-  readonly evidence: ReadonlyArray<MailFilterSuggestionEvidence>;
+  readonly evidence: globalThis.ReadonlyArray<MailFilterSuggestionEvidence>;
   readonly filterId: string | null;
   readonly trialEndsAt: string | null;
   readonly createdAt: string;
@@ -3677,7 +4015,7 @@ export const MailFilterSuggestion = /* @__PURE__ */ (() =>
     updatedAt: Schema.String,
   }).annotate({ identifier: "MailFilterSuggestion" }))();
 export type MailboxMessagePage = {
-  readonly items: ReadonlyArray<MailboxMessageSummary>;
+  readonly items: globalThis.ReadonlyArray<MailboxMessageSummary>;
   readonly nextCursor: string | null;
 };
 export const MailboxMessagePage = /* @__PURE__ */ (() =>
@@ -3691,7 +4029,7 @@ export const MailboxMessage = /* @__PURE__ */ (() =>
     identifier: "MailboxMessage",
   }))();
 export type MailboxThreadPage = {
-  readonly items: ReadonlyArray<MailboxThreadSummary>;
+  readonly items: globalThis.ReadonlyArray<MailboxThreadSummary>;
   readonly nextCursor: string | null;
 };
 export const MailboxThreadPage = /* @__PURE__ */ (() =>
@@ -3700,7 +4038,7 @@ export const MailboxThreadPage = /* @__PURE__ */ (() =>
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxThreadPage" }))();
 export type MailboxNotePage = {
-  readonly items: ReadonlyArray<MailboxNote>;
+  readonly items: globalThis.ReadonlyArray<MailboxNote>;
   readonly nextCursor: string | null;
 };
 export const MailboxNotePage = /* @__PURE__ */ (() =>
@@ -3709,7 +4047,7 @@ export const MailboxNotePage = /* @__PURE__ */ (() =>
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxNotePage" }))();
 export type OrganizationMailboxDraftPage = {
-  readonly items: ReadonlyArray<OrganizationMailboxDraftSummary>;
+  readonly items: globalThis.ReadonlyArray<OrganizationMailboxDraftSummary>;
   readonly nextCursor: string | null;
 };
 export const OrganizationMailboxDraftPage = /* @__PURE__ */ (() =>
@@ -3718,7 +4056,7 @@ export const OrganizationMailboxDraftPage = /* @__PURE__ */ (() =>
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "OrganizationMailboxDraftPage" }))();
 export type OrganizationMailboxThreadPage = {
-  readonly items: ReadonlyArray<OrganizationMailboxThreadSummary>;
+  readonly items: globalThis.ReadonlyArray<OrganizationMailboxThreadSummary>;
   readonly nextCursor: string | null;
 };
 export const OrganizationMailboxThreadPage = /* @__PURE__ */ (() =>
@@ -3742,7 +4080,7 @@ export type Mailbox = {
   readonly createdAt: string;
   readonly description: string | null;
   readonly metadata: MailboxMetadata;
-  readonly endpoints: ReadonlyArray<MailboxEndpoint>;
+  readonly endpoints: globalThis.ReadonlyArray<MailboxEndpoint>;
   readonly updatedAt: string;
 };
 export const Mailbox = /* @__PURE__ */ (() =>
@@ -3848,7 +4186,7 @@ export const AcceptedMailFilterSuggestion = /* @__PURE__ */ (() =>
     identifier: "AcceptedMailFilterSuggestion",
   }))();
 export type MailboxThreadContentPage = {
-  readonly items: ReadonlyArray<MailboxMessage>;
+  readonly items: globalThis.ReadonlyArray<MailboxMessage>;
   readonly nextCursor: string | null;
 };
 export const MailboxThreadContentPage = /* @__PURE__ */ (() =>
@@ -4067,7 +4405,7 @@ export const MailboxPendingAction = /* @__PURE__ */ (() =>
     identifier: "MailboxPendingAction",
   }))();
 export type MailboxNeedsYou = {
-  readonly items: ReadonlyArray<MailboxNeedsYouItem>;
+  readonly items: globalThis.ReadonlyArray<MailboxNeedsYouItem>;
   readonly nextCursor: string | null;
   readonly counts: {
     readonly heldActions: number;
@@ -4118,7 +4456,7 @@ export const MailboxNeedsYou = /* @__PURE__ */ (() =>
     }),
   }).annotate({ identifier: "MailboxNeedsYou" }))();
 export type MailboxActionPage = {
-  readonly items: ReadonlyArray<MailboxAction>;
+  readonly items: globalThis.ReadonlyArray<MailboxAction>;
   readonly nextCursor: string | null;
 };
 export const MailboxActionPage = /* @__PURE__ */ (() =>
@@ -4600,12 +4938,14 @@ export const MailboxesRetryAction504 = GatewayTimeoutError;
 export type MailboxesListAddressesPathParams = { readonly id: MailboxId };
 export const MailboxesListAddressesPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId }))();
-export type MailboxesListAddressesQuery = { readonly recipient?: string | ReadonlyArray<string> };
+export type MailboxesListAddressesQuery = {
+  readonly recipient?: string | globalThis.ReadonlyArray<string>;
+};
 export const MailboxesListAddressesQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Array(Schema.String)])),
   }))();
-export type MailboxesListAddresses200 = ReadonlyArray<string>;
+export type MailboxesListAddresses200 = globalThis.ReadonlyArray<string>;
 export const MailboxesListAddresses200 = /* @__PURE__ */ (() => Schema.Array(Schema.String))();
 export type MailboxesListAddresses400 = MalformedRequestError;
 export const MailboxesListAddresses400 = MalformedRequestError;
@@ -4763,14 +5103,14 @@ export type MailboxesUpdateDraftPathParams = {
 export const MailboxesUpdateDraftPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId, draftId: MailboxDraftId }))();
 export type MailboxesUpdateDraftRequestJson = {
-  readonly to?: ReadonlyArray<string> | null;
-  readonly cc?: ReadonlyArray<string> | null;
-  readonly bcc?: ReadonlyArray<string> | null;
-  readonly replyTo?: ReadonlyArray<string> | null;
+  readonly to?: globalThis.ReadonlyArray<string> | null;
+  readonly cc?: globalThis.ReadonlyArray<string> | null;
+  readonly bcc?: globalThis.ReadonlyArray<string> | null;
+  readonly replyTo?: globalThis.ReadonlyArray<string> | null;
   readonly subject?: string | null;
   readonly text?: string | null;
   readonly html?: string | null;
-  readonly attachments?: ReadonlyArray<EmailAttachment> | null;
+  readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
 };
 export const MailboxesUpdateDraftRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -5220,7 +5560,9 @@ export const MailboxesUpdateGrant504 = GatewayTimeoutError;
 export type MailboxesListImportsPathParams = { readonly id: MailboxId };
 export const MailboxesListImportsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId }))();
-export type MailboxesListImports200 = { readonly items: ReadonlyArray<MailHistoryImportJob> };
+export type MailboxesListImports200 = {
+  readonly items: globalThis.ReadonlyArray<MailHistoryImportJob>;
+};
 export const MailboxesListImports200 = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(MailHistoryImportJob) }))();
 export type MailboxesListImports400 = MalformedRequestError;
@@ -5362,7 +5704,7 @@ export const MailboxesCompleteImportUploadPathParams = /* @__PURE__ */ (() =>
     ),
   }))();
 export type MailboxesCompleteImportUploadRequestJson = {
-  readonly parts: ReadonlyArray<{ readonly partNumber: number; readonly etag: string }>;
+  readonly parts: globalThis.ReadonlyArray<{ readonly partNumber: number; readonly etag: string }>;
 };
 export const MailboxesCompleteImportUploadRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -5437,7 +5779,7 @@ export const MailboxesSignImportUploadPartsPathParams = /* @__PURE__ */ (() =>
     ),
   }))();
 export type MailboxesSignImportUploadPartsRequestJson = {
-  readonly partNumbers: ReadonlyArray<number>;
+  readonly partNumbers: globalThis.ReadonlyArray<number>;
 };
 export const MailboxesSignImportUploadPartsRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -5458,7 +5800,7 @@ export const MailboxesSignImportUploadPartsRequestJson = /* @__PURE__ */ (() =>
       .check(Schema.isMaxLength(16).annotate({ expected: "a value with a length of at most 16" })),
   }))();
 export type MailboxesSignImportUploadParts200 = {
-  readonly parts: ReadonlyArray<{
+  readonly parts: globalThis.ReadonlyArray<{
     readonly partNumber: number;
     readonly sizeBytes: number;
     readonly uploadUrl: __SamvaRuntimeSensitiveString;
@@ -5884,12 +6226,12 @@ export const MailboxesForwardHeaders = /* @__PURE__ */ (() =>
     ),
   }))();
 export type MailboxesForwardRequestJson = {
-  readonly to: readonly [string, ...Array<string>];
-  readonly cc?: ReadonlyArray<string> | null;
-  readonly bcc?: ReadonlyArray<string> | null;
+  readonly to: readonly [string, ...globalThis.Array<string>];
+  readonly cc?: globalThis.ReadonlyArray<string> | null;
+  readonly bcc?: globalThis.ReadonlyArray<string> | null;
   readonly text?: string | null;
   readonly html?: string | null;
-  readonly attachments?: ReadonlyArray<EmailAttachment> | null;
+  readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
 };
 export const MailboxesForwardRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -6440,12 +6782,13 @@ export type MailboxesListThreadsQuery = {
   readonly after?: string;
   readonly before?: string;
   readonly recipient?: string;
-  readonly senders?: string | ReadonlyArray<string>;
+  readonly senders?: string | globalThis.ReadonlyArray<string>;
   readonly excludeTrash?: boolean | null;
   readonly q?: string;
   readonly state?: "active" | "done";
   readonly folder?: MailboxThreadFolder;
   readonly label?: MailboxLabelId;
+  readonly bundle?: string;
   readonly unread?: boolean | null;
   readonly starred?: boolean | null;
   readonly snoozed?: boolean | null;
@@ -6481,6 +6824,12 @@ export const MailboxesListThreadsQuery = /* @__PURE__ */ (() =>
     state: Schema.optionalKey(Schema.Union([Schema.Literal("active"), Schema.Literal("done")])),
     folder: Schema.optionalKey(MailboxThreadFolder),
     label: Schema.optionalKey(MailboxLabelId),
+    bundle: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "A bundle ID from listBundles: the conversations your filters put in that bundle. Another reader's bundle lists nothing.",
+      }),
+    ),
     unread: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     starred: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     snoozed: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
@@ -6647,7 +6996,8 @@ export type MailboxesListThreadFilterApplicationsPathParams = {
 };
 export const MailboxesListThreadFilterApplicationsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId, threadId: MailboxThreadId }))();
-export type MailboxesListThreadFilterApplications200 = ReadonlyArray<MailFilterApplication>;
+export type MailboxesListThreadFilterApplications200 =
+  globalThis.ReadonlyArray<MailFilterApplication>;
 export const MailboxesListThreadFilterApplications200 = /* @__PURE__ */ (() =>
   Schema.Array(MailFilterApplication))();
 export type MailboxesListThreadFilterApplications400 = MalformedRequestError;
@@ -6671,7 +7021,7 @@ export type MailboxesAddThreadLabelsPathParams = {
 export const MailboxesAddThreadLabelsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId, threadId: MailboxThreadId }))();
 export type MailboxesAddThreadLabelsRequestJson = {
-  readonly labels: readonly [MailboxLabelId, ...Array<MailboxLabelId>];
+  readonly labels: readonly [MailboxLabelId, ...globalThis.Array<MailboxLabelId>];
 };
 export const MailboxesAddThreadLabelsRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -6700,7 +7050,7 @@ export type MailboxesRemoveThreadLabelsPathParams = {
 export const MailboxesRemoveThreadLabelsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId, threadId: MailboxThreadId }))();
 export type MailboxesRemoveThreadLabelsRequestJson = {
-  readonly labels: readonly [MailboxLabelId, ...Array<MailboxLabelId>];
+  readonly labels: readonly [MailboxLabelId, ...globalThis.Array<MailboxLabelId>];
 };
 export const MailboxesRemoveThreadLabelsRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -6992,7 +7342,7 @@ export const MailboxesEmptyTrash504 = GatewayTimeoutError;
 export type MailboxesListOrganizationDraftsQuery = {
   readonly limit?: number | null;
   readonly cursor?: string;
-  readonly mailboxId?: MailboxId | ReadonlyArray<MailboxId>;
+  readonly mailboxId?: MailboxId | globalThis.ReadonlyArray<MailboxId>;
   readonly kind?: "personal" | "shared";
   readonly threadId?: MailboxThreadId;
 };
@@ -7032,7 +7382,7 @@ export type MailboxesListOrganizationDrafts500 = InternalError;
 export const MailboxesListOrganizationDrafts500 = InternalError;
 export type MailboxesListOrganizationDrafts504 = GatewayTimeoutError;
 export const MailboxesListOrganizationDrafts504 = GatewayTimeoutError;
-export type MailboxesListFilters200 = ReadonlyArray<MailFilter>;
+export type MailboxesListFilters200 = globalThis.ReadonlyArray<MailFilter>;
 export const MailboxesListFilters200 = /* @__PURE__ */ (() => Schema.Array(MailFilter))();
 export type MailboxesListFilters400 = MalformedRequestError;
 export const MailboxesListFilters400 = MalformedRequestError;
@@ -7058,6 +7408,7 @@ export type MailboxesCreateFilterRequestJson = {
     | { readonly arrival: true }
     | { readonly age: { readonly olderThanDays: number } };
   readonly when: MailFilterCondition;
+  readonly unless?: MailFilterCondition;
   readonly then: readonly [
     (
       | { readonly label: MailboxLabelId }
@@ -7065,13 +7416,15 @@ export type MailboxesCreateFilterRequestJson = {
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     ),
-    ...Array<
+    ...globalThis.Array<
       | { readonly label: MailboxLabelId }
       | { readonly skipInbox: true }
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     >,
   ];
   readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -7121,6 +7474,7 @@ export const MailboxesCreateFilterRequestJson = /* @__PURE__ */ (() =>
       }),
     ]),
     when: MailFilterCondition,
+    unless: Schema.optionalKey(MailFilterCondition),
     then: Schema.TupleWithRest(
       Schema.Tuple([
         Schema.Union([
@@ -7129,6 +7483,26 @@ export const MailboxesCreateFilterRequestJson = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ]),
       [
@@ -7138,6 +7512,26 @@ export const MailboxesCreateFilterRequestJson = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ],
     ),
@@ -7186,6 +7580,7 @@ export type MailboxesUpdateFilterRequestJson = {
       | { readonly arrival: true }
       | { readonly age: { readonly olderThanDays: number } };
     readonly when: MailFilterCondition;
+    readonly unless?: MailFilterCondition;
     readonly then: readonly [
       (
         | { readonly label: MailboxLabelId }
@@ -7193,13 +7588,15 @@ export type MailboxesUpdateFilterRequestJson = {
         | { readonly markRead: true }
         | { readonly star: true }
         | { readonly trash: true }
+        | { readonly bundle: string }
       ),
-      ...Array<
+      ...globalThis.Array<
         | { readonly label: MailboxLabelId }
         | { readonly skipInbox: true }
         | { readonly markRead: true }
         | { readonly star: true }
         | { readonly trash: true }
+        | { readonly bundle: string }
       >,
     ];
     readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -7260,6 +7657,7 @@ export const MailboxesUpdateFilterRequestJson = /* @__PURE__ */ (() =>
         }),
       ]),
       when: MailFilterCondition,
+      unless: Schema.optionalKey(MailFilterCondition),
       then: Schema.TupleWithRest(
         Schema.Tuple([
           Schema.Union([
@@ -7268,6 +7666,28 @@ export const MailboxesUpdateFilterRequestJson = /* @__PURE__ */ (() =>
             Schema.Struct({ markRead: Schema.Literal(true) }),
             Schema.Struct({ star: Schema.Literal(true) }),
             Schema.Struct({ trash: Schema.Literal(true) }),
+            Schema.Struct({
+              bundle: Schema.String.check(
+                Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+              )
+                .check(
+                  Schema.isMaxCodePoints(60).annotate({
+                    expected: "a string with at most 60 code points",
+                  }),
+                )
+                .check(
+                  Schema.isPattern(
+                    new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u"),
+                  ).annotate({
+                    expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                  }),
+                )
+                .check(
+                  Schema.isMaxLength(60).annotate({
+                    expected: "a value with a length of at most 60",
+                  }),
+                ),
+            }),
           ]),
         ]),
         [
@@ -7277,6 +7697,28 @@ export const MailboxesUpdateFilterRequestJson = /* @__PURE__ */ (() =>
             Schema.Struct({ markRead: Schema.Literal(true) }),
             Schema.Struct({ star: Schema.Literal(true) }),
             Schema.Struct({ trash: Schema.Literal(true) }),
+            Schema.Struct({
+              bundle: Schema.String.check(
+                Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+              )
+                .check(
+                  Schema.isMaxCodePoints(60).annotate({
+                    expected: "a string with at most 60 code points",
+                  }),
+                )
+                .check(
+                  Schema.isPattern(
+                    new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u"),
+                  ).annotate({
+                    expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                  }),
+                )
+                .check(
+                  Schema.isMaxLength(60).annotate({
+                    expected: "a value with a length of at most 60",
+                  }),
+                ),
+            }),
           ]),
         ],
       ),
@@ -7364,7 +7806,7 @@ export const MailboxesListFilterCatchesPathParams = /* @__PURE__ */ (() =>
       Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
     ),
   }))();
-export type MailboxesListFilterCatches200 = ReadonlyArray<MailFilterCatch>;
+export type MailboxesListFilterCatches200 = globalThis.ReadonlyArray<MailFilterCatch>;
 export const MailboxesListFilterCatches200 = /* @__PURE__ */ (() =>
   Schema.Array(MailFilterCatch).check(
     Schema.isMaxLength(50).annotate({ expected: "a value with a length of at most 50" }),
@@ -7393,11 +7835,18 @@ export const MailboxesCorrectFilterApplicationPathParams = /* @__PURE__ */ (() =
 export type MailboxesCorrectFilterApplicationRequestJson = {
   readonly mailboxId: MailboxId;
   readonly threadId: MailboxThreadId;
+  readonly applicationId: string;
 };
 export const MailboxesCorrectFilterApplicationRequestJson = /* @__PURE__ */ (() =>
-  Schema.Struct({ mailboxId: MailboxId, threadId: MailboxThreadId }))();
-export type MailboxesCorrectFilterApplication200 = CorrectedMailFilter;
-export const MailboxesCorrectFilterApplication200 = CorrectedMailFilter;
+  Schema.Struct({
+    mailboxId: MailboxId,
+    threadId: MailboxThreadId,
+    applicationId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+  }))();
+export type MailboxesCorrectFilterApplication200 = MailFilterCorrection;
+export const MailboxesCorrectFilterApplication200 = MailFilterCorrection;
 export type MailboxesCorrectFilterApplication400 = MalformedRequestError;
 export const MailboxesCorrectFilterApplication400 = MalformedRequestError;
 export type MailboxesCorrectFilterApplication401 = UnauthorizedError;
@@ -7414,38 +7863,207 @@ export type MailboxesCorrectFilterApplication500 = InternalError;
 export const MailboxesCorrectFilterApplication500 = InternalError;
 export type MailboxesCorrectFilterApplication504 = GatewayTimeoutError;
 export const MailboxesCorrectFilterApplication504 = GatewayTimeoutError;
-export type MailboxesWithdrawFilterCorrectionPathParams = { readonly filterId: string };
-export const MailboxesWithdrawFilterCorrectionPathParams = /* @__PURE__ */ (() =>
+export type MailboxesUndoFilterCorrectionPathParams = {
+  readonly filterId: string;
+  readonly correctionId: string;
+};
+export const MailboxesUndoFilterCorrectionPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    filterId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+    correctionId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+  }))();
+export type MailboxesUndoFilterCorrection200 = MailFilterCorrection;
+export const MailboxesUndoFilterCorrection200 = MailFilterCorrection;
+export type MailboxesUndoFilterCorrection400 = MalformedRequestError;
+export const MailboxesUndoFilterCorrection400 = MalformedRequestError;
+export type MailboxesUndoFilterCorrection401 = UnauthorizedError;
+export const MailboxesUndoFilterCorrection401 = UnauthorizedError;
+export type MailboxesUndoFilterCorrection403 = ForbiddenError;
+export const MailboxesUndoFilterCorrection403 = ForbiddenError;
+export type MailboxesUndoFilterCorrection404 = ResourceNotFoundError;
+export const MailboxesUndoFilterCorrection404 = ResourceNotFoundError;
+export type MailboxesUndoFilterCorrection409 = ConflictError;
+export const MailboxesUndoFilterCorrection409 = ConflictError;
+export type MailboxesUndoFilterCorrection422 = ValidationError;
+export const MailboxesUndoFilterCorrection422 = ValidationError;
+export type MailboxesUndoFilterCorrection500 = InternalError;
+export const MailboxesUndoFilterCorrection500 = InternalError;
+export type MailboxesUndoFilterCorrection504 = GatewayTimeoutError;
+export const MailboxesUndoFilterCorrection504 = GatewayTimeoutError;
+export type MailboxesPreviewSavedFilterPathParams = { readonly filterId: string };
+export const MailboxesPreviewSavedFilterPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({
     filterId: Schema.String.check(
       Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
     ),
   }))();
-export type MailboxesWithdrawFilterCorrectionRequestJson = {
-  readonly mailboxId: MailboxId;
-  readonly threadId: MailboxThreadId;
-  readonly correctedAt: string;
+export type MailboxesPreviewSavedFilterRequestJson = {
+  readonly name: string;
+  readonly mailboxId: MailboxId | null;
+  readonly enabled: boolean;
+  readonly position: number;
+  readonly mode: "live" | "trial";
+  readonly trigger:
+    | { readonly arrival: true }
+    | { readonly age: { readonly olderThanDays: number } };
+  readonly when: MailFilterCondition;
+  readonly unless?: MailFilterCondition;
+  readonly then: readonly [
+    (
+      | { readonly label: MailboxLabelId }
+      | { readonly skipInbox: true }
+      | { readonly markRead: true }
+      | { readonly star: true }
+      | { readonly trash: true }
+      | { readonly bundle: string }
+    ),
+    ...globalThis.Array<
+      | { readonly label: MailboxLabelId }
+      | { readonly skipInbox: true }
+      | { readonly markRead: true }
+      | { readonly star: true }
+      | { readonly trash: true }
+      | { readonly bundle: string }
+    >,
+  ];
+  readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
 };
-export const MailboxesWithdrawFilterCorrectionRequestJson = /* @__PURE__ */ (() =>
-  Schema.Struct({ mailboxId: MailboxId, threadId: MailboxThreadId, correctedAt: Schema.String }))();
-export type MailboxesWithdrawFilterCorrection200 = WithdrawnMailFilterCorrection;
-export const MailboxesWithdrawFilterCorrection200 = WithdrawnMailFilterCorrection;
-export type MailboxesWithdrawFilterCorrection400 = MalformedRequestError;
-export const MailboxesWithdrawFilterCorrection400 = MalformedRequestError;
-export type MailboxesWithdrawFilterCorrection401 = UnauthorizedError;
-export const MailboxesWithdrawFilterCorrection401 = UnauthorizedError;
-export type MailboxesWithdrawFilterCorrection403 = ForbiddenError;
-export const MailboxesWithdrawFilterCorrection403 = ForbiddenError;
-export type MailboxesWithdrawFilterCorrection404 = ResourceNotFoundError;
-export const MailboxesWithdrawFilterCorrection404 = ResourceNotFoundError;
-export type MailboxesWithdrawFilterCorrection409 = ConflictError;
-export const MailboxesWithdrawFilterCorrection409 = ConflictError;
-export type MailboxesWithdrawFilterCorrection422 = ValidationError;
-export const MailboxesWithdrawFilterCorrection422 = ValidationError;
-export type MailboxesWithdrawFilterCorrection500 = InternalError;
-export const MailboxesWithdrawFilterCorrection500 = InternalError;
-export type MailboxesWithdrawFilterCorrection504 = GatewayTimeoutError;
-export const MailboxesWithdrawFilterCorrection504 = GatewayTimeoutError;
+export const MailboxesPreviewSavedFilterRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    name: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(100).annotate({ expected: "a string with at most 100 code points" }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
+      ),
+    mailboxId: Schema.Union([MailboxId, Schema.Null]),
+    enabled: Schema.Boolean,
+    position: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-2147483648).annotate({
+          expected: "a value greater than or equal to -2147483648",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(2147483647).annotate({
+          expected: "a value less than or equal to 2147483647",
+        }),
+      ),
+    mode: Schema.Union([Schema.Literal("live"), Schema.Literal("trial")]),
+    trigger: Schema.Union([
+      Schema.Struct({ arrival: Schema.Literal(true) }),
+      Schema.Struct({
+        age: Schema.Struct({
+          olderThanDays: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            )
+            .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        }),
+      }),
+    ]),
+    when: MailFilterCondition,
+    unless: Schema.optionalKey(MailFilterCondition),
+    then: Schema.TupleWithRest(
+      Schema.Tuple([
+        Schema.Union([
+          Schema.Struct({ label: MailboxLabelId }),
+          Schema.Struct({ skipInbox: Schema.Literal(true) }),
+          Schema.Struct({ markRead: Schema.Literal(true) }),
+          Schema.Struct({ star: Schema.Literal(true) }),
+          Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
+        ]),
+      ]),
+      [
+        Schema.Union([
+          Schema.Struct({ label: MailboxLabelId }),
+          Schema.Struct({ skipInbox: Schema.Literal(true) }),
+          Schema.Struct({ markRead: Schema.Literal(true) }),
+          Schema.Struct({ star: Schema.Literal(true) }),
+          Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
+        ]),
+      ],
+    ),
+    source: Schema.Union([
+      Schema.Literal("manual"),
+      Schema.Literal("sentence"),
+      Schema.Literal("suggestion"),
+      Schema.Literal("agent"),
+      Schema.Literal("gmail"),
+    ]),
+  }))();
+export type MailboxesPreviewSavedFilter200 = FilterPreview;
+export const MailboxesPreviewSavedFilter200 = FilterPreview;
+export type MailboxesPreviewSavedFilter400 = MalformedRequestError;
+export const MailboxesPreviewSavedFilter400 = MalformedRequestError;
+export type MailboxesPreviewSavedFilter401 = UnauthorizedError;
+export const MailboxesPreviewSavedFilter401 = UnauthorizedError;
+export type MailboxesPreviewSavedFilter403 = ForbiddenError;
+export const MailboxesPreviewSavedFilter403 = ForbiddenError;
+export type MailboxesPreviewSavedFilter404 = ResourceNotFoundError;
+export const MailboxesPreviewSavedFilter404 = ResourceNotFoundError;
+export type MailboxesPreviewSavedFilter409 = ConflictError;
+export const MailboxesPreviewSavedFilter409 = ConflictError;
+export type MailboxesPreviewSavedFilter422 = ValidationError;
+export const MailboxesPreviewSavedFilter422 = ValidationError;
+export type MailboxesPreviewSavedFilter500 = InternalError;
+export const MailboxesPreviewSavedFilter500 = InternalError;
+export type MailboxesPreviewSavedFilter504 = GatewayTimeoutError;
+export const MailboxesPreviewSavedFilter504 = GatewayTimeoutError;
 export type MailboxesTurnOnFilterPathParams = { readonly filterId: string };
 export const MailboxesTurnOnFilterPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -7480,8 +8098,50 @@ export type MailboxesTurnOnFilter500 = InternalError;
 export const MailboxesTurnOnFilter500 = InternalError;
 export type MailboxesTurnOnFilter504 = GatewayTimeoutError;
 export const MailboxesTurnOnFilter504 = GatewayTimeoutError;
+export type MailboxesListBundles200 = globalThis.ReadonlyArray<MailBundle>;
+export const MailboxesListBundles200 = /* @__PURE__ */ (() => Schema.Array(MailBundle))();
+export type MailboxesListBundles400 = MalformedRequestError;
+export const MailboxesListBundles400 = MalformedRequestError;
+export type MailboxesListBundles401 = UnauthorizedError;
+export const MailboxesListBundles401 = UnauthorizedError;
+export type MailboxesListBundles403 = ForbiddenError;
+export const MailboxesListBundles403 = ForbiddenError;
+export type MailboxesListBundles404 = ResourceNotFoundError;
+export const MailboxesListBundles404 = ResourceNotFoundError;
+export type MailboxesListBundles422 = ValidationError;
+export const MailboxesListBundles422 = ValidationError;
+export type MailboxesListBundles500 = InternalError;
+export const MailboxesListBundles500 = InternalError;
+export type MailboxesListBundles504 = GatewayTimeoutError;
+export const MailboxesListBundles504 = GatewayTimeoutError;
+export type MailboxesOpenBundlePathParams = { readonly bundleId: string };
+export const MailboxesOpenBundlePathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    bundleId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+  }))();
+export type MailboxesOpenBundleRequestJson = { readonly cursor: MailBundleCursor };
+export const MailboxesOpenBundleRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({ cursor: MailBundleCursor }))();
+export type MailboxesOpenBundle200 = MailBundle;
+export const MailboxesOpenBundle200 = MailBundle;
+export type MailboxesOpenBundle400 = MalformedRequestError;
+export const MailboxesOpenBundle400 = MalformedRequestError;
+export type MailboxesOpenBundle401 = UnauthorizedError;
+export const MailboxesOpenBundle401 = UnauthorizedError;
+export type MailboxesOpenBundle403 = ForbiddenError;
+export const MailboxesOpenBundle403 = ForbiddenError;
+export type MailboxesOpenBundle404 = ResourceNotFoundError;
+export const MailboxesOpenBundle404 = ResourceNotFoundError;
+export type MailboxesOpenBundle422 = ValidationError;
+export const MailboxesOpenBundle422 = ValidationError;
+export type MailboxesOpenBundle500 = InternalError;
+export const MailboxesOpenBundle500 = InternalError;
+export type MailboxesOpenBundle504 = GatewayTimeoutError;
+export const MailboxesOpenBundle504 = GatewayTimeoutError;
 export type MailboxesDraftFilterRequestJson = {
-  readonly threadIds: readonly [MailboxThreadId, ...Array<MailboxThreadId>];
+  readonly threadIds: readonly [MailboxThreadId, ...globalThis.Array<MailboxThreadId>];
   readonly instruction: string;
 };
 export const MailboxesDraftFilterRequestJson = /* @__PURE__ */ (() =>
@@ -7610,7 +8270,7 @@ export type MailboxesPreviewGmailFilterImport500 = InternalError;
 export const MailboxesPreviewGmailFilterImport500 = InternalError;
 export type MailboxesPreviewGmailFilterImport504 = GatewayTimeoutError;
 export const MailboxesPreviewGmailFilterImport504 = GatewayTimeoutError;
-export type MailboxesListFilterHealth200 = ReadonlyArray<MailFilterHealth>;
+export type MailboxesListFilterHealth200 = globalThis.ReadonlyArray<MailFilterHealth>;
 export const MailboxesListFilterHealth200 = /* @__PURE__ */ (() =>
   Schema.Array(MailFilterHealth))();
 export type MailboxesListFilterHealth400 = MalformedRequestError;
@@ -7628,7 +8288,7 @@ export const MailboxesListFilterHealth500 = InternalError;
 export type MailboxesListFilterHealth504 = GatewayTimeoutError;
 export const MailboxesListFilterHealth504 = GatewayTimeoutError;
 export type MailboxesReorderFiltersRequestJson = {
-  readonly filterIds: readonly [string, ...Array<string>];
+  readonly filterIds: readonly [string, ...globalThis.Array<string>];
 };
 export const MailboxesReorderFiltersRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -7645,7 +8305,7 @@ export const MailboxesReorderFiltersRequestJson = /* @__PURE__ */ (() =>
       ],
     ),
   }))();
-export type MailboxesReorderFilters200 = ReadonlyArray<MailFilter>;
+export type MailboxesReorderFilters200 = globalThis.ReadonlyArray<MailFilter>;
 export const MailboxesReorderFilters200 = /* @__PURE__ */ (() => Schema.Array(MailFilter))();
 export type MailboxesReorderFilters400 = MalformedRequestError;
 export const MailboxesReorderFilters400 = MalformedRequestError;
@@ -7673,6 +8333,7 @@ export type MailboxesPreviewFilterRequestJson = {
     | { readonly arrival: true }
     | { readonly age: { readonly olderThanDays: number } };
   readonly when: MailFilterCondition;
+  readonly unless?: MailFilterCondition;
   readonly then: readonly [
     (
       | { readonly label: MailboxLabelId }
@@ -7680,13 +8341,15 @@ export type MailboxesPreviewFilterRequestJson = {
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     ),
-    ...Array<
+    ...globalThis.Array<
       | { readonly label: MailboxLabelId }
       | { readonly skipInbox: true }
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly bundle: string }
     >,
   ];
   readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -7736,6 +8399,7 @@ export const MailboxesPreviewFilterRequestJson = /* @__PURE__ */ (() =>
       }),
     ]),
     when: MailFilterCondition,
+    unless: Schema.optionalKey(MailFilterCondition),
     then: Schema.TupleWithRest(
       Schema.Tuple([
         Schema.Union([
@@ -7744,6 +8408,26 @@ export const MailboxesPreviewFilterRequestJson = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ]),
       [
@@ -7753,6 +8437,26 @@ export const MailboxesPreviewFilterRequestJson = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({
+            bundle: Schema.String.check(
+              Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+            )
+              .check(
+                Schema.isMaxCodePoints(60).annotate({
+                  expected: "a string with at most 60 code points",
+                }),
+              )
+              .check(
+                Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate(
+                  { expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$" },
+                ),
+              )
+              .check(
+                Schema.isMaxLength(60).annotate({
+                  expected: "a value with a length of at most 60",
+                }),
+              ),
+          }),
         ]),
       ],
     ),
@@ -7843,7 +8547,7 @@ export const MailboxesListFilterSuggestionsQuery = /* @__PURE__ */ (() =>
       ]),
     ),
   }))();
-export type MailboxesListFilterSuggestions200 = ReadonlyArray<MailFilterSuggestion>;
+export type MailboxesListFilterSuggestions200 = globalThis.ReadonlyArray<MailFilterSuggestion>;
 export const MailboxesListFilterSuggestions200 = /* @__PURE__ */ (() =>
   Schema.Array(MailFilterSuggestion))();
 export type MailboxesListFilterSuggestions400 = MalformedRequestError;
@@ -7994,13 +8698,13 @@ export type MailboxesGetNeedsYou500 = InternalError;
 export const MailboxesGetNeedsYou500 = InternalError;
 export type MailboxesGetNeedsYou504 = GatewayTimeoutError;
 export const MailboxesGetNeedsYou504 = GatewayTimeoutError;
-export type MailboxesListSplits200 = ReadonlyArray<{
+export type MailboxesListSplits200 = globalThis.ReadonlyArray<{
   readonly id: string;
   readonly name: string;
   readonly filter:
     | { readonly kind: "query"; readonly query: string }
     | { readonly kind: "address"; readonly address: string }
-    | { readonly kind: "vip"; readonly senders: readonly [string, ...Array<string>] };
+    | { readonly kind: "vip"; readonly senders: readonly [string, ...globalThis.Array<string>] };
   readonly mailboxId: MailboxId | null;
   readonly position: number;
 }>;
@@ -8063,7 +8767,7 @@ export type MailboxesCreateSplitRequestJson = {
   readonly filter:
     | { readonly kind: "query"; readonly query: string }
     | { readonly kind: "address"; readonly address: string }
-    | { readonly kind: "vip"; readonly senders: readonly [string, ...Array<string>] };
+    | { readonly kind: "vip"; readonly senders: readonly [string, ...globalThis.Array<string>] };
   readonly mailboxId: MailboxId | null;
   readonly position: number;
 };
@@ -8110,7 +8814,7 @@ export type MailboxesCreateSplit200 = {
   readonly filter:
     | { readonly kind: "query"; readonly query: string }
     | { readonly kind: "address"; readonly address: string }
-    | { readonly kind: "vip"; readonly senders: readonly [string, ...Array<string>] };
+    | { readonly kind: "vip"; readonly senders: readonly [string, ...globalThis.Array<string>] };
   readonly mailboxId: MailboxId | null;
   readonly position: number;
 };
@@ -8174,7 +8878,7 @@ export type MailboxesUpdateSplitRequestJson = {
   readonly filter:
     | { readonly kind: "query"; readonly query: string }
     | { readonly kind: "address"; readonly address: string }
-    | { readonly kind: "vip"; readonly senders: readonly [string, ...Array<string>] };
+    | { readonly kind: "vip"; readonly senders: readonly [string, ...globalThis.Array<string>] };
   readonly mailboxId: MailboxId | null;
   readonly position: number;
 };
@@ -8221,7 +8925,7 @@ export type MailboxesUpdateSplit200 = {
   readonly filter:
     | { readonly kind: "query"; readonly query: string }
     | { readonly kind: "address"; readonly address: string }
-    | { readonly kind: "vip"; readonly senders: readonly [string, ...Array<string>] };
+    | { readonly kind: "vip"; readonly senders: readonly [string, ...globalThis.Array<string>] };
   readonly mailboxId: MailboxId | null;
   readonly position: number;
 };
@@ -8286,7 +8990,7 @@ export type MailboxesDeleteSplit200 = {
   readonly filter:
     | { readonly kind: "query"; readonly query: string }
     | { readonly kind: "address"; readonly address: string }
-    | { readonly kind: "vip"; readonly senders: readonly [string, ...Array<string>] };
+    | { readonly kind: "vip"; readonly senders: readonly [string, ...globalThis.Array<string>] };
   readonly mailboxId: MailboxId | null;
   readonly position: number;
 };
@@ -8342,7 +9046,7 @@ export type MailboxesDeleteSplit500 = InternalError;
 export const MailboxesDeleteSplit500 = InternalError;
 export type MailboxesDeleteSplit504 = GatewayTimeoutError;
 export const MailboxesDeleteSplit504 = GatewayTimeoutError;
-export type MailboxesCountSplits200 = ReadonlyArray<{
+export type MailboxesCountSplits200 = globalThis.ReadonlyArray<{
   readonly splitId: string;
   readonly unread: number;
   readonly capped: boolean;
@@ -8383,17 +9087,18 @@ export type MailboxesListOrganizationThreadsQuery = {
   readonly after?: string;
   readonly before?: string;
   readonly recipient?: string;
-  readonly senders?: string | ReadonlyArray<string>;
+  readonly senders?: string | globalThis.ReadonlyArray<string>;
   readonly excludeTrash?: boolean | null;
   readonly q?: string;
   readonly state?: "active" | "done";
   readonly folder?: MailboxThreadFolder;
   readonly label?: MailboxLabelId;
+  readonly bundle?: string;
   readonly unread?: boolean | null;
   readonly starred?: boolean | null;
   readonly snoozed?: boolean | null;
   readonly order?: "wake";
-  readonly mailboxId?: MailboxId | ReadonlyArray<MailboxId>;
+  readonly mailboxId?: MailboxId | globalThis.ReadonlyArray<MailboxId>;
   readonly kind?: "personal" | "shared";
   readonly conversation?: ConversationId;
 };
@@ -8427,6 +9132,12 @@ export const MailboxesListOrganizationThreadsQuery = /* @__PURE__ */ (() =>
     state: Schema.optionalKey(Schema.Union([Schema.Literal("active"), Schema.Literal("done")])),
     folder: Schema.optionalKey(MailboxThreadFolder),
     label: Schema.optionalKey(MailboxLabelId),
+    bundle: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "A bundle ID from listBundles: the conversations your filters put in that bundle. Another reader's bundle lists nothing.",
+      }),
+    ),
     unread: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     starred: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     snoozed: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
@@ -10141,7 +10852,7 @@ export const MailboxesUnsubscribeThreadEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Unsubscribe from a conversation")
     .annotate(
       OpenApi.Description,
-      "Uses the latest inbound email with unsubscribe instructions. Verified one-click requests return the sender's response status. An email request requires confirm: true after Samva names the mailbox address and follows its send approval rules. A page link is returned for you to open. Requires thread read access and action:propose in a shared mailbox.",
+      "Uses the latest inbound email with unsubscribe instructions. Verified one-click requests return the sender's response status. An email request requires confirm: true after Samva names the mailbox address and follows its send approval rules. A page link is returned for you to open. When another request for the same sender is in progress, a one-click or email request returns state pending without contacting the sender; read the thread's unsubscribed flag or call again for the outcome. Requires thread read access and action:propose in a shared mailbox.",
     ))();
 export const MailboxesEmptyTrashEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesEmptyTrash", "/v1/mailboxes/:id/trash/empty", {
@@ -10340,34 +11051,56 @@ export const MailboxesCorrectFilterApplicationEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Correct a Mail filter")
     .annotate(
       OpenApi.Description,
-      "Says \"Not this one\" about a conversation the filter touched: the filter stops matching email from that conversation's sender, and its applications there are marked corrected. A filter that already leaves the sender out is not changed again. The conversation's own state is unchanged; move it back with a thread update.",
+      "Says \"Not this one\" about one of the filter's applications on a conversation: the sender of the email it ran on (else of the conversation's newest received email) joins the filter's exceptions (unless), so it stops acting on their email, the filter's applications there are marked corrected, and the filter stays off that conversation until the correction is undone. A filter that already leaves the sender out is not changed again. Returns the correction's receipt; repeating the call while the correction stands returns the same receipt. The conversation's own state is unchanged; move it back with a thread update.",
     ))();
-export const MailboxesWithdrawFilterCorrectionEndpoint = /* @__PURE__ */ (() =>
+export const MailboxesUndoFilterCorrectionEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post(
-    "mailboxesWithdrawFilterCorrection",
-    "/v1/mailboxes/filters/:filterId/corrections/withdraw",
+    "mailboxesUndoFilterCorrection",
+    "/v1/mailboxes/filters/:filterId/corrections/:correctionId/undo",
     {
-      params: MailboxesWithdrawFilterCorrectionPathParams,
-      payload: MailboxesWithdrawFilterCorrectionRequestJson,
-      success: MailboxesWithdrawFilterCorrection200,
+      params: MailboxesUndoFilterCorrectionPathParams,
+      success: MailboxesUndoFilterCorrection200,
       error: [
-        MailboxesWithdrawFilterCorrection400.pipe(HttpApiSchema.status(400)),
-        MailboxesWithdrawFilterCorrection401.pipe(HttpApiSchema.status(401)),
-        MailboxesWithdrawFilterCorrection403.pipe(HttpApiSchema.status(403)),
-        MailboxesWithdrawFilterCorrection404.pipe(HttpApiSchema.status(404)),
-        MailboxesWithdrawFilterCorrection409.pipe(HttpApiSchema.status(409)),
-        MailboxesWithdrawFilterCorrection422.pipe(HttpApiSchema.status(422)),
-        MailboxesWithdrawFilterCorrection500,
-        MailboxesWithdrawFilterCorrection504.pipe(HttpApiSchema.status(504)),
+        MailboxesUndoFilterCorrection400.pipe(HttpApiSchema.status(400)),
+        MailboxesUndoFilterCorrection401.pipe(HttpApiSchema.status(401)),
+        MailboxesUndoFilterCorrection403.pipe(HttpApiSchema.status(403)),
+        MailboxesUndoFilterCorrection404.pipe(HttpApiSchema.status(404)),
+        MailboxesUndoFilterCorrection409.pipe(HttpApiSchema.status(409)),
+        MailboxesUndoFilterCorrection422.pipe(HttpApiSchema.status(422)),
+        MailboxesUndoFilterCorrection500,
+        MailboxesUndoFilterCorrection504.pipe(HttpApiSchema.status(504)),
       ],
     },
   )
     .middleware(ApiKeySecurityMiddleware)
-    .annotate(OpenApi.Identifier, "mailboxes.withdrawFilterCorrection")
-    .annotate(OpenApi.Summary, "Withdraw a Mail filter correction")
+    .annotate(OpenApi.Identifier, "mailboxes.undoFilterCorrection")
+    .annotate(OpenApi.Summary, "Undo a Mail filter correction")
     .annotate(
       OpenApi.Description,
-      'Undoes one "Not this one": the applications that correction marked on the conversation, named by its correctedAt, stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions. An earlier correction of the conversation stays. It does not widen the filter again; save the correction\'s previousWhen with updateFilter for that.',
+      'Takes back one "Not this one" in a single step: the filter gets back the exceptions it had just before (previousUnless), and the applications the correction marked stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions, and the filter may act on the conversation again. Fails with a conflict, changing nothing, when the filter was edited after the correction. Undoing it again returns the same receipt.',
+    ))();
+export const MailboxesPreviewSavedFilterEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesPreviewSavedFilter", "/v1/mailboxes/filters/:filterId/preview", {
+    params: MailboxesPreviewSavedFilterPathParams,
+    payload: MailboxesPreviewSavedFilterRequestJson,
+    success: MailboxesPreviewSavedFilter200,
+    error: [
+      MailboxesPreviewSavedFilter400.pipe(HttpApiSchema.status(400)),
+      MailboxesPreviewSavedFilter401.pipe(HttpApiSchema.status(401)),
+      MailboxesPreviewSavedFilter403.pipe(HttpApiSchema.status(403)),
+      MailboxesPreviewSavedFilter404.pipe(HttpApiSchema.status(404)),
+      MailboxesPreviewSavedFilter409.pipe(HttpApiSchema.status(409)),
+      MailboxesPreviewSavedFilter422.pipe(HttpApiSchema.status(422)),
+      MailboxesPreviewSavedFilter500,
+      MailboxesPreviewSavedFilter504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.previewSavedFilter")
+    .annotate(OpenApi.Summary, "Preview an edit to a Mail filter")
+    .annotate(
+      OpenApi.Description,
+      "Previews the rule as an edit to the saved filter: counts and samples as Preview a Mail filter does, except that conversations the saved filter is held off, by a correction or mail its exception kept, count in protectedCount instead, since applying it changes none of them.",
     ))();
 export const MailboxesTurnOnFilterEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesTurnOnFilter", "/v1/mailboxes/filters/:filterId/turn-on", {
@@ -10391,6 +11124,48 @@ export const MailboxesTurnOnFilterEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Makes a trial filter live. With fileCaught, also starts an undoable run that files only the conversations the filter caught during its trial. Calling it again for a live filter changes nothing; with fileCaught it returns the run that filed what the filter caught, starting it if it never started. Only the member can turn a filter on.",
+    ))();
+export const MailboxesListBundlesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListBundles", "/v1/mailboxes/filters/bundles", {
+    success: MailboxesListBundles200,
+    error: [
+      MailboxesListBundles400.pipe(HttpApiSchema.status(400)),
+      MailboxesListBundles401.pipe(HttpApiSchema.status(401)),
+      MailboxesListBundles403.pipe(HttpApiSchema.status(403)),
+      MailboxesListBundles404.pipe(HttpApiSchema.status(404)),
+      MailboxesListBundles422.pipe(HttpApiSchema.status(422)),
+      MailboxesListBundles500,
+      MailboxesListBundles504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listBundles")
+    .annotate(OpenApi.Summary, "List Mail bundles")
+    .annotate(
+      OpenApi.Description,
+      "Returns the reader's bundles by name: the conversations their filters put in each since they last opened it, the conversations a bundle filter left in the inbox because its unless matched, the newest member, and a cursor to open it with. A filter's bundle action makes the bundle on its first match. List a bundle's conversations with listThreads or listOrganizationThreads and its id as bundle.",
+    ))();
+export const MailboxesOpenBundleEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesOpenBundle", "/v1/mailboxes/filters/bundles/:bundleId/open", {
+    params: MailboxesOpenBundlePathParams,
+    payload: MailboxesOpenBundleRequestJson,
+    success: MailboxesOpenBundle200,
+    error: [
+      MailboxesOpenBundle400.pipe(HttpApiSchema.status(400)),
+      MailboxesOpenBundle401.pipe(HttpApiSchema.status(401)),
+      MailboxesOpenBundle403.pipe(HttpApiSchema.status(403)),
+      MailboxesOpenBundle404.pipe(HttpApiSchema.status(404)),
+      MailboxesOpenBundle422.pipe(HttpApiSchema.status(422)),
+      MailboxesOpenBundle500,
+      MailboxesOpenBundle504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.openBundle")
+    .annotate(OpenApi.Summary, "Open a Mail bundle")
+    .annotate(
+      OpenApi.Description,
+      "Marks read what the bundle's listing counted, up to its cursor from listBundles, so its counts start over. The cursor records, per mailbox, the newest member that listing counted; mail that joined the bundle after it stays new. A credential scoped to some mailboxes opens the bundle there only. A cursor from another bundle, or one the listing did not return, is refused. Its conversations stay in it and keep their own state.",
     ))();
 export const MailboxesDraftFilterEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesDraftFilter", "/v1/mailboxes/filters/draft", {
@@ -10520,7 +11295,7 @@ export const MailboxesPreviewFilterEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Preview a Mail filter")
     .annotate(
       OpenApi.Description,
-      "Counts candidate conversations and checks the newest 20 at most. For a description condition, only sampled conversations are judged and the count includes candidates that may fail that judgment.",
+      "Counts the conversations the filter changes for certain, the candidates it may change, and those its unless keeps for certain, and checks the newest 20 candidates at most. A description condition, or a list ID still being read from older mail, leaves a candidate undecided; only sampled conversations are judged.",
     ))();
 export const MailboxesGetFilterRunEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesGetFilterRun", "/v1/mailboxes/filters/runs/:runId", {
@@ -10606,7 +11381,7 @@ export const MailboxesProposeFilterEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Propose a Mail filter")
     .annotate(
       OpenApi.Description,
-      "Suggests a filter to the member instead of saving it. The suggestion waits with the reason until the member accepts it as a trial or dismisses it; agents and restricted keys can propose but not accept. Proposing the same rule again returns the existing suggestion, and a dismissed rule is refused.",
+      "Suggests a filter to the member instead of saving it. The rule may carry exceptions in unless, and accepting saves them with it; a field the rule does not take is refused. The suggestion waits with the reason until the member accepts it as a trial or dismisses it; agents and restricted keys can propose but not accept. Proposing the same rule again returns the existing suggestion, and a dismissed rule is refused.",
     ))();
 export const MailboxesAcceptFilterSuggestionEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post(

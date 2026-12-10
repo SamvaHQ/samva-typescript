@@ -20,7 +20,7 @@ import {
 } from "./shared";
 
 export type ContactGroupPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: ContactGroupId;
     readonly organizationId: OrganizationId;
     readonly name: string;
@@ -88,7 +88,7 @@ export const ContactGroupPage = /* @__PURE__ */ (() =>
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "ContactGroupPage" }))();
 export type ContactGroupMemberPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: string;
     readonly organizationId: OrganizationId;
     readonly groupId: ContactGroupId;
@@ -102,7 +102,7 @@ export type ContactGroupMemberPage = {
       readonly name: string;
       readonly displayName: string | null;
       readonly type: string;
-      readonly identities?: ReadonlyArray<ContactIdentity> | null;
+      readonly identities?: globalThis.ReadonlyArray<ContactIdentity> | null;
     } | null;
   }>;
   readonly nextCursor: string | null;
@@ -142,7 +142,11 @@ export const ContactGroupMemberPage = /* @__PURE__ */ (() =>
 export type ContactGroupsListQuery = {
   readonly limit?: number | null;
   readonly cursor?: string;
-  readonly type?: "static" | "dynamic" | "smart" | ReadonlyArray<"static" | "dynamic" | "smart">;
+  readonly type?:
+    | "static"
+    | "dynamic"
+    | "smart"
+    | globalThis.ReadonlyArray<"static" | "dynamic" | "smart">;
   readonly isActive?: boolean | null;
 };
 export const ContactGroupsListQuery = /* @__PURE__ */ (() =>
@@ -654,7 +658,7 @@ export type ContactGroupsAddMembersPathParams = { readonly id: ContactGroupId };
 export const ContactGroupsAddMembersPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ContactGroupId }))();
 export type ContactGroupsAddMembersRequestJson = {
-  readonly contactIds: readonly [ContactId, ...Array<ContactId>];
+  readonly contactIds: readonly [ContactId, ...globalThis.Array<ContactId>];
   readonly role?: "member" | "moderator" | "admin" | null;
 };
 export const ContactGroupsAddMembersRequestJson = /* @__PURE__ */ (() =>
@@ -717,7 +721,7 @@ export type ContactGroupsRemoveMembersPathParams = { readonly id: ContactGroupId
 export const ContactGroupsRemoveMembersPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ContactGroupId }))();
 export type ContactGroupsRemoveMembersRequestJson = {
-  readonly contactIds: readonly [ContactId, ...Array<ContactId>];
+  readonly contactIds: readonly [ContactId, ...globalThis.Array<ContactId>];
 };
 export const ContactGroupsRemoveMembersRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -756,10 +760,10 @@ export type ContactGroupsRemoveMembers504 = GatewayTimeoutError;
 export const ContactGroupsRemoveMembers504 = GatewayTimeoutError;
 export type ContactGroupsPreviewRequestJson = {
   readonly criteria: {
-    readonly tags?: ReadonlyArray<string> | null;
-    readonly channels?: ReadonlyArray<string> | null;
+    readonly tags?: globalThis.ReadonlyArray<string> | null;
+    readonly channels?: globalThis.ReadonlyArray<string> | null;
     readonly match?: "all" | "any" | null;
-    readonly conditions?: ReadonlyArray<{
+    readonly conditions?: globalThis.ReadonlyArray<{
       readonly field: string;
       readonly operator: string;
       readonly value: JsonValue;
@@ -786,7 +790,7 @@ export const ContactGroupsPreviewRequestJson = /* @__PURE__ */ (() =>
   }))();
 export type ContactGroupsPreview200 = {
   readonly count: number;
-  readonly sample: ReadonlyArray<{
+  readonly sample: globalThis.ReadonlyArray<{
     readonly id: ContactId;
     readonly name: string;
     readonly status: string;

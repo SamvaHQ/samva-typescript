@@ -91,7 +91,7 @@ export type ApprovalOutcome =
       readonly kind: "approval_required";
       readonly approvalUrl: string;
       readonly connectionId: PolicyConnectionId;
-      readonly approvers: ReadonlyArray<"owner" | "admin">;
+      readonly approvers: globalThis.ReadonlyArray<"owner" | "admin">;
       readonly recovery: string;
     }
   | { readonly kind: "denied"; readonly reason: string; readonly recovery: string }
@@ -140,7 +140,7 @@ export type ApprovalRequest = {
   readonly connectionId: PolicyConnectionId;
   readonly requestedBy: UserId;
   readonly intent: string;
-  readonly calls: ReadonlyArray<ApprovalRequestCall>;
+  readonly calls: globalThis.ReadonlyArray<ApprovalRequestCall>;
   readonly status: "pending" | "executing" | "executed" | "rejected" | "failed" | "expired";
   readonly outcome: ApprovalOutcome;
   readonly expiresAt: string;
@@ -148,7 +148,7 @@ export type ApprovalRequest = {
   readonly decidedAt: string | null;
   readonly decidedBy: UserId | null;
   readonly reason: string | null;
-  readonly results: ReadonlyArray<Schema.Json> | null;
+  readonly results: globalThis.ReadonlyArray<Schema.Json> | null;
   readonly error: string | null;
   readonly approvalUrl: string;
 };
@@ -186,10 +186,10 @@ export const ApprovalRequest = /* @__PURE__ */ (() =>
     approvalUrl: Schema.String,
   }).annotate({ identifier: "ApprovalRequest" }))();
 export type ApprovalConnectionResult = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: ApprovalRequestId;
     readonly outcome: ApprovalOutcome;
-    readonly calls?: ReadonlyArray<ApprovalRequestCall>;
+    readonly calls?: globalThis.ReadonlyArray<ApprovalRequestCall>;
   }>;
 };
 export const ApprovalConnectionResult = /* @__PURE__ */ (() =>
@@ -211,7 +211,7 @@ export const ApprovalConnectionResult = /* @__PURE__ */ (() =>
     ),
   }).annotate({ identifier: "ApprovalConnectionResult" }))();
 export type ApprovalProposal =
-  | { readonly kind: "allow"; readonly decisionIds: ReadonlyArray<PolicyDecisionId> }
+  | { readonly kind: "allow"; readonly decisionIds: globalThis.ReadonlyArray<PolicyDecisionId> }
   | { readonly kind: "hold"; readonly request: ApprovalRequest }
   | {
       readonly kind: "refuse";
@@ -236,7 +236,7 @@ export const ApprovalProposal = /* @__PURE__ */ (() =>
   ]).annotate({ identifier: "ApprovalProposal" }))();
 export type ApprovalRequestsCreateRequestJson = {
   readonly intent: string;
-  readonly calls: ReadonlyArray<ApprovalCall>;
+  readonly calls: globalThis.ReadonlyArray<ApprovalCall>;
   readonly idempotencyKey: string;
 };
 export const ApprovalRequestsCreateRequestJson = /* @__PURE__ */ (() =>
@@ -370,7 +370,7 @@ export const ApprovalRequestsApproveAll500 = InternalError;
 export type ApprovalRequestsApproveAll504 = GatewayTimeoutError;
 export const ApprovalRequestsApproveAll504 = GatewayTimeoutError;
 export type ApprovalRequestsProposeRequestJson = {
-  readonly calls: ReadonlyArray<ApprovalCall>;
+  readonly calls: globalThis.ReadonlyArray<ApprovalCall>;
   readonly intent?: string | null;
   readonly idempotencyKey?: string | null;
   readonly review?: "always" | null;

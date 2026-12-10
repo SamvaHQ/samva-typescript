@@ -83,11 +83,14 @@ import {
   mailboxesReorderFilters,
   mailboxesDraftFilter,
   mailboxesPreviewFilter,
+  mailboxesPreviewSavedFilter,
   mailboxesApplyFilter,
   mailboxesListFilterHealth,
+  mailboxesListBundles,
+  mailboxesOpenBundle,
   mailboxesListFilterCatches,
   mailboxesCorrectFilterApplication,
-  mailboxesWithdrawFilterCorrection,
+  mailboxesUndoFilterCorrection,
   mailboxesPreviewGmailFilterImport,
   mailboxesImportGmailFilters,
   mailboxesTurnOnFilter,
@@ -188,11 +191,14 @@ import {
   MailboxesReorderFiltersEndpoint,
   MailboxesDraftFilterEndpoint,
   MailboxesPreviewFilterEndpoint,
+  MailboxesPreviewSavedFilterEndpoint,
   MailboxesApplyFilterEndpoint,
   MailboxesListFilterHealthEndpoint,
+  MailboxesListBundlesEndpoint,
+  MailboxesOpenBundleEndpoint,
   MailboxesListFilterCatchesEndpoint,
   MailboxesCorrectFilterApplicationEndpoint,
-  MailboxesWithdrawFilterCorrectionEndpoint,
+  MailboxesUndoFilterCorrectionEndpoint,
   MailboxesPreviewGmailFilterImportEndpoint,
   MailboxesImportGmailFiltersEndpoint,
   MailboxesTurnOnFilterEndpoint,
@@ -634,6 +640,11 @@ export const previewFilter = /* @__PURE__ */ operation(
   MailboxesPreviewFilterEndpoint,
   mailboxesPreviewFilter,
 );
+export const previewSavedFilter = /* @__PURE__ */ operation(
+  "mailboxesPreviewSavedFilter",
+  MailboxesPreviewSavedFilterEndpoint,
+  mailboxesPreviewSavedFilter,
+);
 export const applyFilter = /* @__PURE__ */ operation(
   "mailboxesApplyFilter",
   MailboxesApplyFilterEndpoint,
@@ -643,6 +654,16 @@ export const listFilterHealth = /* @__PURE__ */ operation(
   "mailboxesListFilterHealth",
   MailboxesListFilterHealthEndpoint,
   mailboxesListFilterHealth,
+);
+export const listBundles = /* @__PURE__ */ operation(
+  "mailboxesListBundles",
+  MailboxesListBundlesEndpoint,
+  mailboxesListBundles,
+);
+export const openBundle = /* @__PURE__ */ operation(
+  "mailboxesOpenBundle",
+  MailboxesOpenBundleEndpoint,
+  mailboxesOpenBundle,
 );
 export const listFilterCatches = /* @__PURE__ */ operation(
   "mailboxesListFilterCatches",
@@ -654,10 +675,10 @@ export const correctFilterApplication = /* @__PURE__ */ operation(
   MailboxesCorrectFilterApplicationEndpoint,
   mailboxesCorrectFilterApplication,
 );
-export const withdrawFilterCorrection = /* @__PURE__ */ operation(
-  "mailboxesWithdrawFilterCorrection",
-  MailboxesWithdrawFilterCorrectionEndpoint,
-  mailboxesWithdrawFilterCorrection,
+export const undoFilterCorrection = /* @__PURE__ */ operation(
+  "mailboxesUndoFilterCorrection",
+  MailboxesUndoFilterCorrectionEndpoint,
+  mailboxesUndoFilterCorrection,
 );
 export const previewGmailFilterImport = /* @__PURE__ */ operation(
   "mailboxesPreviewGmailFilterImport",

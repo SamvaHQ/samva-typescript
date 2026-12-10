@@ -56,7 +56,7 @@ export const Newsletter = /* @__PURE__ */ (() =>
 export type NewslettersListQuery = { readonly namespaceId?: NamespaceId };
 export const NewslettersListQuery = /* @__PURE__ */ (() =>
   Schema.Struct({ namespaceId: Schema.optionalKey(NamespaceId) }))();
-export type NewslettersList200 = { readonly items: ReadonlyArray<Newsletter> };
+export type NewslettersList200 = { readonly items: globalThis.ReadonlyArray<Newsletter> };
 export const NewslettersList200 = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(Newsletter) }))();
 export type NewslettersList400 = MalformedRequestError;

@@ -17,6 +17,7 @@ import type {
 } from "effect/http-api/OpenApi";
 import type { Json, JsonObject } from "effect/Schema";
 
+import { type SchemaCodeDocument, type SourceMarker, toSchemaCodeDocument } from "./schema-code";
 import {
   decodeStringChecks,
   STRING_CHECKS_EXTENSION,
@@ -778,6 +779,21 @@ const isEmptyAnnotations = (
   annotations: SchemaRepresentation.PropertySignature["annotations"],
 ): boolean => annotations === undefined || Object.keys(annotations).length === 0;
 
+// Effect's printer resolves the supplied expressions only after `toCode` returns, so the callback
+// marks the span and this marker rewrites the printed `Schema.Struct({ ... })` in place.
+const TAGGED_STRUCT: SourceMarker = {
+  name: "__SamvaTaggedStruct",
+  runtime: ([literal, struct]) => {
+    const prefix = "Schema.Struct({";
+    if (!struct.startsWith(prefix)) throw new Error(`Unexpected tagged struct rendering ${struct}`);
+    return `Schema.TaggedStruct(${literal}, {${struct.slice(prefix.length)}`;
+  },
+  Type: ([literal, struct]) => {
+    const rest = struct.replace(/^\{\s*/, "");
+    return `{ readonly _tag: ${literal}${rest.startsWith("}") ? " " : ", "}${rest}`;
+  },
+};
+
 const taggedStruct = (
   representation: SchemaRepresentation.Objects,
 ): SchemaRepresentation.Representation => {
@@ -801,14 +817,11 @@ const taggedStruct = (
   const toCode: SchemaRepresentation.Generation.Declaration = ({
     typeParameters: [literal, struct],
   }) => {
-    const prefix = "Schema.Struct({";
-    if (literal === undefined || struct === undefined || !struct.runtime.startsWith(prefix)) {
-      throw new Error(`Unexpected tagged struct rendering ${struct?.runtime}`);
-    }
-    const rest = struct.Type.replace(/^\{\s*/, "");
+    if (literal === undefined || struct === undefined)
+      throw new Error("Tagged struct needs its tag literal and fields");
     return {
-      runtime: `Schema.TaggedStruct(${literal.Type}, {${struct.runtime.slice(prefix.length)}`,
-      Type: `{ readonly _tag: ${literal.Type}${rest.startsWith("}") ? " " : ", "}${rest}`,
+      runtime: `${TAGGED_STRUCT.name}(${literal.Type}, ${struct.runtime})`,
+      Type: `${TAGGED_STRUCT.name}<${literal.Type}, ${struct.Type}>`,
     };
   };
   return {
@@ -945,7 +958,7 @@ const runtimeRepresentation = (
 };
 
 interface GeneratedSchemas {
-  readonly code: SchemaRepresentation.CodeDocument;
+  readonly code: SchemaCodeDocument;
   readonly document: SchemaRepresentation.MultiDocument;
   readonly rootNames: ReadonlyArray<string>;
   readonly componentRootNames: ReadonlyArray<string>;
@@ -1052,7 +1065,7 @@ const generateSchemas = (
   };
   return {
     document,
-    code: SchemaRepresentation.toCodeDocument(document),
+    code: toSchemaCodeDocument(document, [TAGGED_STRUCT]),
     rootNames: roots.map((root) => root.name),
     componentRootNames,
     componentRootStartIndex: roots.length + errorRoots.length,
@@ -1116,7 +1129,7 @@ const schemaDeclarations = (
     if (representation === undefined) throw new Error(`Missing schema reference ${name}`);
     return representation;
   };
-  for (const [name, code] of Object.entries(generated.code.references.recursives)) {
+  for (const [name, code] of generated.code.references.recursives) {
     if (substitutions.has(name)) continue;
     if (prepared.extensions.errors.has(name))
       throw new Error(`Recursive tagged error ${name} is unsupported`);
@@ -1203,9 +1216,7 @@ const renderImports = (generated: GeneratedSchemas, prepared: PreparedDocument):
   ]);
   if (prepared.extensions.brands.size > 0)
     imports.add('import type * as Brand from "effect/Brand"');
-  for (const artifact of generated.code.artifacts) {
-    if (artifact._tag === "Import") imports.add(artifact.importDeclaration);
-  }
+  for (const declaration of generated.code.imports) imports.add(declaration);
   const substitutions = [...prepared.extensions.runtimeSubstitutions.values()].sort((left, right) =>
     left.definitionName.localeCompare(right.definitionName),
   );
@@ -1456,9 +1467,7 @@ export const generateEffectSources = (input: SamvaOpenApiDocument): GeneratedEff
         'import * as Schema from "effect/Schema"',
         `import { ${effectImports.join(", ")} } from "effect/http-api"`,
         ...(content.includes("Brand.Brand<") ? ['import type * as Brand from "effect/Brand"'] : []),
-        ...generated.code.artifacts
-          .filter((artifact) => artifact._tag === "Import")
-          .map((artifact) => artifact.importDeclaration),
+        ...generated.code.imports,
         `import { ${[...imported, ...middlewareImports].sort().join(", ")} } from "./shared"`,
         declarationSource,
         groupSource,

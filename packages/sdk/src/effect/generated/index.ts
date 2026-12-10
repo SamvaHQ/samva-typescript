@@ -324,8 +324,11 @@ import {
   MailboxesApplyFilterEndpoint,
   MailboxesListFilterCatchesEndpoint,
   MailboxesCorrectFilterApplicationEndpoint,
-  MailboxesWithdrawFilterCorrectionEndpoint,
+  MailboxesUndoFilterCorrectionEndpoint,
+  MailboxesPreviewSavedFilterEndpoint,
   MailboxesTurnOnFilterEndpoint,
+  MailboxesListBundlesEndpoint,
+  MailboxesOpenBundleEndpoint,
   MailboxesDraftFilterEndpoint,
   MailboxesImportGmailFiltersEndpoint,
   MailboxesPreviewGmailFilterImportEndpoint,
@@ -1324,8 +1327,11 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesApplyFilterEndpoint
   | typeof MailboxesListFilterCatchesEndpoint
   | typeof MailboxesCorrectFilterApplicationEndpoint
-  | typeof MailboxesWithdrawFilterCorrectionEndpoint
+  | typeof MailboxesUndoFilterCorrectionEndpoint
+  | typeof MailboxesPreviewSavedFilterEndpoint
   | typeof MailboxesTurnOnFilterEndpoint
+  | typeof MailboxesListBundlesEndpoint
+  | typeof MailboxesOpenBundleEndpoint
   | typeof MailboxesDraftFilterEndpoint
   | typeof MailboxesImportGmailFiltersEndpoint
   | typeof MailboxesPreviewGmailFilterImportEndpoint
@@ -1429,8 +1435,11 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesApplyFilterEndpoint,
     MailboxesListFilterCatchesEndpoint,
     MailboxesCorrectFilterApplicationEndpoint,
-    MailboxesWithdrawFilterCorrectionEndpoint,
+    MailboxesUndoFilterCorrectionEndpoint,
+    MailboxesPreviewSavedFilterEndpoint,
     MailboxesTurnOnFilterEndpoint,
+    MailboxesListBundlesEndpoint,
+    MailboxesOpenBundleEndpoint,
     MailboxesDraftFilterEndpoint,
     MailboxesImportGmailFiltersEndpoint,
     MailboxesPreviewGmailFilterImportEndpoint,

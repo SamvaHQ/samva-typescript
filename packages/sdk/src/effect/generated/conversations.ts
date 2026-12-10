@@ -29,7 +29,7 @@ export type ConversationContact = {
   readonly id: ContactId;
   readonly name: string;
   readonly displayName: string | null;
-  readonly identities: ReadonlyArray<{
+  readonly identities: globalThis.ReadonlyArray<{
     readonly type: "email" | "phone";
     readonly identifier: string;
     readonly verified: boolean;
@@ -55,10 +55,10 @@ export type ConversationSummary = {
   readonly externalId: string | null;
   readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived";
   readonly primaryChannel: "sms" | "whatsapp" | "email";
-  readonly channels: ReadonlyArray<"sms" | "whatsapp" | "email">;
+  readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email">;
   readonly priority: number;
   readonly urgency: "low" | "medium" | "high" | "critical";
-  readonly tags: ReadonlyArray<string>;
+  readonly tags: globalThis.ReadonlyArray<string>;
   readonly isTest: boolean;
   readonly messageCount: number;
   readonly lastActivityAt: string;
@@ -120,12 +120,12 @@ export const ConversationSummary = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "ConversationSummary" }))();
 export type ConversationContext = {
   readonly customerData?: UnknownRecord | null;
-  readonly previousConversations?: ReadonlyArray<string> | null;
+  readonly previousConversations?: globalThis.ReadonlyArray<string> | null;
   readonly sessionVariables?: UnknownRecord | null;
   readonly workflowState?: {
     readonly currentStep?: string | null;
-    readonly completedSteps?: ReadonlyArray<string> | null;
-    readonly pendingSteps?: ReadonlyArray<string> | null;
+    readonly completedSteps?: globalThis.ReadonlyArray<string> | null;
+    readonly pendingSteps?: globalThis.ReadonlyArray<string> | null;
     readonly workflowData?: UnknownRecord | null;
   } | null;
 };
@@ -153,7 +153,7 @@ export const ConversationContext = /* @__PURE__ */ (() =>
     ),
   }).annotate({ identifier: "ConversationContext" }))();
 export type ConversationPage = {
-  readonly items: ReadonlyArray<ConversationSummary>;
+  readonly items: globalThis.ReadonlyArray<ConversationSummary>;
   readonly nextCursor: string | null;
 };
 export const ConversationPage = /* @__PURE__ */ (() =>
@@ -168,10 +168,10 @@ export type Conversation = {
   readonly externalId: string | null;
   readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived";
   readonly primaryChannel: "sms" | "whatsapp" | "email";
-  readonly channels: ReadonlyArray<"sms" | "whatsapp" | "email">;
+  readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email">;
   readonly priority: number;
   readonly urgency: "low" | "medium" | "high" | "critical";
-  readonly tags: ReadonlyArray<string>;
+  readonly tags: globalThis.ReadonlyArray<string>;
   readonly isTest: boolean;
   readonly messageCount: number;
   readonly lastActivityAt: string;
@@ -180,12 +180,12 @@ export type Conversation = {
   readonly parentConversationId: ConversationId | null;
   readonly statusReason: string | null;
   readonly complexity: "simple" | "moderate" | "complex";
-  readonly categories: ReadonlyArray<string>;
+  readonly categories: globalThis.ReadonlyArray<string>;
   readonly metadata: JsonObject | null;
   readonly context: ConversationContext | null;
   readonly isInternal: boolean;
   readonly isPrivate: boolean;
-  readonly contacts: ReadonlyArray<ConversationContact>;
+  readonly contacts: globalThis.ReadonlyArray<ConversationContact>;
   readonly startedAt: string;
   readonly lastHumanActivityAt: string | null;
   readonly resolvedAt: string | null;
@@ -349,7 +349,7 @@ export type ConversationsCreateRequestJson = {
   readonly description?: string | null;
   readonly externalId?: string | null;
   readonly parentConversationId?: ConversationId | null;
-  readonly channels: ReadonlyArray<"sms" | "whatsapp" | "email">;
+  readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email">;
   readonly primaryChannel: "sms" | "whatsapp" | "email";
   readonly status?: "active" | "waiting" | "resolved" | "escalated" | "archived" | null;
   readonly statusReason?: string | null;
@@ -358,8 +358,8 @@ export type ConversationsCreateRequestJson = {
   readonly complexity?: "simple" | "moderate" | "complex" | null;
   readonly metadata?: JsonObject | null;
   readonly context?: ConversationContext | null;
-  readonly tags?: ReadonlyArray<string> | null;
-  readonly categories?: ReadonlyArray<string> | null;
+  readonly tags?: globalThis.ReadonlyArray<string> | null;
+  readonly categories?: globalThis.ReadonlyArray<string> | null;
   readonly isTest?: boolean | null;
   readonly isInternal?: boolean | null;
   readonly isPrivate?: boolean | null;
@@ -584,7 +584,7 @@ export type ConversationsAddCategoriesPathParams = { readonly id: ConversationId
 export const ConversationsAddCategoriesPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ConversationId }))();
 export type ConversationsAddCategoriesRequestJson = {
-  readonly categories: readonly [string, ...Array<string>];
+  readonly categories: readonly [string, ...globalThis.Array<string>];
 };
 export const ConversationsAddCategoriesRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -610,7 +610,7 @@ export type ConversationsRemoveCategoriesPathParams = { readonly id: Conversatio
 export const ConversationsRemoveCategoriesPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ConversationId }))();
 export type ConversationsRemoveCategoriesRequestJson = {
-  readonly categories: readonly [string, ...Array<string>];
+  readonly categories: readonly [string, ...globalThis.Array<string>];
 };
 export const ConversationsRemoveCategoriesRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -638,7 +638,7 @@ export const ConversationsAddChannelsPathParams = /* @__PURE__ */ (() =>
 export type ConversationsAddChannelsRequestJson = {
   readonly channels: readonly [
     "sms" | "whatsapp" | "email",
-    ...Array<"sms" | "whatsapp" | "email">,
+    ...globalThis.Array<"sms" | "whatsapp" | "email">,
   ];
 };
 export const ConversationsAddChannelsRequestJson = /* @__PURE__ */ (() =>
@@ -672,7 +672,7 @@ export const ConversationsRemoveChannelsPathParams = /* @__PURE__ */ (() =>
 export type ConversationsRemoveChannelsRequestJson = {
   readonly channels: readonly [
     "sms" | "whatsapp" | "email",
-    ...Array<"sms" | "whatsapp" | "email">,
+    ...globalThis.Array<"sms" | "whatsapp" | "email">,
   ];
 };
 export const ConversationsRemoveChannelsRequestJson = /* @__PURE__ */ (() =>
@@ -704,7 +704,7 @@ export type ConversationsAddContactsPathParams = { readonly id: ConversationId }
 export const ConversationsAddContactsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ConversationId }))();
 export type ConversationsAddContactsRequestJson = {
-  readonly contactIds: readonly [ContactId, ...Array<ContactId>];
+  readonly contactIds: readonly [ContactId, ...globalThis.Array<ContactId>];
 };
 export const ConversationsAddContactsRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -732,7 +732,7 @@ export type ConversationsRemoveContactsPathParams = { readonly id: ConversationI
 export const ConversationsRemoveContactsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ConversationId }))();
 export type ConversationsRemoveContactsRequestJson = {
-  readonly contactIds: readonly [ContactId, ...Array<ContactId>];
+  readonly contactIds: readonly [ContactId, ...globalThis.Array<ContactId>];
 };
 export const ConversationsRemoveContactsRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -804,7 +804,7 @@ export type ConversationsAddTagsPathParams = { readonly id: ConversationId };
 export const ConversationsAddTagsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ConversationId }))();
 export type ConversationsAddTagsRequestJson = {
-  readonly tags: readonly [string, ...Array<string>];
+  readonly tags: readonly [string, ...globalThis.Array<string>];
 };
 export const ConversationsAddTagsRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({ tags: Schema.TupleWithRest(Schema.Tuple([Schema.String]), [Schema.String]) }))();
@@ -828,7 +828,7 @@ export type ConversationsRemoveTagsPathParams = { readonly id: ConversationId };
 export const ConversationsRemoveTagsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ConversationId }))();
 export type ConversationsRemoveTagsRequestJson = {
-  readonly tags: readonly [string, ...Array<string>];
+  readonly tags: readonly [string, ...globalThis.Array<string>];
 };
 export const ConversationsRemoveTagsRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({ tags: Schema.TupleWithRest(Schema.Tuple([Schema.String]), [Schema.String]) }))();

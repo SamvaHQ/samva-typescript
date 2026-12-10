@@ -125,17 +125,17 @@ export type IntegrationAccount = {
   readonly provider: IntegrationKey;
   readonly input: JsonObject;
   readonly id: IntegrationAccountId;
-  readonly webhooks?: ReadonlyArray<{
+  readonly webhooks?: globalThis.ReadonlyArray<{
     readonly app: string;
     readonly url: string;
-    readonly events: ReadonlyArray<string>;
+    readonly events: globalThis.ReadonlyArray<string>;
     readonly signatureHeader: string;
     readonly deliveryIdHeader: string;
     readonly secretSetup: string;
   }>;
   readonly status: AccountStatus;
   readonly info: AccountInfo;
-  readonly grantedScopes: ReadonlyArray<string>;
+  readonly grantedScopes: globalThis.ReadonlyArray<string>;
   readonly connectedBy: UserId | null;
   readonly connectedAt: string | null;
   readonly createdAt: string;
@@ -177,7 +177,9 @@ export const IntegrationAccountHealth = /* @__PURE__ */ (() =>
     status: AccountHealthStatus,
     checkedAt: Schema.String,
   }).annotate({ identifier: "IntegrationAccountHealth" }))();
-export type IntegrationAccountList = { readonly items: ReadonlyArray<IntegrationAccount> };
+export type IntegrationAccountList = {
+  readonly items: globalThis.ReadonlyArray<IntegrationAccount>;
+};
 export const IntegrationAccountList = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(IntegrationAccount) }).annotate({
     identifier: "IntegrationAccountList",
@@ -259,7 +261,7 @@ export type AccountsConnectRequestJson = {
   readonly credentials?: { readonly [x: string]: string };
   readonly app?: IntegrationKey;
   readonly accountId?: IntegrationAccountId;
-  readonly expectedHosts?: ReadonlyArray<string>;
+  readonly expectedHosts?: globalThis.ReadonlyArray<string>;
   readonly returnTo: IntegrationReturnTo;
 };
 export const AccountsConnectRequestJson = /* @__PURE__ */ (() =>
@@ -292,7 +294,7 @@ export type AccountsListContactConnectionsQuery = { readonly provider?: Integrat
 export const AccountsListContactConnectionsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({ provider: Schema.optionalKey(IntegrationKey) }))();
 export type AccountsListContactConnections200 = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly organizationId: OrganizationId;
     readonly integrationId: IntegrationId;
     readonly contactId: ContactId;

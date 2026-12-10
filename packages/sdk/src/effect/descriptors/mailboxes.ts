@@ -580,6 +580,13 @@ export const mailboxesPreviewFilter = {
   paginated: false,
   call: { kind: "payload" },
 } as const;
+export const mailboxesPreviewSavedFilter = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["filterId"] },
+} as const;
 export const mailboxesApplyFilter = {
   group: "Mailboxes",
   method: "POST",
@@ -593,6 +600,20 @@ export const mailboxesListFilterHealth = {
   idempotent: false,
   paginated: false,
   call: { kind: "none" },
+} as const;
+export const mailboxesListBundles = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "none" },
+} as const;
+export const mailboxesOpenBundle = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["bundleId"] },
 } as const;
 export const mailboxesListFilterCatches = {
   group: "Mailboxes",
@@ -608,12 +629,12 @@ export const mailboxesCorrectFilterApplication = {
   paginated: false,
   call: { kind: "pathPayload", paths: ["filterId"] },
 } as const;
-export const mailboxesWithdrawFilterCorrection = {
+export const mailboxesUndoFilterCorrection = {
   group: "Mailboxes",
   method: "POST",
   idempotent: false,
   paginated: false,
-  call: { kind: "pathPayload", paths: ["filterId"] },
+  call: { kind: "path", paths: ["filterId", "correctionId"] },
 } as const;
 export const mailboxesPreviewGmailFilterImport = {
   group: "Mailboxes",

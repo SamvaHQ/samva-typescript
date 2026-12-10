@@ -278,7 +278,7 @@ export const JourneyRun = /* @__PURE__ */ (() =>
     endedAt: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "JourneyRun" }))();
 export type JourneyPage = {
-  readonly items: ReadonlyArray<JourneyListItem>;
+  readonly items: globalThis.ReadonlyArray<JourneyListItem>;
   readonly nextCursor: string | null;
 };
 export const JourneyPage = /* @__PURE__ */ (() =>
@@ -290,7 +290,7 @@ export type JourneyStats = {
   readonly journeyId: JourneyId;
   readonly version: number;
   readonly runs: JourneyRunCounts;
-  readonly nodes: ReadonlyArray<JourneyNodeStats>;
+  readonly nodes: globalThis.ReadonlyArray<JourneyNodeStats>;
 };
 export const JourneyStats = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -325,7 +325,7 @@ export type JourneyRunDetail = {
   readonly trigger: JourneyRunTrigger;
   readonly enteredAt: string;
   readonly endedAt: string | null;
-  readonly steps: ReadonlyArray<JourneyRunStep>;
+  readonly steps: globalThis.ReadonlyArray<JourneyRunStep>;
 };
 export const JourneyRunDetail = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -357,7 +357,7 @@ export const JourneyRunDetail = /* @__PURE__ */ (() =>
     steps: Schema.Array(JourneyRunStep),
   }).annotate({ identifier: "JourneyRunDetail" }))();
 export type JourneyRunPage = {
-  readonly items: ReadonlyArray<JourneyRun>;
+  readonly items: globalThis.ReadonlyArray<JourneyRun>;
   readonly nextCursor: string | null;
 };
 export const JourneyRunPage = /* @__PURE__ */ (() =>

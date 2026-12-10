@@ -69,7 +69,7 @@ export type WhatsAppTemplateStatsRow = {
   readonly delivered: number;
   readonly read: number;
   readonly failed: number;
-  readonly estimatedProviderCosts: ReadonlyArray<MoneyAmount>;
+  readonly estimatedProviderCosts: globalThis.ReadonlyArray<MoneyAmount>;
 };
 export const WhatsAppTemplateStatsRow = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -135,7 +135,9 @@ export const WhatsAppTemplateStatsRow = /* @__PURE__ */ (() =>
         "Recorded WhatsApp charges for messages WhatsApp accepted, grouped by currency. The total includes undelivered messages and historical estimates. For sends billed through Samva, the recorded amount uses WhatsApp's USD list rate and is charged only on delivery.",
     }),
   }).annotate({ identifier: "WhatsAppTemplateStatsRow" }))();
-export type WhatsAppTemplateStats = { readonly items: ReadonlyArray<WhatsAppTemplateStatsRow> };
+export type WhatsAppTemplateStats = {
+  readonly items: globalThis.ReadonlyArray<WhatsAppTemplateStatsRow>;
+};
 export const WhatsAppTemplateStats = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(WhatsAppTemplateStatsRow) }).annotate({
     identifier: "WhatsAppTemplateStats",
@@ -162,7 +164,7 @@ export const WhatsappListAccountsQuery = /* @__PURE__ */ (() =>
     cursor: Schema.optionalKey(Schema.String),
   }))();
 export type WhatsappListAccounts200 = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: WhatsAppAccountId;
     readonly businessCountry: string | null;
     readonly currency: string | null;
@@ -320,7 +322,7 @@ export const WhatsappListNumbersQuery = /* @__PURE__ */ (() =>
     namespaceId: Schema.optionalKey(NamespaceId),
   }))();
 export type WhatsappListNumbers200 = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: WhatsAppNumberId;
     readonly accountId: WhatsAppAccountId;
     readonly organizationId: string;
@@ -1055,7 +1057,7 @@ export type WhatsappGetServiceWindowBilling200 = {
   readonly totalMessages: number;
   readonly totalFreeMessages: number;
   readonly totalPaidMessages: number;
-  readonly estimatedProviderCosts: ReadonlyArray<MoneyAmount>;
+  readonly estimatedProviderCosts: globalThis.ReadonlyArray<MoneyAmount>;
 };
 export const WhatsappGetServiceWindowBilling200 = /* @__PURE__ */ (() =>
   Schema.Struct({

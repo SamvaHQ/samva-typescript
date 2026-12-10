@@ -18,7 +18,7 @@ import {
 } from "./shared";
 
 export type AttachmentList = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: AttachmentId;
     readonly messageId: MessageId;
     readonly organizationId: OrganizationId;

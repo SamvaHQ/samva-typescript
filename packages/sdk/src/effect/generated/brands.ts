@@ -63,7 +63,7 @@ export const Brand = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "Brand" }))();
-export type BrandList = { readonly items: ReadonlyArray<Brand> };
+export type BrandList = { readonly items: globalThis.ReadonlyArray<Brand> };
 export const BrandList = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(Brand) }).annotate({ identifier: "BrandList" }))();
 export type BrandsListQuery = { readonly namespaceId?: NamespaceId };

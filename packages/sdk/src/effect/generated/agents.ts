@@ -208,11 +208,11 @@ export const AgentModelFallback = /* @__PURE__ */ (() =>
     since: Schema.String,
   }).annotate({ identifier: "AgentModelFallback" }))();
 export type AgentTestRerun = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly testId: AgentTestId;
-    readonly publishedDecisions: ReadonlyArray<AgentTestDecision> | null;
-    readonly draftDecisions: ReadonlyArray<AgentTestDecision>;
-    readonly changedDecisions: ReadonlyArray<AgentTestDecision>;
+    readonly publishedDecisions: globalThis.ReadonlyArray<AgentTestDecision> | null;
+    readonly draftDecisions: globalThis.ReadonlyArray<AgentTestDecision>;
+    readonly changedDecisions: globalThis.ReadonlyArray<AgentTestDecision>;
   }>;
 };
 export const AgentTestRerun = /* @__PURE__ */ (() =>
@@ -236,7 +236,7 @@ export const AgentTestRerun = /* @__PURE__ */ (() =>
     ),
   }).annotate({ identifier: "AgentTestRerun" }))();
 export type AgentPage = {
-  readonly items: ReadonlyArray<AgentListItem>;
+  readonly items: globalThis.ReadonlyArray<AgentListItem>;
   readonly nextCursor: string | null;
 };
 export const AgentPage = /* @__PURE__ */ (() =>
@@ -250,9 +250,9 @@ export type AgentModelOption = {
   readonly alias: boolean;
   readonly model: { readonly id: CatalogModelId; readonly name: string };
   readonly contextWindow: number;
-  readonly inputModalities: ReadonlyArray<string>;
+  readonly inputModalities: globalThis.ReadonlyArray<string>;
   readonly price: AgentModelPrice;
-  readonly reasoning: ReadonlyArray<AgentModelReasoning>;
+  readonly reasoning: globalThis.ReadonlyArray<AgentModelReasoning>;
   readonly access: AgentModelAccess;
 };
 export const AgentModelOption = /* @__PURE__ */ (() =>
@@ -279,7 +279,7 @@ export const AgentModelOption = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "AgentModelOption" }))();
 export type AgentModelCatalog = {
   readonly replyFeeDollars: number;
-  readonly items: ReadonlyArray<AgentModelOption>;
+  readonly items: globalThis.ReadonlyArray<AgentModelOption>;
 };
 export const AgentModelCatalog = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -434,7 +434,7 @@ export const PublishAgentResponse = /* @__PURE__ */ (() =>
     identifier: "PublishAgentResponse",
   }))();
 export type AgentVersionPage = {
-  readonly items: ReadonlyArray<AgentVersionSummary>;
+  readonly items: globalThis.ReadonlyArray<AgentVersionSummary>;
   readonly nextCursor: string | null;
 };
 export const AgentVersionPage = /* @__PURE__ */ (() =>

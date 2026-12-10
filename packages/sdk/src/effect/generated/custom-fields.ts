@@ -26,13 +26,13 @@ export const CustomFieldDefinitionId = /* @__PURE__ */ (() =>
     }),
   ).pipe(Schema.brand("CustomFieldDefinitionId")))();
 export type CustomFieldList = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: CustomFieldDefinitionId;
     readonly organizationId: OrganizationId;
     readonly key: string;
     readonly label: string;
     readonly type: "text" | "number" | "boolean" | "date" | "select";
-    readonly options: ReadonlyArray<string> | null;
+    readonly options: globalThis.ReadonlyArray<string> | null;
     readonly defaultValue: string | null;
     readonly isRequired: boolean;
     readonly sortOrder: number;
@@ -92,7 +92,7 @@ export type CustomFieldsCreateRequestJson = {
   readonly key: string;
   readonly label: string;
   readonly type: "text" | "number" | "boolean" | "date" | "select";
-  readonly options?: ReadonlyArray<string> | null;
+  readonly options?: globalThis.ReadonlyArray<string> | null;
   readonly defaultValue?: string | null;
   readonly isRequired?: boolean | null;
   readonly sortOrder?: number | null;
@@ -134,7 +134,7 @@ export type CustomFieldsCreate201 = {
   readonly key: string;
   readonly label: string;
   readonly type: "text" | "number" | "boolean" | "date" | "select";
-  readonly options: ReadonlyArray<string> | null;
+  readonly options: globalThis.ReadonlyArray<string> | null;
   readonly defaultValue: string | null;
   readonly isRequired: boolean;
   readonly sortOrder: number;
@@ -210,7 +210,7 @@ export const CustomFieldsUpdatePathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: CustomFieldDefinitionId }))();
 export type CustomFieldsUpdateRequestJson = {
   readonly label?: string | null;
-  readonly options?: ReadonlyArray<string> | null;
+  readonly options?: globalThis.ReadonlyArray<string> | null;
   readonly defaultValue?: string | null;
   readonly isRequired?: boolean | null;
   readonly sortOrder?: number | null;
@@ -244,7 +244,7 @@ export type CustomFieldsUpdate200 = {
   readonly key: string;
   readonly label: string;
   readonly type: "text" | "number" | "boolean" | "date" | "select";
-  readonly options: ReadonlyArray<string> | null;
+  readonly options: globalThis.ReadonlyArray<string> | null;
   readonly defaultValue: string | null;
   readonly isRequired: boolean;
   readonly sortOrder: number;

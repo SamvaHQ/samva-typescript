@@ -184,7 +184,7 @@ export type WebhookEndpoint = {
   readonly id: WebhookEndpointId;
   readonly name: string;
   readonly url: string;
-  readonly eventTypes: ReadonlyArray<
+  readonly eventTypes: globalThis.ReadonlyArray<
     | "message.sent"
     | "message.delivered"
     | "message.read"
@@ -230,8 +230,8 @@ export type WebhookEndpoint = {
     | "mailbox.message.failed"
     | "journey.webhook"
   >;
-  readonly channels: ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
-  readonly mailboxIds: ReadonlyArray<MailboxId> | null;
+  readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
+  readonly mailboxIds: globalThis.ReadonlyArray<MailboxId> | null;
   readonly namespaceId: NamespaceId | null;
   readonly status: "active" | "disabled";
   readonly hasCustomHeaders: boolean;
@@ -312,7 +312,7 @@ export type WebhookEndpointListItem = {
   readonly id: WebhookEndpointId;
   readonly name: string;
   readonly url: string;
-  readonly eventTypes: ReadonlyArray<
+  readonly eventTypes: globalThis.ReadonlyArray<
     | "message.sent"
     | "message.delivered"
     | "message.read"
@@ -358,8 +358,8 @@ export type WebhookEndpointListItem = {
     | "mailbox.message.failed"
     | "journey.webhook"
   >;
-  readonly channels: ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
-  readonly mailboxIds: ReadonlyArray<MailboxId> | null;
+  readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
+  readonly mailboxIds: globalThis.ReadonlyArray<MailboxId> | null;
   readonly namespaceId: NamespaceId | null;
   readonly status: "active" | "disabled";
   readonly hasCustomHeaders: boolean;
@@ -439,7 +439,7 @@ export const WebhookEndpointListItem = /* @__PURE__ */ (() =>
     deliveries: WebhookDeliveryCounts,
   }).annotate({ identifier: "WebhookEndpointListItem" }))();
 export type WebhookDeliveryPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: WebhookDeliveryId;
     readonly eventId: WebhookEventId;
     readonly eventType: string;
@@ -451,7 +451,7 @@ export type WebhookDeliveryPage = {
     readonly completedAt: string | null;
     readonly createdAt: string;
     readonly updatedAt: string;
-    readonly attempts: ReadonlyArray<{
+    readonly attempts: globalThis.ReadonlyArray<{
       readonly id: WebhookAttemptId;
       readonly deliveryId: WebhookDeliveryId;
       readonly kind: "automatic" | "manual" | "replay";
@@ -574,7 +574,7 @@ export type WebhookStatsResponse = {
   readonly delivered: number;
   readonly exhausted: number;
   readonly cancelled: number;
-  readonly daily: ReadonlyArray<WebhookDailyDeliveries>;
+  readonly daily: globalThis.ReadonlyArray<WebhookDailyDeliveries>;
   readonly latestAttempt: {
     readonly errorCode: string | null;
     readonly completedAt: string;
@@ -647,7 +647,7 @@ export const WebhookStatsResponse = /* @__PURE__ */ (() =>
     ]),
   }).annotate({ identifier: "WebhookStatsResponse" }))();
 export type WebhookEndpointPage = {
-  readonly items: ReadonlyArray<WebhookEndpointListItem>;
+  readonly items: globalThis.ReadonlyArray<WebhookEndpointListItem>;
   readonly nextCursor: string | null;
 };
 export const WebhookEndpointPage = /* @__PURE__ */ (() =>
@@ -701,7 +701,7 @@ export const WebhooksList504 = GatewayTimeoutError;
 export type WebhooksCreateRequestJson = {
   readonly name: string;
   readonly url: string;
-  readonly eventTypes: ReadonlyArray<
+  readonly eventTypes: globalThis.ReadonlyArray<
     | "message.sent"
     | "message.delivered"
     | "message.read"
@@ -747,8 +747,8 @@ export type WebhooksCreateRequestJson = {
     | "mailbox.message.failed"
     | "journey.webhook"
   >;
-  readonly channels?: ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
-  readonly mailboxIds?: readonly [MailboxId, ...Array<MailboxId>] | null;
+  readonly channels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
+  readonly mailboxIds?: readonly [MailboxId, ...globalThis.Array<MailboxId>] | null;
   readonly namespaceId?: NamespaceId | null;
   readonly headers?: { readonly [x: string]: string } | null;
   readonly status?: "active" | "disabled" | null;
@@ -913,7 +913,7 @@ export const WebhooksUpdatePathParams = /* @__PURE__ */ (() =>
 export type WebhooksUpdateRequestJson = {
   readonly name?: string | null;
   readonly url?: string | null;
-  readonly eventTypes?: ReadonlyArray<
+  readonly eventTypes?: globalThis.ReadonlyArray<
     | "message.sent"
     | "message.delivered"
     | "message.read"
@@ -959,8 +959,8 @@ export type WebhooksUpdateRequestJson = {
     | "mailbox.message.failed"
     | "journey.webhook"
   > | null;
-  readonly channels?: ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
-  readonly mailboxIds?: readonly [MailboxId, ...Array<MailboxId>] | null;
+  readonly channels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
+  readonly mailboxIds?: readonly [MailboxId, ...globalThis.Array<MailboxId>] | null;
   readonly namespaceId?: NamespaceId | null;
   readonly headers?: { readonly [x: string]: string } | null;
   readonly status?: "active" | "disabled" | null;

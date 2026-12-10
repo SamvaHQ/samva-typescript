@@ -278,7 +278,7 @@ export const CampaignRunReportTopicUnsubscribes = /* @__PURE__ */ (() =>
       ),
   }).annotate({ identifier: "CampaignRunReportTopicUnsubscribes" }))();
 export type CampaignRecipientPage = {
-  readonly items: ReadonlyArray<{
+  readonly items: globalThis.ReadonlyArray<{
     readonly id: CampaignRecipientId;
     readonly runId: CampaignRunId;
     readonly contactId: ContactId;
@@ -357,9 +357,9 @@ export type CampaignRunReport = {
   readonly softBounceCount: number;
   readonly complaintCount: number;
   readonly engagement: CampaignRunReportEngagement;
-  readonly unsubscribesByTopic: ReadonlyArray<CampaignRunReportTopicUnsubscribes>;
+  readonly unsubscribesByTopic: globalThis.ReadonlyArray<CampaignRunReportTopicUnsubscribes>;
   readonly replyCount: number;
-  readonly skippedReasons: ReadonlyArray<CampaignRunReportSkippedReason>;
+  readonly skippedReasons: globalThis.ReadonlyArray<CampaignRunReportSkippedReason>;
 };
 export const CampaignRunReport = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -694,7 +694,7 @@ export type CampaignRun = {
   readonly failedCount: number;
   readonly skippedCount: number;
   readonly pendingCount: number;
-  readonly skippedReasons: ReadonlyArray<CampaignRunSkippedReason>;
+  readonly skippedReasons: globalThis.ReadonlyArray<CampaignRunSkippedReason>;
   readonly estimatedCompletionAt: string | null;
   readonly failureReason: string | null;
   readonly holdReason: string | null;
@@ -751,7 +751,7 @@ export const CampaignRun = /* @__PURE__ */ (() =>
     updatedAt: Schema.String,
   }).annotate({ identifier: "CampaignRun" }))();
 export type CampaignPage = {
-  readonly items: ReadonlyArray<CampaignListItem>;
+  readonly items: globalThis.ReadonlyArray<CampaignListItem>;
   readonly nextCursor: string | null;
 };
 export const CampaignPage = /* @__PURE__ */ (() =>
@@ -760,7 +760,7 @@ export const CampaignPage = /* @__PURE__ */ (() =>
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "CampaignPage" }))();
 export type CampaignRunPage = {
-  readonly items: ReadonlyArray<CampaignRun>;
+  readonly items: globalThis.ReadonlyArray<CampaignRun>;
   readonly nextCursor: string | null;
 };
 export const CampaignRunPage = /* @__PURE__ */ (() =>

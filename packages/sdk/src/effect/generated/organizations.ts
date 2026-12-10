@@ -55,7 +55,7 @@ export type Organization = {
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly metadata: { readonly [x: string]: JsonValue } | null;
-  readonly replyToDefault: ReadonlyArray<string> | null;
+  readonly replyToDefault: globalThis.ReadonlyArray<string> | null;
   readonly emailFooterEnabledDefault: boolean | null;
   readonly messagesUsed: number;
   readonly messagesUsedThisMonth: number;
@@ -163,7 +163,7 @@ export type OrganizationsUpdateRequestJson = {
   readonly timezone?: IanaTimezone | null;
   readonly isActive?: boolean | null;
   readonly metadata?: { readonly [x: string]: JsonValue } | null;
-  readonly replyToDefault?: ReadonlyArray<string> | null;
+  readonly replyToDefault?: globalThis.ReadonlyArray<string> | null;
   readonly emailFooterEnabledDefault?: boolean | null;
 };
 export const OrganizationsUpdateRequestJson = /* @__PURE__ */ (() =>
@@ -218,7 +218,7 @@ export const OrganizationsUpdate504 = GatewayTimeoutError;
 export type OrganizationsCreateAvatarUpload200 = {
   readonly uploadUrl: string;
   readonly maxBytes: number;
-  readonly contentTypes: ReadonlyArray<string>;
+  readonly contentTypes: globalThis.ReadonlyArray<string>;
 };
 export const OrganizationsCreateAvatarUpload200 = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -390,7 +390,7 @@ export type OrganizationsGetPersonalMailboxAddressOptionsQuery = {
 export const OrganizationsGetPersonalMailboxAddressOptionsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({ namespaceId: Schema.optionalKey(NamespaceId) }))();
 export type OrganizationsGetPersonalMailboxAddressOptions200 = {
-  readonly domains: ReadonlyArray<string>;
+  readonly domains: globalThis.ReadonlyArray<string>;
   readonly defaultDomain: string;
 };
 export const OrganizationsGetPersonalMailboxAddressOptions200 = /* @__PURE__ */ (() =>
@@ -410,7 +410,7 @@ export const OrganizationsGetPersonalMailboxAddressOptions500 = InternalError;
 export type OrganizationsGetPersonalMailboxAddressOptions504 = GatewayTimeoutError;
 export const OrganizationsGetPersonalMailboxAddressOptions504 = GatewayTimeoutError;
 export type OrganizationsListPersonalMailboxAssignments200 = {
-  readonly items: ReadonlyArray<{ readonly userId: UserId }>;
+  readonly items: globalThis.ReadonlyArray<{ readonly userId: UserId }>;
 };
 export const OrganizationsListPersonalMailboxAssignments200 = /* @__PURE__ */ (() =>
   Schema.Struct({ items: Schema.Array(Schema.Struct({ userId: UserId })) }))();
@@ -453,7 +453,7 @@ export type OrganizationsGetTrustTier200 = {
       readonly delivered: number;
       readonly maximumHardBounceRate: number;
     };
-    readonly blockers: ReadonlyArray<
+    readonly blockers: globalThis.ReadonlyArray<
       "too_recent" | "too_few_delivered" | "held" | "complaints" | "bounce_rate"
     >;
   } | null;

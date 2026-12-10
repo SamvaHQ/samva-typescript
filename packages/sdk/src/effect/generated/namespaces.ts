@@ -137,7 +137,7 @@ export const NamespaceResource = /* @__PURE__ */ (() =>
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
   }).annotate({ identifier: "NamespaceResource" }))();
 export type NamespacePage = {
-  readonly items: ReadonlyArray<NamespaceSummary>;
+  readonly items: globalThis.ReadonlyArray<NamespaceSummary>;
   readonly nextCursor: string | null;
 };
 export const NamespacePage = /* @__PURE__ */ (() =>
@@ -146,7 +146,7 @@ export const NamespacePage = /* @__PURE__ */ (() =>
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "NamespacePage" }))();
 export type NamespacePortalLinkPage = {
-  readonly items: ReadonlyArray<NamespacePortalLink>;
+  readonly items: globalThis.ReadonlyArray<NamespacePortalLink>;
   readonly nextCursor: string | null;
 };
 export const NamespacePortalLinkPage = /* @__PURE__ */ (() =>

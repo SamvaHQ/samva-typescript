@@ -162,7 +162,7 @@ export const TopicSubscription = /* @__PURE__ */ (() =>
 export type TopicSubscriptionCheck = {
   readonly contactId: ContactId | null;
   readonly channel: "sms" | "whatsapp" | "email";
-  readonly topics: ReadonlyArray<{
+  readonly topics: globalThis.ReadonlyArray<{
     readonly topicId: TopicId;
     readonly topicName: string;
     readonly status: "subscribed" | "unsubscribed";
@@ -220,7 +220,7 @@ export const Topic = /* @__PURE__ */ (() =>
     updatedAt: Schema.String,
   }).annotate({ identifier: "Topic" }))();
 export type TopicSubscriptionPage = {
-  readonly items: ReadonlyArray<TopicSubscription>;
+  readonly items: globalThis.ReadonlyArray<TopicSubscription>;
   readonly nextCursor: string | null;
 };
 export const TopicSubscriptionPage = /* @__PURE__ */ (() =>
@@ -229,7 +229,7 @@ export const TopicSubscriptionPage = /* @__PURE__ */ (() =>
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "TopicSubscriptionPage" }))();
 export type TopicList = {
-  readonly items: ReadonlyArray<Topic>;
+  readonly items: globalThis.ReadonlyArray<Topic>;
   readonly nextCursor: string | null;
 };
 export const TopicList = /* @__PURE__ */ (() =>
@@ -489,7 +489,7 @@ export type TopicsSetSubscriptionsPathParams = { readonly id: TopicId };
 export const TopicsSetSubscriptionsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: TopicId }))();
 export type TopicsSetSubscriptionsRequestJson = {
-  readonly contacts: ReadonlyArray<TopicContactRef>;
+  readonly contacts: globalThis.ReadonlyArray<TopicContactRef>;
   readonly channel: "sms" | "whatsapp" | "email";
   readonly status: "subscribed" | "unsubscribed";
   readonly source?: string | null;

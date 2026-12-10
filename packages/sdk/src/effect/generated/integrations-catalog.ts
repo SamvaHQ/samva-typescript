@@ -209,7 +209,7 @@ export const IntegrationCatalogConnection = /* @__PURE__ */ (() =>
     status: IntegrationStatus,
   }).annotate({ identifier: "IntegrationCatalogConnection" }))();
 export type IntegrationCatalogSearchPage = {
-  readonly items: ReadonlyArray<IntegrationCatalogSearchEntry>;
+  readonly items: globalThis.ReadonlyArray<IntegrationCatalogSearchEntry>;
   readonly nextCursor: string | null;
 };
 export const IntegrationCatalogSearchPage = /* @__PURE__ */ (() =>
@@ -240,7 +240,7 @@ export type IntegrationCatalogEntry = {
   readonly inviteOnly?: string;
   readonly app?: IntegrationKey | null;
   readonly href?: "/whatsapp" | null;
-  readonly connections: ReadonlyArray<IntegrationCatalogConnection>;
+  readonly connections: globalThis.ReadonlyArray<IntegrationCatalogConnection>;
   readonly usedBy: { readonly agents: number; readonly journeys: number };
 };
 export const IntegrationCatalogEntry = /* @__PURE__ */ (() =>
@@ -301,7 +301,7 @@ export const IntegrationCatalogEntry = /* @__PURE__ */ (() =>
     }),
   }).annotate({ identifier: "IntegrationCatalogEntry" }))();
 export type IntegrationCatalogResponse = {
-  readonly entries: ReadonlyArray<IntegrationCatalogEntry>;
+  readonly entries: globalThis.ReadonlyArray<IntegrationCatalogEntry>;
 };
 export const IntegrationCatalogResponse = /* @__PURE__ */ (() =>
   Schema.Struct({ entries: Schema.Array(IntegrationCatalogEntry) }).annotate({
@@ -344,7 +344,7 @@ export type IntegrationCatalogPrepare200 = {
     };
     readonly credentials: { readonly [x: string]: { readonly label: string } };
   };
-  readonly hosts: ReadonlyArray<string>;
+  readonly hosts: globalThis.ReadonlyArray<string>;
   readonly connectState: "ready" | "checkedAtConnect" | "unavailable";
   readonly reason: string | null;
 };

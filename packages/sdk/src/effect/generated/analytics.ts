@@ -243,7 +243,7 @@ export type AnalyticsExportDataRequestJson = {
   readonly after: __SamvaRuntimeAbsoluteInstant;
   readonly before: __SamvaRuntimeAbsoluteInstant;
   readonly format?: "csv" | "json" | null;
-  readonly includeChannels?: ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
+  readonly includeChannels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
 };
 export const AnalyticsExportDataRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -297,10 +297,10 @@ export const AnalyticsGetHourlyDistributionQuery = /* @__PURE__ */ (() =>
     after: Schema.optionalKey(__SamvaRuntimeAbsoluteInstant),
     before: Schema.optionalKey(__SamvaRuntimeAbsoluteInstant),
   }))();
-export type AnalyticsGetHourlyDistribution200 = ReadonlyArray<{
+export type AnalyticsGetHourlyDistribution200 = globalThis.ReadonlyArray<{
   readonly hour: string;
   readonly count: number;
-  readonly weekdays: ReadonlyArray<number>;
+  readonly weekdays: globalThis.ReadonlyArray<number>;
 }>;
 export const AnalyticsGetHourlyDistribution200 = /* @__PURE__ */ (() =>
   Schema.Array(
@@ -368,7 +368,7 @@ export const AnalyticsGetStatsQuery = /* @__PURE__ */ (() =>
     ),
   }))();
 export type AnalyticsGetStats200 = {
-  readonly volumeHistory: ReadonlyArray<{
+  readonly volumeHistory: globalThis.ReadonlyArray<{
     readonly date: string;
     readonly email: number;
     readonly whatsapp: number;
@@ -472,7 +472,7 @@ export const AnalyticsGetTopContactsQuery = /* @__PURE__ */ (() =>
       Schema.Union([Schema.Literal("sent"), Schema.Literal("received"), Schema.Literal("total")]),
     ),
   }))();
-export type AnalyticsGetTopContacts200 = ReadonlyArray<{
+export type AnalyticsGetTopContacts200 = globalThis.ReadonlyArray<{
   readonly id: string;
   readonly name: string | null;
   readonly email: string | null;
