@@ -55,6 +55,8 @@ import {
   mailboxesReply,
   mailboxesReplyAll,
   mailboxesForward,
+  mailboxesRsvp,
+  mailboxesListInvites,
   mailboxesListSpamHeld,
   mailboxesDiscardSpamHeld,
   mailboxesScheduleDraft,
@@ -163,6 +165,8 @@ import {
   MailboxesReplyEndpoint,
   MailboxesReplyAllEndpoint,
   MailboxesForwardEndpoint,
+  MailboxesRsvpEndpoint,
+  MailboxesListInvitesEndpoint,
   MailboxesListSpamHeldEndpoint,
   MailboxesDiscardSpamHeldEndpoint,
   MailboxesScheduleDraftEndpoint,
@@ -499,6 +503,16 @@ export const forward = /* @__PURE__ */ operation(
   "mailboxesForward",
   MailboxesForwardEndpoint,
   mailboxesForward,
+);
+export const rsvp = /* @__PURE__ */ operation(
+  "mailboxesRsvp",
+  MailboxesRsvpEndpoint,
+  mailboxesRsvp,
+);
+export const listInvites = /* @__PURE__ */ operation(
+  "mailboxesListInvites",
+  MailboxesListInvitesEndpoint,
+  mailboxesListInvites,
 );
 export const listSpamHeld = /* @__PURE__ */ operation(
   "mailboxesListSpamHeld",

@@ -48,3 +48,10 @@ export const integrationsRemove = {
   paginated: false,
   call: { kind: "path", paths: ["integrationId"] },
 } as const;
+export const integrationsListCalendars = {
+  group: "Integrations",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["integrationId"] },
+} as const;

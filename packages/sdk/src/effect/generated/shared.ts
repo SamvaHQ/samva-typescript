@@ -88,7 +88,10 @@ export class ForbiddenError
   extends /* @__PURE__ */ (() =>
     Schema.TaggedError<ForbiddenError>()(
       "ForbiddenError",
-      Schema.Struct({ message: Schema.String }),
+      Schema.Struct({
+        message: Schema.String,
+        code: Schema.optionalKey(Schema.Literal("forward_consent_required")),
+      }),
     ))() {}
 export class ValidationError
   extends /* @__PURE__ */ (() =>
@@ -373,7 +376,13 @@ export class ConflictError
         message: Schema.String,
         resource: Schema.String,
         id: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        code: Schema.optionalKey(Schema.Literal("stale_revision")),
+        code: Schema.optionalKey(
+          Schema.Union([
+            Schema.Literal("stale_revision"),
+            Schema.Literal("forward_not_editable"),
+            Schema.Literal("forward_withdrawn"),
+          ]),
+        ),
       }),
     ))() {}
 export class AnalyticsQueryError
@@ -1722,6 +1731,11 @@ export const WhatsAppReceivedFlowResponse = /* @__PURE__ */ (() =>
     response: Schema.Record(Schema.String, JsonValue),
     body: Schema.optionalKey(Schema.String),
   }).annotate({ identifier: "WhatsAppReceivedFlowResponse" }))();
+export type EmailCalendarPart = { readonly method: "REPLY"; readonly content: string };
+export const EmailCalendarPart = /* @__PURE__ */ (() =>
+  Schema.Struct({ method: Schema.Literal("REPLY"), content: Schema.String }).annotate({
+    identifier: "EmailCalendarPart",
+  }))();
 export type WhatsAppStructuredContent = {
   readonly type: string;
   readonly data: { readonly [x: string]: JsonValue };
@@ -1887,7 +1901,11 @@ export type MailboxSendError =
       readonly message: string;
       readonly fields?: { readonly [x: string]: globalThis.ReadonlyArray<string> } | null;
     }
-  | { readonly _tag: "ForbiddenError"; readonly message: string }
+  | {
+      readonly _tag: "ForbiddenError";
+      readonly message: string;
+      readonly code?: "forward_consent_required";
+    }
   | {
       readonly _tag: "ResourceNotFoundError";
       readonly resource: string;
@@ -1958,7 +1976,10 @@ export const MailboxSendError = /* @__PURE__ */ (() =>
         Schema.Union([Schema.Record(Schema.String, Schema.Array(Schema.String)), Schema.Null]),
       ),
     }),
-    Schema.TaggedStruct("ForbiddenError", { message: Schema.String }),
+    Schema.TaggedStruct("ForbiddenError", {
+      message: Schema.String,
+      code: Schema.optionalKey(Schema.Literal("forward_consent_required")),
+    }),
     Schema.TaggedStruct("ResourceNotFoundError", {
       resource: Schema.String,
       id: Schema.String,
@@ -2007,6 +2028,16 @@ export const MailboxLabelId = /* @__PURE__ */ (() =>
       identifier: "MailboxLabelId",
     }),
   ).pipe(Schema.brand("MailboxLabelId")))();
+export type MailboxRsvpResponse = "accepted" | "tentative" | "declined";
+export const MailboxRsvpResponse = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("accepted"),
+    Schema.Literal("tentative"),
+    Schema.Literal("declined"),
+  ]).annotate({
+    description: "The answer the REPLY sends the organizer.",
+    identifier: "MailboxRsvpResponse",
+  }))();
 export type MailboxThreadPriority = "low" | "normal" | "high" | "urgent";
 export const MailboxThreadPriority = /* @__PURE__ */ (() =>
   Schema.Union([
@@ -6711,7 +6742,9 @@ export type SuggestedMailFilter = {
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly keepLatest: true }
       | { readonly bundle: string }
+      | { readonly forward: string }
     ),
     ...globalThis.Array<
       | { readonly label: MailboxLabelId }
@@ -6719,7 +6752,9 @@ export type SuggestedMailFilter = {
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly keepLatest: true }
       | { readonly bundle: string }
+      | { readonly forward: string }
     >,
   ];
 };
@@ -6764,6 +6799,7 @@ export const SuggestedMailFilter = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({ keepLatest: Schema.Literal(true) }),
           Schema.Struct({
             bundle: Schema.String.check(
               Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
@@ -6784,6 +6820,7 @@ export const SuggestedMailFilter = /* @__PURE__ */ (() =>
                 }),
               ),
           }),
+          Schema.Struct({ forward: Schema.String }),
         ]),
       ]),
       [
@@ -6793,6 +6830,7 @@ export const SuggestedMailFilter = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({ keepLatest: Schema.Literal(true) }),
           Schema.Struct({
             bundle: Schema.String.check(
               Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
@@ -6813,6 +6851,7 @@ export const SuggestedMailFilter = /* @__PURE__ */ (() =>
                 }),
               ),
           }),
+          Schema.Struct({ forward: Schema.String }),
         ]),
       ],
     ),
@@ -6842,7 +6881,9 @@ export type MailFilterInput = {
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly keepLatest: true }
       | { readonly bundle: string }
+      | { readonly forward: string }
     ),
     ...globalThis.Array<
       | { readonly label: MailboxLabelId }
@@ -6850,7 +6891,9 @@ export type MailFilterInput = {
       | { readonly markRead: true }
       | { readonly star: true }
       | { readonly trash: true }
+      | { readonly keepLatest: true }
       | { readonly bundle: string }
+      | { readonly forward: string }
     >,
   ];
   readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -6909,6 +6952,7 @@ export const MailFilterInput = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({ keepLatest: Schema.Literal(true) }),
           Schema.Struct({
             bundle: Schema.String.check(
               Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
@@ -6929,6 +6973,7 @@ export const MailFilterInput = /* @__PURE__ */ (() =>
                 }),
               ),
           }),
+          Schema.Struct({ forward: Schema.String }),
         ]),
       ]),
       [
@@ -6938,6 +6983,7 @@ export const MailFilterInput = /* @__PURE__ */ (() =>
           Schema.Struct({ markRead: Schema.Literal(true) }),
           Schema.Struct({ star: Schema.Literal(true) }),
           Schema.Struct({ trash: Schema.Literal(true) }),
+          Schema.Struct({ keepLatest: Schema.Literal(true) }),
           Schema.Struct({
             bundle: Schema.String.check(
               Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
@@ -6958,6 +7004,7 @@ export const MailFilterInput = /* @__PURE__ */ (() =>
                 }),
               ),
           }),
+          Schema.Struct({ forward: Schema.String }),
         ]),
       ],
     ),
@@ -6989,7 +7036,9 @@ export type UpdateMailFilter = {
         | { readonly markRead: true }
         | { readonly star: true }
         | { readonly trash: true }
+        | { readonly keepLatest: true }
         | { readonly bundle: string }
+        | { readonly forward: string }
       ),
       ...globalThis.Array<
         | { readonly label: MailboxLabelId }
@@ -6997,7 +7046,9 @@ export type UpdateMailFilter = {
         | { readonly markRead: true }
         | { readonly star: true }
         | { readonly trash: true }
+        | { readonly keepLatest: true }
         | { readonly bundle: string }
+        | { readonly forward: string }
       >,
     ];
     readonly source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -7067,6 +7118,7 @@ export const UpdateMailFilter = /* @__PURE__ */ (() =>
             Schema.Struct({ markRead: Schema.Literal(true) }),
             Schema.Struct({ star: Schema.Literal(true) }),
             Schema.Struct({ trash: Schema.Literal(true) }),
+            Schema.Struct({ keepLatest: Schema.Literal(true) }),
             Schema.Struct({
               bundle: Schema.String.check(
                 Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
@@ -7089,6 +7141,7 @@ export const UpdateMailFilter = /* @__PURE__ */ (() =>
                   }),
                 ),
             }),
+            Schema.Struct({ forward: Schema.String }),
           ]),
         ]),
         [
@@ -7098,6 +7151,7 @@ export const UpdateMailFilter = /* @__PURE__ */ (() =>
             Schema.Struct({ markRead: Schema.Literal(true) }),
             Schema.Struct({ star: Schema.Literal(true) }),
             Schema.Struct({ trash: Schema.Literal(true) }),
+            Schema.Struct({ keepLatest: Schema.Literal(true) }),
             Schema.Struct({
               bundle: Schema.String.check(
                 Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
@@ -7120,6 +7174,7 @@ export const UpdateMailFilter = /* @__PURE__ */ (() =>
                   }),
                 ),
             }),
+            Schema.Struct({ forward: Schema.String }),
           ]),
         ],
       ),
@@ -7132,6 +7187,20 @@ export const UpdateMailFilter = /* @__PURE__ */ (() =>
       ]),
     }),
   }).annotate({ identifier: "UpdateMailFilter" }))();
+export type RsvpMailboxMessagePayload = {
+  readonly response: MailboxRsvpResponse;
+  readonly occurrence?: string | null;
+};
+export const RsvpMailboxMessagePayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    response: MailboxRsvpResponse,
+    occurrence: Schema.optionalKey(
+      Schema.Union([Schema.String, Schema.Null]).annotate({
+        description:
+          "Which of the message's invites to answer, as an invite's `occurrence`: null answers the whole series (or a single event), a date-time answers the one occurrence whose RECURRENCE-ID is that instant. Omitted, the message's `invite` is answered. An occurrence the message carries no invite for is refused (400, `ValidationError`).",
+      }),
+    ),
+  }).annotate({ identifier: "RsvpMailboxMessagePayload" }))();
 export type UpdateMailboxThreadPayload = {
   readonly folder?: MailboxThreadFolder | null;
   readonly priority?: MailboxThreadPriority | null;
@@ -9748,6 +9817,7 @@ export type MessageContent = {
       readonly contentType: string;
       readonly size: number;
     }> | null;
+    readonly calendar?: EmailCalendarPart | null;
   } | null;
   readonly structured?: WhatsAppStructuredContent | null;
   readonly metadata?: { readonly [x: string]: JsonValue } | null;
@@ -9787,6 +9857,7 @@ export const MessageContent = /* @__PURE__ */ (() =>
               Schema.Null,
             ]),
           ),
+          calendar: Schema.optionalKey(Schema.Union([EmailCalendarPart, Schema.Null])),
         }),
         Schema.Null,
       ]),

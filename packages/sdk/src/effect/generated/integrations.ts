@@ -1,5 +1,6 @@
 // Auto-generated from OpenAPI; do not edit.
 
+import type * as EffectBrand from "effect/Brand";
 import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
@@ -8,8 +9,10 @@ import {
   AnswerWithoutApproval,
   ApiKeySecurityMiddleware,
   ConflictError,
+  FlagDisabledError,
   ForbiddenError,
   GatewayTimeoutError,
+  IntegrationAccountId,
   IntegrationId,
   IntegrationKey,
   IntegrationTool,
@@ -35,6 +38,53 @@ export const IntegrationToolKind = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Literal("query"), Schema.Literal("mutation")]).annotate({
     identifier: "IntegrationToolKind",
   }))();
+export type CalendarId = string & EffectBrand.Brand<"CalendarId">;
+export const CalendarId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^cal_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^cal_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "CalendarId",
+    }),
+  ).pipe(Schema.brand("CalendarId")))();
+export type AccountConflictCalendar = {
+  readonly kind: "account";
+  readonly accountId: IntegrationAccountId;
+  readonly calendarId: string;
+};
+export const AccountConflictCalendar = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("account"),
+    accountId: IntegrationAccountId,
+    calendarId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(1024).annotate({
+          expected: "a string with at most 1024 code points",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(1024).annotate({ expected: "a value with a length of at most 1024" }),
+      ),
+  }).annotate({ identifier: "AccountConflictCalendar" }))();
+export type IntegrationCalendarOwner =
+  | {
+      readonly kind: "account";
+      readonly accountId: IntegrationAccountId;
+      readonly email: string | null;
+      readonly listsCalendars: boolean;
+    }
+  | { readonly kind: "member"; readonly name: string; readonly email: string };
+export const IntegrationCalendarOwner = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("account"),
+      accountId: IntegrationAccountId,
+      email: Schema.Union([Schema.String, Schema.Null]),
+      listsCalendars: Schema.Boolean,
+    }),
+    Schema.Struct({ kind: Schema.Literal("member"), name: Schema.String, email: Schema.String }),
+  ]).annotate({ identifier: "IntegrationCalendarOwner" }))();
 export type DeleteIntegrationResponse = { readonly id: IntegrationId; readonly status: "removing" };
 export const DeleteIntegrationResponse = /* @__PURE__ */ (() =>
   Schema.Struct({ id: IntegrationId, status: Schema.Literal("removing") }).annotate({
@@ -75,6 +125,11 @@ export const IntegrationToolView = /* @__PURE__ */ (() =>
     enabled: Schema.Boolean,
     runsWithoutApproval: Schema.Boolean,
   }).annotate({ identifier: "IntegrationToolView" }))();
+export type SharedConflictCalendar = { readonly kind: "shared"; readonly calendarId: CalendarId };
+export const SharedConflictCalendar = /* @__PURE__ */ (() =>
+  Schema.Struct({ kind: Schema.Literal("shared"), calendarId: CalendarId }).annotate({
+    identifier: "SharedConflictCalendar",
+  }))();
 export type Integration = {
   readonly app: IntegrationKey;
   readonly settings: JsonObject;
@@ -111,6 +166,30 @@ export const Integration = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "Integration" }))();
+export type IntegrationCalendarChoice = {
+  readonly calendar: AccountConflictCalendar | SharedConflictCalendar;
+  readonly name: string | null;
+  readonly owner: IntegrationCalendarOwner | null;
+  readonly destination: boolean;
+  readonly writable: boolean;
+  readonly selected: boolean;
+  readonly status: "available" | "needs_reconnect" | "not_shared" | "removed";
+};
+export const IntegrationCalendarChoice = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    calendar: Schema.Union([AccountConflictCalendar, SharedConflictCalendar]),
+    name: Schema.Union([Schema.String, Schema.Null]),
+    owner: Schema.Union([IntegrationCalendarOwner, Schema.Null]),
+    destination: Schema.Boolean,
+    writable: Schema.Boolean,
+    selected: Schema.Boolean,
+    status: Schema.Union([
+      Schema.Literal("available"),
+      Schema.Literal("needs_reconnect"),
+      Schema.Literal("not_shared"),
+      Schema.Literal("removed"),
+    ]),
+  }).annotate({ identifier: "IntegrationCalendarChoice" }))();
 export type IntegrationList = {
   readonly items: globalThis.ReadonlyArray<Integration>;
   readonly nextCursor: string | null;
@@ -120,6 +199,13 @@ export const IntegrationList = /* @__PURE__ */ (() =>
     items: Schema.Array(Integration),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "IntegrationList" }))();
+export type IntegrationCalendarChoiceList = {
+  readonly items: globalThis.ReadonlyArray<IntegrationCalendarChoice>;
+};
+export const IntegrationCalendarChoiceList = /* @__PURE__ */ (() =>
+  Schema.Struct({ items: Schema.Array(IntegrationCalendarChoice) }).annotate({
+    identifier: "IntegrationCalendarChoiceList",
+  }))();
 export type IntegrationsListQuery = { readonly limit?: number | null; readonly cursor?: string };
 export const IntegrationsListQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -261,6 +347,26 @@ export type IntegrationsUpdate500 = InternalError;
 export const IntegrationsUpdate500 = InternalError;
 export type IntegrationsUpdate504 = GatewayTimeoutError;
 export const IntegrationsUpdate504 = GatewayTimeoutError;
+export type IntegrationsListCalendarsPathParams = { readonly integrationId: IntegrationId };
+export const IntegrationsListCalendarsPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ integrationId: IntegrationId }))();
+export type IntegrationsListCalendars200 = IntegrationCalendarChoiceList;
+export const IntegrationsListCalendars200 = IntegrationCalendarChoiceList;
+export type IntegrationsListCalendars400 = MalformedRequestError;
+export const IntegrationsListCalendars400 = MalformedRequestError;
+export type IntegrationsListCalendars401 = UnauthorizedError;
+export const IntegrationsListCalendars401 = UnauthorizedError;
+export type IntegrationsListCalendars403 = FlagDisabledError | ForbiddenError;
+export const IntegrationsListCalendars403 = /* @__PURE__ */ (() =>
+  Schema.Union([FlagDisabledError, ForbiddenError]))();
+export type IntegrationsListCalendars404 = ResourceNotFoundError;
+export const IntegrationsListCalendars404 = ResourceNotFoundError;
+export type IntegrationsListCalendars422 = ValidationError;
+export const IntegrationsListCalendars422 = ValidationError;
+export type IntegrationsListCalendars500 = InternalError;
+export const IntegrationsListCalendars500 = InternalError;
+export type IntegrationsListCalendars504 = GatewayTimeoutError;
+export const IntegrationsListCalendars504 = GatewayTimeoutError;
 export type IntegrationsListToolsPathParams = { readonly integrationId: IntegrationId };
 export const IntegrationsListToolsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ integrationId: IntegrationId }))();
@@ -529,6 +635,27 @@ export const IntegrationsUpdateEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Changes an integration's settings, enabled tools, which tools run without approval, and whether replies using its data need approval. Changing answerWithoutApproval requires an organization owner and, for an API key, organization-wide reach. An organization owner or an API key with organization-wide reach can change a tool's runsWithoutApproval for its current effect. False makes a read tool ask first. True lets a tool that changes something run. Fields not named keep their values. What an agent may do with the integration is the agent's grant.",
+    ))();
+export const IntegrationsListCalendarsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("integrationsListCalendars", "/v1/integrations/:integrationId/calendars", {
+    params: IntegrationsListCalendarsPathParams,
+    success: IntegrationsListCalendars200,
+    error: [
+      IntegrationsListCalendars400.pipe(HttpApiSchema.status(400)),
+      IntegrationsListCalendars401.pipe(HttpApiSchema.status(401)),
+      IntegrationsListCalendars403.pipe(HttpApiSchema.status(403)),
+      IntegrationsListCalendars404.pipe(HttpApiSchema.status(404)),
+      IntegrationsListCalendars422.pipe(HttpApiSchema.status(422)),
+      IntegrationsListCalendars500,
+      IntegrationsListCalendars504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "integrations.listCalendars")
+    .annotate(OpenApi.Summary, "List an integration's calendar choices")
+    .annotate(
+      OpenApi.Description,
+      "For a Google Calendar integration, lists the calendars an administrator can pick: the destination bookings go into, the calendars of each of the organization's connected Google accounts (only the primary for an account connected before Samva listed calendars), and each calendar a member shares with the organization's agents as free/busy only. Calendars the integration's settings already name are listed too, with a status saying whether they can still be read. Busy times are read live when an agent checks availability; this list carries no events. Requires the calendars feature; returns 400 for an integration of another app.",
     ))();
 export const IntegrationsListToolsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("integrationsListTools", "/v1/integrations/:integrationId/tools", {

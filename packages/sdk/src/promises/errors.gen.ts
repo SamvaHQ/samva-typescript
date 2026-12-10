@@ -194,7 +194,7 @@ export class CampaignFooterRequiredError extends SamvaApiError<"CampaignFooterRe
 
 type ConflictErrorPayload = {
   readonly _tag: "ConflictError";
-  readonly code?: "stale_revision";
+  readonly code?: "stale_revision" | "forward_not_editable" | "forward_withdrawn";
   readonly id?: string | null;
   readonly message: string;
   readonly resource: string;
@@ -202,7 +202,7 @@ type ConflictErrorPayload = {
 
 export class ConflictError extends SamvaApiError<"ConflictError"> {
   readonly _tag = "ConflictError" as const;
-  declare readonly "code"?: "stale_revision";
+  declare readonly "code"?: "stale_revision" | "forward_not_editable" | "forward_withdrawn";
   declare readonly "id"?: string | null;
   declare readonly "resource": string;
 
@@ -300,11 +300,13 @@ export class FlagDisabledError extends SamvaApiError<"FlagDisabledError"> {
 
 type ForbiddenErrorPayload = {
   readonly _tag: "ForbiddenError";
+  readonly code?: "forward_consent_required";
   readonly message: string;
 };
 
 export class ForbiddenError extends SamvaApiError<"ForbiddenError"> {
   readonly _tag = "ForbiddenError" as const;
+  declare readonly "code"?: "forward_consent_required";
 
   constructor(payload: Omit<ForbiddenErrorPayload, "_tag">, context: SamvaApiErrorContext = {}) {
     super(messageOf("ForbiddenError", payload), context);
@@ -1002,7 +1004,10 @@ const payloadSchemas = {
       message: { type: "string" },
       resource: { type: "string" },
       id: { anyOf: [{ type: "string" }, { type: "null" }] },
-      code: { type: "string", enum: ["stale_revision"] },
+      code: {
+        type: "string",
+        enum: ["stale_revision", "forward_not_editable", "forward_withdrawn"],
+      },
     },
     required: ["_tag", "message", "resource"],
     additionalProperties: false,
@@ -1084,7 +1089,11 @@ const payloadSchemas = {
   },
   ForbiddenError: {
     type: "object",
-    properties: { _tag: { type: "string", enum: ["ForbiddenError"] }, message: { type: "string" } },
+    properties: {
+      _tag: { type: "string", enum: ["ForbiddenError"] },
+      message: { type: "string" },
+      code: { type: "string", enum: ["forward_consent_required"] },
+    },
     required: ["_tag", "message"],
     additionalProperties: false,
     "x-category": ["auth"],
@@ -1349,6 +1358,7 @@ const payloadSchemas = {
                             properties: {
                               _tag: { type: "string", enum: ["ForbiddenError"] },
                               message: { type: "string" },
+                              code: { type: "string", enum: ["forward_consent_required"] },
                             },
                             required: ["_tag", "message"],
                             additionalProperties: false,
@@ -1771,6 +1781,7 @@ const payloadSchemas = {
                             properties: {
                               _tag: { type: "string", enum: ["ForbiddenError"] },
                               message: { type: "string" },
+                              code: { type: "string", enum: ["forward_consent_required"] },
                             },
                             required: ["_tag", "message"],
                             additionalProperties: false,

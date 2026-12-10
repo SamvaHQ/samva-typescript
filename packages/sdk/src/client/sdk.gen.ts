@@ -445,6 +445,8 @@ import type {
   IntegrationsGetResponses,
   IntegrationsInstallErrors,
   IntegrationsInstallResponses,
+  IntegrationsListCalendarsErrors,
+  IntegrationsListCalendarsResponses,
   IntegrationsListErrors,
   IntegrationsListResponses,
   IntegrationsListToolsErrors,
@@ -619,6 +621,8 @@ import type {
   MailboxesListGrantsResponses,
   MailboxesListImportsErrors,
   MailboxesListImportsResponses,
+  MailboxesListInvitesErrors,
+  MailboxesListInvitesResponses,
   MailboxesListLabelsErrors,
   MailboxesListLabelsResponses,
   MailboxesListOrganizationDraftsErrors,
@@ -672,6 +676,8 @@ import type {
   MailboxesRetryActionResponses,
   MailboxesRevokeGrantErrors,
   MailboxesRevokeGrantResponses,
+  MailboxesRsvpErrors,
+  MailboxesRsvpResponses,
   MailboxesScheduleDraftErrors,
   MailboxesScheduleDraftResponses,
   MailboxesSendDraftErrors,
@@ -719,6 +725,7 @@ import type {
   MailboxMetadataPatch,
   MailboxMetadataWritable,
   MailboxNoteId,
+  MailboxRsvpResponse,
   MailboxThreadFolder,
   MailboxThreadId,
   MailboxThreadPriority,
@@ -9903,6 +9910,45 @@ export class Integrations {
         }),
     );
   }
+
+  /**
+   * List an integration's calendar choices
+   *
+   * For a Google Calendar integration, lists the calendars an administrator can pick: the destination bookings go into, the calendars of each of the organization's connected Google accounts (only the primary for an account connected before Samva listed calendars), and each calendar a member shares with the organization's agents as free/busy only. Calendars the integration's settings already name are listed too, with a status saying whether they can still be read. Busy times are read live when an agent checks availability; this list carries no events. Requires the calendars feature; returns 400 for an integration of another app.
+   */
+  public static listCalendars<ThrowOnError extends boolean = false>(
+    parameters: {
+      integrationId: IntegrationId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    IntegrationsListCalendarsResponses,
+    IntegrationsListCalendarsErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [{ args: [{ in: "path", key: "integrationId" }] }],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "integrationsListCalendars",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          IntegrationsListCalendarsResponses,
+          IntegrationsListCalendarsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/integrations/{integrationId}/calendars",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
 }
 
 export class Integrations2 {
@@ -18579,6 +18625,97 @@ export class Mailboxes {
   }
 
   /**
+   * Answer a meeting invite
+   *
+   * Answers the meeting invite an email carries (its `invite`) by sending the organizer an iTIP REPLY (RFC 5546) from the mailbox address the invite names as an attendee, in the same thread. It is an ordinary send, so approval rules and outbound screening apply, and the answer is recorded on the invite once the reply is accepted. It answers the message's `invite` unless `occurrence` names another of the message's invites, such as the series or one changed occurrence `listInvites` lists. A message whose invite is cancelled or superseded, that carries no invite for the named occurrence, or that names none of the mailbox's addresses, is refused (400, `ValidationError`).
+   */
+  public static rsvp<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      messageId: MessageId;
+      response: MailboxRsvpResponse;
+      occurrence?: string | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesRsvpResponses, MailboxesRsvpErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "messageId" },
+            { in: "body", key: "response" },
+            { in: "body", key: "occurrence" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesRsvp",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<MailboxesRsvpResponses, MailboxesRsvpErrors, ThrowOnError>(
+          {
+            security: [{ name: "x-api-key", type: "apiKey" }],
+            url: "/v1/mailboxes/{id}/messages/{messageId}/rsvp",
+            ...options,
+            ...params,
+            body: params.body ?? {},
+            headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+            signal,
+          },
+        ),
+    );
+  }
+
+  /**
+   * List meeting invites
+   *
+   * Lists the current meeting invites in the mailbox's threads outside Spam and Trash for events that end after `from` (default now), soonest first. Each item has the message and one of its invites: a message carrying a recurring series and changed occurrences of it lists the series and each occurrence as its own item, which `rsvp` answers by its `occurrence`. An invite updated or cancelled by a later message is listed once, by its latest message.
+   */
+  public static listInvites<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      limit?: number | null | undefined;
+      from?: string | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesListInvitesResponses, MailboxesListInvitesErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "limit" },
+            { in: "query", key: "from" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListInvites",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListInvitesResponses,
+          MailboxesListInvitesErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/invites",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * List malware held outside Spam threads
    *
    * Lists isolated messages, newest first. Only metadata is stored. Use the thread list with folder=spam to read Spam. The after and before filters apply to when the message was held.
@@ -19609,7 +19746,7 @@ export class Mailboxes {
   /**
    * Create a Mail filter
    *
-   * Saves an email rule for the authenticated reader. A null mailboxId targets every mailbox the reader can read.
+   * Saves an email rule for the authenticated reader. A null mailboxId targets every mailbox the reader can read. A filter with a forward action is saved turned off unless the member, signed in to Samva or to the Samva CLI, saves it; it then forwards with their consent. A forward action is sent from the filter's mailbox, which it must name, and may not go to an address of that mailbox; an organization has at most 20 forwarding filters turned on.
    */
   public static createFilter<ThrowOnError extends boolean = false>(
     parameters: {
@@ -19646,7 +19783,13 @@ export class Mailboxes {
             trash: true;
           }
         | {
+            keepLatest: true;
+          }
+        | {
             bundle: string;
+          }
+        | {
+            forward: string;
           },
       ];
       source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -19728,7 +19871,7 @@ export class Mailboxes {
   /**
    * Update a Mail filter
    *
-   * Replaces the reader's filter using the last observed version.
+   * Replaces the reader's filter using the last observed version. Turning on a filter's forward, or widening what it forwards, takes the member signed in to Samva or to the Samva CLI; any other credential gets 403 forward_consent_required, though it may narrow a forward or change what the forward does not depend on. Forwards still waiting for approval are withdrawn when the filter is turned off, made a trial, or its forward changes. A forward action is sent from the filter's mailbox, which it must name, and may not go to an address of that mailbox; an organization has at most 20 forwarding filters turned on.
    */
   public static updateFilter<ThrowOnError extends boolean = false>(
     parameters: {
@@ -19768,7 +19911,13 @@ export class Mailboxes {
               trash: true;
             }
           | {
+              keepLatest: true;
+            }
+          | {
               bundle: string;
+            }
+          | {
+              forward: string;
             },
         ];
         source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -19889,7 +20038,7 @@ export class Mailboxes {
   /**
    * Preview a Mail filter
    *
-   * Counts the conversations the filter changes for certain, the candidates it may change, and those its unless keeps for certain, and checks the newest 20 candidates at most. A description condition, or a list ID still being read from older mail, leaves a candidate undecided; only sampled conversations are judged.
+   * Counts the conversations the filter changes for certain, the candidates it may change, and those its unless keeps for certain, and checks the newest 20 candidates at most. A description condition, or a list ID still being read from older mail, leaves a candidate undecided; only sampled conversations are judged. Keep latest examples show how future matches would be grouped within each mailbox.
    */
   public static previewFilter<ThrowOnError extends boolean = false>(
     parameters: {
@@ -19926,7 +20075,13 @@ export class Mailboxes {
             trash: true;
           }
         | {
+            keepLatest: true;
+          }
+        | {
             bundle: string;
+          }
+        | {
+            forward: string;
           },
       ];
       source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -20014,7 +20169,13 @@ export class Mailboxes {
             trash: true;
           }
         | {
+            keepLatest: true;
+          }
+        | {
             bundle: string;
+          }
+        | {
+            forward: string;
           },
       ];
       source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -20069,7 +20230,7 @@ export class Mailboxes {
   /**
    * Apply a Mail filter to existing email
    *
-   * Starts a durable run using the current filter version. Exact filters can match email of any age. Filters with description conditions consider the last 90 days.
+   * Starts a durable run using the current filter version. Exact filters can match email of any age. Filters with description conditions consider the last 90 days. Keep latest acts only on future mail. A rule with only keep latest cannot be applied to existing email.
    */
   public static applyFilter<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20239,7 +20400,7 @@ export class Mailboxes {
   /**
    * Correct a Mail filter
    *
-   * Says "Not this one" about one of the filter's applications on a conversation: the sender of the email it ran on (else of the conversation's newest received email) joins the filter's exceptions (unless), so it stops acting on their email, the filter's applications there are marked corrected, and the filter stays off that conversation until the correction is undone. A filter that already leaves the sender out is not changed again. Returns the correction's receipt; repeating the call while the correction stands returns the same receipt. The conversation's own state is unchanged; move it back with a thread update.
+   * Says "Not this one" about one of the filter's applications on a conversation: the sender of the email it ran on (else of the conversation's newest received email) joins the filter's exceptions (unless), so it stops acting on their email, the filter's applications there are marked corrected, and the filter stays off that conversation until the correction is undone. A filter that already leaves the sender out is left as is. Forwards of that conversation's email still waiting for approval are withdrawn. If this filter's keep latest filing is still in force and the reader can restore it, the correction puts the conversation back in their Inbox and records the restoration in the receipt. Repeating the call while the correction stands returns the same receipt.
    */
   public static correctFilterApplication<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20291,7 +20452,7 @@ export class Mailboxes {
   /**
    * Undo a Mail filter correction
    *
-   * Takes back one "Not this one" in a single step: the filter gets back the exceptions it had just before (previousUnless), and the applications the correction marked stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions, and the filter may act on the conversation again. Fails with a conflict, changing nothing, when the filter was edited after the correction. Undoing it again returns the same receipt.
+   * Takes back one "Not this one" in a single step: the filter gets back the exceptions it had just before (previousUnless), and the applications the correction marked stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions, and the filter may act on the conversation again. Fails with a conflict, changing nothing, when the filter was edited after the correction. Undoing it again returns the same receipt. On a filter whose forward is on, only the member signed in to Samva or to the Samva CLI can undo it; email received before then is never forwarded.
    */
   public static undoFilterCorrection<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20338,7 +20499,7 @@ export class Mailboxes {
   /**
    * Preview a Gmail filter import
    *
-   * Reads a Gmail filter export for one mailbox without saving anything. Every Gmail filter is listed as ready or skipped with the reason, and any of its actions Mail has no equivalent for (forwarding, importance, categories, never spam) are named. Pass the returned digest to importGmailFilters.
+   * Reads a Gmail filter export for one mailbox without saving anything. Every Gmail filter is listed as ready or skipped with the reason, and any of its actions Mail has no equivalent for (importance, categories, never spam) are named. A Gmail forward becomes the filter's forward action. Pass the returned digest to importGmailFilters.
    */
   public static previewGmailFilterImport<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20386,7 +20547,7 @@ export class Mailboxes {
   /**
    * Import Gmail filters
    *
-   * Saves the ready filters of a previewed Gmail export as live arrival filters after the reader's others, creating any Gmail labels the mailbox does not have. The digest must match the preview of the same export and mailbox. Every Gmail filter is returned as imported or skipped with the reason.
+   * Saves the ready filters of a previewed Gmail export as live arrival filters after the reader's others, creating any Gmail labels the mailbox does not have. A filter that forwards is saved turned off, for the member to turn on. The digest must match the preview of the same export and mailbox. Every Gmail filter is returned as imported or skipped with the reason.
    */
   public static importGmailFilters<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20436,7 +20597,7 @@ export class Mailboxes {
   /**
    * Turn on a trial Mail filter
    *
-   * Makes a trial filter live. With fileCaught, also starts an undoable run that files only the conversations the filter caught during its trial. Calling it again for a live filter changes nothing; with fileCaught it returns the run that filed what the filter caught, starting it if it never started. Only the member can turn a filter on.
+   * Makes a trial filter live. With fileCaught, also starts an undoable run that files only the conversations the filter caught during its trial. Calling it again for a live filter changes nothing; with fileCaught it returns the run that filed what the filter caught, starting it if it never started. Only the member can turn a filter on. A filter that forwards is also enabled, and only the member signed in to Samva or to the Samva CLI can turn it on, which records their consent to its forward, again if it was already on; any other credential gets 403 forward_consent_required.
    */
   public static turnOnFilter<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20592,7 +20753,7 @@ export class Mailboxes {
   /**
    * Accept a Mail filter suggestion
    *
-   * Saves the suggestion as a trial filter after the reader's other filters. For three days the trial records what it would do to arriving email and changes nothing; the suggestion's trialEndsAt says when. Turn the filter on to make it live. Only the member can accept; connected agents and restricted keys cannot.
+   * Saves the suggestion as a trial filter after the reader's other filters. For three days the trial records what it would do to arriving email and changes nothing; the suggestion's trialEndsAt says when. Turn the filter on to make it live. A suggested forward is saved turned off unless the member signed in to Samva or to the Samva CLI accepts it. Only the member can accept; connected agents and restricted keys cannot.
    */
   public static acceptFilterSuggestion<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20717,7 +20878,7 @@ export class Mailboxes {
   /**
    * Undo a Mail filter run
    *
-   * Reverses changes recorded for a completed run and preserves later changes to those conversations.
+   * Reverses changes recorded for a completed run and preserves later changes to those conversations. When the run's exception kept conversations from a filter whose forward is on, only the member signed in to Samva or to the Samva CLI can undo it (403 forward_consent_required otherwise); email received before then is never forwarded.
    */
   public static undoFilterRun<ThrowOnError extends boolean = false>(
     parameters: {
@@ -23483,6 +23644,8 @@ Object.assign(Integrations.get, { operation: "integrationsGet" });
 
 Object.assign(Integrations.update, { operation: "integrationsUpdate" });
 
+Object.assign(Integrations.listCalendars, { operation: "integrationsListCalendars" });
+
 Object.assign(Subscriptions.subscribe, { operation: "subscriptionsSubscribe" });
 
 Object.assign(ContactGroups.list, { operation: "contactGroupsList" });
@@ -23874,6 +24037,10 @@ Object.assign(Mailboxes.reply, { operation: "mailboxesReply" });
 Object.assign(Mailboxes.replyAll, { operation: "mailboxesReplyAll" });
 
 Object.assign(Mailboxes.forward, { operation: "mailboxesForward" });
+
+Object.assign(Mailboxes.rsvp, { operation: "mailboxesRsvp" });
+
+Object.assign(Mailboxes.listInvites, { operation: "mailboxesListInvites" });
 
 Object.assign(Mailboxes.listSpamHeld, { operation: "mailboxesListSpamHeld" });
 

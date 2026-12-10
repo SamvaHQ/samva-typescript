@@ -7,6 +7,7 @@ import {
   integrationsGet,
   integrationsUpdate,
   integrationsRemove,
+  integrationsListCalendars,
 } from "./descriptors/integrations";
 import {
   IntegrationsListEndpoint,
@@ -16,6 +17,7 @@ import {
   IntegrationsGetEndpoint,
   IntegrationsUpdateEndpoint,
   IntegrationsRemoveEndpoint,
+  IntegrationsListCalendarsEndpoint,
 } from "./generated/integrations";
 import { operation } from "./internal/operation";
 
@@ -53,4 +55,9 @@ export const remove = /* @__PURE__ */ operation(
   "integrationsRemove",
   IntegrationsRemoveEndpoint,
   integrationsRemove,
+);
+export const listCalendars = /* @__PURE__ */ operation(
+  "integrationsListCalendars",
+  IntegrationsListCalendarsEndpoint,
+  integrationsListCalendars,
 );

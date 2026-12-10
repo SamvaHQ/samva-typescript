@@ -384,6 +384,20 @@ export const mailboxesForward = {
   paginated: false,
   call: { kind: "pathPayload", paths: ["id", "messageId"] },
 } as const;
+export const mailboxesRsvp = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: true,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id", "messageId"] },
+} as const;
+export const mailboxesListInvites = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathParams", paths: ["id"] },
+} as const;
 export const mailboxesListSpamHeld = {
   group: "Mailboxes",
   method: "GET",

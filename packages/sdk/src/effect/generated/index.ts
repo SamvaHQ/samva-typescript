@@ -216,6 +216,7 @@ import {
   IntegrationsGetEndpoint,
   IntegrationsRemoveEndpoint,
   IntegrationsUpdateEndpoint,
+  IntegrationsListCalendarsEndpoint,
   IntegrationsListToolsEndpoint,
   IntegrationsReadToolEndpoint,
 } from "./integrations";
@@ -279,6 +280,7 @@ import {
   MailboxesCompleteImportUploadEndpoint,
   MailboxesSignImportUploadPartsEndpoint,
   MailboxesCreateImportUploadEndpoint,
+  MailboxesListInvitesEndpoint,
   MailboxesListLabelsEndpoint,
   MailboxesCreateLabelEndpoint,
   MailboxesDeleteLabelEndpoint,
@@ -291,6 +293,7 @@ import {
   MailboxesGetMessageRawEndpoint,
   MailboxesReplyEndpoint,
   MailboxesReplyAllEndpoint,
+  MailboxesRsvpEndpoint,
   MailboxesPauseEndpoint,
   MailboxesResumeEndpoint,
   MailboxesListScheduledSendsEndpoint,
@@ -1167,6 +1170,7 @@ const IntegrationsGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof IntegrationsGetEndpoint
   | typeof IntegrationsRemoveEndpoint
   | typeof IntegrationsUpdateEndpoint
+  | typeof IntegrationsListCalendarsEndpoint
   | typeof IntegrationsListToolsEndpoint
   | typeof IntegrationsReadToolEndpoint
 > = HttpApiGroup.make("Integrations")
@@ -1176,6 +1180,7 @@ const IntegrationsGroupBase: HttpApiGroup.HttpApiGroup<
     IntegrationsGetEndpoint,
     IntegrationsRemoveEndpoint,
     IntegrationsUpdateEndpoint,
+    IntegrationsListCalendarsEndpoint,
     IntegrationsListToolsEndpoint,
     IntegrationsReadToolEndpoint,
   )
@@ -1282,6 +1287,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesCompleteImportUploadEndpoint
   | typeof MailboxesSignImportUploadPartsEndpoint
   | typeof MailboxesCreateImportUploadEndpoint
+  | typeof MailboxesListInvitesEndpoint
   | typeof MailboxesListLabelsEndpoint
   | typeof MailboxesCreateLabelEndpoint
   | typeof MailboxesDeleteLabelEndpoint
@@ -1294,6 +1300,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesGetMessageRawEndpoint
   | typeof MailboxesReplyEndpoint
   | typeof MailboxesReplyAllEndpoint
+  | typeof MailboxesRsvpEndpoint
   | typeof MailboxesPauseEndpoint
   | typeof MailboxesResumeEndpoint
   | typeof MailboxesListScheduledSendsEndpoint
@@ -1390,6 +1397,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesCompleteImportUploadEndpoint,
     MailboxesSignImportUploadPartsEndpoint,
     MailboxesCreateImportUploadEndpoint,
+    MailboxesListInvitesEndpoint,
     MailboxesListLabelsEndpoint,
     MailboxesCreateLabelEndpoint,
     MailboxesDeleteLabelEndpoint,
@@ -1402,6 +1410,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesGetMessageRawEndpoint,
     MailboxesReplyEndpoint,
     MailboxesReplyAllEndpoint,
+    MailboxesRsvpEndpoint,
     MailboxesPauseEndpoint,
     MailboxesResumeEndpoint,
     MailboxesListScheduledSendsEndpoint,

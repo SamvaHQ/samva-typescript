@@ -37,6 +37,7 @@ export type UnauthorizedError = {
 export type ForbiddenError = {
   _tag: "ForbiddenError";
   message: string;
+  code?: "forward_consent_required" | undefined;
 };
 
 export type InternalError = {
@@ -146,7 +147,7 @@ export type ConflictError = {
   message: string;
   resource: string;
   id?: string | null | undefined;
-  code?: "stale_revision" | undefined;
+  code?: "stale_revision" | "forward_not_editable" | "forward_withdrawn" | undefined;
 };
 
 /**
@@ -704,13 +705,20 @@ export type MailFilterApplication = {
           trash: true;
         }
       | {
+          keepLatest: true;
+        }
+      | {
           bundle: string;
+        }
+      | {
+          forward: string;
         }
     >;
     addedLabels?: Array<MailboxLabelId> | undefined;
     skippedLabels: Array<MailboxLabelId>;
     skippedTrash?: true | undefined;
     skippedSkipInbox?: true | undefined;
+    newer?: MailFilterKeepLatestNewer | undefined;
     wouldApply?:
       | Array<
           | {
@@ -729,7 +737,13 @@ export type MailFilterApplication = {
               trash: true;
             }
           | {
+              keepLatest: true;
+            }
+          | {
               bundle: string;
+            }
+          | {
+              forward: string;
             }
         >
       | undefined;
@@ -739,7 +753,9 @@ export type MailFilterApplication = {
           source: "exception" | "conversation" | "correction";
         }
       | undefined;
+    keepLatest?: MailFilterKeepLatestReadback | undefined;
   };
+  forwards: Array<MailFilterForward>;
   messageId: MessageId | null;
   runId: string | null;
   appliedAt: string;
@@ -747,7 +763,48 @@ export type MailFilterApplication = {
 
 export type MessageId = string;
 
+export type MailFilterForward = {
+  to: string;
+  status:
+    | "queued"
+    | "held"
+    | "sending"
+    | "sent"
+    | "failed"
+    | "uncertain"
+    | "not_forwarded"
+    | "handled_elsewhere";
+  reason?: string | undefined;
+  actionId?: string | undefined;
+  at?: string | undefined;
+};
+
+export type MailFilterKeepLatestReadback = {
+  status: "queued" | "done" | "partial" | "skipped";
+  selfFiled: boolean;
+  superseded: number;
+  reason?:
+    | "noSender"
+    | "noSubject"
+    | "subjectTooLong"
+    | "unauthenticated"
+    | "filterChanged"
+    | "notInInbox"
+    | "scanLimit"
+    | "budget"
+    | "expired"
+    | "sourceRemoved"
+    | undefined;
+  retained: boolean;
+};
+
 export type MailboxLabelId = string;
+
+export type MailFilterKeepLatestNewer = {
+  threadId: MailboxThreadId;
+  messageId: MessageId;
+  at: string;
+};
 
 export type MailboxThreadId = string;
 
@@ -805,7 +862,13 @@ export type SuggestedMailFilter = {
         trash: true;
       }
     | {
+        keepLatest: true;
+      }
+    | {
         bundle: string;
+      }
+    | {
+        forward: string;
       },
   ];
 };
@@ -918,10 +981,25 @@ export type MailFilter = {
         trash: true;
       }
     | {
+        keepLatest: true;
+      }
+    | {
         bundle: string;
+      }
+    | {
+        forward: string;
       },
   ];
   source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
+  forwarding?: MailFilterForwarding | undefined;
+};
+
+export type MailFilterForwarding = {
+  consented: boolean;
+  limit: number;
+  occupied: number;
+  held: number;
+  freesAt: string | null;
 };
 
 export type ProposeMailFilter = {
@@ -998,7 +1076,13 @@ export type GmailFilterEntry = {
           trash: true;
         }
       | {
+          keepLatest: true;
+        }
+      | {
           bundle: string;
+        }
+      | {
+          forward: string;
         }
       | {
           proposedLabel: string;
@@ -1047,6 +1131,7 @@ export type MailFilterCorrection = {
   filterVersion: number;
   corrected: Array<string>;
   correctedAt: string;
+  restored: "done" | "archive" | "none";
   undoneAt: string | null;
 };
 
@@ -1122,6 +1207,17 @@ export type FilterPreview = {
      */
     protected: boolean;
   }>;
+  keepLatest?:
+    | {
+        examples: Array<{
+          mailboxId: MailboxId;
+          sender: string;
+          subject: string;
+          keep: MailboxThreadId;
+          wouldPutAway: Array<MailboxThreadId>;
+        }>;
+      }
+    | undefined;
 };
 
 export type MailFilterInput = {
@@ -1158,7 +1254,13 @@ export type MailFilterInput = {
         trash: true;
       }
     | {
+        keepLatest: true;
+      }
+    | {
         bundle: string;
+      }
+    | {
+        forward: string;
       },
   ];
   source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -1208,7 +1310,13 @@ export type DraftedMailFilter = {
         trash: true;
       }
     | {
+        keepLatest: true;
+      }
+    | {
         bundle: string;
+      }
+    | {
+        forward: string;
       }
     | {
         proposedLabel: string;
@@ -1266,7 +1374,13 @@ export type UpdateMailFilter = {
           trash: true;
         }
       | {
+          keepLatest: true;
+        }
+      | {
           bundle: string;
+        }
+      | {
+          forward: string;
         },
     ];
     source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -1473,6 +1587,7 @@ export type MailboxSendError =
   | {
       _tag: "ForbiddenError";
       message: string;
+      code?: "forward_consent_required" | undefined;
     }
   | {
       _tag: "ResourceNotFoundError";
@@ -1695,6 +1810,31 @@ export type MailboxEmailSendSnapshot = {
   threadId: MailboxThreadId | null;
   conversationId: ConversationId | null;
   inReplyToMessageId: MessageId | null;
+  calendar?: EmailCalendarPart | undefined;
+  inviteAnswer?:
+    | {
+        messageId: MessageId;
+        uid: string;
+        recurrenceKey: string;
+        attendee: string;
+        partstat: string;
+      }
+    | undefined;
+  filterForward?: MailboxFilterForwardSource | undefined;
+  automatic?: true | undefined;
+};
+
+export type MailboxFilterForwardSource = {
+  filterId: string;
+  mailboxId: MailboxId;
+  sourceThreadId: MailboxThreadId;
+  messageId: MessageId;
+  to: string;
+};
+
+export type EmailCalendarPart = {
+  method: "REPLY";
+  content: string;
 };
 
 export type EmailAttachment = {
@@ -2040,6 +2180,85 @@ export type MailboxSpamHeldPage = {
   nextCursor: string | null;
 };
 
+export type MailboxInviteList = {
+  items: Array<MailboxInviteListItem>;
+};
+
+export type MailboxInviteListItem = {
+  threadId: MailboxThreadId;
+  message: MailboxMessageSummary;
+  invite: MailboxMessageInvite;
+};
+
+export type MailboxInviteResponse =
+  | "needsAction"
+  | "accepted"
+  | "tentative"
+  | "declined"
+  | "delegated";
+
+export type MailboxInviteAttendee = {
+  address: string;
+  name: string | null;
+  response: MailboxInviteResponse;
+  rsvp: boolean;
+  required: boolean;
+};
+
+export type MailboxInviteParty = {
+  address: string;
+  name: string | null;
+};
+
+export type MailboxInviteState = "current" | "updated" | "cancelled";
+
+export type MailboxMessageSummary = {
+  id: MessageId;
+  campaign?:
+    | {
+        campaignId: CampaignId;
+        runId: CampaignRunId;
+      }
+    | null
+    | undefined;
+  channel: MailboxChannel;
+  direction: "inbound" | "outbound";
+  from: MailboxMessageSender;
+  to: Array<string>;
+  subject: string | null;
+  preview: string | null;
+  hasAttachments: boolean;
+  occurredAt: string;
+};
+
+export type MailboxMessageSender = {
+  actor?:
+    | {
+        kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
+        id: string;
+        displayName?: string | null | undefined;
+      }
+    | null
+    | undefined;
+  displayName?: string | null | undefined;
+  address: string;
+};
+
+export type CampaignRunId = string;
+
+export type RsvpMailboxMessagePayload = {
+  response: MailboxRsvpResponse;
+  /**
+   * Which of the message's invites to answer, as an invite's `occurrence`: null answers the whole series (or a single event), a date-time answers the one occurrence whose RECURRENCE-ID is that instant. Omitted, the message's `invite` is answered. An occurrence the message carries no invite for is refused (400, `ValidationError`).
+   */
+  occurrence?: string | null | undefined;
+};
+
+/**
+ * The answer the REPLY sends the organizer.
+ */
+export type MailboxRsvpResponse = "accepted" | "tentative" | "declined";
+
 export type ForwardMailboxMessagePayload = {
   to: [string, ...Array<string>];
   cc?: Array<string> | null | undefined;
@@ -2128,21 +2347,6 @@ export type MailboxChatMedia = {
   caption: string | null;
 };
 
-export type MailboxMessageSender = {
-  actor?:
-    | {
-        kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
-        id: string;
-        displayName?: string | null | undefined;
-      }
-    | null
-    | undefined;
-  displayName?: string | null | undefined;
-  address: string;
-};
-
-export type CampaignRunId = string;
-
 export type MailboxEmailMessage = {
   id: MessageId;
   campaign?:
@@ -2185,6 +2389,31 @@ export type MailboxEmailMessage = {
     size: number;
     isInline: boolean;
   }>;
+  invite?: MailboxMessageInvite | null | undefined;
+};
+
+export type MailboxMessageInvite = {
+  uid: string;
+  method: "request" | "cancel";
+  sequence: number;
+  state: MailboxInviteState;
+  summary: string | null;
+  description: string | null;
+  location: string | null;
+  conferenceUrl: string | null;
+  start: string;
+  end: string | null;
+  allDay: boolean;
+  timeZone: string | null;
+  recurring: boolean;
+  occurrence: string | null;
+  organizer: MailboxInviteParty;
+  attendees: Array<MailboxInviteAttendee>;
+  reply: {
+    address: string;
+    response: MailboxInviteResponse;
+    respondedAt: string | null;
+  } | null;
 };
 
 export type MailboxMessageAuthentication = {
@@ -2315,7 +2544,17 @@ export type MailboxThread = {
     | null
     | undefined;
   unsubscribed?: boolean | undefined;
+  currentFiling?: MailboxCurrentFiling | null | undefined;
   createdAt: string;
+};
+
+export type MailboxCurrentFiling = {
+  kind: "keepLatest";
+  filterId: string;
+  applicationId: string;
+  newer: MailFilterKeepLatestNewer;
+  filterName: string;
+  newerAccessible: boolean;
 };
 
 export type MailboxWhatsAppServiceWindow = {
@@ -2366,25 +2605,6 @@ export type MailboxThreadSender = {
 export type MailboxMessagePage = {
   items: Array<MailboxMessageSummary>;
   nextCursor: string | null;
-};
-
-export type MailboxMessageSummary = {
-  id: MessageId;
-  campaign?:
-    | {
-        campaignId: CampaignId;
-        runId: CampaignRunId;
-      }
-    | null
-    | undefined;
-  channel: MailboxChannel;
-  direction: "inbound" | "outbound";
-  from: MailboxMessageSender;
-  to: Array<string>;
-  subject: string | null;
-  preview: string | null;
-  hasAttachments: boolean;
-  occurredAt: string;
 };
 
 export type MailboxThreadState = {
@@ -4788,6 +5008,46 @@ export type InstallIntegrationPayload = {
   app: IntegrationKey;
   accounts: AccountLinks;
   settings?: JsonObject | undefined;
+};
+
+export type IntegrationCalendarChoiceList = {
+  items: Array<IntegrationCalendarChoice>;
+};
+
+export type IntegrationCalendarChoice = {
+  calendar: AccountConflictCalendar | SharedConflictCalendar;
+  name: string | null;
+  owner: IntegrationCalendarOwner | null;
+  destination: boolean;
+  writable: boolean;
+  selected: boolean;
+  status: "available" | "needs_reconnect" | "not_shared" | "removed";
+};
+
+export type IntegrationCalendarOwner =
+  | {
+      kind: "account";
+      accountId: IntegrationAccountId;
+      email: string | null;
+      listsCalendars: boolean;
+    }
+  | {
+      kind: "member";
+      name: string;
+      email: string;
+    };
+
+export type SharedConflictCalendar = {
+  kind: "shared";
+  calendarId: CalendarId;
+};
+
+export type CalendarId = string;
+
+export type AccountConflictCalendar = {
+  kind: "account";
+  accountId: IntegrationAccountId;
+  calendarId: string;
 };
 
 export type IntegrationList = {
@@ -8467,6 +8727,7 @@ export type MessageContent = {
             }>
           | null
           | undefined;
+        calendar?: EmailCalendarPart | null | undefined;
       }
     | null
     | undefined;
@@ -21436,6 +21697,59 @@ export type IntegrationsUpdateResponses = {
 
 export type IntegrationsUpdateResponse =
   IntegrationsUpdateResponses[keyof IntegrationsUpdateResponses];
+
+export type IntegrationsListCalendarsData = {
+  body?: never;
+  path: {
+    integrationId: IntegrationId;
+  };
+  query?: never;
+  url: "/v1/integrations/{integrationId}/calendars";
+};
+
+export type IntegrationsListCalendarsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type IntegrationsListCalendarsError =
+  IntegrationsListCalendarsErrors[keyof IntegrationsListCalendarsErrors];
+
+export type IntegrationsListCalendarsResponses = {
+  /**
+   * IntegrationCalendarChoiceList
+   */
+  200: IntegrationCalendarChoiceList;
+};
+
+export type IntegrationsListCalendarsResponse =
+  IntegrationsListCalendarsResponses[keyof IntegrationsListCalendarsResponses];
 
 export type SubscriptionsSubscribeData = {
   body: {
@@ -35432,6 +35746,150 @@ export type MailboxesForwardResponses = {
 
 export type MailboxesForwardResponse = MailboxesForwardResponses[keyof MailboxesForwardResponses];
 
+export type MailboxesRsvpData = {
+  body: {
+    response: MailboxRsvpResponse;
+    /**
+     * Which of the message's invites to answer, as an invite's `occurrence`: null answers the whole series (or a single event), a date-time answers the one occurrence whose RECURRENCE-ID is that instant. Omitted, the message's `invite` is answered. An occurrence the message carries no invite for is refused (400, `ValidationError`).
+     */
+    occurrence?: string | null | undefined;
+  };
+  headers?: {
+    /**
+     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.
+     */
+    "idempotency-key"?: string | undefined;
+  };
+  path: {
+    id: MailboxId;
+    messageId: MessageId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/messages/{messageId}/rsvp";
+};
+
+export type MailboxesRsvpErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * PaymentRequiredError
+   */
+  402: PaymentRequiredError;
+  /**
+   * MailboxSendRefusedError | OnboardingReviewRequiredError | ForbiddenError
+   */
+  403: MailboxSendRefusedError | OnboardingReviewRequiredError | ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * MailboxSendConflictError | ConflictError
+   */
+  409: MailboxSendConflictError | ConflictError;
+  /**
+   * WhatsAppServiceWindowClosedError | ValidationError
+   */
+  422: WhatsAppServiceWindowClosedError | ValidationError;
+  /**
+   * RateLimitedError
+   */
+  429: RateLimitedError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * BillingProviderError
+   */
+  502: BillingProviderError;
+  /**
+   * SenderNotReadyError
+   */
+  503: SenderNotReadyError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesRsvpError = MailboxesRsvpErrors[keyof MailboxesRsvpErrors];
+
+export type MailboxesRsvpResponses = {
+  /**
+   * MailboxSendReceipt
+   */
+  200: MailboxSendReceipt;
+  /**
+   * MailboxPendingSendReceipt
+   */
+  202: MailboxPendingSendReceipt;
+};
+
+export type MailboxesRsvpResponse = MailboxesRsvpResponses[keyof MailboxesRsvpResponses];
+
+export type MailboxesListInvitesData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+  };
+  query?: {
+    limit?: number | null | undefined;
+    from?: string | undefined;
+  };
+  url: "/v1/mailboxes/{id}/invites";
+};
+
+export type MailboxesListInvitesErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListInvitesError =
+  MailboxesListInvitesErrors[keyof MailboxesListInvitesErrors];
+
+export type MailboxesListInvitesResponses = {
+  /**
+   * MailboxInviteList
+   */
+  200: MailboxInviteList;
+};
+
+export type MailboxesListInvitesResponse =
+  MailboxesListInvitesResponses[keyof MailboxesListInvitesResponses];
+
 export type MailboxesListSpamHeldData = {
   body?: never;
   path: {
@@ -36862,7 +37320,13 @@ export type MailboxesCreateFilterData = {
           trash: true;
         }
       | {
+          keepLatest: true;
+        }
+      | {
           bundle: string;
+        }
+      | {
+          forward: string;
         },
     ];
     source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -37014,7 +37478,13 @@ export type MailboxesUpdateFilterData = {
             trash: true;
           }
         | {
+            keepLatest: true;
+          }
+        | {
             bundle: string;
+          }
+        | {
+            forward: string;
           },
       ];
       source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -37225,7 +37695,13 @@ export type MailboxesPreviewFilterData = {
           trash: true;
         }
       | {
+          keepLatest: true;
+        }
+      | {
           bundle: string;
+        }
+      | {
+          forward: string;
         },
     ];
     source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -37318,7 +37794,13 @@ export type MailboxesPreviewSavedFilterData = {
           trash: true;
         }
       | {
+          keepLatest: true;
+        }
+      | {
           bundle: string;
+        }
+      | {
+          forward: string;
         },
     ];
     source: "manual" | "sentence" | "suggestion" | "agent" | "gmail";
@@ -37686,6 +38168,10 @@ export type MailboxesCorrectFilterApplicationErrors = {
    * InternalError
    */
   500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
   /**
    * GatewayTimeoutError
    */
