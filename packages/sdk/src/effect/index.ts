@@ -85,6 +85,7 @@ export type { Json as JsonValue } from "effect/Schema";
 export * as Newsletters from "./newsletters";
 
 export * as PhoneNumbers from "./phone-numbers";
+export * as Calls from "./calls";
 export * as WhatsApp from "./whatsapp";
 export * as WhatsAppFlows from "./whatsapp-flows";
 export * as WhatsAppSetupLinks from "./whatsapp-setup-links";

@@ -3767,4 +3767,156 @@ export const WebhookEventJsonSchemas: Readonly<
     required: ["type", "timestamp", "data"],
     additionalProperties: true,
   },
+  "call.completed": {
+    type: "object",
+    properties: {
+      type: { type: "string", enum: ["call.completed"] },
+      timestamp: { type: "string" },
+      data: {
+        type: "object",
+        properties: {
+          id: { type: "string", pattern: "^call_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          namespaceId: {
+            anyOf: [
+              { type: "string", pattern: "^ns_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              { type: "null" },
+            ],
+          },
+          agentId: { type: "string", pattern: "^agt_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          contactId: {
+            anyOf: [
+              { type: "string", pattern: "^contact_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              { type: "null" },
+            ],
+          },
+          direction: { type: "string", enum: ["outbound", "inbound"] },
+          phoneNumberId: { type: "string", pattern: "^phone_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          from: { type: "string", pattern: "^\\+[1-9]\\d{1,14}$" },
+          to: { type: "string", pattern: "^\\+[1-9]\\d{1,14}$" },
+          status: {
+            type: "string",
+            enum: ["queued", "dialing", "in_progress", "completed", "canceled"],
+          },
+          outcome: {
+            anyOf: [{ type: "string", pattern: "^[a-z][a-z0-9_]{0,63}$" }, { type: "null" }],
+          },
+          summary: { anyOf: [{ type: "string" }, { type: "null" }] },
+          variables: { type: "object" },
+          outcomes: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                name: { type: "string", pattern: "^[a-z][a-z0-9_]{0,63}$" },
+                description: { type: "string", minLength: 1, maxLength: 500 },
+              },
+              required: ["name", "description"],
+              additionalProperties: true,
+            },
+          },
+          window: {
+            anyOf: [
+              {
+                type: "object",
+                properties: {
+                  timeZone: { type: "string" },
+                  ranges: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        day: {
+                          type: "string",
+                          enum: [
+                            "monday",
+                            "tuesday",
+                            "wednesday",
+                            "thursday",
+                            "friday",
+                            "saturday",
+                            "sunday",
+                          ],
+                        },
+                        opens: { type: "string", pattern: "^(?:[01]\\d|2[0-3]):[0-5]\\d$" },
+                        closes: { type: "string", pattern: "^(?:[01]\\d|2[0-3]):[0-5]\\d$" },
+                      },
+                      required: ["day", "opens", "closes"],
+                      additionalProperties: true,
+                    },
+                    minItems: 1,
+                    maxItems: 28,
+                  },
+                },
+                required: ["timeZone", "ranges"],
+                additionalProperties: true,
+              },
+              { type: "null" },
+            ],
+          },
+          maxAttempts: { type: "integer", minimum: -9007199254740991, maximum: 9007199254740991 },
+          attempts: { type: "integer", minimum: -9007199254740991, maximum: 9007199254740991 },
+          nextAttemptAt: { anyOf: [{ type: "string" }, { type: "null" }] },
+          answeredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
+          endedAt: { anyOf: [{ type: "string" }, { type: "null" }] },
+          durationSeconds: {
+            type: "integer",
+            minimum: -9007199254740991,
+            maximum: 9007199254740991,
+          },
+          transcript: {
+            anyOf: [
+              {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    speaker: { type: "string", enum: ["agent", "contact"] },
+                    text: { type: "string", maxLength: 4000 },
+                    offsetMs: { type: "integer", minimum: 0, maximum: 9007199254740991 },
+                    interrupted: { type: "boolean" },
+                  },
+                  required: ["speaker", "text", "offsetMs"],
+                  additionalProperties: true,
+                },
+                maxItems: 2000,
+              },
+              { type: "null" },
+            ],
+          },
+          recorded: { type: "boolean" },
+          createdAt: { type: "string" },
+          updatedAt: { type: "string" },
+        },
+        required: [
+          "id",
+          "namespaceId",
+          "agentId",
+          "contactId",
+          "direction",
+          "phoneNumberId",
+          "from",
+          "to",
+          "status",
+          "outcome",
+          "summary",
+          "variables",
+          "outcomes",
+          "window",
+          "maxAttempts",
+          "attempts",
+          "nextAttemptAt",
+          "answeredAt",
+          "endedAt",
+          "durationSeconds",
+          "transcript",
+          "recorded",
+          "createdAt",
+          "updatedAt",
+        ],
+        additionalProperties: true,
+      },
+    },
+    required: ["type", "timestamp", "data"],
+    additionalProperties: true,
+  },
 };

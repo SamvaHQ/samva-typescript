@@ -229,6 +229,7 @@ export type WebhookEndpoint = {
     | "mailbox.message.read"
     | "mailbox.message.failed"
     | "journey.webhook"
+    | "call.completed"
   >;
   readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
   readonly mailboxIds: globalThis.ReadonlyArray<MailboxId> | null;
@@ -291,6 +292,7 @@ export const WebhookEndpoint = /* @__PURE__ */ (() =>
         Schema.Literal("mailbox.message.read"),
         Schema.Literal("mailbox.message.failed"),
         Schema.Literal("journey.webhook"),
+        Schema.Literal("call.completed"),
       ]),
     ),
     channels: Schema.Union([
@@ -357,6 +359,7 @@ export type WebhookEndpointListItem = {
     | "mailbox.message.read"
     | "mailbox.message.failed"
     | "journey.webhook"
+    | "call.completed"
   >;
   readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
   readonly mailboxIds: globalThis.ReadonlyArray<MailboxId> | null;
@@ -420,6 +423,7 @@ export const WebhookEndpointListItem = /* @__PURE__ */ (() =>
         Schema.Literal("mailbox.message.read"),
         Schema.Literal("mailbox.message.failed"),
         Schema.Literal("journey.webhook"),
+        Schema.Literal("call.completed"),
       ]),
     ),
     channels: Schema.Union([
@@ -746,6 +750,7 @@ export type WebhooksCreateRequestJson = {
     | "mailbox.message.read"
     | "mailbox.message.failed"
     | "journey.webhook"
+    | "call.completed"
   >;
   readonly channels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
   readonly mailboxIds?: readonly [MailboxId, ...globalThis.Array<MailboxId>] | null;
@@ -811,6 +816,7 @@ export const WebhooksCreateRequestJson = /* @__PURE__ */ (() =>
         Schema.Literal("mailbox.message.read"),
         Schema.Literal("mailbox.message.failed"),
         Schema.Literal("journey.webhook"),
+        Schema.Literal("call.completed"),
       ]),
     ).check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" })),
     channels: Schema.optionalKey(
@@ -958,6 +964,7 @@ export type WebhooksUpdateRequestJson = {
     | "mailbox.message.read"
     | "mailbox.message.failed"
     | "journey.webhook"
+    | "call.completed"
   > | null;
   readonly channels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
   readonly mailboxIds?: readonly [MailboxId, ...globalThis.Array<MailboxId>] | null;
@@ -1032,6 +1039,7 @@ export const WebhooksUpdateRequestJson = /* @__PURE__ */ (() =>
             Schema.Literal("mailbox.message.read"),
             Schema.Literal("mailbox.message.failed"),
             Schema.Literal("journey.webhook"),
+            Schema.Literal("call.completed"),
           ]),
         ).check(
           Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),

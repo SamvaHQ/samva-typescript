@@ -1,3 +1,12 @@
+## @samva/webhooks@0.63.0
+
+### Set a shared default sender on a new namespace right away
+
+`setDefaultSender` saves a shared default for a new namespace while setup is pending and returns
+`sendable: false`. Until setup completes, sends return the retryable `SenderNotReadyError` with
+the wait in `retryAfterSeconds` and the `Retry-After` header. The result type gains `sendable`, and
+`SenderNotReadyError` leaves the `setDefaultSender` error union.
+
 ## @samva/webhooks@0.62.0
 
 ### Answer one occurrence of a recurring invite

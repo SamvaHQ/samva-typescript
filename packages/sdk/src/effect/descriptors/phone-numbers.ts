@@ -34,3 +34,10 @@ export const phoneNumbersReleasePhoneNumber = {
   paginated: false,
   call: { kind: "path", paths: ["id"] },
 } as const;
+export const phoneNumbersSetPhoneNumberVoice = {
+  group: "Phone numbers",
+  method: "PUT",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
+} as const;

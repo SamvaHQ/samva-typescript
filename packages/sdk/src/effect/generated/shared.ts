@@ -341,6 +341,23 @@ export const TemplateId = /* @__PURE__ */ (() =>
       identifier: "TemplateId",
     }),
   ).pipe(Schema.brand("TemplateId")))();
+export type VoiceName = "kiran" | "sage" | "river" | "harbor" | "ember";
+export const VoiceName = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("kiran"),
+    Schema.Literal("sage"),
+    Schema.Literal("river"),
+    Schema.Literal("harbor"),
+    Schema.Literal("ember"),
+  ]).annotate({ identifier: "VoiceName" }))();
+export type VoiceLanguageHint = string;
+export const VoiceLanguageHint = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^[a-z]{2,3}$", "u")).annotate({
+      expected: "a string matching the RegExp ^[a-z]{2,3}$",
+      identifier: "VoiceLanguageHint",
+    }),
+  ))();
 export class PaymentRequiredError
   extends /* @__PURE__ */ (() =>
     Schema.TaggedError<PaymentRequiredError>()(
@@ -399,6 +416,7 @@ export type ApiKeyResourceAccess = {
   readonly domains?: "read" | "write" | null;
   readonly phoneNumbers?: "read" | "write" | null;
   readonly whatsappAccounts?: "read" | "write" | null;
+  readonly calls?: "read" | "write" | null;
   readonly contacts?: "read" | "write" | null;
   readonly conversations?: "read" | "write" | null;
   readonly templates?: "read" | "write" | null;
@@ -430,6 +448,9 @@ export const ApiKeyResourceAccess = /* @__PURE__ */ (() =>
       Schema.Union([Schema.Union([Schema.Literal("read"), Schema.Literal("write")]), Schema.Null]),
     ),
     whatsappAccounts: Schema.optionalKey(
+      Schema.Union([Schema.Union([Schema.Literal("read"), Schema.Literal("write")]), Schema.Null]),
+    ),
+    calls: Schema.optionalKey(
       Schema.Union([Schema.Union([Schema.Literal("read"), Schema.Literal("write")]), Schema.Null]),
     ),
     contacts: Schema.optionalKey(
@@ -633,6 +654,36 @@ export const BrandSocialLink = /* @__PURE__ */ (() =>
         Schema.isMaxLength(2048).annotate({ expected: "a value with a length of at most 2048" }),
       ),
   }).annotate({ identifier: "BrandSocialLink" }))();
+export type SmsPhoneNumberId = string & EffectBrand.Brand<"SmsPhoneNumberId">;
+export const SmsPhoneNumberId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^phone_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^phone_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "SmsPhoneNumberId",
+    }),
+  ).pipe(Schema.brand("SmsPhoneNumberId")))();
+export type CallOutcome = string;
+export const CallOutcome = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^[a-z][a-z0-9_]{0,63}$", "u")).annotate({
+      expected: "a string matching the RegExp ^[a-z][a-z0-9_]{0,63}$",
+      identifier: "CallOutcome",
+    }),
+  ))();
+export type CallOutcomeName = string;
+export const CallOutcomeName = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^[a-z][a-z0-9_]{0,63}$", "u")).annotate({
+      expected: "a string matching the RegExp ^[a-z][a-z0-9_]{0,63}$",
+      identifier: "CallOutcomeName",
+    }),
+  ))();
+export class FlagDisabledError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<FlagDisabledError>()(
+      "FlagDisabledError",
+      Schema.Struct({ flag: Schema.String, message: Schema.String }),
+    ))() {}
 export type CampaignId = string & EffectBrand.Brand<"CampaignId">;
 export const CampaignId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -853,12 +904,6 @@ export const CampaignFromInput = /* @__PURE__ */ (() =>
     }),
     Schema.Null,
   ]).annotate({ identifier: "CampaignFromInput" }))();
-export class FlagDisabledError
-  extends /* @__PURE__ */ (() =>
-    Schema.TaggedError<FlagDisabledError>()(
-      "FlagDisabledError",
-      Schema.Struct({ flag: Schema.String, message: Schema.String }),
-    ))() {}
 export type EmailDomainId = string & EffectBrand.Brand<"EmailDomainId">;
 export const EmailDomainId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1773,14 +1818,6 @@ export const MailboxMetadata = /* @__PURE__ */ (() =>
       identifier: "MailboxMetadata",
     }),
   ))();
-export type SmsPhoneNumberId = string & EffectBrand.Brand<"SmsPhoneNumberId">;
-export const SmsPhoneNumberId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^phone_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^phone_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "SmsPhoneNumberId",
-    }),
-  ).pipe(Schema.brand("SmsPhoneNumberId")))();
 export type MailboxMetadataPatch = { readonly [x: string]: string | null };
 export const MailboxMetadataPatch = /* @__PURE__ */ (() =>
   Schema.Record(
@@ -4696,6 +4733,14 @@ export const CreateTemplatePayload = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "CreateTemplatePayload" }))();
+export type PhoneNumberVoicePayload = { readonly inboundAgentId: AgentId | null };
+export const PhoneNumberVoicePayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    inboundAgentId: Schema.Union([AgentId, Schema.Null]).annotate({
+      description:
+        "The published agent that answers calls to this number, or null to place calls from it without answering any.",
+    }),
+  }).annotate({ identifier: "PhoneNumberVoicePayload" }))();
 export type AgentIntegrationGrant = {
   readonly integrationId: IntegrationId;
   readonly subject?: "org" | "contact";
@@ -4898,6 +4943,17 @@ export const CreateTemplateFromBriefPayload = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "CreateTemplateFromBriefPayload" }))();
+export type AgentVoiceSettings = {
+  readonly voice: VoiceName;
+  readonly languageHints: globalThis.ReadonlyArray<VoiceLanguageHint>;
+};
+export const AgentVoiceSettings = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    voice: VoiceName,
+    languageHints: Schema.Array(VoiceLanguageHint)
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(Schema.isMaxLength(4).annotate({ expected: "a value with a length of at most 4" })),
+  }).annotate({ identifier: "AgentVoiceSettings" }))();
 export type UpdateAgentPayload = {
   readonly name?: AgentName | null;
   readonly monthlySpendCapDollars?: MonthlySpendCapDollars | null;
@@ -5006,6 +5062,7 @@ export type CreateWebhookPayload = {
     | "mailbox.message.read"
     | "mailbox.message.failed"
     | "journey.webhook"
+    | "call.completed"
   >;
   readonly channels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
   readonly mailboxIds?: readonly [MailboxId, ...globalThis.Array<MailboxId>] | null;
@@ -5071,6 +5128,7 @@ export const CreateWebhookPayload = /* @__PURE__ */ (() =>
         Schema.Literal("mailbox.message.read"),
         Schema.Literal("mailbox.message.failed"),
         Schema.Literal("journey.webhook"),
+        Schema.Literal("call.completed"),
       ]),
     ).check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" })),
     channels: Schema.optionalKey(
@@ -5196,6 +5254,7 @@ export type UpdateWebhookPayload = {
     | "mailbox.message.read"
     | "mailbox.message.failed"
     | "journey.webhook"
+    | "call.completed"
   > | null;
   readonly channels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
   readonly mailboxIds?: readonly [MailboxId, ...globalThis.Array<MailboxId>] | null;
@@ -5270,6 +5329,7 @@ export const UpdateWebhookPayload = /* @__PURE__ */ (() =>
             Schema.Literal("mailbox.message.read"),
             Schema.Literal("mailbox.message.failed"),
             Schema.Literal("journey.webhook"),
+            Schema.Literal("call.completed"),
           ]),
         ).check(
           Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
@@ -5393,6 +5453,23 @@ export const BrandFooter = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "BrandFooter" }))();
+export type CallOutcomeDefinition = {
+  readonly name: CallOutcomeName;
+  readonly description: string;
+};
+export const CallOutcomeDefinition = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    name: CallOutcomeName,
+    description: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(500).annotate({ expected: "a string with at most 500 code points" }),
+      )
+      .check(
+        Schema.isMaxLength(500).annotate({ expected: "a value with a length of at most 500" }),
+      ),
+  }).annotate({ identifier: "CallOutcomeDefinition" }))();
 export type EmailAttachment = {
   readonly filename: string;
   readonly content?: string | null;
@@ -6215,6 +6292,11 @@ export const JourneyWaitEventEdge = /* @__PURE__ */ (() =>
     nodeId: JourneyNodeId,
     outcome: Schema.Union([Schema.Literal("matched"), Schema.Literal("timed_out")]),
   }).annotate({ identifier: "JourneyWaitEventEdge" }))();
+export type JourneyCallEdge = { readonly nodeId: JourneyNodeId; readonly outcome: CallOutcome };
+export const JourneyCallEdge = /* @__PURE__ */ (() =>
+  Schema.Struct({ nodeId: JourneyNodeId, outcome: CallOutcome }).annotate({
+    identifier: "JourneyCallEdge",
+  }))();
 export type JourneyExitNode = {
   readonly type: "exit";
   readonly config: JourneyEmptyConfig;
@@ -8761,6 +8843,125 @@ export const PolicyRule = /* @__PURE__ */ (() =>
       atLeast: PolicyRequirement,
     }),
   ]).annotate({ identifier: "PolicyRule" }))();
+export type JourneyPlaceCallConfig = {
+  readonly agentId: AgentId;
+  readonly from: string;
+  readonly outcomes: globalThis.ReadonlyArray<CallOutcomeDefinition>;
+  readonly variables?: JsonObject;
+  readonly eventBindings?: { readonly [x: string]: string };
+  readonly window?: WorkingHours;
+  readonly maxAttempts?: number;
+  readonly timeoutSeconds: number;
+};
+export const JourneyPlaceCallConfig = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    agentId: AgentId,
+    from: Schema.String.check(
+      Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+        expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
+      }),
+    ),
+    outcomes: Schema.Array(CallOutcomeDefinition)
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(Schema.isMaxLength(20).annotate({ expected: "a value with a length of at most 20" })),
+    variables: Schema.optionalKey(JsonObject),
+    eventBindings: Schema.optionalKey(
+      Schema.Record(
+        Schema.String,
+        Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        ).check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+          }),
+        ),
+      ).check(
+        Schema.isPropertyNames(
+          Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        ).annotate({ expected: "an object with property names matching the schema" }),
+      ),
+    ),
+    window: Schema.optionalKey(WorkingHours),
+    maxAttempts: Schema.optionalKey(
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(1).annotate({
+            expected: "a value greater than or equal to 1",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(5).annotate({ expected: "a value less than or equal to 5" }),
+        ),
+    ),
+    timeoutSeconds: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isLessThanOrEqualTo(7776000).annotate({
+          expected: "a value less than or equal to 7776000",
+        }),
+      )
+      .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+  }).annotate({ identifier: "JourneyPlaceCallConfig" }))();
+export type PlaceCallPayload = {
+  readonly agentId: AgentId;
+  readonly from: string;
+  readonly to: string;
+  readonly variables?: JsonObject | null;
+  readonly outcomes: globalThis.ReadonlyArray<CallOutcomeDefinition>;
+  readonly window?: WorkingHours | null;
+  readonly maxAttempts?: number | null;
+};
+export const PlaceCallPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    agentId: AgentId,
+    from: Schema.String.annotate({
+      description: "One of your phone numbers that has voice turned on, in E.164 format.",
+    }).check(
+      Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+        expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
+      }),
+    ),
+    to: Schema.String.annotate({ description: "The number to call, in E.164 format." }).check(
+      Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+        expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
+      }),
+    ),
+    variables: Schema.optionalKey(
+      Schema.Union([JsonObject, Schema.Null]).annotate({
+        description:
+          "Values the agent may use in the conversation, such as an order number or a delivery address.",
+      }),
+    ),
+    outcomes: Schema.Array(CallOutcomeDefinition)
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(Schema.isMaxLength(20).annotate({ expected: "a value with a length of at most 20" })),
+    window: Schema.optionalKey(
+      Schema.Union([WorkingHours, Schema.Null]).annotate({
+        description:
+          "When the call may ring, as weekday ranges in the contact's time zone. Omit to ring at once.",
+      }),
+    ),
+    maxAttempts: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(1).annotate({
+              expected: "a value greater than or equal to 1",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(5).annotate({ expected: "a value less than or equal to 5" }),
+          ),
+        Schema.Null,
+      ]).annotate({
+        description:
+          "How many times to dial when nobody answers, the line is busy, or voicemail picks up. Defaults to 1.",
+      }),
+    ),
+  }).annotate({ identifier: "PlaceCallPayload" }))();
 export type CampaignEmailInput = {
   readonly subject?: string | null;
   readonly html?: string | null;
@@ -9072,6 +9273,19 @@ export const PolicyReplacement = /* @__PURE__ */ (() =>
     instructions: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
     ifVersion: PolicyVersion,
   }).annotate({ identifier: "PolicyReplacement" }))();
+export type JourneyPlaceCallNode = {
+  readonly type: "place_call";
+  readonly config: JourneyPlaceCallConfig;
+  readonly next: globalThis.ReadonlyArray<JourneyCallEdge>;
+};
+export const JourneyPlaceCallNode = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    type: Schema.Literal("place_call"),
+    config: JourneyPlaceCallConfig,
+    next: Schema.Array(JourneyCallEdge).check(
+      Schema.isMinLength(2).annotate({ expected: "a value with a length of at least 2" }),
+    ),
+  }).annotate({ identifier: "JourneyPlaceCallNode" }))();
 export type EmailCampaignContentInput = {
   readonly channel: "email";
   readonly email: CampaignEmailInput;
@@ -9292,6 +9506,7 @@ export type AgentDefinition = {
   readonly takeoverTimeoutMinutes: number;
   readonly eventTriggers?: globalThis.ReadonlyArray<string>;
   readonly followUpTemplate?: TemplateId | string;
+  readonly voice?: AgentVoiceSettings;
 };
 export const AgentDefinition = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -9365,6 +9580,7 @@ export const AgentDefinition = /* @__PURE__ */ (() =>
         ),
       ]),
     ),
+    voice: Schema.optionalKey(AgentVoiceSettings),
   }).annotate({ identifier: "AgentDefinition" }))();
 export type AgentModuleManifest = {
   readonly name: AgentName;
@@ -9379,6 +9595,7 @@ export type AgentModuleManifest = {
   readonly takeoverTimeoutMinutes: number;
   readonly eventTriggers?: globalThis.ReadonlyArray<string>;
   readonly followUpTemplate?: TemplateId | string;
+  readonly voice?: AgentVoiceSettings;
   readonly tools: { readonly [x: string]: AgentModuleTool };
   readonly skills: globalThis.ReadonlyArray<string>;
   readonly events: globalThis.ReadonlyArray<string>;
@@ -9451,6 +9668,7 @@ export const AgentModuleManifest = /* @__PURE__ */ (() =>
         ),
       ]),
     ),
+    voice: Schema.optionalKey(AgentVoiceSettings),
     tools: Schema.Record(Schema.String, AgentModuleTool),
     skills: Schema.Array(
       Schema.String.check(
@@ -9896,6 +10114,7 @@ export type JourneyNode =
   | WhatsAppJourneySendNode
   | JourneyWaitNode
   | JourneyWaitForEventNode
+  | JourneyPlaceCallNode
   | JourneyBranchNode
   | JourneyUpdateTagsNode
   | JourneyWebhookNode
@@ -9906,6 +10125,7 @@ export const JourneyNode = /* @__PURE__ */ (() =>
     WhatsAppJourneySendNode,
     JourneyWaitNode,
     JourneyWaitForEventNode,
+    JourneyPlaceCallNode,
     JourneyBranchNode,
     JourneyUpdateTagsNode,
     JourneyWebhookNode,

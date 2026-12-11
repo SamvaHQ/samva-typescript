@@ -5871,6 +5871,259 @@ export const JourneyWebhookEventSchema = Schema.StructWithRest(
     ),
   ],
 );
+export const CallCompletedEventSchema = Schema.StructWithRest(
+  Schema.Struct({
+    type: Schema.Literal("call.completed"),
+    timestamp: Schema.String,
+    data: Schema.StructWithRest(
+      Schema.Struct({
+        id: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^call_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate(
+            {
+              expected: "a string matching the RegExp ^call_[0-9a-hjkmnp-tv-z]{16,24}$",
+            },
+          ),
+        ),
+        namespaceId: Schema.Union([
+          Schema.String.check(
+            Schema.isPattern(new globalThis.RegExp("^ns_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate(
+              {
+                expected: "a string matching the RegExp ^ns_[0-9a-hjkmnp-tv-z]{16,24}$",
+              },
+            ),
+          ),
+          Schema.Null,
+        ]),
+        agentId: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^agt_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+            expected: "a string matching the RegExp ^agt_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        contactId: Schema.Union([
+          Schema.String.check(
+            Schema.isPattern(
+              new globalThis.RegExp("^contact_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+            ).annotate({
+              expected: "a string matching the RegExp ^contact_[0-9a-hjkmnp-tv-z]{16,24}$",
+            }),
+          ),
+          Schema.Null,
+        ]),
+        direction: Schema.Literals(["outbound", "inbound"]),
+        phoneNumberId: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^phone_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^phone_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        from: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+            expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
+          }),
+        ),
+        to: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+            expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
+          }),
+        ),
+        status: Schema.Literals(["queued", "dialing", "in_progress", "completed", "canceled"]),
+        outcome: Schema.Union([
+          Schema.String.check(
+            Schema.isPattern(new globalThis.RegExp("^[a-z][a-z0-9_]{0,63}$", "u")).annotate({
+              expected: "a string matching the RegExp ^[a-z][a-z0-9_]{0,63}$",
+            }),
+          ),
+          Schema.Null,
+        ]),
+        summary: Schema.Union([Schema.String, Schema.Null]),
+        variables: Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({
+            expected: "JSON value",
+          }),
+        ),
+        outcomes: Schema.Array(
+          Schema.StructWithRest(
+            Schema.Struct({
+              name: Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^[a-z][a-z0-9_]{0,63}$", "u")).annotate({
+                  expected: "a string matching the RegExp ^[a-z][a-z0-9_]{0,63}$",
+                }),
+              ),
+              description: Schema.String.check(
+                Schema.isMinLength(1).annotate({
+                  expected: "a value with a length of at least 1",
+                }),
+              ).check(
+                Schema.isMaxCodePoints(500).annotate({
+                  expected: "a string with at most 500 code points",
+                }),
+              ),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ),
+        ),
+        window: Schema.Union([
+          Schema.StructWithRest(
+            Schema.Struct({
+              timeZone: Schema.String,
+              ranges: Schema.Array(
+                Schema.StructWithRest(
+                  Schema.Struct({
+                    day: Schema.Literals([
+                      "monday",
+                      "tuesday",
+                      "wednesday",
+                      "thursday",
+                      "friday",
+                      "saturday",
+                      "sunday",
+                    ]),
+                    opens: Schema.String.check(
+                      Schema.isPattern(
+                        new globalThis.RegExp("^(?:[01]\\d|2[0-3]):[0-5]\\d$", "u"),
+                      ).annotate({
+                        expected: "a string matching the RegExp ^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                      }),
+                    ),
+                    closes: Schema.String.check(
+                      Schema.isPattern(
+                        new globalThis.RegExp("^(?:[01]\\d|2[0-3]):[0-5]\\d$", "u"),
+                      ).annotate({
+                        expected: "a string matching the RegExp ^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                      }),
+                    ),
+                  }),
+                  [
+                    Schema.Record(
+                      Schema.String,
+                      Schema.Json.annotate({
+                        expected: "JSON value",
+                      }),
+                    ),
+                  ],
+                ),
+              )
+                .check(
+                  Schema.isMinLength(1).annotate({
+                    expected: "a value with a length of at least 1",
+                  }),
+                )
+                .check(
+                  Schema.isMaxLength(28).annotate({
+                    expected: "a value with a length of at most 28",
+                  }),
+                ),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ),
+          Schema.Null,
+        ]),
+        maxAttempts: Schema.Int.check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        ).check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+        attempts: Schema.Int.check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        ).check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+        nextAttemptAt: Schema.Union([Schema.String, Schema.Null]),
+        answeredAt: Schema.Union([Schema.String, Schema.Null]),
+        endedAt: Schema.Union([Schema.String, Schema.Null]),
+        durationSeconds: Schema.Int.check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        ).check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+        transcript: Schema.Union([
+          Schema.Array(
+            Schema.StructWithRest(
+              Schema.Struct({
+                speaker: Schema.Literals(["agent", "contact"]),
+                text: Schema.String.check(
+                  Schema.isMaxCodePoints(4000).annotate({
+                    expected: "a string with at most 4000 code points",
+                  }),
+                ),
+                offsetMs: Schema.Int.check(
+                  Schema.isGreaterThanOrEqualTo(0).annotate({
+                    expected: "a value greater than or equal to 0",
+                  }),
+                ).check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+                interrupted: Schema.optionalKey(Schema.Boolean),
+              }),
+              [
+                Schema.Record(
+                  Schema.String,
+                  Schema.Json.annotate({
+                    expected: "JSON value",
+                  }),
+                ),
+              ],
+            ),
+          ).check(
+            Schema.isMaxLength(2000).annotate({
+              expected: "a value with a length of at most 2000",
+            }),
+          ),
+          Schema.Null,
+        ]),
+        recorded: Schema.Boolean,
+        createdAt: Schema.String,
+        updatedAt: Schema.String,
+      }),
+      [
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({
+            expected: "JSON value",
+          }),
+        ),
+      ],
+    ),
+  }),
+  [
+    Schema.Record(
+      Schema.String,
+      Schema.Json.annotate({
+        expected: "JSON value",
+      }),
+    ),
+  ],
+);
 export const SamvaWebhookEventSchema = Schema.Union([
   MessageSentEventSchema,
   MessageDeliveredEventSchema,
@@ -5916,4 +6169,5 @@ export const SamvaWebhookEventSchema = Schema.Union([
   MailboxMessageReadEventSchema,
   MailboxMessageFailedEventSchema,
   JourneyWebhookEventSchema,
+  CallCompletedEventSchema,
 ]);

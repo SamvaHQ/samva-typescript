@@ -66,6 +66,13 @@ import {
   BrandsSetDefaultEndpoint,
 } from "./brands";
 import {
+  CallsListEndpoint,
+  CallsPlaceEndpoint,
+  CallsGetEndpoint,
+  CallsCancelEndpoint,
+  CallsGetRecordingEndpoint,
+} from "./calls";
+import {
   CampaignsListEndpoint,
   CampaignsCreateEndpoint,
   CampaignsGetEndpoint,
@@ -434,6 +441,7 @@ import {
   PhoneNumbersPurchaseNumberEndpoint,
   PhoneNumbersGetPhoneNumberEndpoint,
   PhoneNumbersReleasePhoneNumberEndpoint,
+  PhoneNumbersSetPhoneNumberVoiceEndpoint,
   PhoneNumbersSearchAvailableNumbersEndpoint,
 } from "./phone-numbers";
 import {
@@ -585,6 +593,8 @@ export * from "./approval-requests";
 export * from "./attachments";
 
 export * from "./brands";
+
+export * from "./calls";
 
 export * from "./campaigns";
 
@@ -823,6 +833,24 @@ const BrandsGroupBase: HttpApiGroup.HttpApiGroup<
     "Brand themes, logos and footers that templates import with `samva:brand`.",
   );
 export class BrandsGroup extends BrandsGroupBase {}
+
+const CallsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Calls",
+  | typeof CallsListEndpoint
+  | typeof CallsPlaceEndpoint
+  | typeof CallsGetEndpoint
+  | typeof CallsCancelEndpoint
+  | typeof CallsGetRecordingEndpoint
+> = HttpApiGroup.make("Calls")
+  .add(
+    CallsListEndpoint,
+    CallsPlaceEndpoint,
+    CallsGetEndpoint,
+    CallsCancelEndpoint,
+    CallsGetRecordingEndpoint,
+  )
+  .annotate(OpenApi.Description, "Place phone calls held by your agents, and read how they ended.");
+export class CallsGroup extends CallsGroupBase {}
 
 const CampaignsGroupBase: HttpApiGroup.HttpApiGroup<
   "Campaigns",
@@ -1685,6 +1713,7 @@ const PhoneNumbersGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof PhoneNumbersPurchaseNumberEndpoint
   | typeof PhoneNumbersGetPhoneNumberEndpoint
   | typeof PhoneNumbersReleasePhoneNumberEndpoint
+  | typeof PhoneNumbersSetPhoneNumberVoiceEndpoint
   | typeof PhoneNumbersSearchAvailableNumbersEndpoint
 > = HttpApiGroup.make("Phone numbers")
   .add(
@@ -1692,6 +1721,7 @@ const PhoneNumbersGroupBase: HttpApiGroup.HttpApiGroup<
     PhoneNumbersPurchaseNumberEndpoint,
     PhoneNumbersGetPhoneNumberEndpoint,
     PhoneNumbersReleasePhoneNumberEndpoint,
+    PhoneNumbersSetPhoneNumberVoiceEndpoint,
     PhoneNumbersSearchAvailableNumbersEndpoint,
   )
   .annotate(OpenApi.Description, "Search, order, and manage phone number inventory.");
@@ -2023,6 +2053,7 @@ export class SamvaApi extends HttpApi.make("SamvaApi")
     ApprovalRequestsGroup,
     AttachmentsGroup,
     BrandsGroup,
+    CallsGroup,
     CampaignsGroup,
     ContactGroupsGroup,
     ContactsGroup,

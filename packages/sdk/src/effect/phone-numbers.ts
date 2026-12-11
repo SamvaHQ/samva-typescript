@@ -5,6 +5,7 @@ import {
   phoneNumbersListPhoneNumbers,
   phoneNumbersGetPhoneNumber,
   phoneNumbersReleasePhoneNumber,
+  phoneNumbersSetPhoneNumberVoice,
 } from "./descriptors/phone-numbers";
 import {
   PhoneNumbersSearchAvailableNumbersEndpoint,
@@ -12,6 +13,7 @@ import {
   PhoneNumbersListPhoneNumbersEndpoint,
   PhoneNumbersGetPhoneNumberEndpoint,
   PhoneNumbersReleasePhoneNumberEndpoint,
+  PhoneNumbersSetPhoneNumberVoiceEndpoint,
 } from "./generated/phone-numbers";
 import { operation } from "./internal/operation";
 
@@ -39,4 +41,9 @@ export const releasePhoneNumber = /* @__PURE__ */ operation(
   "phoneNumbersReleasePhoneNumber",
   PhoneNumbersReleasePhoneNumberEndpoint,
   phoneNumbersReleasePhoneNumber,
+);
+export const setPhoneNumberVoice = /* @__PURE__ */ operation(
+  "phoneNumbersSetPhoneNumberVoice",
+  PhoneNumbersSetPhoneNumberVoiceEndpoint,
+  phoneNumbersSetPhoneNumberVoice,
 );

@@ -17,6 +17,7 @@ import {
   ApprovalRequests,
   Attachments,
   Brands,
+  Calls,
   Campaigns,
   ContactGroups,
   Contacts,
@@ -53,6 +54,7 @@ import * as apiKeysOperations from "../../src/effect/descriptors/api-keys";
 import * as approvalRequestsOperations from "../../src/effect/descriptors/approval-requests";
 import * as attachmentsOperations from "../../src/effect/descriptors/attachments";
 import * as brandsOperations from "../../src/effect/descriptors/brands";
+import * as callsOperations from "../../src/effect/descriptors/calls";
 import * as campaignsOperations from "../../src/effect/descriptors/campaigns";
 import * as contactGroupsOperations from "../../src/effect/descriptors/contact-groups";
 import * as contactsOperations from "../../src/effect/descriptors/contacts";
@@ -116,6 +118,7 @@ const effectModules = {
   approvalRequests: ApprovalRequests,
   attachments: Attachments,
   brands: Brands,
+  calls: Calls,
   campaigns: Campaigns,
   contactGroups: ContactGroups,
   contacts: Contacts,
@@ -162,6 +165,7 @@ const descriptorTables = {
   approvalRequests: approvalRequestsOperations,
   attachments: attachmentsOperations,
   brands: brandsOperations,
+  calls: callsOperations,
   campaigns: campaignsOperations,
   contactGroups: contactGroupsOperations,
   contacts: contactsOperations,

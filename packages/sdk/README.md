@@ -395,6 +395,7 @@ The Promise client exposes:
 - `approvalRequests`
 - `attachments`
 - `brands`
+- `calls`
 - `campaigns`
 - `contactGroups`
 - `contacts`

@@ -1630,6 +1630,64 @@ export type JourneyWebhookEvent = {
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type JourneyWebhookPayload = JourneyWebhookEvent["data"];
+export type CallCompletedEvent = {
+  readonly type: "call.completed";
+  readonly timestamp: string;
+  readonly data: {
+    readonly id: string;
+    readonly namespaceId: string | null;
+    readonly agentId: string;
+    readonly contactId: string | null;
+    readonly direction: "outbound" | "inbound";
+    readonly phoneNumberId: string;
+    readonly from: string;
+    readonly to: string;
+    readonly status: "queued" | "dialing" | "in_progress" | "completed" | "canceled";
+    readonly outcome: string | null;
+    readonly summary: string | null;
+    readonly variables: { readonly [x: string]: JsonValue };
+    readonly outcomes: globalThis.ReadonlyArray<
+      { readonly name: string; readonly description: string } & { readonly [x: string]: JsonValue }
+    >;
+    readonly window:
+      | ({
+          readonly timeZone: string;
+          readonly ranges: globalThis.ReadonlyArray<
+            {
+              readonly day:
+                | "monday"
+                | "tuesday"
+                | "wednesday"
+                | "thursday"
+                | "friday"
+                | "saturday"
+                | "sunday";
+              readonly opens: string;
+              readonly closes: string;
+            } & { readonly [x: string]: JsonValue }
+          >;
+        } & { readonly [x: string]: JsonValue })
+      | null;
+    readonly maxAttempts: number;
+    readonly attempts: number;
+    readonly nextAttemptAt: string | null;
+    readonly answeredAt: string | null;
+    readonly endedAt: string | null;
+    readonly durationSeconds: number;
+    readonly transcript: globalThis.ReadonlyArray<
+      {
+        readonly speaker: "agent" | "contact";
+        readonly text: string;
+        readonly offsetMs: number;
+        readonly interrupted?: boolean;
+      } & { readonly [x: string]: JsonValue }
+    > | null;
+    readonly recorded: boolean;
+    readonly createdAt: string;
+    readonly updatedAt: string;
+  } & { readonly [x: string]: JsonValue };
+} & { readonly [x: string]: JsonValue };
+export type CallCompletedPayload = CallCompletedEvent["data"];
 export type SamvaWebhookEvent =
   | MessageSentEvent
   | MessageDeliveredEvent
@@ -1674,7 +1732,8 @@ export type SamvaWebhookEvent =
   | MailboxMessageDeliveredEvent
   | MailboxMessageReadEvent
   | MailboxMessageFailedEvent
-  | JourneyWebhookEvent;
+  | JourneyWebhookEvent
+  | CallCompletedEvent;
 export interface UnknownWebhookEvent {
   readonly type: string;
   readonly timestamp: string;

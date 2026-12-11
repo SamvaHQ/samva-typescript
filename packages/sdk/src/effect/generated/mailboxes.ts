@@ -1439,6 +1439,35 @@ export const MailboxDraftForward = /* @__PURE__ */ (() =>
     subject: Schema.String,
     occurredAt: Schema.String,
   }).annotate({ identifier: "MailboxDraftForward" }))();
+export type MailboxSmsEndpoint = {
+  readonly id: MailboxEndpointId;
+  readonly address: string;
+  readonly displayName: string | null;
+  readonly default: boolean;
+  readonly channel: "sms";
+  readonly addressDisplay: string;
+  readonly phoneNumberId: SmsPhoneNumberId;
+};
+export const MailboxSmsEndpoint = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailboxEndpointId,
+    address: Schema.String,
+    displayName: Schema.Union([Schema.String, Schema.Null]),
+    default: Schema.Boolean,
+    channel: Schema.Literal("sms"),
+    addressDisplay: Schema.String.annotate({
+      description: "The phone number formatted for display in international form.",
+    }),
+    phoneNumberId: SmsPhoneNumberId,
+  }).annotate({ identifier: "MailboxSmsEndpoint" }))();
+export type MailboxSmsEndpointBinding = {
+  readonly channel: "sms";
+  readonly phoneNumberId: SmsPhoneNumberId;
+};
+export const MailboxSmsEndpointBinding = /* @__PURE__ */ (() =>
+  Schema.Struct({ channel: Schema.Literal("sms"), phoneNumberId: SmsPhoneNumberId }).annotate({
+    identifier: "MailboxSmsEndpointBinding",
+  }))();
 export type MailboxCopiedAttachment = {
   readonly filename: string;
   readonly content?: string | null;
@@ -1528,35 +1557,6 @@ export const MailboxSummary = /* @__PURE__ */ (() =>
     ]),
     createdAt: Schema.String,
   }).annotate({ identifier: "MailboxSummary" }))();
-export type MailboxSmsEndpoint = {
-  readonly id: MailboxEndpointId;
-  readonly address: string;
-  readonly displayName: string | null;
-  readonly default: boolean;
-  readonly channel: "sms";
-  readonly addressDisplay: string;
-  readonly phoneNumberId: SmsPhoneNumberId;
-};
-export const MailboxSmsEndpoint = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MailboxEndpointId,
-    address: Schema.String,
-    displayName: Schema.Union([Schema.String, Schema.Null]),
-    default: Schema.Boolean,
-    channel: Schema.Literal("sms"),
-    addressDisplay: Schema.String.annotate({
-      description: "The phone number formatted for display in international form.",
-    }),
-    phoneNumberId: SmsPhoneNumberId,
-  }).annotate({ identifier: "MailboxSmsEndpoint" }))();
-export type MailboxSmsEndpointBinding = {
-  readonly channel: "sms";
-  readonly phoneNumberId: SmsPhoneNumberId;
-};
-export const MailboxSmsEndpointBinding = /* @__PURE__ */ (() =>
-  Schema.Struct({ channel: Schema.Literal("sms"), phoneNumberId: SmsPhoneNumberId }).annotate({
-    identifier: "MailboxSmsEndpointBinding",
-  }))();
 export type MailboxFilterForwardSource = {
   readonly filterId: string;
   readonly mailboxId: MailboxId;
@@ -3457,15 +3457,6 @@ export const MailboxEmailDraft = /* @__PURE__ */ (() =>
     ),
     forwarded: Schema.Union([MailboxDraftForward, Schema.Null]),
   }).annotate({ identifier: "MailboxEmailDraft" }))();
-export type MailboxPage = {
-  readonly items: globalThis.ReadonlyArray<MailboxSummary>;
-  readonly nextCursor: string | null;
-};
-export const MailboxPage = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    items: Schema.Array(MailboxSummary),
-    nextCursor: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "MailboxPage" }))();
 export type MailboxEndpoint = MailboxEmailEndpoint | MailboxWhatsAppEndpoint | MailboxSmsEndpoint;
 export const MailboxEndpoint = /* @__PURE__ */ (() =>
   Schema.Union([MailboxEmailEndpoint, MailboxWhatsAppEndpoint, MailboxSmsEndpoint]).annotate({
@@ -3504,6 +3495,15 @@ export const MailboxChatSendIntent = /* @__PURE__ */ (() =>
     conversationId: Schema.Union([ConversationId, Schema.Null]),
     inReplyToMessageId: Schema.Union([MessageId, Schema.Null]),
   }).annotate({ identifier: "MailboxChatSendIntent" }))();
+export type MailboxPage = {
+  readonly items: globalThis.ReadonlyArray<MailboxSummary>;
+  readonly nextCursor: string | null;
+};
+export const MailboxPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(MailboxSummary),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "MailboxPage" }))();
 export type MailboxEmailSendSnapshot = {
   readonly channel: "email";
   readonly draftRevision: number;

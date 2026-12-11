@@ -4,6 +4,7 @@ import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
 import {
+  AgentId,
   ApiKeySecurityMiddleware,
   BillingProviderError,
   ConflictError,
@@ -32,10 +33,11 @@ export type PhoneNumbersListPhoneNumbers200 = globalThis.ReadonlyArray<{
   readonly phoneNumberDisplay: string;
   readonly friendlyName: string | null;
   readonly capabilities: { readonly voice: boolean; readonly sms: boolean; readonly mms: boolean };
-  readonly uses: globalThis.ReadonlyArray<"sms" | "whatsapp">;
+  readonly uses: globalThis.ReadonlyArray<"sms" | "whatsapp" | "voice">;
   readonly numberType: "local" | "tollfree" | "mobile" | "shortcode";
   readonly country: string;
   readonly status: "pending" | "active" | "failed" | "suspended" | "released";
+  readonly voiceAgentId: AgentId | null;
   readonly createdAt: string;
 }>;
 export const PhoneNumbersListPhoneNumbers200 = /* @__PURE__ */ (() =>
@@ -57,7 +59,9 @@ export const PhoneNumbersListPhoneNumbers200 = /* @__PURE__ */ (() =>
         sms: Schema.Boolean,
         mms: Schema.Boolean,
       }),
-      uses: Schema.Array(Schema.Union([Schema.Literal("sms"), Schema.Literal("whatsapp")])),
+      uses: Schema.Array(
+        Schema.Union([Schema.Literal("sms"), Schema.Literal("whatsapp"), Schema.Literal("voice")]),
+      ),
       numberType: Schema.Union([
         Schema.Literal("local"),
         Schema.Literal("tollfree"),
@@ -72,6 +76,10 @@ export const PhoneNumbersListPhoneNumbers200 = /* @__PURE__ */ (() =>
         Schema.Literal("suspended"),
         Schema.Literal("released"),
       ]),
+      voiceAgentId: Schema.Union([AgentId, Schema.Null]).annotate({
+        description:
+          "The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`.",
+      }),
       createdAt: Schema.String,
     }),
   ))();
@@ -91,7 +99,7 @@ export const PhoneNumbersListPhoneNumbers504 = GatewayTimeoutError;
 export type PhoneNumbersPurchaseNumberRequestJson = {
   readonly phoneNumber: string;
   readonly friendlyName?: string | null;
-  readonly uses?: globalThis.ReadonlyArray<"sms" | "whatsapp"> | null;
+  readonly uses?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "voice"> | null;
   readonly namespaceId?: NamespaceId | null;
 };
 export const PhoneNumbersPurchaseNumberRequestJson = /* @__PURE__ */ (() =>
@@ -104,7 +112,13 @@ export const PhoneNumbersPurchaseNumberRequestJson = /* @__PURE__ */ (() =>
     friendlyName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
     uses: Schema.optionalKey(
       Schema.Union([
-        Schema.Array(Schema.Union([Schema.Literal("sms"), Schema.Literal("whatsapp")])),
+        Schema.Array(
+          Schema.Union([
+            Schema.Literal("sms"),
+            Schema.Literal("whatsapp"),
+            Schema.Literal("voice"),
+          ]),
+        ),
         Schema.Null,
       ]),
     ),
@@ -117,10 +131,11 @@ export type PhoneNumbersPurchaseNumber201 = {
   readonly phoneNumberDisplay: string;
   readonly friendlyName: string | null;
   readonly capabilities: { readonly voice: boolean; readonly sms: boolean; readonly mms: boolean };
-  readonly uses: globalThis.ReadonlyArray<"sms" | "whatsapp">;
+  readonly uses: globalThis.ReadonlyArray<"sms" | "whatsapp" | "voice">;
   readonly numberType: "local" | "tollfree" | "mobile" | "shortcode";
   readonly country: string;
   readonly status: "pending" | "active" | "failed" | "suspended" | "released";
+  readonly voiceAgentId: AgentId | null;
   readonly createdAt: string;
 };
 export const PhoneNumbersPurchaseNumber201 = /* @__PURE__ */ (() =>
@@ -141,7 +156,9 @@ export const PhoneNumbersPurchaseNumber201 = /* @__PURE__ */ (() =>
       sms: Schema.Boolean,
       mms: Schema.Boolean,
     }),
-    uses: Schema.Array(Schema.Union([Schema.Literal("sms"), Schema.Literal("whatsapp")])),
+    uses: Schema.Array(
+      Schema.Union([Schema.Literal("sms"), Schema.Literal("whatsapp"), Schema.Literal("voice")]),
+    ),
     numberType: Schema.Union([
       Schema.Literal("local"),
       Schema.Literal("tollfree"),
@@ -156,6 +173,10 @@ export const PhoneNumbersPurchaseNumber201 = /* @__PURE__ */ (() =>
       Schema.Literal("suspended"),
       Schema.Literal("released"),
     ]),
+    voiceAgentId: Schema.Union([AgentId, Schema.Null]).annotate({
+      description:
+        "The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`.",
+    }),
     createdAt: Schema.String,
   }))();
 export type PhoneNumbersPurchaseNumber400 = MalformedRequestError;
@@ -191,10 +212,11 @@ export type PhoneNumbersGetPhoneNumber200 = {
   readonly phoneNumberDisplay: string;
   readonly friendlyName: string | null;
   readonly capabilities: { readonly voice: boolean; readonly sms: boolean; readonly mms: boolean };
-  readonly uses: globalThis.ReadonlyArray<"sms" | "whatsapp">;
+  readonly uses: globalThis.ReadonlyArray<"sms" | "whatsapp" | "voice">;
   readonly numberType: "local" | "tollfree" | "mobile" | "shortcode";
   readonly country: string;
   readonly status: "pending" | "active" | "failed" | "suspended" | "released";
+  readonly voiceAgentId: AgentId | null;
   readonly createdAt: string;
 };
 export const PhoneNumbersGetPhoneNumber200 = /* @__PURE__ */ (() =>
@@ -215,7 +237,9 @@ export const PhoneNumbersGetPhoneNumber200 = /* @__PURE__ */ (() =>
       sms: Schema.Boolean,
       mms: Schema.Boolean,
     }),
-    uses: Schema.Array(Schema.Union([Schema.Literal("sms"), Schema.Literal("whatsapp")])),
+    uses: Schema.Array(
+      Schema.Union([Schema.Literal("sms"), Schema.Literal("whatsapp"), Schema.Literal("voice")]),
+    ),
     numberType: Schema.Union([
       Schema.Literal("local"),
       Schema.Literal("tollfree"),
@@ -230,6 +254,10 @@ export const PhoneNumbersGetPhoneNumber200 = /* @__PURE__ */ (() =>
       Schema.Literal("suspended"),
       Schema.Literal("released"),
     ]),
+    voiceAgentId: Schema.Union([AgentId, Schema.Null]).annotate({
+      description:
+        "The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`.",
+    }),
     createdAt: Schema.String,
   }))();
 export type PhoneNumbersGetPhoneNumber400 = MalformedRequestError;
@@ -272,6 +300,93 @@ export const PhoneNumbersReleasePhoneNumber502 = /* @__PURE__ */ (() =>
   Schema.Union([PhoneNumberProvisioningError, BillingProviderError]))();
 export type PhoneNumbersReleasePhoneNumber504 = GatewayTimeoutError;
 export const PhoneNumbersReleasePhoneNumber504 = GatewayTimeoutError;
+export type PhoneNumbersSetPhoneNumberVoicePathParams = { readonly id: SmsPhoneNumberId };
+export const PhoneNumbersSetPhoneNumberVoicePathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: SmsPhoneNumberId }))();
+export type PhoneNumbersSetPhoneNumberVoiceRequestJson = {
+  readonly inboundAgentId: AgentId | null;
+};
+export const PhoneNumbersSetPhoneNumberVoiceRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    inboundAgentId: Schema.Union([AgentId, Schema.Null]).annotate({
+      description:
+        "The published agent that answers calls to this number, or null to place calls from it without answering any.",
+    }),
+  }))();
+export type PhoneNumbersSetPhoneNumberVoice200 = {
+  readonly id: SmsPhoneNumberId;
+  readonly namespaceId: NamespaceId | null;
+  readonly phoneNumber: string;
+  readonly phoneNumberDisplay: string;
+  readonly friendlyName: string | null;
+  readonly capabilities: { readonly voice: boolean; readonly sms: boolean; readonly mms: boolean };
+  readonly uses: globalThis.ReadonlyArray<"sms" | "whatsapp" | "voice">;
+  readonly numberType: "local" | "tollfree" | "mobile" | "shortcode";
+  readonly country: string;
+  readonly status: "pending" | "active" | "failed" | "suspended" | "released";
+  readonly voiceAgentId: AgentId | null;
+  readonly createdAt: string;
+};
+export const PhoneNumbersSetPhoneNumberVoice200 = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: SmsPhoneNumberId,
+    namespaceId: Schema.Union([NamespaceId, Schema.Null]),
+    phoneNumber: Schema.String.check(
+      Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+        expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
+      }),
+    ),
+    phoneNumberDisplay: Schema.String.annotate({
+      description: "The phone number formatted for display in international form.",
+    }),
+    friendlyName: Schema.Union([Schema.String, Schema.Null]),
+    capabilities: Schema.Struct({
+      voice: Schema.Boolean,
+      sms: Schema.Boolean,
+      mms: Schema.Boolean,
+    }),
+    uses: Schema.Array(
+      Schema.Union([Schema.Literal("sms"), Schema.Literal("whatsapp"), Schema.Literal("voice")]),
+    ),
+    numberType: Schema.Union([
+      Schema.Literal("local"),
+      Schema.Literal("tollfree"),
+      Schema.Literal("mobile"),
+      Schema.Literal("shortcode"),
+    ]),
+    country: Schema.String,
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("active"),
+      Schema.Literal("failed"),
+      Schema.Literal("suspended"),
+      Schema.Literal("released"),
+    ]),
+    voiceAgentId: Schema.Union([AgentId, Schema.Null]).annotate({
+      description:
+        "The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`.",
+    }),
+    createdAt: Schema.String,
+  }))();
+export type PhoneNumbersSetPhoneNumberVoice400 = MalformedRequestError;
+export const PhoneNumbersSetPhoneNumberVoice400 = MalformedRequestError;
+export type PhoneNumbersSetPhoneNumberVoice401 = UnauthorizedError;
+export const PhoneNumbersSetPhoneNumberVoice401 = UnauthorizedError;
+export type PhoneNumbersSetPhoneNumberVoice403 = FlagDisabledError | ForbiddenError;
+export const PhoneNumbersSetPhoneNumberVoice403 = /* @__PURE__ */ (() =>
+  Schema.Union([FlagDisabledError, ForbiddenError]))();
+export type PhoneNumbersSetPhoneNumberVoice404 = ResourceNotFoundError;
+export const PhoneNumbersSetPhoneNumberVoice404 = ResourceNotFoundError;
+export type PhoneNumbersSetPhoneNumberVoice409 = ConflictError;
+export const PhoneNumbersSetPhoneNumberVoice409 = ConflictError;
+export type PhoneNumbersSetPhoneNumberVoice422 = ValidationError;
+export const PhoneNumbersSetPhoneNumberVoice422 = ValidationError;
+export type PhoneNumbersSetPhoneNumberVoice500 = InternalError;
+export const PhoneNumbersSetPhoneNumberVoice500 = InternalError;
+export type PhoneNumbersSetPhoneNumberVoice502 = PhoneNumberProvisioningError;
+export const PhoneNumbersSetPhoneNumberVoice502 = PhoneNumberProvisioningError;
+export type PhoneNumbersSetPhoneNumberVoice504 = GatewayTimeoutError;
+export const PhoneNumbersSetPhoneNumberVoice504 = GatewayTimeoutError;
 export type PhoneNumbersSearchAvailableNumbersQuery = {
   readonly country: "US";
   readonly type?: "local" | "tollfree" | "mobile";
@@ -449,6 +564,30 @@ export const PhoneNumbersReleasePhoneNumberEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Return a number to the provider. Pending orders must settle before the number can be released.",
+    ))();
+export const PhoneNumbersSetPhoneNumberVoiceEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.put("phoneNumbersSetPhoneNumberVoice", "/v1/phone-numbers/:id/voice", {
+    params: PhoneNumbersSetPhoneNumberVoicePathParams,
+    payload: PhoneNumbersSetPhoneNumberVoiceRequestJson,
+    success: PhoneNumbersSetPhoneNumberVoice200,
+    error: [
+      PhoneNumbersSetPhoneNumberVoice400.pipe(HttpApiSchema.status(400)),
+      PhoneNumbersSetPhoneNumberVoice401.pipe(HttpApiSchema.status(401)),
+      PhoneNumbersSetPhoneNumberVoice403.pipe(HttpApiSchema.status(403)),
+      PhoneNumbersSetPhoneNumberVoice404.pipe(HttpApiSchema.status(404)),
+      PhoneNumbersSetPhoneNumberVoice409.pipe(HttpApiSchema.status(409)),
+      PhoneNumbersSetPhoneNumberVoice422.pipe(HttpApiSchema.status(422)),
+      PhoneNumbersSetPhoneNumberVoice500,
+      PhoneNumbersSetPhoneNumberVoice502.pipe(HttpApiSchema.status(502)),
+      PhoneNumbersSetPhoneNumberVoice504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "phoneNumbers.setPhoneNumberVoice")
+    .annotate(OpenApi.Summary, "Turn on voice for a phone number")
+    .annotate(
+      OpenApi.Description,
+      "Let agents place calls from this number, and choose the agent that answers calls to it. Calling again changes the answering agent.",
     ))();
 export const PhoneNumbersSearchAvailableNumbersEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("phoneNumbersSearchAvailableNumbers", "/v1/phone-numbers/available", {

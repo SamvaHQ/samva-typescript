@@ -25,7 +25,6 @@ import {
   PaymentRequiredError,
   RateLimitedError,
   ResourceNotFoundError,
-  SenderNotReadyError,
   SendsSeries,
   ServiceUnavailableError,
   TopicId,
@@ -406,6 +405,20 @@ export const IdentityClearanceStatus = /* @__PURE__ */ (() =>
     ]),
     updatedAt: Schema.String,
   }).annotate({ identifier: "IdentityClearanceStatus" }))();
+export type SetDefaultSenderResult = {
+  readonly success: boolean;
+  readonly message: string;
+  readonly sendable: boolean;
+};
+export const SetDefaultSenderResult = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    success: Schema.Boolean,
+    message: Schema.String,
+    sendable: Schema.Boolean.annotate({
+      description:
+        "Whether sends from the new default are admitted now. False while a shared sender is still being set up for the namespace; those sends return the retryable `SenderNotReadyError` until setup completes, with no further call needed.",
+    }),
+  }).annotate({ identifier: "SetDefaultSenderResult" }))();
 export type SuppressionId = string & EffectBrand.Brand<"SuppressionId">;
 export const SuppressionId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -4191,8 +4204,8 @@ export const EmailSetDefaultSenderPathParams = /* @__PURE__ */ (() =>
 export type EmailSetDefaultSenderRequestJson = { readonly namespaceId?: NamespaceId | null };
 export const EmailSetDefaultSenderRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({ namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])) }))();
-export type EmailSetDefaultSender200 = SuccessResult;
-export const EmailSetDefaultSender200 = SuccessResult;
+export type EmailSetDefaultSender200 = SetDefaultSenderResult;
+export const EmailSetDefaultSender200 = SetDefaultSenderResult;
 export type EmailSetDefaultSender400 = MalformedRequestError;
 export const EmailSetDefaultSender400 = MalformedRequestError;
 export type EmailSetDefaultSender401 = UnauthorizedError;
@@ -4211,8 +4224,6 @@ export type EmailSetDefaultSender500 = InternalError;
 export const EmailSetDefaultSender500 = InternalError;
 export type EmailSetDefaultSender502 = EmailChannelError;
 export const EmailSetDefaultSender502 = EmailChannelError;
-export type EmailSetDefaultSender503 = SenderNotReadyError;
-export const EmailSetDefaultSender503 = SenderNotReadyError;
 export type EmailSetDefaultSender504 = GatewayTimeoutError;
 export const EmailSetDefaultSender504 = GatewayTimeoutError;
 export type EmailCheckSenderVerificationPathParams = { readonly id: EmailSenderId };
@@ -5729,7 +5740,6 @@ export const EmailSetDefaultSenderEndpoint = /* @__PURE__ */ (() =>
       EmailSetDefaultSender429.pipe(HttpApiSchema.status(429)),
       EmailSetDefaultSender500,
       EmailSetDefaultSender502.pipe(HttpApiSchema.status(502)),
-      EmailSetDefaultSender503.pipe(HttpApiSchema.status(503)),
       EmailSetDefaultSender504.pipe(HttpApiSchema.status(504)),
     ],
   })
@@ -5738,7 +5748,7 @@ export const EmailSetDefaultSenderEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Set the default sender")
     .annotate(
       OpenApi.Description,
-      "Sets a sendable sender (see `sendable` on the sender) as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. Setting a namespace default affects only that namespace. If the shared sender is still being set up for the namespace, returns `SenderNotReadyError` with a retry hint. When neither the request nor the template specifies a `from`, sends use this default.",
+      "Sets a verified sender as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. The organization must own the sender's sending identity. A namespace can select its own sender or a sender on a shared organization domain. Setting a namespace default affects only that namespace. If a shared sender is still being set up for the namespace, the default is stored with `sendable: false`, and sends from it return the retryable `SenderNotReadyError` until setup completes. When neither the request nor the template specifies a `from`, sends use this default.",
     ))();
 export const EmailCheckSenderVerificationEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("emailCheckSenderVerification", "/v1/email/senders/:id/verification", {

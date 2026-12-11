@@ -467,6 +467,14 @@ export type NamespaceUsage = {
   smsCount: number;
   whatsappCount: number;
   totalMessages: number;
+  /**
+   * Calls an agent answered in the window.
+   */
+  callCount: number;
+  /**
+   * Connected call minutes in the window, each call rounded up to the whole minute.
+   */
+  voiceMinutes: number;
 };
 
 export type NamespacePortalLink = {
@@ -3321,6 +3329,7 @@ export type ApiKeyResourceAccess = {
   domains?: "read" | "write" | null | undefined;
   phoneNumbers?: "read" | "write" | null | undefined;
   whatsappAccounts?: "read" | "write" | null | undefined;
+  calls?: "read" | "write" | null | undefined;
   contacts?: "read" | "write" | null | undefined;
   conversations?: "read" | "write" | null | undefined;
   templates?: "read" | "write" | null | undefined;
@@ -3641,6 +3650,7 @@ export type WebhookEndpoint = {
     | "mailbox.message.read"
     | "mailbox.message.failed"
     | "journey.webhook"
+    | "call.completed"
   >;
   channels: Array<"sms" | "whatsapp" | "email"> | null;
   mailboxIds: Array<MailboxId> | null;
@@ -3702,6 +3712,7 @@ export type UpdateWebhookPayload = {
         | "mailbox.message.read"
         | "mailbox.message.failed"
         | "journey.webhook"
+        | "call.completed"
       >
     | null
     | undefined;
@@ -3771,6 +3782,7 @@ export type WebhookEndpointListItem = {
     | "mailbox.message.read"
     | "mailbox.message.failed"
     | "journey.webhook"
+    | "call.completed"
   >;
   channels: Array<"sms" | "whatsapp" | "email"> | null;
   mailboxIds: Array<MailboxId> | null;
@@ -3840,6 +3852,7 @@ export type CreateWebhookPayload = {
     | "mailbox.message.read"
     | "mailbox.message.failed"
     | "journey.webhook"
+    | "call.completed"
   >;
   channels?: Array<"sms" | "whatsapp" | "email"> | null | undefined;
   mailboxIds?: [MailboxId, ...Array<MailboxId>] | null | undefined;
@@ -5282,6 +5295,7 @@ export type AgentModuleManifest = {
   takeoverTimeoutMinutes: number;
   eventTriggers?: Array<string> | undefined;
   followUpTemplate?: TemplateId | string | undefined;
+  voice?: AgentVoiceSettings | undefined;
   tools: {
     [key: string]: AgentModuleTool;
   };
@@ -5303,6 +5317,7 @@ export type AgentModuleManifestWritable = {
   takeoverTimeoutMinutes: number;
   eventTriggers?: Array<string> | undefined;
   followUpTemplate?: TemplateId | string | undefined;
+  voice?: AgentVoiceSettings | undefined;
   tools: {
     [key: string]: AgentModuleToolWritable | undefined;
   };
@@ -5323,6 +5338,21 @@ export type AgentModuleToolWritable = {
   input: JsonObjectWritable;
   approval?: PolicyRequirement | undefined;
   replay: "safe" | "unsafe";
+};
+
+export type VoiceLanguageHint = string;
+
+export type VoiceName = "kiran" | "sage" | "river" | "harbor" | "ember";
+
+export type WorkingHours = {
+  timeZone: TimeZone;
+  ranges: Array<WorkingHoursRange>;
+};
+
+export type WorkingHoursRange = {
+  day: Weekday;
+  opens: ClockTime;
+  closes: ClockTime;
 };
 
 export type ClockTime = string;
@@ -5398,15 +5428,9 @@ export type AgentModuleBundle = {
   manifest: AgentModuleManifestWritable;
 };
 
-export type WorkingHours = {
-  timeZone: TimeZone;
-  ranges: Array<WorkingHoursRange>;
-};
-
-export type WorkingHoursRange = {
-  day: Weekday;
-  opens: ClockTime;
-  closes: ClockTime;
+export type AgentVoiceSettings = {
+  voice: VoiceName;
+  languageHints: Array<VoiceLanguageHint>;
 };
 
 export type PolicyConfiguration = {
@@ -5471,6 +5495,7 @@ export type AgentDefinition = {
   takeoverTimeoutMinutes: number;
   eventTriggers?: Array<string> | undefined;
   followUpTemplate?: TemplateId | string | undefined;
+  voice?: AgentVoiceSettings | undefined;
 };
 
 export type DeleteAgentResponse = {
@@ -5736,6 +5761,7 @@ export type JourneyNode =
   | WhatsAppJourneySendNode
   | JourneyWaitNode
   | JourneyWaitForEventNode
+  | JourneyPlaceCallNode
   | JourneyBranchNode
   | JourneyUpdateTagsNode
   | JourneyWebhookNode
@@ -5746,6 +5772,7 @@ export type JourneyNodeWritable =
   | WhatsAppJourneySendNodeWritable
   | JourneyWaitNode
   | JourneyWaitForEventNode
+  | JourneyPlaceCallNodeWritable
   | JourneyBranchNode
   | JourneyUpdateTagsNode
   | JourneyWebhookNodeWritable
@@ -5898,6 +5925,62 @@ export type JourneyTagPredicate = {
   tag: string;
   present: boolean;
 };
+
+export type JourneyPlaceCallNode = {
+  type: "place_call";
+  config: JourneyPlaceCallConfig;
+  next: Array<JourneyCallEdge>;
+};
+
+export type JourneyPlaceCallNodeWritable = {
+  type: "place_call";
+  config: JourneyPlaceCallConfigWritable;
+  next: Array<JourneyCallEdge>;
+};
+
+export type JourneyCallEdge = {
+  nodeId: JourneyNodeId;
+  outcome: CallOutcome;
+};
+
+export type CallOutcome = string;
+
+export type JourneyPlaceCallConfig = {
+  agentId: AgentId;
+  from: string;
+  outcomes: Array<CallOutcomeDefinition>;
+  variables?: JsonObject | undefined;
+  eventBindings?:
+    | {
+        [key: string]: string;
+      }
+    | undefined;
+  window?: WorkingHours | undefined;
+  maxAttempts?: number | undefined;
+  timeoutSeconds: number;
+};
+
+export type JourneyPlaceCallConfigWritable = {
+  agentId: AgentId;
+  from: string;
+  outcomes: Array<CallOutcomeDefinition>;
+  variables?: JsonObjectWritable | undefined;
+  eventBindings?:
+    | {
+        [key: string]: string | undefined;
+      }
+    | undefined;
+  window?: WorkingHours | undefined;
+  maxAttempts?: number | undefined;
+  timeoutSeconds: number;
+};
+
+export type CallOutcomeDefinition = {
+  name: CallOutcomeName;
+  description: string;
+};
+
+export type CallOutcomeName = string;
 
 export type JourneyWaitForEventNode = {
   type: "wait_for_event";
@@ -6952,6 +7035,15 @@ export type SuppressionEntry = {
   isActive: boolean;
   expiresAt: string | null;
   createdAt: string;
+};
+
+export type SetDefaultSenderResult = {
+  success: boolean;
+  message: string;
+  /**
+   * Whether sends from the new default are admitted now. False while a shared sender is still being set up for the namespace; those sends return the retryable `SenderNotReadyError` until setup completes, with no further call needed.
+   */
+  sendable: boolean;
 };
 
 export type EmailSenderPage = {
@@ -9077,12 +9169,97 @@ export type MessageLogPage = {
   nextCursor: string | null;
 };
 
+export type Call = {
+  id: CallId;
+  namespaceId: NamespaceId | null;
+  agentId: AgentId;
+  contactId: ContactId | null;
+  direction: CallDirection;
+  phoneNumberId: SmsPhoneNumberId;
+  from: string;
+  to: string;
+  status: CallStatus;
+  outcome: CallOutcome | null;
+  summary: string | null;
+  variables: JsonObject;
+  outcomes: Array<CallOutcomeDefinition>;
+  window: WorkingHours | null;
+  maxAttempts: number;
+  attempts: number;
+  nextAttemptAt: string | null;
+  answeredAt: string | null;
+  endedAt: string | null;
+  durationSeconds: number;
+  transcript: Array<CallTranscriptEntry> | null;
+  recorded: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CallTranscriptEntry = {
+  speaker: "agent" | "contact";
+  text: string;
+  offsetMs: number;
+  interrupted?: boolean | undefined;
+};
+
+export type CallStatus = "queued" | "dialing" | "in_progress" | "completed" | "canceled";
+
+export type CallDirection = "outbound" | "inbound";
+
+export type CallId = string;
+
+export type CallList = {
+  items: Array<Call>;
+  nextCursor: string | null;
+};
+
+export type CallRecording = {
+  /**
+   * A link that downloads the call's recording as MP3, with each party on its own channel.
+   */
+  url: string;
+  expiresAt: string;
+};
+
+export type PlaceCallPayload = {
+  agentId: AgentId;
+  /**
+   * One of your phone numbers that has voice turned on, in E.164 format.
+   */
+  from: string;
+  /**
+   * The number to call, in E.164 format.
+   */
+  to: string;
+  /**
+   * Values the agent may use in the conversation, such as an order number or a delivery address.
+   */
+  variables?: JsonObject | null | undefined;
+  outcomes: Array<CallOutcomeDefinition>;
+  /**
+   * When the call may ring, as weekday ranges in the contact's time zone. Omit to ring at once.
+   */
+  window?: WorkingHours | null | undefined;
+  /**
+   * How many times to dial when nobody answers, the line is busy, or voicemail picks up. Defaults to 1.
+   */
+  maxAttempts?: number | null | undefined;
+};
+
 export type PhoneNumberProvisioningError = {
   _tag: "PhoneNumberProvisioningError";
   reason: "transport" | "rejected" | "rate_limited" | "auth";
   message: string;
   providerCode?: string | null | undefined;
   statusCode?: number | null | undefined;
+};
+
+export type PhoneNumberVoicePayload = {
+  /**
+   * The published agent that answers calls to this number, or null to place calls from it without answering any.
+   */
+  inboundAgentId: AgentId | null;
 };
 
 export type MessageEventPage = {
@@ -10732,10 +10909,14 @@ export type PhoneNumbersListPhoneNumbersResponses = {
       sms: boolean;
       mms: boolean;
     };
-    uses: Array<"sms" | "whatsapp">;
+    uses: Array<"sms" | "whatsapp" | "voice">;
     numberType: "local" | "tollfree" | "mobile" | "shortcode";
     country: string;
     status: "pending" | "active" | "failed" | "suspended" | "released";
+    /**
+     * The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`.
+     */
+    voiceAgentId: AgentId | null;
     createdAt: string;
   }>;
 };
@@ -10747,7 +10928,7 @@ export type PhoneNumbersPurchaseNumberData = {
   body: {
     phoneNumber: string;
     friendlyName?: string | null | undefined;
-    uses?: Array<"sms" | "whatsapp"> | null | undefined;
+    uses?: Array<"sms" | "whatsapp" | "voice"> | null | undefined;
     namespaceId?: NamespaceId | null | undefined;
   };
   path?: never;
@@ -10819,10 +11000,14 @@ export type PhoneNumbersPurchaseNumberResponses = {
       sms: boolean;
       mms: boolean;
     };
-    uses: Array<"sms" | "whatsapp">;
+    uses: Array<"sms" | "whatsapp" | "voice">;
     numberType: "local" | "tollfree" | "mobile" | "shortcode";
     country: string;
     status: "pending" | "active" | "failed" | "suspended" | "released";
+    /**
+     * The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`.
+     */
+    voiceAgentId: AgentId | null;
     createdAt: string;
   };
 };
@@ -10950,16 +11135,398 @@ export type PhoneNumbersGetPhoneNumberResponses = {
       sms: boolean;
       mms: boolean;
     };
-    uses: Array<"sms" | "whatsapp">;
+    uses: Array<"sms" | "whatsapp" | "voice">;
     numberType: "local" | "tollfree" | "mobile" | "shortcode";
     country: string;
     status: "pending" | "active" | "failed" | "suspended" | "released";
+    /**
+     * The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`.
+     */
+    voiceAgentId: AgentId | null;
     createdAt: string;
   };
 };
 
 export type PhoneNumbersGetPhoneNumberResponse =
   PhoneNumbersGetPhoneNumberResponses[keyof PhoneNumbersGetPhoneNumberResponses];
+
+export type PhoneNumbersSetPhoneNumberVoiceData = {
+  body: {
+    /**
+     * The published agent that answers calls to this number, or null to place calls from it without answering any.
+     */
+    inboundAgentId: AgentId | null;
+  };
+  path: {
+    id: SmsPhoneNumberId;
+  };
+  query?: never;
+  url: "/v1/phone-numbers/{id}/voice";
+};
+
+export type PhoneNumbersSetPhoneNumberVoiceErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * PhoneNumberProvisioningError
+   */
+  502: PhoneNumberProvisioningError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type PhoneNumbersSetPhoneNumberVoiceError =
+  PhoneNumbersSetPhoneNumberVoiceErrors[keyof PhoneNumbersSetPhoneNumberVoiceErrors];
+
+export type PhoneNumbersSetPhoneNumberVoiceResponses = {
+  /**
+   * Success
+   */
+  200: {
+    id: SmsPhoneNumberId;
+    namespaceId: NamespaceId | null;
+    phoneNumber: string;
+    /**
+     * The phone number formatted for display in international form.
+     */
+    phoneNumberDisplay: string;
+    friendlyName: string | null;
+    capabilities: {
+      voice: boolean;
+      sms: boolean;
+      mms: boolean;
+    };
+    uses: Array<"sms" | "whatsapp" | "voice">;
+    numberType: "local" | "tollfree" | "mobile" | "shortcode";
+    country: string;
+    status: "pending" | "active" | "failed" | "suspended" | "released";
+    /**
+     * The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`.
+     */
+    voiceAgentId: AgentId | null;
+    createdAt: string;
+  };
+};
+
+export type PhoneNumbersSetPhoneNumberVoiceResponse =
+  PhoneNumbersSetPhoneNumberVoiceResponses[keyof PhoneNumbersSetPhoneNumberVoiceResponses];
+
+export type CallsListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+    namespaceId?: NamespaceId | undefined;
+    agentId?: AgentId | undefined;
+    status?: CallStatus | undefined;
+    direction?: CallDirection | undefined;
+  };
+  url: "/v1/calls";
+};
+
+export type CallsListErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CallsListError = CallsListErrors[keyof CallsListErrors];
+
+export type CallsListResponses = {
+  /**
+   * CallList
+   */
+  200: CallList;
+};
+
+export type CallsListResponse = CallsListResponses[keyof CallsListResponses];
+
+export type CallsPlaceData = {
+  body: {
+    agentId: AgentId;
+    /**
+     * One of your phone numbers that has voice turned on, in E.164 format.
+     */
+    from: string;
+    /**
+     * The number to call, in E.164 format.
+     */
+    to: string;
+    /**
+     * Values the agent may use in the conversation, such as an order number or a delivery address.
+     */
+    variables?: JsonObjectWritable | null | undefined;
+    outcomes: Array<CallOutcomeDefinition>;
+    /**
+     * When the call may ring, as weekday ranges in the contact's time zone. Omit to ring at once.
+     */
+    window?: WorkingHours | null | undefined;
+    /**
+     * How many times to dial when nobody answers, the line is busy, or voicemail picks up. Defaults to 1.
+     */
+    maxAttempts?: number | null | undefined;
+  };
+  headers?: {
+    "idempotency-key"?: string | undefined;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/calls";
+};
+
+export type CallsPlaceErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CallsPlaceError = CallsPlaceErrors[keyof CallsPlaceErrors];
+
+export type CallsPlaceResponses = {
+  /**
+   * Call
+   */
+  201: Call;
+};
+
+export type CallsPlaceResponse = CallsPlaceResponses[keyof CallsPlaceResponses];
+
+export type CallsGetData = {
+  body?: never;
+  path: {
+    id: CallId;
+  };
+  query?: never;
+  url: "/v1/calls/{id}";
+};
+
+export type CallsGetErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CallsGetError = CallsGetErrors[keyof CallsGetErrors];
+
+export type CallsGetResponses = {
+  /**
+   * Call
+   */
+  200: Call;
+};
+
+export type CallsGetResponse = CallsGetResponses[keyof CallsGetResponses];
+
+export type CallsGetRecordingData = {
+  body?: never;
+  path: {
+    id: CallId;
+  };
+  query?: never;
+  url: "/v1/calls/{id}/recording";
+};
+
+export type CallsGetRecordingErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CallsGetRecordingError = CallsGetRecordingErrors[keyof CallsGetRecordingErrors];
+
+export type CallsGetRecordingResponses = {
+  /**
+   * CallRecording
+   */
+  200: CallRecording;
+};
+
+export type CallsGetRecordingResponse =
+  CallsGetRecordingResponses[keyof CallsGetRecordingResponses];
+
+export type CallsCancelData = {
+  body?: never;
+  path: {
+    id: CallId;
+  };
+  query?: never;
+  url: "/v1/calls/{id}/cancel";
+};
+
+export type CallsCancelErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CallsCancelError = CallsCancelErrors[keyof CallsCancelErrors];
+
+export type CallsCancelResponses = {
+  /**
+   * Call
+   */
+  200: Call;
+};
+
+export type CallsCancelResponse = CallsCancelResponses[keyof CallsCancelResponses];
 
 export type LogsListData = {
   body?: never;
@@ -14634,10 +15201,6 @@ export type EmailSetDefaultSenderErrors = {
    */
   502: EmailChannelError;
   /**
-   * SenderNotReadyError
-   */
-  503: SenderNotReadyError;
-  /**
    * GatewayTimeoutError
    */
   504: GatewayTimeoutError;
@@ -14648,9 +15211,9 @@ export type EmailSetDefaultSenderError =
 
 export type EmailSetDefaultSenderResponses = {
   /**
-   * SuccessResult
+   * SetDefaultSenderResult
    */
-  200: SuccessResult;
+  200: SetDefaultSenderResult;
 };
 
 export type EmailSetDefaultSenderResponse =
@@ -30508,6 +31071,7 @@ export type WebhooksCreateData = {
       | "mailbox.message.read"
       | "mailbox.message.failed"
       | "journey.webhook"
+      | "call.completed"
     >;
     channels?: Array<"sms" | "whatsapp" | "email"> | null | undefined;
     mailboxIds?: [MailboxId, ...Array<MailboxId>] | null | undefined;
@@ -30738,6 +31302,7 @@ export type WebhooksUpdateData = {
           | "mailbox.message.read"
           | "mailbox.message.failed"
           | "journey.webhook"
+          | "call.completed"
         >
       | null
       | undefined;

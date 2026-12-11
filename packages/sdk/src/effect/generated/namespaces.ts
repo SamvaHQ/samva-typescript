@@ -51,6 +51,8 @@ export type NamespaceUsage = {
   readonly smsCount: number;
   readonly whatsappCount: number;
   readonly totalMessages: number;
+  readonly callCount: number;
+  readonly voiceMinutes: number;
 };
 export const NamespaceUsage = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -61,6 +63,13 @@ export const NamespaceUsage = /* @__PURE__ */ (() =>
     smsCount: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
     whatsappCount: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
     totalMessages: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+    callCount: Schema.Finite.annotate({
+      description: "Calls an agent answered in the window.",
+    }).check(Schema.isFinite().annotate({ expected: "a finite number" })),
+    voiceMinutes: Schema.Finite.annotate({
+      description:
+        "Connected call minutes in the window, each call rounded up to the whole minute.",
+    }).check(Schema.isFinite().annotate({ expected: "a finite number" })),
   }).annotate({ identifier: "NamespaceUsage" }))();
 export type Namespace = {
   readonly id: NamespaceId;

@@ -125,6 +125,20 @@ import type {
   BrandsSetDefaultResponses,
   BrandsUpdateErrors,
   BrandsUpdateResponses,
+  CallDirection,
+  CallId,
+  CallOutcomeDefinition,
+  CallsCancelErrors,
+  CallsCancelResponses,
+  CallsGetErrors,
+  CallsGetRecordingErrors,
+  CallsGetRecordingResponses,
+  CallsGetResponses,
+  CallsListErrors,
+  CallsListResponses,
+  CallsPlaceErrors,
+  CallsPlaceResponses,
+  CallStatus,
   CampaignAudience,
   CampaignContentInput,
   CampaignId,
@@ -877,6 +891,8 @@ import type {
   PhoneNumbersReleasePhoneNumberResponses,
   PhoneNumbersSearchAvailableNumbersErrors,
   PhoneNumbersSearchAvailableNumbersResponses,
+  PhoneNumbersSetPhoneNumberVoiceErrors,
+  PhoneNumbersSetPhoneNumberVoiceResponses,
   PhoneRegion,
   PoliciesDeletePolicyErrors,
   PoliciesDeletePolicyResponses,
@@ -1139,6 +1155,7 @@ import type {
   WhatsappUpdateNumberResponses,
   WhoamiGetErrors,
   WhoamiGetResponses,
+  WorkingHours,
 } from "./types.gen";
 
 export type Options<
@@ -1910,7 +1927,7 @@ export class PhoneNumbers {
     parameters: {
       phoneNumber: string;
       friendlyName?: string | null | undefined;
-      uses?: Array<"sms" | "whatsapp"> | null | undefined;
+      uses?: Array<"sms" | "whatsapp" | "voice"> | null | undefined;
       namespaceId?: NamespaceId | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
@@ -2024,10 +2041,233 @@ export class PhoneNumbers {
         }),
     );
   }
+
+  /**
+   * Turn on voice for a phone number
+   *
+   * Let agents place calls from this number, and choose the agent that answers calls to it. Calling again changes the answering agent.
+   */
+  public static setPhoneNumberVoice<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: SmsPhoneNumberId;
+      inboundAgentId: AgentId | null;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    PhoneNumbersSetPhoneNumberVoiceResponses,
+    PhoneNumbersSetPhoneNumberVoiceErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "inboundAgentId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "phoneNumbersSetPhoneNumberVoice",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).put<
+          PhoneNumbersSetPhoneNumberVoiceResponses,
+          PhoneNumbersSetPhoneNumberVoiceErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/phone-numbers/{id}/voice",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
 }
 
 export class PhoneNumbers2 {
   static phoneNumbers = PhoneNumbers;
+}
+
+export class Calls {
+  /**
+   * List calls
+   *
+   * List calls newest first, optionally filtered by namespace, agent, status, or direction. Pass nextCursor as cursor with the same filters to continue.
+   */
+  public static list<ThrowOnError extends boolean = false>(
+    parameters?: {
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+      namespaceId?: NamespaceId | undefined;
+      agentId?: AgentId | undefined;
+      status?: CallStatus | undefined;
+      direction?: CallDirection | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CallsListResponses, CallsListErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+            { in: "query", key: "namespaceId" },
+            { in: "query", key: "agentId" },
+            { in: "query", key: "status" },
+            { in: "query", key: "direction" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(options?.client ?? client, "callsList", options, (headers, signal) =>
+      (options?.client ?? client).get<CallsListResponses, CallsListErrors, ThrowOnError>({
+        security: [{ name: "x-api-key", type: "apiKey" }],
+        url: "/v1/calls",
+        ...options,
+        ...params,
+        headers: { ...headers, ...params.headers },
+        signal,
+      }),
+    );
+  }
+
+  /**
+   * Place a call
+   *
+   * Queue a phone call from one of your numbers, held by a published agent. The call rings inside its window, is redialled up to maxAttempts times when nobody answers, and ends with one outcome. Subscribe to call.completed or poll the call to read it.
+   */
+  public static place<ThrowOnError extends boolean = false>(
+    parameters: {
+      agentId: AgentId;
+      from: string;
+      to: string;
+      variables?: JsonObjectWritable | null | undefined;
+      outcomes: Array<CallOutcomeDefinition>;
+      window?: WorkingHours | null | undefined;
+      maxAttempts?: number | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CallsPlaceResponses, CallsPlaceErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "agentId" },
+            { in: "body", key: "from" },
+            { in: "body", key: "to" },
+            { in: "body", key: "variables" },
+            { in: "body", key: "outcomes" },
+            { in: "body", key: "window" },
+            { in: "body", key: "maxAttempts" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(options?.client ?? client, "callsPlace", options, (headers, signal) =>
+      (options?.client ?? client).post<CallsPlaceResponses, CallsPlaceErrors, ThrowOnError>({
+        security: [{ name: "x-api-key", type: "apiKey" }],
+        url: "/v1/calls",
+        ...options,
+        ...params,
+        body: params.body ?? {},
+        headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+        signal,
+      }),
+    );
+  }
+
+  /**
+   * Get a call
+   *
+   * Read a call's status, attempts, outcome, and transcript.
+   */
+  public static get<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: CallId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CallsGetResponses, CallsGetErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(options?.client ?? client, "callsGet", options, (headers, signal) =>
+      (options?.client ?? client).get<CallsGetResponses, CallsGetErrors, ThrowOnError>({
+        security: [{ name: "x-api-key", type: "apiKey" }],
+        url: "/v1/calls/{id}",
+        ...options,
+        ...params,
+        headers: { ...headers, ...params.headers },
+        signal,
+      }),
+    );
+  }
+
+  /**
+   * Get a call recording
+   *
+   * Get a short-lived link to a call's recording. A call that was never answered has no recording, and one that just ended may not have it yet.
+   */
+  public static getRecording<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: CallId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CallsGetRecordingResponses, CallsGetRecordingErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "callsGetRecording",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          CallsGetRecordingResponses,
+          CallsGetRecordingErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/calls/{id}/recording",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Cancel a call
+   *
+   * Stop a call that has not ended. A queued call never rings; a ringing or connected call is hung up. A call that already ended cannot be canceled.
+   */
+  public static cancel<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: CallId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CallsCancelResponses, CallsCancelErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(options?.client ?? client, "callsCancel", options, (headers, signal) =>
+      (options?.client ?? client).post<CallsCancelResponses, CallsCancelErrors, ThrowOnError>({
+        security: [{ name: "x-api-key", type: "apiKey" }],
+        url: "/v1/calls/{id}/cancel",
+        ...options,
+        ...params,
+        headers: { ...headers, ...params.headers },
+        signal,
+      }),
+    );
+  }
+}
+
+export class Calls2 {
+  static calls = Calls;
 }
 
 export class Logs {
@@ -4633,7 +4873,7 @@ export class Email {
   /**
    * Set the default sender
    *
-   * Sets a sendable sender (see `sendable` on the sender) as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. Setting a namespace default affects only that namespace. If the shared sender is still being set up for the namespace, returns `SenderNotReadyError` with a retry hint. When neither the request nor the template specifies a `from`, sends use this default.
+   * Sets a verified sender as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. The organization must own the sender's sending identity. A namespace can select its own sender or a sender on a shared organization domain. Setting a namespace default affects only that namespace. If a shared sender is still being set up for the namespace, the default is stored with `sendable: false`, and sends from it return the retryable `SenderNotReadyError` until setup completes. When neither the request nor the template specifies a `from`, sends use this default.
    */
   public static setDefaultSender<ThrowOnError extends boolean = false>(
     parameters: {
@@ -14749,6 +14989,7 @@ export class Webhooks {
         | "mailbox.message.read"
         | "mailbox.message.failed"
         | "journey.webhook"
+        | "call.completed"
       >;
       channels?: Array<"sms" | "whatsapp" | "email"> | null | undefined;
       mailboxIds?: [MailboxId, ...Array<MailboxId>] | null | undefined;
@@ -14913,6 +15154,7 @@ export class Webhooks {
             | "mailbox.message.read"
             | "mailbox.message.failed"
             | "journey.webhook"
+            | "call.completed"
           >
         | null
         | undefined;
@@ -23269,6 +23511,18 @@ Object.assign(PhoneNumbers.purchaseNumber, { operation: "phoneNumbersPurchaseNum
 Object.assign(PhoneNumbers.releasePhoneNumber, { operation: "phoneNumbersReleasePhoneNumber" });
 
 Object.assign(PhoneNumbers.getPhoneNumber, { operation: "phoneNumbersGetPhoneNumber" });
+
+Object.assign(PhoneNumbers.setPhoneNumberVoice, { operation: "phoneNumbersSetPhoneNumberVoice" });
+
+Object.assign(Calls.list, { operation: "callsList" });
+
+Object.assign(Calls.place, { operation: "callsPlace" });
+
+Object.assign(Calls.get, { operation: "callsGet" });
+
+Object.assign(Calls.getRecording, { operation: "callsGetRecording" });
+
+Object.assign(Calls.cancel, { operation: "callsCancel" });
 
 Object.assign(Logs.list, { operation: "logsList" });
 
