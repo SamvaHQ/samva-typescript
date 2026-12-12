@@ -186,7 +186,7 @@ const installPacked = async (directory: string, includeEffect: boolean): Promise
 const promiseDirectory = join(temporaryRoot, "promise");
 await writeConsumer(
   promiseDirectory,
-  `import { createClient, type SamvaClient } from "samva";
+  `import { createClient, Delivery, type SamvaClient } from "samva";
 import { isKnownEvent, generateWebhookSecret, signWebhook, verifyRequest, type SamvaWebhookEvent, type MessageBouncedPayload } from "samva/webhooks";
 
 const policyConfiguration = { presets: [], rules: [] };
@@ -197,6 +197,7 @@ const fetch: typeof globalThis.fetch = async (input: URL | RequestInfo) => {
   requestPath = new URL(request.url).pathname;
   clientAttribution = request.headers.get("x-samva-client");
   if (requestPath.startsWith("/v1/policies/")) return Response.json({ ...policyConfiguration, version: 1 });
+  if (requestPath === "/v1/messages") return Response.json({ kind: "ordered", id: "msg_0000000000000000", status: "pending", attempts: [], createdAt: "2026-12-12T00:00:00.000Z" }, { status: 201 });
   if (requestPath.endsWith("/issues")) return Response.json({ projectId: null, revision: null, items: [] });
   if (requestPath.includes("/domains")) return Response.json({ _tag: "ForbiddenError", message: "Publication is unavailable" }, { status: 403 });
   return new Response(JSON.stringify({ contact: { id: "contact_test" }, created: true }), {
@@ -217,6 +218,15 @@ if (
 const raw = await client.raw.contacts.findOrCreate({ lookup: { type: "email", value: "ada@example.com" } });
 if (raw.data?.contact.id !== "contact_test" || raw.response?.status !== 201) {
   await Promise.reject(new Error("Promise packed raw-envelope proof failed"));
+}
+
+const delivery = Delivery.make(
+  { channel: "whatsapp", expectedCategory: "utility" },
+  { channel: "email", when: ["recipient-unreachable"] },
+);
+const accepted = await client.messages.send({ to: [{ contactId: "contact_0000000000000000" }], templateFamilyId: "tfam_0000000000000000", templateData: {}, delivery, timeoutSeconds: 60 });
+if (accepted.kind !== "ordered" || accepted.attempts.length !== 0 || !Object.isFrozen(delivery)) {
+  throw new Error("Packed Promise ordered delivery proof failed");
 }
 
 const policy = await client.policies.setPolicy({ kind: "mailbox", id: "mbx_1234567890abcdef", ifVersion: 0, ...policyConfiguration });
@@ -340,6 +350,7 @@ import { FetchHttpClient } from "effect/http";
 import { MessageBouncedEventSchema } from "samva/webhooks/effect";
 import * as ApiKeys from "samva/effect/api-keys";
 import * as Client from "samva/effect/client";
+import * as Delivery from "samva/effect/delivery";
 import * as Email from "samva/effect/email";
 import * as Errors from "samva/effect/errors";
 import * as EffectSdk from "samva/effect";
@@ -351,8 +362,17 @@ import * as NewsletterIssues from "samva/effect/newsletter-issues";
 import * as NewsletterDomains from "samva/effect/newsletter-domains";
 import * as Webhooks from "samva/effect/webhooks";
 import * as Policies from "samva/effect/policies";
+import * as Messages from "samva/effect/messages";
 import { defineAgent, type AgentContext } from "samva/agent";
 import { createTestClient, runAgent } from "samva/agent/test";
+
+const orderedPolicy = Delivery.make(
+  { channel: "whatsapp" },
+  { channel: "email", when: ["recipient-unreachable"] },
+);
+if (Delivery.make !== Messages.Delivery.make || Delivery.make !== EffectSdk.Delivery.make || !Object.isFrozen(orderedPolicy)) {
+  throw new Error("Packed focused Effect delivery proof failed");
+}
 
 const agentClient = createTestClient();
 const moduleAgent = defineAgent({

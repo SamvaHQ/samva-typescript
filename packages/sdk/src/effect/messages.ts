@@ -24,6 +24,7 @@ import {
 import { operation } from "./internal/operation";
 import { type MessageSendInput, sendMessage, type SendOptions } from "./internal/send";
 
+export * as Delivery from "./delivery";
 export type { MessageSendInput, SendOptions };
 
 export const list = /* @__PURE__ */ operation("messagesList", MessagesListEndpoint, messagesList);

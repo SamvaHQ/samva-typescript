@@ -61,6 +61,25 @@ const delivery = async (event: unknown) => {
 };
 
 describe("typed webhook payload boundary", () => {
+  it("verifies a signed ordered delivery outcome in Promise and Effect", async () => {
+    const data = {
+      messageId: "msg_k9mvt4znw8rh7q2x",
+      organizationId: "org_k9mvt4znw8rh7q2x",
+      revision: 2,
+      status: "delivered",
+      deliveredVia: "email",
+    };
+    const { options } = await delivery({ type: "message.outcome", timestamp, data });
+    for (const { event } of [
+      await verify(options),
+      await Effect.runPromise(verifyEffect(options)),
+    ]) {
+      if (!isKnownEvent(event) || event.type !== "message.outcome")
+        throw new Error("Wrong event type");
+      expect(event.data).toEqual(data);
+      expectTypeOf(event.data.deliveredVia).toEqualTypeOf<"email" | "whatsapp" | null>();
+    }
+  });
   it("returns recipient feedback through Promise and Effect entrypoints", async () => {
     const { options, request, secret } = await delivery(bounced);
     const results = [

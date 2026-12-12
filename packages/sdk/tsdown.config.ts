@@ -7,6 +7,7 @@ export default defineConfig({
     "src/agent/index.ts",
     "src/agent/test.ts",
     "src/effect/index.ts",
+    "src/effect/delivery.ts",
     "src/effect/categories.ts",
     "src/effect/errors.ts",
     "src/effect/agents.ts",

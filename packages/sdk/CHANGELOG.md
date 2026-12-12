@@ -1,3 +1,11 @@
+## samva@0.64.0
+
+### Require a WhatsApp category for a journey step
+
+Set `expectedCategory: "utility"` in a `send_whatsapp` step's `config` to keep a reminder from
+sending if WhatsApp changes its category. You can set this independently of `pinnedRegistration`.
+Omit the field to keep the existing behavior.
+
 ## samva@0.63.0
 
 ### Set a shared default sender on a new namespace right away

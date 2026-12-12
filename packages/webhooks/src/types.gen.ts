@@ -10,6 +10,7 @@ export type MessageSentEvent = {
   readonly type: "message.sent";
   readonly timestamp: string;
   readonly data: {
+    readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
     readonly channel: "sms" | "whatsapp" | "email";
     readonly status?: string | null;
@@ -55,6 +56,7 @@ export type MessageDeliveredEvent = {
   readonly type: "message.delivered";
   readonly timestamp: string;
   readonly data: {
+    readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
     readonly channel: "sms" | "whatsapp" | "email";
     readonly status?: string | null;
@@ -100,6 +102,7 @@ export type MessageReadEvent = {
   readonly type: "message.read";
   readonly timestamp: string;
   readonly data: {
+    readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
     readonly channel: "sms" | "whatsapp" | "email";
     readonly status?: string | null;
@@ -146,6 +149,7 @@ export type MessageFailedEvent = {
   readonly timestamp: string;
   readonly data:
     | ({
+        readonly orderedMessageId?: string;
         readonly mailboxId?: string | null;
         readonly channel: "whatsapp";
         readonly status?: string | null;
@@ -195,6 +199,7 @@ export type MessageFailedEvent = {
         readonly organizationId: string;
       } & { readonly [x: string]: JsonValue })
     | ({
+        readonly orderedMessageId?: string;
         readonly mailboxId?: string | null;
         readonly channel: "email" | "sms";
         readonly status?: string | null;
@@ -240,6 +245,7 @@ export type MessageBouncedEvent = {
   readonly type: "message.bounced";
   readonly timestamp: string;
   readonly data: {
+    readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
     readonly channel: "sms" | "whatsapp" | "email";
     readonly status?: string | null;
@@ -285,6 +291,7 @@ export type MessageComplainedEvent = {
   readonly type: "message.complained";
   readonly timestamp: string;
   readonly data: {
+    readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
     readonly channel: "sms" | "whatsapp" | "email";
     readonly status?: string | null;
@@ -330,6 +337,7 @@ export type MessageReceivedEvent = {
   readonly type: "message.received";
   readonly timestamp: string;
   readonly data: {
+    readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
     readonly channel: "sms" | "whatsapp" | "email";
     readonly status?: string | null;
@@ -719,6 +727,18 @@ export type MessageClickedEvent = {
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type MessageClickedPayload = MessageClickedEvent["data"];
+export type MessageOutcomeEvent = {
+  readonly type: "message.outcome";
+  readonly timestamp: string;
+  readonly data: {
+    readonly messageId: string;
+    readonly organizationId: string;
+    readonly revision: number;
+    readonly status: "delivered" | "undelivered" | "unconfirmed";
+    readonly deliveredVia: "whatsapp" | "email" | null;
+  } & { readonly [x: string]: JsonValue };
+} & { readonly [x: string]: JsonValue };
+export type MessageOutcomePayload = MessageOutcomeEvent["data"];
 export type ContactCreatedEvent = {
   readonly type: "contact.created";
   readonly timestamp: string;
@@ -1698,6 +1718,7 @@ export type SamvaWebhookEvent =
   | MessageReceivedEvent
   | MessageOpenedEvent
   | MessageClickedEvent
+  | MessageOutcomeEvent
   | ContactCreatedEvent
   | ContactUpdatedEvent
   | ContactDeletedEvent

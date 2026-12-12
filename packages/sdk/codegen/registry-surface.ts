@@ -4,7 +4,7 @@ import { expectArray, expectRecord } from "./promise-schema";
 import type { generateRegistry } from "./registry";
 
 // These modules support the client rather than expose an OpenAPI group.
-const publicSupportModules = new Set(["categories", "client", "errors", "retry"]);
+const publicSupportModules = new Set(["categories", "client", "delivery", "errors", "retry"]);
 const sourceSupportModules = new Set([
   ...publicSupportModules,
   "generated-metadata",

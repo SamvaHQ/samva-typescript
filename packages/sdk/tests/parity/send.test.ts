@@ -8,7 +8,11 @@ import { InternalError } from "../../src/effect/generated";
 import * as Messages from "../../src/effect/messages";
 import * as Retry from "../../src/effect/retry";
 import { buildEmailSendPayload } from "../../src/normalize";
-import { createClient as createPromiseClient, type SamvaClient } from "../../src/promises";
+import {
+  createClient as createPromiseClient,
+  Delivery,
+  type SamvaClient,
+} from "../../src/promises";
 
 /**
  * Wire-level parity: the Effect client and the Promise client are two
@@ -229,6 +233,52 @@ cells.push({
   },
 });
 
+const orderedInput = {
+  to: [{ contactId: "contact_7q2xk9mvt4znw8rh" }],
+  templateFamilyId: "tfam_7q2xk9mvt4znw8rh",
+  templateData: { orderNumber: "185" },
+  timeoutSeconds: 180,
+} as const;
+const orderedPolicy = Delivery.make(
+  { channel: "whatsapp", expectedCategory: "utility" },
+  { channel: "email", from: { email: "orders@example.com" }, when: ["recipient-unreachable"] },
+);
+
+const additionalCells = [
+  {
+    name: "messages WhatsApp uses the listed contact's phone",
+    service: "messages",
+    input: {
+      channel: "whatsapp",
+      to: { ...emailRecipients.listed, phone: "+14155552671" },
+      whatsapp: { text: "Hi" },
+    },
+    expected: {
+      channel: "whatsapp",
+      to: [{ phone: "+14155552671", name: "Ada", displayName: "Ada Lovelace" }],
+      whatsapp: { text: "Hi" },
+    },
+  },
+  {
+    name: "messages SMS uses phone for strings",
+    service: "messages",
+    input: { channel: "sms", to: "+14155552671", sms: { text: "Hi" } },
+    expected: { channel: "sms", to: [{ phone: "+14155552671" }], sms: { text: "Hi" } },
+  },
+  {
+    name: "messages ordered delivery preserves builder output",
+    service: "messages",
+    input: { ...orderedInput, delivery: orderedPolicy },
+    expected: { ...orderedInput, delivery: orderedPolicy },
+  },
+  {
+    name: "messages ordered delivery preserves shorthand",
+    service: "messages",
+    input: { ...orderedInput, delivery: ["whatsapp", "email"] },
+    expected: { ...orderedInput, delivery: ["whatsapp", "email"] },
+  },
+] as const;
+
 describe("send wire parity between effect and promise clients", () => {
   for (const cell of cells) {
     it(cell.name, async () => {
@@ -242,8 +292,63 @@ describe("send wire parity between effect and promise clients", () => {
       expect(effectBody).toEqual(promiseBody);
     });
   }
+
+  for (const cell of additionalCells) {
+    it(cell.name, async () => {
+      const [effectBody, promiseBody] = await Promise.all([
+        captureEffectBody(cell),
+        capturePromiseBody(cell),
+      ]);
+      expect(effectBody).toEqual(cell.expected);
+      expect(promiseBody).toEqual(cell.expected);
+    });
+  }
 });
 
+it("keeps a snapshot of the delivery policy for reuse", () => {
+  const from = { email: "orders@example.com", name: "Orders" };
+  const when: ["recipient-unreachable"] = ["recipient-unreachable"];
+  const whatsapp = { channel: "whatsapp", from: "+14155552671" } as const;
+  const policy = Messages.Delivery.make(whatsapp, { channel: "email", from, when });
+  from.name = "Changed";
+  expect(policy[1].from?.name).toBe("Orders");
+  expect(policy[0]).not.toBe(whatsapp);
+  expect(policy[1].when).not.toBe(when);
+  expect(
+    [policy, policy[0], policy[1], policy[1].from, policy[1].when].every(Object.isFrozen),
+  ).toBe(true);
+});
+
+it("decodes the accepted ordered receipt in both clients and preserves the retry key", async () => {
+  const receipt = {
+    kind: "ordered",
+    id: "msg_7q2xk9mvt4znw8rh",
+    status: "pending",
+    attempts: [],
+    createdAt: "2026-12-12T00:00:00.000Z",
+  };
+  const headers: Array<string | null> = [];
+  const fetch: typeof globalThis.fetch = async (input, init) => {
+    const request = new Request(input, init);
+    headers.push(request.headers.get("idempotency-key"));
+    return Response.json(receipt, { status: 201 });
+  };
+  const options = { idempotencyKey: "send-order:185" };
+  const client = createPromiseClient({ apiKey: "samva_sk_test", fetch });
+  const layer = Client.layer({ apiKey: "samva_sk_test" }).pipe(
+    Layer.provide(
+      Layer.provide(FetchHttpClient.layer, Layer.succeed(FetchHttpClient.Fetch, fetch)),
+    ),
+  );
+  const input = { ...orderedInput, delivery: orderedPolicy };
+  const [promise, effect] = await Promise.all([
+    client.messages.send(input, options),
+    Effect.runPromise(Messages.send(input, options).pipe(Effect.provide(layer))),
+  ]);
+  expect(promise).toEqual(receipt);
+  expect(effect).toEqual(receipt);
+  expect(headers).toEqual([options.idempotencyKey, options.idempotencyKey]);
+});
 it("keeps idempotency out of the email send body", () => {
   const payload = buildEmailSendPayload({
     to: "ada@example.com",

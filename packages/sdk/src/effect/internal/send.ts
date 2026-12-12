@@ -7,10 +7,18 @@ import {
   planInlineUploads,
   withUploadedAttachments,
 } from "../../inline-attachments";
-import { buildEmailSendPayload, buildMessagesSendPayload } from "../../normalize";
+import {
+  buildEmailSendPayload,
+  buildMessagesSendPayload,
+  type ErgonomicMessageSendInput,
+} from "../../normalize";
 import { MediaCompleteEndpoint, MediaCreateEndpoint } from "../generated/media";
-import { MessagesSendEndpoint } from "../generated/messages";
-import type { SendMessagePayload } from "../generated/shared";
+import {
+  type MessageReceipt,
+  MessagesSendEndpoint,
+  type OrderedMessageReceipt,
+} from "../generated/messages";
+import type { OrderedSendInput, UnifiedSendMessagePayload } from "../generated/shared";
 import { generateIdempotencyKey, withRetry } from "../retry";
 import { type Interface, Service } from "./client";
 import {
@@ -22,8 +30,13 @@ import {
 } from "./operation";
 import { withTimeout } from "./timeout";
 
-type MessagePayload = typeof SendMessagePayload.Encoded;
-export type MessageRecipient = EmailPayload["to"][number];
+type MessagePayload = typeof UnifiedSendMessagePayload.Encoded;
+type SingleChannelPayload = Exclude<MessagePayload, typeof OrderedSendInput.Encoded>;
+type MessageRecipient = EmailPayload["to"][number];
+type PhoneMessageRecipient = Extract<
+  SingleChannelPayload,
+  { readonly channel: "whatsapp" }
+>["to"][number];
 type ContactObjectRecipient = { readonly id: string };
 type ErgonomicMessageRecipient = MessageRecipient | ContactObjectRecipient | string;
 type EmailPayload = Extract<MessagePayload, { readonly channel: "email" }>;
@@ -41,18 +54,15 @@ export interface SendOptions {
   readonly uploadTimeoutMs?: number | null | undefined;
 }
 
-export type MessageSendInput = Omit<EmailPayload, "to" | "cc" | "bcc" | "email"> & {
-  readonly to: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient>;
-  readonly cc?: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient> | null;
-  readonly bcc?: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient> | null;
-  readonly email: ErgonomicEmailContent;
-};
+type SingleChannelSendInput = ErgonomicMessageSendInput<SingleChannelPayload>;
+type OrderedMessageSendInput = ErgonomicMessageSendInput<typeof OrderedSendInput.Encoded>;
+export type MessageSendInput = SingleChannelSendInput | OrderedMessageSendInput;
 
 export type EmailSendInput = Omit<EmailPayload, "channel" | "email" | "to" | "cc" | "bcc"> &
   ErgonomicEmailContent & {
     readonly to: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient>;
-    readonly cc?: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient>;
-    readonly bcc?: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient>;
+    readonly cc?: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient> | null;
+    readonly bcc?: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient> | null;
   };
 
 type SendResult = OperationResult<"messagesSend">;
@@ -142,16 +152,40 @@ const sendPayload = (
     );
   });
 
-export const sendMessage = /* @__PURE__ */ Effect.fn("Messages.send")(function* (
+const sendMessageEffect = /* @__PURE__ */ Effect.fn("Messages.send")(function* (
   input: MessageSendInput,
   options?: SendOptions,
 ) {
-  return yield* sendPayload(buildMessagesSendPayload<MessageRecipient>(input), options);
+  const receipt = yield* sendPayload(
+    buildMessagesSendPayload<MessageRecipient, PhoneMessageRecipient>(input),
+    options,
+  );
+  if ((input.delivery !== undefined) !== "kind" in receipt)
+    return yield* Effect.die(new Error("Unexpected receipt for message send"));
+  return receipt;
 });
+
+export function sendMessage(
+  input: OrderedMessageSendInput,
+  options?: SendOptions,
+): Effect.Effect<OrderedMessageReceipt, UploadFailure, Service>;
+export function sendMessage(
+  input: SingleChannelSendInput,
+  options?: SendOptions,
+): Effect.Effect<MessageReceipt, UploadFailure, Service>;
+export function sendMessage(
+  input: MessageSendInput,
+  options?: SendOptions,
+): ReturnType<typeof sendMessageEffect>;
+export function sendMessage(input: MessageSendInput, options?: SendOptions) {
+  return sendMessageEffect(input, options);
+}
 
 export const sendEmail = /* @__PURE__ */ Effect.fn("Email.send")(function* (
   input: EmailSendInput,
   options?: SendOptions,
 ) {
-  return yield* sendPayload(buildEmailSendPayload<MessageRecipient>(input), options);
+  const receipt = yield* sendPayload(buildEmailSendPayload<MessageRecipient>(input), options);
+  if ("kind" in receipt) return yield* Effect.die(new Error("Unexpected receipt for email send"));
+  return receipt;
 });

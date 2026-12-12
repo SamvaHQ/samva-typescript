@@ -1546,7 +1546,10 @@ const MessagesGroupBase: HttpApiGroup.HttpApiGroup<
     MessagesGetStatusEndpoint,
     MessagesValidateEmailEndpoint,
   )
-  .annotate(OpenApi.Description, "Send messages and read their delivery state and timeline.");
+  .annotate(
+    OpenApi.Description,
+    "Send messages and read their delivery state and timeline. Choose one channel or order WhatsApp then email for a single contact.",
+  );
 export class MessagesGroup extends MessagesGroupBase {}
 
 const ScheduledMessagesGroupBase: HttpApiGroup.HttpApiGroup<

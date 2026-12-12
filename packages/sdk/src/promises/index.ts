@@ -4,11 +4,14 @@ export {
   type SamvaClientConfig,
   type SamvaRawClient,
   type PromiseMailboxesService,
+  type MessageSendInput,
+  type SendMessagePayload,
   type Client,
   type Config,
 } from "./client";
 export * from "./errors.gen";
 export type * from "./types.gen";
+export * as Delivery from "../delivery";
 export { MediaUploadError } from "../inline-attachments";
 export {
   MailboxEventStream,

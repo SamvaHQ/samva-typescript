@@ -1301,6 +1301,81 @@ export const JourneyNodeId = /* @__PURE__ */ (() =>
       identifier: "JourneyNodeId",
     }),
   ))();
+export type TemplateFamilyId = string & EffectBrand.Brand<"TemplateFamilyId">;
+export const TemplateFamilyId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^tfam_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^tfam_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "TemplateFamilyId",
+    }),
+  ).pipe(Schema.brand("TemplateFamilyId")))();
+export type OrderedDeliveryPolicy = readonly [
+  {
+    readonly channel: "whatsapp";
+    readonly from?: string;
+    readonly expectedCategory?: "marketing" | "utility" | "authentication";
+  },
+  {
+    readonly channel: "email";
+    readonly from?: { readonly email: string; readonly name?: string };
+    readonly when: readonly ["recipient-unreachable"];
+  },
+];
+export const OrderedDeliveryPolicy = /* @__PURE__ */ (() =>
+  Schema.Tuple([
+    Schema.Struct({
+      channel: Schema.Literal("whatsapp"),
+      from: Schema.optionalKey(
+        Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+            expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
+          }),
+        ),
+      ),
+      expectedCategory: Schema.optionalKey(
+        Schema.Union([
+          Schema.Literal("marketing"),
+          Schema.Literal("utility"),
+          Schema.Literal("authentication"),
+        ]),
+      ),
+    }),
+    Schema.Struct({
+      channel: Schema.Literal("email"),
+      from: Schema.optionalKey(
+        Schema.Struct({
+          email: Schema.String,
+          name: Schema.optionalKey(
+            Schema.String.check(
+              Schema.isMaxCodePoints(120).annotate({
+                expected: "a string with at most 120 code points",
+              }),
+            ).check(
+              Schema.isMaxLength(120).annotate({
+                expected: "a value with a length of at most 120",
+              }),
+            ),
+          ),
+        }),
+      ),
+      when: Schema.Tuple([Schema.Literal("recipient-unreachable")]),
+    }),
+  ]).annotate({ identifier: "OrderedDeliveryPolicy" }))();
+export type OrderedDeliveryTimeoutSeconds = number;
+export const OrderedDeliveryTimeoutSeconds = /* @__PURE__ */ (() =>
+  Schema.Finite.annotate({
+    description: "Deadline in seconds for the whole send. Expiry never selects another channel.",
+  })
+    .check(Schema.isInt().annotate({ expected: "an integer" }))
+    .check(
+      Schema.isGreaterThanOrEqualTo(1).annotate({ expected: "a value greater than or equal to 1" }),
+    )
+    .check(
+      Schema.isLessThanOrEqualTo(86400).annotate({
+        expected: "a value less than or equal to 86400",
+        identifier: "OrderedDeliveryTimeoutSeconds",
+      }),
+    ))();
 export type TemplateRegistrationId = string & EffectBrand.Brand<"TemplateRegistrationId">;
 export const TemplateRegistrationId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1789,6 +1864,47 @@ export const WhatsAppStructuredContent = /* @__PURE__ */ (() =>
   Schema.Struct({ type: Schema.String, data: Schema.Record(Schema.String, JsonValue) }).annotate({
     identifier: "WhatsAppStructuredContent",
   }))();
+export type EstimatedProviderCost = {
+  readonly amount: string;
+  readonly currency: string;
+  readonly billingMode: "pass_through" | "samva_pass_through";
+  readonly category?: "marketing" | "utility" | "authentication" | "service";
+};
+export const EstimatedProviderCost = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    amount: Schema.String.check(
+      Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+        expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+      }),
+    ),
+    currency: Schema.String,
+    billingMode: Schema.Union([
+      Schema.Literal("pass_through"),
+      Schema.Literal("samva_pass_through"),
+    ]),
+    category: Schema.optionalKey(
+      Schema.Union([
+        Schema.Literal("marketing"),
+        Schema.Literal("utility"),
+        Schema.Literal("authentication"),
+        Schema.Literal("service"),
+      ]),
+    ),
+  }).annotate({
+    description:
+      "The amount calculated at send time from the provider's published rate card. In samva_pass_through mode, Samva charges this amount for a delivered WhatsApp message. In pass_through mode, the amount estimates the provider's charge.",
+    identifier: "EstimatedProviderCost",
+  }))();
+export type MoneyAmount = { readonly amount: string; readonly currency: string };
+export const MoneyAmount = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    amount: Schema.String.check(
+      Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
+        expected: "a string matching the RegExp ^\\d+\\.\\d+$",
+      }),
+    ),
+    currency: Schema.String,
+  }).annotate({ identifier: "MoneyAmount" }))();
 export type MailboxChannel = "sms" | "whatsapp" | "email";
 export const MailboxChannel = /* @__PURE__ */ (() =>
   Schema.Union([
@@ -5027,6 +5143,7 @@ export type CreateWebhookPayload = {
     | "message.received"
     | "message.opened"
     | "message.clicked"
+    | "message.outcome"
     | "contact.created"
     | "contact.updated"
     | "contact.deleted"
@@ -5093,6 +5210,7 @@ export const CreateWebhookPayload = /* @__PURE__ */ (() =>
         Schema.Literal("message.received"),
         Schema.Literal("message.opened"),
         Schema.Literal("message.clicked"),
+        Schema.Literal("message.outcome"),
         Schema.Literal("contact.created"),
         Schema.Literal("contact.updated"),
         Schema.Literal("contact.deleted"),
@@ -5219,6 +5337,7 @@ export type UpdateWebhookPayload = {
     | "message.received"
     | "message.opened"
     | "message.clicked"
+    | "message.outcome"
     | "contact.created"
     | "contact.updated"
     | "contact.deleted"
@@ -5294,6 +5413,7 @@ export const UpdateWebhookPayload = /* @__PURE__ */ (() =>
             Schema.Literal("message.received"),
             Schema.Literal("message.opened"),
             Schema.Literal("message.clicked"),
+            Schema.Literal("message.outcome"),
             Schema.Literal("contact.created"),
             Schema.Literal("contact.updated"),
             Schema.Literal("contact.deleted"),
@@ -6280,6 +6400,19 @@ export const JourneyEventName = /* @__PURE__ */ (() =>
       Schema.Literal("contact.connection_completed"),
     ]),
   ]).annotate({ identifier: "JourneyEventName" }))();
+export type JourneySendEdge = {
+  readonly nodeId: JourneyNodeId;
+  readonly outcome: "delivered" | "undelivered" | "unconfirmed";
+};
+export const JourneySendEdge = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    nodeId: JourneyNodeId,
+    outcome: Schema.Union([
+      Schema.Literal("delivered"),
+      Schema.Literal("undelivered"),
+      Schema.Literal("unconfirmed"),
+    ]),
+  }).annotate({ identifier: "JourneySendEdge" }))();
 export type JourneyNextEdge = { readonly nodeId: JourneyNodeId };
 export const JourneyNextEdge = /* @__PURE__ */ (() =>
   Schema.Struct({ nodeId: JourneyNodeId }).annotate({ identifier: "JourneyNextEdge" }))();
@@ -6297,6 +6430,12 @@ export const JourneyCallEdge = /* @__PURE__ */ (() =>
   Schema.Struct({ nodeId: JourneyNodeId, outcome: CallOutcome }).annotate({
     identifier: "JourneyCallEdge",
   }))();
+export type OrderedDelivery = readonly ["whatsapp", "email"] | OrderedDeliveryPolicy;
+export const OrderedDelivery = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Tuple([Schema.Literal("whatsapp"), Schema.Literal("email")]),
+    OrderedDeliveryPolicy,
+  ]).annotate({ identifier: "OrderedDelivery" }))();
 export type JourneyExitNode = {
   readonly type: "exit";
   readonly config: JourneyEmptyConfig;
@@ -6526,6 +6665,65 @@ export const WhatsAppStoredFlowMessage = /* @__PURE__ */ (() =>
     flowVersionId: WhatsAppFlowVersionId,
     providerFlowId: Schema.String,
   }).annotate({ identifier: "WhatsAppStoredFlowMessage" }))();
+export type OrderedMessageAttempt = {
+  readonly id: MessageId;
+  readonly channel: "whatsapp" | "email";
+  readonly status:
+    | "pending"
+    | "scheduled"
+    | "queued"
+    | "processing"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "failed"
+    | "bounced"
+    | "complained";
+  readonly errorCode: string | null;
+  readonly confirmedCredits: number | null;
+  readonly estimatedProviderCost: EstimatedProviderCost | null;
+  readonly postedProviderCharge: MoneyAmount | null;
+};
+export const OrderedMessageAttempt = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MessageId,
+    channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("scheduled"),
+      Schema.Literal("queued"),
+      Schema.Literal("processing"),
+      Schema.Literal("sent"),
+      Schema.Literal("delivered"),
+      Schema.Literal("read"),
+      Schema.Literal("failed"),
+      Schema.Literal("bounced"),
+      Schema.Literal("complained"),
+    ]),
+    errorCode: Schema.Union([Schema.String, Schema.Null]),
+    confirmedCredits: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
+    }),
+    estimatedProviderCost: Schema.Union([EstimatedProviderCost, Schema.Null]),
+    postedProviderCharge: Schema.Union([MoneyAmount, Schema.Null]).annotate({
+      description:
+        "A provider charge posted through Samva. Null if none is recorded, including when billed externally.",
+    }),
+  }).annotate({ identifier: "OrderedMessageAttempt" }))();
 export type CreateMailboxEndpointPayload = {
   readonly channel: MailboxChannel;
   readonly address: string;
@@ -6611,6 +6809,14 @@ export const DraftFilterInput = /* @__PURE__ */ (() =>
         Schema.isMaxLength(2000).annotate({ expected: "a value with a length of at most 2000" }),
       ),
   }).annotate({ identifier: "DraftFilterInput" }))();
+export type MailboxHeldReplacement = {
+  readonly actionId: MailboxActionId;
+  readonly reviewRound: PolicyReviewRound;
+};
+export const MailboxHeldReplacement = /* @__PURE__ */ (() =>
+  Schema.Struct({ actionId: MailboxActionId, reviewRound: PolicyReviewRound }).annotate({
+    identifier: "MailboxHeldReplacement",
+  }))();
 export type ApproveMailboxActionPayload = {
   readonly reviewRound: PolicyReviewRound;
   readonly always?: boolean | null;
@@ -8128,44 +8334,6 @@ export const EmailAttachments = /* @__PURE__ */ (() =>
     ),
     Schema.Null,
   ]).annotate({ identifier: "EmailAttachments" }))();
-export type CreateMailboxEmailDraftPayload = {
-  readonly channel?: "email" | null;
-  readonly endpointId?: MailboxEndpointId | null;
-  readonly to?: globalThis.ReadonlyArray<string> | null;
-  readonly cc?: globalThis.ReadonlyArray<string> | null;
-  readonly bcc?: globalThis.ReadonlyArray<string> | null;
-  readonly replyTo?: globalThis.ReadonlyArray<string> | null;
-  readonly subject?: string | null;
-  readonly text?: string | null;
-  readonly html?: string | null;
-  readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
-  readonly inReplyToMessageId?: MessageId | null;
-  readonly replyAll?: boolean | null;
-  readonly forwardedMessageId?: MessageId | null;
-};
-export const CreateMailboxEmailDraftPayload = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    channel: Schema.optionalKey(Schema.Union([Schema.Literal("email"), Schema.Null])),
-    endpointId: Schema.optionalKey(Schema.Union([MailboxEndpointId, Schema.Null])),
-    to: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
-    cc: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
-    bcc: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
-    replyTo: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
-    subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-    text: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-    html: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-    attachments: Schema.optionalKey(
-      Schema.Union([
-        Schema.Array(EmailAttachment).check(
-          Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" }),
-        ),
-        Schema.Null,
-      ]),
-    ),
-    inReplyToMessageId: Schema.optionalKey(Schema.Union([MessageId, Schema.Null])),
-    replyAll: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
-    forwardedMessageId: Schema.optionalKey(Schema.Union([MessageId, Schema.Null])),
-  }).annotate({ identifier: "CreateMailboxEmailDraftPayload" }))();
 export type SendMailboxEmailPayload = {
   readonly channel?: "email" | null;
   readonly to: readonly [string, ...globalThis.Array<string>];
@@ -8331,15 +8499,6 @@ export const WhatsAppTemplateBindings = /* @__PURE__ */ (() =>
         identifier: "WhatsAppTemplateBindings",
       }),
     ))();
-export type MessagePage = {
-  readonly items: globalThis.ReadonlyArray<MessageSummary>;
-  readonly nextCursor: string | null;
-};
-export const MessagePage = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    items: Schema.Array(MessageSummary),
-    nextCursor: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "MessagePage" }))();
 export type JourneyTrigger =
   | JourneyCustomEventTrigger
   | JourneyContactCreatedTrigger
@@ -8448,6 +8607,67 @@ export const JourneyWebhookNode = /* @__PURE__ */ (() =>
     config: JourneyWebhookConfig,
     next: Schema.Tuple([JourneyNextEdge]),
   }).annotate({ identifier: "JourneyWebhookNode" }))();
+export type JourneySendConfig = {
+  readonly templateFamilyId: TemplateFamilyId;
+  readonly delivery: OrderedDelivery;
+  readonly timeoutSeconds: OrderedDeliveryTimeoutSeconds;
+  readonly publicationId?: TemplatePublicationId;
+  readonly pinnedRegistration?: {
+    readonly registrationId: TemplateRegistrationId;
+    readonly templateChannelVariantId: TemplateChannelVariantId;
+  };
+  readonly templateData?: JsonObject;
+  readonly eventBindings?: { readonly [x: string]: string };
+};
+export const JourneySendConfig = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    templateFamilyId: TemplateFamilyId,
+    delivery: OrderedDelivery,
+    timeoutSeconds: OrderedDeliveryTimeoutSeconds,
+    publicationId: Schema.optionalKey(TemplatePublicationId),
+    pinnedRegistration: Schema.optionalKey(
+      Schema.Struct({
+        registrationId: TemplateRegistrationId,
+        templateChannelVariantId: TemplateChannelVariantId,
+      }),
+    ),
+    templateData: Schema.optionalKey(JsonObject),
+    eventBindings: Schema.optionalKey(
+      Schema.Record(
+        Schema.String,
+        Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        ).check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+          }),
+        ),
+      ).check(
+        Schema.isPropertyNames(
+          Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        ).annotate({ expected: "an object with property names matching the schema" }),
+      ),
+    ),
+  }).annotate({ identifier: "JourneySendConfig" }))();
+export type OrderedSendInput = {
+  readonly to: readonly [{ readonly contactId: ContactId }];
+  readonly templateFamilyId: TemplateFamilyId;
+  readonly templateData: JsonObject;
+  readonly delivery: OrderedDelivery;
+  readonly timeoutSeconds: OrderedDeliveryTimeoutSeconds;
+};
+export const OrderedSendInput = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    to: Schema.Tuple([Schema.Struct({ contactId: ContactId })]),
+    templateFamilyId: TemplateFamilyId,
+    templateData: JsonObject,
+    delivery: OrderedDelivery,
+    timeoutSeconds: OrderedDeliveryTimeoutSeconds,
+  }).annotate({ identifier: "OrderedSendInput" }))();
 export type JourneyPropertyPredicate = {
   readonly type: "property";
   readonly field: JourneyContactProperty;
@@ -8547,6 +8767,76 @@ export const WhatsAppListMessage = /* @__PURE__ */ (() =>
       .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
       .check(Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" })),
   }).annotate({ identifier: "WhatsAppListMessage" }))();
+export type OrderedMessageResponse = {
+  readonly kind: "ordered";
+  readonly id: MessageId;
+  readonly status: "pending" | "delivered" | "undelivered" | "unconfirmed";
+  readonly revision: number;
+  readonly deliveredVia: "whatsapp" | "email" | null;
+  readonly attempts: globalThis.ReadonlyArray<OrderedMessageAttempt>;
+  readonly confirmedCredits: number | null;
+  readonly postedProviderCharges: globalThis.ReadonlyArray<MoneyAmount>;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly direction: "outbound";
+  readonly deadline: string;
+  readonly contactId: ContactId;
+  readonly templateFamilyId: TemplateFamilyId;
+};
+export const OrderedMessageResponse = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("ordered"),
+    id: MessageId,
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("delivered"),
+      Schema.Literal("undelivered"),
+      Schema.Literal("unconfirmed"),
+    ]),
+    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    deliveredVia: Schema.Union([
+      Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
+      Schema.Null,
+    ]),
+    attempts: Schema.Array(OrderedMessageAttempt),
+    confirmedCredits: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
+    }),
+    postedProviderCharges: Schema.Array(MoneyAmount).annotate({
+      description:
+        "Posted provider charges summed by currency, excluding estimates and pending debits.",
+    }),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+    direction: Schema.Literal("outbound"),
+    deadline: Schema.String,
+    contactId: ContactId,
+    templateFamilyId: TemplateFamilyId,
+  }).annotate({ identifier: "OrderedMessageResponse" }))();
 export type CreateMailboxPayload = {
   readonly namespaceId?: NamespaceId | null;
   readonly endpoint: CreateMailboxEndpointPayload;
@@ -8564,6 +8854,46 @@ export const CreateMailboxPayload = /* @__PURE__ */ (() =>
     slug: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
     metadata: Schema.optionalKey(Schema.Union([MailboxMetadata, Schema.Null])),
   }).annotate({ identifier: "CreateMailboxPayload" }))();
+export type CreateMailboxEmailDraftPayload = {
+  readonly heldReplacement?: MailboxHeldReplacement | null;
+  readonly channel?: "email" | null;
+  readonly endpointId?: MailboxEndpointId | null;
+  readonly to?: globalThis.ReadonlyArray<string> | null;
+  readonly cc?: globalThis.ReadonlyArray<string> | null;
+  readonly bcc?: globalThis.ReadonlyArray<string> | null;
+  readonly replyTo?: globalThis.ReadonlyArray<string> | null;
+  readonly subject?: string | null;
+  readonly text?: string | null;
+  readonly html?: string | null;
+  readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
+  readonly inReplyToMessageId?: MessageId | null;
+  readonly replyAll?: boolean | null;
+  readonly forwardedMessageId?: MessageId | null;
+};
+export const CreateMailboxEmailDraftPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    heldReplacement: Schema.optionalKey(Schema.Union([MailboxHeldReplacement, Schema.Null])),
+    channel: Schema.optionalKey(Schema.Union([Schema.Literal("email"), Schema.Null])),
+    endpointId: Schema.optionalKey(Schema.Union([MailboxEndpointId, Schema.Null])),
+    to: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+    cc: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+    bcc: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+    replyTo: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+    subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    text: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    html: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    attachments: Schema.optionalKey(
+      Schema.Union([
+        Schema.Array(EmailAttachment).check(
+          Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+    inReplyToMessageId: Schema.optionalKey(Schema.Union([MessageId, Schema.Null])),
+    replyAll: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+    forwardedMessageId: Schema.optionalKey(Schema.Union([MessageId, Schema.Null])),
+  }).annotate({ identifier: "CreateMailboxEmailDraftPayload" }))();
 export type MailboxSendReceipt = {
   readonly actionId: MailboxActionId;
   readonly draftId: MailboxDraftId | null;
@@ -9070,13 +9400,6 @@ export const EmailContent = /* @__PURE__ */ (() =>
     footer: Schema.optionalKey(EmailFooterOverride),
     headers: Schema.optionalKey(Schema.Union([EmailCustomHeaders, Schema.Null])),
   }).annotate({ identifier: "EmailContent" }))();
-export type CreateMailboxDraftPayload =
-  | CreateMailboxEmailDraftPayload
-  | CreateMailboxChatDraftPayload;
-export const CreateMailboxDraftPayload = /* @__PURE__ */ (() =>
-  Schema.Union([CreateMailboxEmailDraftPayload, CreateMailboxChatDraftPayload]).annotate({
-    identifier: "CreateMailboxDraftPayload",
-  }))();
 export type SendMailboxMessagePayload = SendMailboxEmailPayload | SendMailboxChatPayload;
 export const SendMailboxMessagePayload = /* @__PURE__ */ (() =>
   Schema.Union([SendMailboxEmailPayload, SendMailboxChatPayload]).annotate({
@@ -9138,6 +9461,7 @@ export type JourneySendWhatsAppConfig = {
   readonly templateData?: WhatsAppTemplateDispatchData;
   readonly bindings?: WhatsAppTemplateBindings;
   readonly numberId?: WhatsAppNumberId;
+  readonly expectedCategory?: "marketing" | "utility" | "authentication";
   readonly pinnedRegistration?: {
     readonly registrationId: TemplateRegistrationId;
     readonly templateChannelVariantId: TemplateChannelVariantId;
@@ -9158,6 +9482,16 @@ export const JourneySendWhatsAppConfig = /* @__PURE__ */ (() =>
     templateData: Schema.optionalKey(WhatsAppTemplateDispatchData),
     bindings: Schema.optionalKey(WhatsAppTemplateBindings),
     numberId: Schema.optionalKey(WhatsAppNumberId),
+    expectedCategory: Schema.optionalKey(
+      Schema.Union([
+        Schema.Literal("marketing"),
+        Schema.Literal("utility"),
+        Schema.Literal("authentication"),
+      ]).annotate({
+        description:
+          "Send only if the approved template matches this category at publication, step execution and delivery.",
+      }),
+    ),
     pinnedRegistration: Schema.optionalKey(
       Schema.Struct({
         registrationId: TemplateRegistrationId,
@@ -9210,6 +9544,17 @@ export const JourneyWaitForEventNode = /* @__PURE__ */ (() =>
     config: JourneyWaitForEventConfig,
     next: Schema.Tuple([JourneyWaitEventEdge, JourneyWaitEventEdge]),
   }).annotate({ identifier: "JourneyWaitForEventNode" }))();
+export type JourneySendNode = {
+  readonly type: "send";
+  readonly config: JourneySendConfig;
+  readonly next: readonly [JourneySendEdge, JourneySendEdge, JourneySendEdge];
+};
+export const JourneySendNode = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    type: Schema.Literal("send"),
+    config: JourneySendConfig,
+    next: Schema.Tuple([JourneySendEdge, JourneySendEdge, JourneySendEdge]),
+  }).annotate({ identifier: "JourneySendNode" }))();
 export type JourneyPredicate =
   | JourneyTagPredicate
   | JourneyPropertyPredicate
@@ -9224,6 +9569,13 @@ export const JourneyPredicate = /* @__PURE__ */ (() =>
     JourneyEventPredicate,
     JourneyEntryEventPropertyPredicate,
   ]).annotate({ identifier: "JourneyPredicate" }))();
+export type CreateMailboxDraftPayload =
+  | CreateMailboxEmailDraftPayload
+  | CreateMailboxChatDraftPayload;
+export const CreateMailboxDraftPayload = /* @__PURE__ */ (() =>
+  Schema.Union([CreateMailboxEmailDraftPayload, CreateMailboxChatDraftPayload]).annotate({
+    identifier: "CreateMailboxDraftPayload",
+  }))();
 export class MailboxSendRefusedError
   extends /* @__PURE__ */ (() =>
     Schema.TaggedError<MailboxSendRefusedError>()(
@@ -10110,6 +10462,7 @@ export const WhatsAppContent = /* @__PURE__ */ (() =>
     identifier: "WhatsAppContent",
   }))();
 export type JourneyNode =
+  | JourneySendNode
   | JourneySendEmailNode
   | WhatsAppJourneySendNode
   | JourneyWaitNode
@@ -10121,6 +10474,7 @@ export type JourneyNode =
   | JourneyExitNode;
 export const JourneyNode = /* @__PURE__ */ (() =>
   Schema.Union([
+    JourneySendNode,
     JourneySendEmailNode,
     WhatsAppJourneySendNode,
     JourneyWaitNode,
@@ -10194,16 +10548,18 @@ export const JourneyDefinition = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "JourneyDefinition" }))();
-export type SendMessagePayload =
+export type UnifiedSendMessagePayload =
+  | OrderedSendInput
   | EmailSendMessagePayload
   | SmsSendMessagePayload
   | WhatsAppSendMessagePayload;
-export const SendMessagePayload = /* @__PURE__ */ (() =>
+export const UnifiedSendMessagePayload = /* @__PURE__ */ (() =>
   Schema.Union([
+    OrderedSendInput,
     EmailSendMessagePayload,
     SmsSendMessagePayload,
     WhatsAppSendMessagePayload,
-  ]).annotate({ identifier: "SendMessagePayload" }))();
+  ]).annotate({ identifier: "UnifiedSendMessagePayload" }))();
 export type CreateJourneyPayload = {
   readonly name: JourneyName;
   readonly namespaceId?: NamespaceId;

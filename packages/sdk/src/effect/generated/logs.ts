@@ -14,6 +14,7 @@ import {
   MalformedRequestError,
   MessageContent,
   MessageId,
+  OrderedMessageResponse,
   ResourceNotFoundError,
   SubmissionClient,
   UnauthorizedError,
@@ -483,9 +484,11 @@ export const MessageLogDetail = /* @__PURE__ */ (() =>
     apiRequest: Schema.Union([LogApiRequest, Schema.Null]),
     statusTimeline: LogStatusTimeline,
   }).annotate({ identifier: "MessageLogDetail" }))();
-export type LogDetail = MessageLogDetail | RejectedLogDetail;
+export type LogDetail = MessageLogDetail | RejectedLogDetail | OrderedMessageResponse;
 export const LogDetail = /* @__PURE__ */ (() =>
-  Schema.Union([MessageLogDetail, RejectedLogDetail]).annotate({ identifier: "LogDetail" }))();
+  Schema.Union([MessageLogDetail, RejectedLogDetail, OrderedMessageResponse]).annotate({
+    identifier: "LogDetail",
+  }))();
 export type LogsListQuery = {
   readonly limit?: number | null;
   readonly cursor?: string;

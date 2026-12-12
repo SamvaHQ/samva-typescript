@@ -22,6 +22,7 @@ import {
   EmailRecipients,
   EmailSendMessagePayload,
   EmailSender,
+  EstimatedProviderCost,
   ExternalServiceError,
   FlagDisabledError,
   ForbiddenError,
@@ -37,9 +38,13 @@ import {
   MessageDeliveryId,
   MessageId,
   MessageMetadata,
-  MessagePage,
+  MessageSummary,
+  MoneyAmount,
   NamespaceId,
   OnboardingReviewRequiredError,
+  OrderedMessageAttempt,
+  OrderedMessageResponse,
+  OrderedSendInput,
   PaymentRequiredError,
   RateLimitedError,
   ResourceNotFoundError,
@@ -70,37 +75,6 @@ export const MessageDeliveryError = /* @__PURE__ */ (() =>
     message: Schema.Union([Schema.String, Schema.Null]),
     retryable: Schema.Union([Schema.Boolean, Schema.Null]),
   }).annotate({ identifier: "MessageDeliveryError" }))();
-export type EstimatedProviderCost = {
-  readonly amount: string;
-  readonly currency: string;
-  readonly billingMode: "pass_through" | "samva_pass_through";
-  readonly category?: "marketing" | "utility" | "authentication" | "service";
-};
-export const EstimatedProviderCost = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    amount: Schema.String.check(
-      Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
-        expected: "a string matching the RegExp ^\\d+\\.\\d+$",
-      }),
-    ),
-    currency: Schema.String,
-    billingMode: Schema.Union([
-      Schema.Literal("pass_through"),
-      Schema.Literal("samva_pass_through"),
-    ]),
-    category: Schema.optionalKey(
-      Schema.Union([
-        Schema.Literal("marketing"),
-        Schema.Literal("utility"),
-        Schema.Literal("authentication"),
-        Schema.Literal("service"),
-      ]),
-    ),
-  }).annotate({
-    description:
-      "The amount calculated at send time from the provider's published rate card. In samva_pass_through mode, Samva charges this amount for a delivered WhatsApp message. In pass_through mode, the amount estimates the provider's charge.",
-    identifier: "EstimatedProviderCost",
-  }))();
 export type EmailAddress = { readonly email: string; readonly name: string | null };
 export const EmailAddress = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -170,6 +144,21 @@ export const SubmissionCredential = /* @__PURE__ */ (() =>
     }),
     Schema.Struct({ kind: Schema.Literal("session") }),
   ]).annotate({ identifier: "SubmissionCredential" }))();
+export type OrderedMessageReceipt = {
+  readonly kind: "ordered";
+  readonly id: MessageId;
+  readonly status: "pending";
+  readonly attempts: readonly [];
+  readonly createdAt: string;
+};
+export const OrderedMessageReceipt = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("ordered"),
+    id: MessageId,
+    status: Schema.Literal("pending"),
+    attempts: Schema.Tuple([]),
+    createdAt: Schema.String,
+  }).annotate({ identifier: "OrderedMessageReceipt" }))();
 export type MessageReplyObservation = {
   readonly endpoints: globalThis.ReadonlyArray<{
     readonly mailboxId: MailboxId;
@@ -411,6 +400,68 @@ export const MessageReceipt = /* @__PURE__ */ (() =>
     skippedRecipients: Schema.Array(SkippedRecipient),
     createdAt: Schema.String,
   }).annotate({ identifier: "MessageReceipt" }))();
+export type OrderedMessageStatus = {
+  readonly kind: "ordered";
+  readonly id: MessageId;
+  readonly status: "pending" | "delivered" | "undelivered" | "unconfirmed";
+  readonly revision: number;
+  readonly deliveredVia: "whatsapp" | "email" | null;
+  readonly attempts: globalThis.ReadonlyArray<OrderedMessageAttempt>;
+  readonly confirmedCredits: number | null;
+  readonly postedProviderCharges: globalThis.ReadonlyArray<MoneyAmount>;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+};
+export const OrderedMessageStatus = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("ordered"),
+    id: MessageId,
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("delivered"),
+      Schema.Literal("undelivered"),
+      Schema.Literal("unconfirmed"),
+    ]),
+    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    deliveredVia: Schema.Union([
+      Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
+      Schema.Null,
+    ]),
+    attempts: Schema.Array(OrderedMessageAttempt),
+    confirmedCredits: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
+    }),
+    postedProviderCharges: Schema.Array(MoneyAmount).annotate({
+      description:
+        "Posted provider charges summed by currency, excluding estimates and pending debits.",
+    }),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+  }).annotate({ identifier: "OrderedMessageStatus" }))();
 export type MessageDeliveryList = {
   readonly id: MessageId;
   readonly status:
@@ -552,6 +603,224 @@ export const Message = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "Message" }))();
+export type UnifiedMessageReceipt = OrderedMessageReceipt | MessageReceipt;
+export const UnifiedMessageReceipt = /* @__PURE__ */ (() =>
+  Schema.Union([OrderedMessageReceipt, MessageReceipt]).annotate({
+    identifier: "UnifiedMessageReceipt",
+  }))();
+export type UnifiedMessageSummary = OrderedMessageResponse | MessageSummary;
+export const UnifiedMessageSummary = /* @__PURE__ */ (() =>
+  Schema.Union([OrderedMessageResponse, MessageSummary]).annotate({
+    identifier: "UnifiedMessageSummary",
+  }))();
+export type UnifiedMessageStatus =
+  | OrderedMessageStatus
+  | {
+      readonly id: MessageId;
+      readonly status:
+        | "pending"
+        | "scheduled"
+        | "queued"
+        | "processing"
+        | "sent"
+        | "delivered"
+        | "read"
+        | "failed"
+        | "bounced"
+        | "complained";
+      readonly updatedAt: string;
+    };
+export const UnifiedMessageStatus = /* @__PURE__ */ (() =>
+  Schema.Union([
+    OrderedMessageStatus,
+    Schema.Struct({
+      id: MessageId,
+      status: Schema.Union([
+        Schema.Literal("pending"),
+        Schema.Literal("scheduled"),
+        Schema.Literal("queued"),
+        Schema.Literal("processing"),
+        Schema.Literal("sent"),
+        Schema.Literal("delivered"),
+        Schema.Literal("read"),
+        Schema.Literal("failed"),
+        Schema.Literal("bounced"),
+        Schema.Literal("complained"),
+      ]),
+      updatedAt: Schema.String,
+    }),
+  ]).annotate({ identifier: "UnifiedMessageStatus" }))();
+export type OrderedMessageDeliveryList = {
+  readonly kind: "ordered";
+  readonly id: MessageId;
+  readonly status: "pending" | "delivered" | "undelivered" | "unconfirmed";
+  readonly attempts: globalThis.ReadonlyArray<{
+    readonly id: MessageId;
+    readonly channel: "whatsapp" | "email";
+    readonly status:
+      | "pending"
+      | "scheduled"
+      | "queued"
+      | "processing"
+      | "sent"
+      | "delivered"
+      | "read"
+      | "failed"
+      | "bounced"
+      | "complained";
+    readonly errorCode: string | null;
+    readonly confirmedCredits: number | null;
+    readonly estimatedProviderCost: EstimatedProviderCost | null;
+    readonly postedProviderCharge: MoneyAmount | null;
+    readonly deliveries: MessageDeliveryList;
+  }>;
+};
+export const OrderedMessageDeliveryList = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("ordered"),
+    id: MessageId,
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("delivered"),
+      Schema.Literal("undelivered"),
+      Schema.Literal("unconfirmed"),
+    ]),
+    attempts: Schema.Array(
+      Schema.Struct({
+        id: MessageId,
+        channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
+        status: Schema.Union([
+          Schema.Literal("pending"),
+          Schema.Literal("scheduled"),
+          Schema.Literal("queued"),
+          Schema.Literal("processing"),
+          Schema.Literal("sent"),
+          Schema.Literal("delivered"),
+          Schema.Literal("read"),
+          Schema.Literal("failed"),
+          Schema.Literal("bounced"),
+          Schema.Literal("complained"),
+        ]),
+        errorCode: Schema.Union([Schema.String, Schema.Null]),
+        confirmedCredits: Schema.Union([
+          Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                expected: "a value greater than or equal to -9007199254740991",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+          Schema.Null,
+        ]).annotate({
+          description:
+            "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
+        }),
+        estimatedProviderCost: Schema.Union([EstimatedProviderCost, Schema.Null]),
+        postedProviderCharge: Schema.Union([MoneyAmount, Schema.Null]).annotate({
+          description:
+            "A provider charge posted through Samva. Null if none is recorded, including when billed externally.",
+        }),
+        deliveries: MessageDeliveryList,
+      }),
+    ),
+  }).annotate({ identifier: "OrderedMessageDeliveryList" }))();
+export type UnifiedMessage = OrderedMessageResponse | Message;
+export const UnifiedMessage = /* @__PURE__ */ (() =>
+  Schema.Union([OrderedMessageResponse, Message]).annotate({ identifier: "UnifiedMessage" }))();
+export type UnifiedMessagePage = {
+  readonly items: globalThis.ReadonlyArray<UnifiedMessageSummary>;
+  readonly nextCursor: string | null;
+};
+export const UnifiedMessagePage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(UnifiedMessageSummary),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "UnifiedMessagePage" }))();
+export type UnifiedMessageDeliveryList = OrderedMessageDeliveryList | MessageDeliveryList;
+export const UnifiedMessageDeliveryList = /* @__PURE__ */ (() =>
+  Schema.Union([OrderedMessageDeliveryList, MessageDeliveryList]).annotate({
+    identifier: "UnifiedMessageDeliveryList",
+  }))();
+export type OrderedMessageContent = {
+  readonly kind: "ordered";
+  readonly id: MessageId;
+  readonly attempts: globalThis.ReadonlyArray<{
+    readonly id: MessageId;
+    readonly channel: "whatsapp" | "email";
+    readonly status:
+      | "pending"
+      | "scheduled"
+      | "queued"
+      | "processing"
+      | "sent"
+      | "delivered"
+      | "read"
+      | "failed"
+      | "bounced"
+      | "complained";
+    readonly errorCode: string | null;
+    readonly confirmedCredits: number | null;
+    readonly estimatedProviderCost: EstimatedProviderCost | null;
+    readonly postedProviderCharge: MoneyAmount | null;
+    readonly content: MessageContent;
+  }>;
+};
+export const OrderedMessageContent = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("ordered"),
+    id: MessageId,
+    attempts: Schema.Array(
+      Schema.Struct({
+        id: MessageId,
+        channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
+        status: Schema.Union([
+          Schema.Literal("pending"),
+          Schema.Literal("scheduled"),
+          Schema.Literal("queued"),
+          Schema.Literal("processing"),
+          Schema.Literal("sent"),
+          Schema.Literal("delivered"),
+          Schema.Literal("read"),
+          Schema.Literal("failed"),
+          Schema.Literal("bounced"),
+          Schema.Literal("complained"),
+        ]),
+        errorCode: Schema.Union([Schema.String, Schema.Null]),
+        confirmedCredits: Schema.Union([
+          Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                expected: "a value greater than or equal to -9007199254740991",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+          Schema.Null,
+        ]).annotate({
+          description:
+            "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
+        }),
+        estimatedProviderCost: Schema.Union([EstimatedProviderCost, Schema.Null]),
+        postedProviderCharge: Schema.Union([MoneyAmount, Schema.Null]).annotate({
+          description:
+            "A provider charge posted through Samva. Null if none is recorded, including when billed externally.",
+        }),
+        content: MessageContent,
+      }),
+    ),
+  }).annotate({ identifier: "OrderedMessageContent" }))();
+export type UnifiedMessageContent = OrderedMessageContent | MessageContent;
+export const UnifiedMessageContent = /* @__PURE__ */ (() =>
+  Schema.Union([OrderedMessageContent, MessageContent]).annotate({
+    identifier: "UnifiedMessageContent",
+  }))();
 export type MessagesListQuery = {
   readonly limit?: number | null;
   readonly cursor?: string;
@@ -567,7 +836,9 @@ export type MessagesListQuery = {
     | "read"
     | "failed"
     | "bounced"
-    | "complained";
+    | "complained"
+    | "undelivered"
+    | "unconfirmed";
   readonly conversationId?: ConversationId;
   readonly contactId?: ContactId;
   readonly from?: string;
@@ -609,6 +880,8 @@ export const MessagesListQuery = /* @__PURE__ */ (() =>
         Schema.Literal("failed"),
         Schema.Literal("bounced"),
         Schema.Literal("complained"),
+        Schema.Literal("undelivered"),
+        Schema.Literal("unconfirmed"),
       ]),
     ),
     conversationId: Schema.optionalKey(ConversationId),
@@ -623,8 +896,8 @@ export const MessagesListQuery = /* @__PURE__ */ (() =>
     after: Schema.optionalKey(Schema.String),
     before: Schema.optionalKey(Schema.String),
   }))();
-export type MessagesList200 = MessagePage;
-export const MessagesList200 = MessagePage;
+export type MessagesList200 = UnifiedMessagePage;
+export const MessagesList200 = UnifiedMessagePage;
 export type MessagesList400 = MalformedRequestError;
 export const MessagesList400 = MalformedRequestError;
 export type MessagesList401 = UnauthorizedError;
@@ -652,13 +925,19 @@ export const MessagesSendHeaders = /* @__PURE__ */ (() =>
     ),
   }))();
 export type MessagesSendRequestJson =
+  | OrderedSendInput
   | EmailSendMessagePayload
   | SmsSendMessagePayload
   | WhatsAppSendMessagePayload;
 export const MessagesSendRequestJson = /* @__PURE__ */ (() =>
-  Schema.Union([EmailSendMessagePayload, SmsSendMessagePayload, WhatsAppSendMessagePayload]))();
-export type MessagesSend201 = MessageReceipt;
-export const MessagesSend201 = MessageReceipt;
+  Schema.Union([
+    OrderedSendInput,
+    EmailSendMessagePayload,
+    SmsSendMessagePayload,
+    WhatsAppSendMessagePayload,
+  ]))();
+export type MessagesSend201 = UnifiedMessageReceipt;
+export const MessagesSend201 = UnifiedMessageReceipt;
 export type MessagesSend400 = MalformedRequestError;
 export const MessagesSend400 = MalformedRequestError;
 export type MessagesSend401 = UnauthorizedError;
@@ -689,8 +968,8 @@ export type MessagesSend504 = GatewayTimeoutError;
 export const MessagesSend504 = GatewayTimeoutError;
 export type MessagesGetPathParams = { readonly id: MessageId };
 export const MessagesGetPathParams = /* @__PURE__ */ (() => Schema.Struct({ id: MessageId }))();
-export type MessagesGet200 = Message;
-export const MessagesGet200 = Message;
+export type MessagesGet200 = UnifiedMessage;
+export const MessagesGet200 = UnifiedMessage;
 export type MessagesGet400 = MalformedRequestError;
 export const MessagesGet400 = MalformedRequestError;
 export type MessagesGet401 = UnauthorizedError;
@@ -718,6 +997,8 @@ export type MessagesRemove403 = ForbiddenError;
 export const MessagesRemove403 = ForbiddenError;
 export type MessagesRemove404 = ResourceNotFoundError;
 export const MessagesRemove404 = ResourceNotFoundError;
+export type MessagesRemove409 = ConflictError;
+export const MessagesRemove409 = ConflictError;
 export type MessagesRemove422 = ValidationError;
 export const MessagesRemove422 = ValidationError;
 export type MessagesRemove500 = InternalError;
@@ -729,8 +1010,8 @@ export const MessagesRemove504 = GatewayTimeoutError;
 export type MessagesGetContentPathParams = { readonly id: MessageId };
 export const MessagesGetContentPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MessageId }))();
-export type MessagesGetContent200 = MessageContent;
-export const MessagesGetContent200 = MessageContent;
+export type MessagesGetContent200 = UnifiedMessageContent;
+export const MessagesGetContent200 = UnifiedMessageContent;
 export type MessagesGetContent400 = MalformedRequestError;
 export const MessagesGetContent400 = MalformedRequestError;
 export type MessagesGetContent401 = UnauthorizedError;
@@ -748,8 +1029,8 @@ export const MessagesGetContent504 = GatewayTimeoutError;
 export type MessagesListDeliveriesPathParams = { readonly id: MessageId };
 export const MessagesListDeliveriesPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MessageId }))();
-export type MessagesListDeliveries200 = MessageDeliveryList;
-export const MessagesListDeliveries200 = MessageDeliveryList;
+export type MessagesListDeliveries200 = UnifiedMessageDeliveryList;
+export const MessagesListDeliveries200 = UnifiedMessageDeliveryList;
 export type MessagesListDeliveries400 = MalformedRequestError;
 export const MessagesListDeliveries400 = MalformedRequestError;
 export type MessagesListDeliveries401 = UnauthorizedError;
@@ -1221,38 +1502,8 @@ export const MessagesGetEvents504 = GatewayTimeoutError;
 export type MessagesGetStatusPathParams = { readonly id: MessageId };
 export const MessagesGetStatusPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MessageId }))();
-export type MessagesGetStatus200 = {
-  readonly id: MessageId;
-  readonly status:
-    | "pending"
-    | "scheduled"
-    | "queued"
-    | "processing"
-    | "sent"
-    | "delivered"
-    | "read"
-    | "failed"
-    | "bounced"
-    | "complained";
-  readonly updatedAt: string;
-};
-export const MessagesGetStatus200 = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MessageId,
-    status: Schema.Union([
-      Schema.Literal("pending"),
-      Schema.Literal("scheduled"),
-      Schema.Literal("queued"),
-      Schema.Literal("processing"),
-      Schema.Literal("sent"),
-      Schema.Literal("delivered"),
-      Schema.Literal("read"),
-      Schema.Literal("failed"),
-      Schema.Literal("bounced"),
-      Schema.Literal("complained"),
-    ]),
-    updatedAt: Schema.String,
-  }))();
+export type MessagesGetStatus200 = UnifiedMessageStatus;
+export const MessagesGetStatus200 = UnifiedMessageStatus;
 export type MessagesGetStatus400 = MalformedRequestError;
 export const MessagesGetStatus400 = MalformedRequestError;
 export type MessagesGetStatus401 = UnauthorizedError;
@@ -1326,7 +1577,7 @@ export const MessagesListEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List messages")
     .annotate(
       OpenApi.Description,
-      "Returns message summaries, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+      "Returns one summary per send, with ordered attempts grouped under their parent, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
     ))();
 export const MessagesSendEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("messagesSend", "/v1/messages", {
@@ -1353,7 +1604,7 @@ export const MessagesSendEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Send a message")
     .annotate(
       OpenApi.Description,
-      "An email send whose namespace has no sending setup returns ValidationError: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError. Sends a message on the requested channel and returns its receipt (id, status, and why it waits when it does) with a 201 Created status. Requires `messages:create` or the send permission of the channel it sends on, such as `email:send`. `channel` selects the payload variant. Email and WhatsApp sends are available. Once a send succeeds, repeating the request with the same `Idempotency-Key` and body returns the original receipt. While it is still in progress, a 409 includes a `Retry-After` header. Reusing the key for different content returns a 409 without a retry hint.",
+      "An email send whose namespace has no sending setup returns ValidationError: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError. Sends a message on the requested channel and returns its receipt (id, status, and why it waits when it does) with a 201 Created status. Requires `messages:create` or the send permission of the channel it sends on, such as `email:send`. Supply either `channel` for a single send or `delivery` for WhatsApp followed by email to one contact using a template family. Ordered delivery requires send access on both channels and an explicit `timeoutSeconds`. Only verified recipient unreachability can select email. An ordered receipt identifies the overall message and each attempt has its own message ID. Email and WhatsApp sends are available. Once a send succeeds, repeating the request with the same `Idempotency-Key` and body returns the original receipt. While it is still in progress, a 409 includes a `Retry-After` header. Reusing the key for different content returns a 409 without a retry hint.",
     ))();
 export const MessagesGetEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("messagesGet", "/v1/messages/:id", {
@@ -1385,6 +1636,7 @@ export const MessagesRemoveEndpoint = /* @__PURE__ */ (() =>
       MessagesRemove401.pipe(HttpApiSchema.status(401)),
       MessagesRemove403.pipe(HttpApiSchema.status(403)),
       MessagesRemove404.pipe(HttpApiSchema.status(404)),
+      MessagesRemove409.pipe(HttpApiSchema.status(409)),
       MessagesRemove422.pipe(HttpApiSchema.status(422)),
       MessagesRemove500,
       MessagesRemove502.pipe(HttpApiSchema.status(502)),
@@ -1394,7 +1646,10 @@ export const MessagesRemoveEndpoint = /* @__PURE__ */ (() =>
     .middleware(ApiKeySecurityMiddleware)
     .annotate(OpenApi.Identifier, "messages.remove")
     .annotate(OpenApi.Summary, "Delete a message")
-    .annotate(OpenApi.Description, "Permanently deletes a message by its ID."))();
+    .annotate(
+      OpenApi.Description,
+      "Ordered sends and their attempts return 409 to preserve delivery and accounting evidence.",
+    ))();
 export const MessagesGetContentEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("messagesGetContent", "/v1/messages/:id/content", {
     params: MessagesGetContentPathParams,
@@ -1412,7 +1667,10 @@ export const MessagesGetContentEndpoint = /* @__PURE__ */ (() =>
     .middleware(ApiKeySecurityMiddleware)
     .annotate(OpenApi.Identifier, "messages.getContent")
     .annotate(OpenApi.Summary, "Get message content")
-    .annotate(OpenApi.Description, "Returns the content the message was sent or received with."))();
+    .annotate(
+      OpenApi.Description,
+      "Returns the content the message was sent or received with. Ordered messages group content by attempt.",
+    ))();
 export const MessagesListDeliveriesEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("messagesListDeliveries", "/v1/messages/:id/deliveries", {
     params: MessagesListDeliveriesPathParams,
@@ -1497,7 +1755,7 @@ export const MessagesGetStatusEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Get message delivery status")
     .annotate(
       OpenApi.Description,
-      "Returns the current delivery status of a message by its ID.",
+      "Returns the current delivery status of a message by its ID. Ordered messages include the overall outcome and each channel attempt.",
     ))();
 export const MessagesValidateEmailEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("messagesValidateEmail", "/v1/messages/validate/email", {

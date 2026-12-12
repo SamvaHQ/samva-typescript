@@ -11,6 +11,7 @@ export const WebhookEventJsonSchemas: Readonly<
       data: {
         type: "object",
         properties: {
+          orderedMessageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
           mailboxId: {
             anyOf: [
               { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
@@ -110,6 +111,7 @@ export const WebhookEventJsonSchemas: Readonly<
       data: {
         type: "object",
         properties: {
+          orderedMessageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
           mailboxId: {
             anyOf: [
               { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
@@ -209,6 +211,7 @@ export const WebhookEventJsonSchemas: Readonly<
       data: {
         type: "object",
         properties: {
+          orderedMessageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
           mailboxId: {
             anyOf: [
               { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
@@ -310,6 +313,7 @@ export const WebhookEventJsonSchemas: Readonly<
           {
             type: "object",
             properties: {
+              orderedMessageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
               mailboxId: {
                 anyOf: [
                   { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
@@ -413,6 +417,7 @@ export const WebhookEventJsonSchemas: Readonly<
           {
             type: "object",
             properties: {
+              orderedMessageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
               mailboxId: {
                 anyOf: [
                   { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
@@ -514,6 +519,7 @@ export const WebhookEventJsonSchemas: Readonly<
       data: {
         type: "object",
         properties: {
+          orderedMessageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
           mailboxId: {
             anyOf: [
               { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
@@ -613,6 +619,7 @@ export const WebhookEventJsonSchemas: Readonly<
       data: {
         type: "object",
         properties: {
+          orderedMessageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
           mailboxId: {
             anyOf: [
               { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
@@ -712,6 +719,7 @@ export const WebhookEventJsonSchemas: Readonly<
       data: {
         type: "object",
         properties: {
+          orderedMessageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
           mailboxId: {
             anyOf: [
               { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
@@ -1637,6 +1645,29 @@ export const WebhookEventJsonSchemas: Readonly<
           "machine",
           "machineReason",
         ],
+        additionalProperties: true,
+      },
+    },
+    required: ["type", "timestamp", "data"],
+    additionalProperties: true,
+  },
+  "message.outcome": {
+    type: "object",
+    properties: {
+      type: { type: "string", enum: ["message.outcome"] },
+      timestamp: { type: "string" },
+      data: {
+        type: "object",
+        properties: {
+          messageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          organizationId: { type: "string", pattern: "^org_[0-9a-hjkmnp-tv-z]{16,24}$" },
+          revision: { type: "integer", minimum: -9007199254740991, maximum: 9007199254740991 },
+          status: { type: "string", enum: ["delivered", "undelivered", "unconfirmed"] },
+          deliveredVia: {
+            anyOf: [{ type: "string", enum: ["whatsapp", "email"] }, { type: "null" }],
+          },
+        },
+        required: ["messageId", "organizationId", "revision", "status", "deliveredVia"],
         additionalProperties: true,
       },
     },

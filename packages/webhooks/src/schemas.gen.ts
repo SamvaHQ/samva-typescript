@@ -6,6 +6,15 @@ export const MessageSentEventSchema = Schema.StructWithRest(
     timestamp: Schema.String,
     data: Schema.StructWithRest(
       Schema.Struct({
+        orderedMessageId: Schema.optionalKey(
+          Schema.String.check(
+            Schema.isPattern(
+              new globalThis.RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+            ).annotate({
+              expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+            }),
+          ),
+        ),
         mailboxId: Schema.optionalKey(
           Schema.Union([
             Schema.String.check(
@@ -154,6 +163,15 @@ export const MessageDeliveredEventSchema = Schema.StructWithRest(
     timestamp: Schema.String,
     data: Schema.StructWithRest(
       Schema.Struct({
+        orderedMessageId: Schema.optionalKey(
+          Schema.String.check(
+            Schema.isPattern(
+              new globalThis.RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+            ).annotate({
+              expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+            }),
+          ),
+        ),
         mailboxId: Schema.optionalKey(
           Schema.Union([
             Schema.String.check(
@@ -302,6 +320,15 @@ export const MessageReadEventSchema = Schema.StructWithRest(
     timestamp: Schema.String,
     data: Schema.StructWithRest(
       Schema.Struct({
+        orderedMessageId: Schema.optionalKey(
+          Schema.String.check(
+            Schema.isPattern(
+              new globalThis.RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+            ).annotate({
+              expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+            }),
+          ),
+        ),
         mailboxId: Schema.optionalKey(
           Schema.Union([
             Schema.String.check(
@@ -451,6 +478,15 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
     data: Schema.Union([
       Schema.StructWithRest(
         Schema.Struct({
+          orderedMessageId: Schema.optionalKey(
+            Schema.String.check(
+              Schema.isPattern(
+                new globalThis.RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+              ).annotate({
+                expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+              }),
+            ),
+          ),
           mailboxId: Schema.optionalKey(
             Schema.Union([
               Schema.String.check(
@@ -598,6 +634,15 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
       ),
       Schema.StructWithRest(
         Schema.Struct({
+          orderedMessageId: Schema.optionalKey(
+            Schema.String.check(
+              Schema.isPattern(
+                new globalThis.RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+              ).annotate({
+                expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+              }),
+            ),
+          ),
           mailboxId: Schema.optionalKey(
             Schema.Union([
               Schema.String.check(
@@ -750,6 +795,15 @@ export const MessageBouncedEventSchema = Schema.StructWithRest(
     timestamp: Schema.String,
     data: Schema.StructWithRest(
       Schema.Struct({
+        orderedMessageId: Schema.optionalKey(
+          Schema.String.check(
+            Schema.isPattern(
+              new globalThis.RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+            ).annotate({
+              expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+            }),
+          ),
+        ),
         mailboxId: Schema.optionalKey(
           Schema.Union([
             Schema.String.check(
@@ -898,6 +952,15 @@ export const MessageComplainedEventSchema = Schema.StructWithRest(
     timestamp: Schema.String,
     data: Schema.StructWithRest(
       Schema.Struct({
+        orderedMessageId: Schema.optionalKey(
+          Schema.String.check(
+            Schema.isPattern(
+              new globalThis.RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+            ).annotate({
+              expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+            }),
+          ),
+        ),
         mailboxId: Schema.optionalKey(
           Schema.Union([
             Schema.String.check(
@@ -1046,6 +1109,15 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
     timestamp: Schema.String,
     data: Schema.StructWithRest(
       Schema.Struct({
+        orderedMessageId: Schema.optionalKey(
+          Schema.String.check(
+            Schema.isPattern(
+              new globalThis.RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+            ).annotate({
+              expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+            }),
+          ),
+        ),
         mailboxId: Schema.optionalKey(
           Schema.Union([
             Schema.String.check(
@@ -2667,6 +2739,53 @@ export const MessageClickedEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
+      }),
+      [
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({
+            expected: "JSON value",
+          }),
+        ),
+      ],
+    ),
+  }),
+  [
+    Schema.Record(
+      Schema.String,
+      Schema.Json.annotate({
+        expected: "JSON value",
+      }),
+    ),
+  ],
+);
+export const MessageOutcomeEventSchema = Schema.StructWithRest(
+  Schema.Struct({
+    type: Schema.Literal("message.outcome"),
+    timestamp: Schema.String,
+    data: Schema.StructWithRest(
+      Schema.Struct({
+        messageId: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+            expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        organizationId: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^org_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+            expected: "a string matching the RegExp ^org_[0-9a-hjkmnp-tv-z]{16,24}$",
+          }),
+        ),
+        revision: Schema.Int.check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        ).check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+        status: Schema.Literals(["delivered", "undelivered", "unconfirmed"]),
+        deliveredVia: Schema.Union([Schema.Literals(["whatsapp", "email"]), Schema.Null]),
       }),
       [
         Schema.Record(
@@ -6134,6 +6253,7 @@ export const SamvaWebhookEventSchema = Schema.Union([
   MessageReceivedEventSchema,
   MessageOpenedEventSchema,
   MessageClickedEventSchema,
+  MessageOutcomeEventSchema,
   ContactCreatedEventSchema,
   ContactUpdatedEventSchema,
   ContactDeletedEventSchema,

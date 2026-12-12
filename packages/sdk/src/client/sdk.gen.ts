@@ -856,6 +856,7 @@ import type {
   OperationsListResponses,
   OperationsRetryErrors,
   OperationsRetryResponses,
+  OrderedSendInput,
   OrganizationId,
   OrganizationsAssignPersonalMailboxErrors,
   OrganizationsAssignPersonalMailboxResponses,
@@ -1431,7 +1432,7 @@ export class Messages {
   /**
    * List messages
    *
-   * Returns message summaries, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
+   * Returns one summary per send, with ordered attempts grouped under their parent, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
    */
   public static list<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -1450,6 +1451,8 @@ export class Messages {
         | "failed"
         | "bounced"
         | "complained"
+        | "undelivered"
+        | "unconfirmed"
         | undefined;
       conversationId?: ConversationId | undefined;
       contactId?: ContactId | undefined;
@@ -1499,10 +1502,14 @@ export class Messages {
   /**
    * Send a message
    *
-   * An email send whose namespace has no sending setup returns ValidationError: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError. Sends a message on the requested channel and returns its receipt (id, status, and why it waits when it does) with a 201 Created status. Requires `messages:create` or the send permission of the channel it sends on, such as `email:send`. `channel` selects the payload variant. Email and WhatsApp sends are available. Once a send succeeds, repeating the request with the same `Idempotency-Key` and body returns the original receipt. While it is still in progress, a 409 includes a `Retry-After` header. Reusing the key for different content returns a 409 without a retry hint.
+   * An email send whose namespace has no sending setup returns ValidationError: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError. Sends a message on the requested channel and returns its receipt (id, status, and why it waits when it does) with a 201 Created status. Requires `messages:create` or the send permission of the channel it sends on, such as `email:send`. Supply either `channel` for a single send or `delivery` for WhatsApp followed by email to one contact using a template family. Ordered delivery requires send access on both channels and an explicit `timeoutSeconds`. Only verified recipient unreachability can select email. An ordered receipt identifies the overall message and each attempt has its own message ID. Email and WhatsApp sends are available. Once a send succeeds, repeating the request with the same `Idempotency-Key` and body returns the original receipt. While it is still in progress, a 409 includes a `Retry-After` header. Reusing the key for different content returns a 409 without a retry hint.
    */
   public static send<ThrowOnError extends boolean = false>(
-    parameters: EmailSendMessagePayload | SmsSendMessagePayload | WhatsAppSendMessagePayload,
+    parameters:
+      | OrderedSendInput
+      | EmailSendMessagePayload
+      | SmsSendMessagePayload
+      | WhatsAppSendMessagePayload,
     options?: Options<never, ThrowOnError>,
   ): RequestResult<MessagesSendResponses, MessagesSendErrors, ThrowOnError> {
     const params = { body: parameters };
@@ -1525,7 +1532,7 @@ export class Messages {
   /**
    * Delete a message
    *
-   * Permanently deletes a message by its ID.
+   * Ordered sends and their attempts return 409 to preserve delivery and accounting evidence.
    */
   public static remove<ThrowOnError extends boolean = false>(
     parameters: {
@@ -1613,7 +1620,7 @@ export class Messages {
   /**
    * Get message content
    *
-   * Returns the content the message was sent or received with.
+   * Returns the content the message was sent or received with. Ordered messages group content by attempt.
    */
   public static getContent<ThrowOnError extends boolean = false>(
     parameters: {
@@ -1746,7 +1753,7 @@ export class Messages {
   /**
    * Get message delivery status
    *
-   * Returns the current delivery status of a message by its ID.
+   * Returns the current delivery status of a message by its ID. Ordered messages include the overall outcome and each channel attempt.
    */
   public static getStatus<ThrowOnError extends boolean = false>(
     parameters: {
@@ -14954,6 +14961,7 @@ export class Webhooks {
         | "message.received"
         | "message.opened"
         | "message.clicked"
+        | "message.outcome"
         | "contact.created"
         | "contact.updated"
         | "contact.deleted"
@@ -15119,6 +15127,7 @@ export class Webhooks {
             | "message.received"
             | "message.opened"
             | "message.clicked"
+            | "message.outcome"
             | "contact.created"
             | "contact.updated"
             | "contact.deleted"

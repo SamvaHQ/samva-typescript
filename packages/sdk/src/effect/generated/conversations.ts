@@ -15,7 +15,7 @@ import {
   JsonValue,
   MailboxId,
   MalformedRequestError,
-  MessagePage,
+  MessageSummary,
   NamespaceId,
   ResourceNotFoundError,
   UnauthorizedError,
@@ -161,6 +161,15 @@ export const ConversationPage = /* @__PURE__ */ (() =>
     items: Schema.Array(ConversationSummary),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "ConversationPage" }))();
+export type MessagePage = {
+  readonly items: globalThis.ReadonlyArray<MessageSummary>;
+  readonly nextCursor: string | null;
+};
+export const MessagePage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(MessageSummary),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "MessagePage" }))();
 export type Conversation = {
   readonly id: ConversationId;
   readonly namespaceId: NamespaceId | null;

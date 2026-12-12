@@ -14,8 +14,10 @@ import * as Organizations from "../../src/effect/organizations";
 import * as Topics from "../../src/effect/topics";
 import {
   createClient,
+  Delivery,
   type JourneyDefinition,
   type MediaUploadInstruction,
+  type OrderedMessageReceipt,
   type SamvaClient,
 } from "../../src/promises";
 
@@ -42,20 +44,20 @@ void promiseClient.email.send({ ...emailContent, to: phoneRecipient });
 void promiseClient.email.send({ ...emailContent, to: "ada@example.com", cc: phoneRecipient });
 // @ts-expect-error email bcc recipients cannot be phone identities.
 void promiseClient.email.send({ ...emailContent, to: "ada@example.com", bcc: phoneRecipient });
-// @ts-expect-error this messages wrapper sends email and cannot take phone identities.
+// @ts-expect-error an email delivery cannot take phone identities.
 void promiseClient.messages.send({ channel: "email", email: emailContent, to: phoneRecipient });
-// @ts-expect-error email cc recipients cannot be phone identities.
 void promiseClient.messages.send({
   channel: "email",
   email: emailContent,
   to: "ada@example.com",
+  // @ts-expect-error email cc recipients cannot be phone identities.
   cc: phoneRecipient,
 });
-// @ts-expect-error email bcc recipients cannot be phone identities.
 void promiseClient.messages.send({
   channel: "email",
   email: emailContent,
   to: "ada@example.com",
+  // @ts-expect-error email bcc recipients cannot be phone identities.
   bcc: phoneRecipient,
 });
 // @ts-expect-error email recipients cannot be phone identities.
@@ -67,7 +69,7 @@ void phoneEmailCc;
 // @ts-expect-error email bcc recipients cannot be phone identities.
 const phoneEmailBcc = Email.send({ ...emailContent, to: "ada@example.com", bcc: phoneRecipient });
 void phoneEmailBcc;
-// @ts-expect-error this messages wrapper sends email and cannot take phone identities.
+// @ts-expect-error an email delivery cannot take phone identities.
 const phoneMessageTo = Messages.send({ channel: "email", email: emailContent, to: phoneRecipient });
 void phoneMessageTo;
 const phoneMessageCc = Messages.send({
@@ -86,6 +88,76 @@ const phoneMessageBcc = Messages.send({
   bcc: phoneRecipient,
 });
 void phoneMessageBcc;
+
+const orderedDelivery = Delivery.make(
+  { channel: "whatsapp", expectedCategory: "utility" },
+  { channel: "email", when: ["recipient-unreachable"] },
+);
+expectTypeOf(orderedDelivery[0].expectedCategory).toEqualTypeOf<"utility">();
+expectTypeOf(orderedDelivery[1].when).toEqualTypeOf<readonly ["recipient-unreachable"]>();
+const orderedInputs = {
+  to: [{ contactId: "contact_7q2xk9mvt4znw8rh" }],
+  templateFamilyId: "tfam_7q2xk9mvt4znw8rh",
+  templateData: { orderNumber: "185" },
+  delivery: orderedDelivery,
+} as const;
+const orderedSend = { ...orderedInputs, timeoutSeconds: 180 };
+expectTypeOf(promiseClient.messages.send(orderedSend)).toEqualTypeOf<
+  Promise<OrderedMessageReceipt>
+>();
+expectTypeOf<Effect.Success<ReturnType<typeof sendOrdered>>["status"]>().toEqualTypeOf<"pending">();
+function sendOrdered() {
+  return Messages.send(orderedSend);
+}
+void promiseClient.raw.messages.send(orderedSend);
+void promiseClient.messages.send({
+  channel: "whatsapp",
+  to: phoneRecipient,
+  whatsapp: { text: "Hi" },
+});
+void Messages.send({ channel: "sms", to: phoneRecipient, sms: { text: "Hi" } });
+
+// @ts-expect-error An ordered send has no default deadline.
+void promiseClient.messages.send(orderedInputs);
+// @ts-expect-error Channel and delivery are mutually exclusive.
+void Messages.send({ ...orderedSend, channel: "whatsapp" });
+// @ts-expect-error Raw addresses cannot accompany an ordered policy.
+void promiseClient.messages.send({ ...orderedSend, to: [{ phone: "+14155552671" }] });
+void Messages.send({
+  channel: "whatsapp",
+  // @ts-expect-error WhatsApp sends accept only one recipient.
+  to: [phoneRecipient, phoneRecipient],
+  whatsapp: { text: "Hi" },
+});
+// @ts-expect-error Only WhatsApp followed by email is supported.
+void Delivery.make({ channel: "email" }, { channel: "whatsapp", when: ["recipient-unreachable"] });
+// @ts-expect-error A timeout cannot be a policy fallback reason.
+void Delivery.make({ channel: "whatsapp" }, { channel: "email", when: ["timeout"] });
+// @ts-expect-error The policy is immutable.
+orderedDelivery[0].expectedCategory = "utility";
+
+const orderedJourney = {
+  trigger: { type: "contact.created" },
+  rootNodeId: "send",
+  nodes: {
+    send: {
+      type: "send",
+      config: {
+        templateFamilyId: orderedSend.templateFamilyId,
+        delivery: orderedDelivery,
+        timeoutSeconds: orderedSend.timeoutSeconds,
+      },
+      next: [
+        { nodeId: "end", outcome: "delivered" },
+        { nodeId: "end", outcome: "undelivered" },
+        { nodeId: "end", outcome: "unconfirmed" },
+      ],
+    },
+    end: { type: "exit", config: {}, next: [] },
+  },
+} satisfies JourneyDefinition;
+void promiseClient.journeys.create({ name: "Order ready", definition: orderedJourney });
+void Journeys.create({ name: "Order ready", definition: orderedJourney });
 
 const payloadPromise = promiseClient.contacts.findOrCreate({
   lookup: { type: "email", value: "ada@example.com" },

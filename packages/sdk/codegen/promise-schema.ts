@@ -84,6 +84,7 @@ export interface Ir {
   items?: Array<Ir>;
   /** A tuple's trailing `items`: any number of further elements of this type. */
   rest?: Ir;
+  readonlyTuple?: boolean;
   logicalOperator?: "or";
   properties?: Record<string, Ir>;
   required?: Array<string>;
@@ -329,6 +330,7 @@ const arrayToIr = (ir: Ir, schema: JsonRecord, context: string): Ir => {
   const closed = schema["items"] === false;
   ir.type =
     prefixItems.length > 0 || fixedLength || closed || ir.const !== undefined ? "tuple" : "array";
+  if (prefixItems.length > 0 && (fixedLength || closed)) ir.readonlyTuple = true;
   let items = prefixItems.map((item, index) =>
     schemaToIr(item, `${context}.prefixItems[${index}]`),
   );
@@ -453,6 +455,7 @@ export type TypeNode =
       readonly kind: "tuple";
       readonly elements: ReadonlyArray<TypeNode>;
       readonly rest?: TypeNode | undefined;
+      readonly readonlyTuple?: boolean;
     }
   | { readonly kind: "object"; readonly members: ReadonlyArray<ObjectMember> }
   | { readonly kind: "indexedAccess"; readonly name: string };
@@ -542,6 +545,7 @@ export const schemaToType = (schema: Ir, onReference: ReferenceSink): TypeNode =
         return {
           kind: "tuple",
           elements: (ir.items ?? []).map(walk),
+          ...(ir.readonlyTuple === true ? { readonlyTuple: true } : {}),
           ...(ir.rest === undefined ? {} : { rest: walk(ir.rest) }),
         };
       case undefined:
@@ -680,7 +684,7 @@ export const printType = (
     case "tuple": {
       const elements = type.elements.map(print);
       if (type.rest !== undefined) elements.push(`...Array<${print(type.rest)}>`);
-      return `[${elements.join(", ")}]`;
+      return `${type.readonlyTuple === true ? "readonly " : ""}[${elements.join(", ")}]`;
     }
     case "object": {
       if (type.members.length === 0) return "{}";

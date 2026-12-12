@@ -60,6 +60,9 @@ export const JourneyRunExitReason = /* @__PURE__ */ (() =>
     Schema.Literal("merged"),
   ]).annotate({ identifier: "JourneyRunExitReason" }))();
 export type JourneyRunStepOutcome =
+  | "delivered"
+  | "undelivered"
+  | "unconfirmed"
   | "completed"
   | "matched"
   | "timed_out"
@@ -69,6 +72,9 @@ export type JourneyRunStepOutcome =
   | "failed";
 export const JourneyRunStepOutcome = /* @__PURE__ */ (() =>
   Schema.Union([
+    Schema.Literal("delivered"),
+    Schema.Literal("undelivered"),
+    Schema.Literal("unconfirmed"),
     Schema.Literal("completed"),
     Schema.Literal("matched"),
     Schema.Literal("timed_out"),

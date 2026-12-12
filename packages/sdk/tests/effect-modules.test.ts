@@ -18,7 +18,7 @@ import {
 } from "../src/effect/generated";
 import type { EmailAddSender201 } from "../src/effect/generated/email";
 import type { MailboxesReply202 } from "../src/effect/generated/mailboxes";
-import type { MessagesSend201 } from "../src/effect/generated/messages";
+import type { MessageReceipt } from "../src/effect/generated/messages";
 import * as Mailboxes from "../src/effect/mailboxes";
 import * as Retry from "../src/effect/retry";
 import * as Templates from "../src/effect/templates";
@@ -67,7 +67,7 @@ describe("module-first Effect SDK", () => {
     );
   });
   it.effect("allows attribution overrides and removals while preserving authentication", () => {
-    const receipt: MessagesSend201 = {
+    const receipt: MessageReceipt = {
       id: Schema.decodeSync(MessageId)("msg_7q2xk9mvt4znw8rh"),
       status: "pending",
       createdAt: "2026-10-08T00:00:00.000Z",
@@ -191,7 +191,7 @@ describe("module-first Effect SDK", () => {
     expect(typeof Email.listDomains.items).toBe("function");
     expect(typeof Brands.get).toBe("function");
     expectTypeOf<Effect.Services<Send>>().toEqualTypeOf<Client.Service>();
-    expectTypeOf<Effect.Success<Send>>().toEqualTypeOf<MessagesSend201>();
+    expectTypeOf<Effect.Success<Send>>().toEqualTypeOf<MessageReceipt>();
     expectTypeOf<
       Effect.Success<ReturnType<typeof Email.addSender>>
     >().toEqualTypeOf<EmailAddSender201>();

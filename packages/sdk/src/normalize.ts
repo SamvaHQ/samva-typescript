@@ -13,9 +13,38 @@
 
 /** A recipient the caller may pass in ergonomic form. */
 type ErgonomicRecipient<Recipient> = Recipient | { readonly id: string } | string;
+type AddressKey = "email" | "phone";
 
 type ErgonomicReplyTo = string | ReadonlyArray<string>;
 export type ErgonomicEmailList = string | ReadonlyArray<string>;
+
+type RecipientArray<Recipient> =
+  | ErgonomicRecipient<Recipient>
+  | ReadonlyArray<ErgonomicRecipient<Recipient>>;
+
+export type ErgonomicMessageSendInput<Payload> = Payload extends {
+  readonly channel: "email";
+  readonly to: ReadonlyArray<infer Recipient>;
+  readonly email: infer Email;
+}
+  ? Omit<Payload, "to" | "cc" | "bcc" | "email"> & {
+      readonly delivery?: never;
+      readonly to: RecipientArray<Recipient>;
+      readonly cc?: RecipientArray<Recipient> | null | undefined;
+      readonly bcc?: RecipientArray<Recipient> | null | undefined;
+      readonly email: Omit<Email, "replyTo"> & {
+        readonly replyTo?: ErgonomicReplyTo | null | undefined;
+      };
+    }
+  : Payload extends {
+        readonly channel: "sms" | "whatsapp";
+        readonly to: ReadonlyArray<infer Recipient>;
+      }
+    ? Omit<Payload, "to"> & {
+        readonly delivery?: never;
+        readonly to: ErgonomicRecipient<Recipient> | readonly [ErgonomicRecipient<Recipient>];
+      }
+    : Payload & { readonly channel?: never };
 
 function toRecipientArray<Recipient extends object>(
   recipient: ErgonomicRecipient<Recipient> | ReadonlyArray<ErgonomicRecipient<Recipient>>,
@@ -30,15 +59,21 @@ function toRecipientArray<Recipient extends object>(
  */
 function normalizeMessageRecipient<Recipient extends object>(
   recipient: ErgonomicRecipient<Recipient>,
+  addressKey: AddressKey,
 ): Recipient {
   if (typeof recipient === "string") {
-    return { email: recipient } as Recipient;
+    return { [addressKey]: recipient } as Recipient;
   }
 
   // A listed contact carries `id` beside its address and profile. Rebuild it from the fields the
   // recipient schema declares, because an undeclared key such as `id`, `type`, or `namespaceId` is
   // refused by the API rather than dropped.
-  const { contactId, email, phone, name, displayName } = recipient as {
+  const {
+    contactId,
+    [addressKey]: address,
+    name,
+    displayName,
+  } = recipient as {
     readonly contactId?: string;
     readonly email?: string;
     readonly phone?: string;
@@ -46,10 +81,9 @@ function normalizeMessageRecipient<Recipient extends object>(
     readonly displayName?: string | null;
   };
   if (contactId !== undefined) return recipient as Recipient;
-  if (email !== undefined || phone !== undefined) {
+  if (address !== undefined) {
     return {
-      ...(email === undefined ? {} : { email }),
-      ...(phone === undefined ? {} : { phone }),
+      [addressKey]: address,
       ...(name === undefined ? {} : { name }),
       ...(displayName === undefined ? {} : { displayName }),
     } as Recipient;
@@ -60,9 +94,10 @@ function normalizeMessageRecipient<Recipient extends object>(
 
 function normalizeRecipients<Recipient extends object>(
   recipient: ErgonomicRecipient<Recipient> | ReadonlyArray<ErgonomicRecipient<Recipient>>,
+  addressKey: AddressKey = "email",
 ): Array<Recipient> {
   return toRecipientArray<Recipient>(recipient).map((item) =>
-    normalizeMessageRecipient<Recipient>(item),
+    normalizeMessageRecipient<Recipient>(item, addressKey),
   );
 }
 
@@ -171,11 +206,7 @@ export function buildEmailSendPayload<Recipient extends object>(
   };
 }
 
-/**
- * Unified `messages.send` payload: the caller provides the email-shaped body,
- * so only recipients and email content are normalized.
- */
-export interface MessagesSendFields<Recipient> {
+interface EmailMessageSendFields<Recipient> {
   readonly channel: "email";
   readonly to: ErgonomicRecipient<Recipient> | ReadonlyArray<ErgonomicRecipient<Recipient>>;
   readonly cc?:
@@ -192,17 +223,28 @@ export interface MessagesSendFields<Recipient> {
   readonly [key: string]: unknown;
 }
 
-export function buildMessagesSendPayload<Recipient extends object>(
-  input: MessagesSendFields<Recipient>,
+export function buildMessagesSendPayload<
+  EmailRecipient extends object,
+  PhoneRecipient extends object,
+>(
+  input:
+    | EmailMessageSendFields<EmailRecipient>
+    | {
+        readonly channel: "sms" | "whatsapp";
+        readonly to: RecipientArray<PhoneRecipient>;
+        readonly [key: string]: unknown;
+      }
+    | { readonly channel?: never; readonly [key: string]: unknown },
 ): Record<string, unknown> {
-  const base = {
-    ...input,
-    to: normalizeRecipients<Recipient>(input.to),
-  };
-  return {
-    ...base,
-    ...ccBccPayload<Recipient, "cc">("cc", input.cc),
-    ...ccBccPayload<Recipient, "bcc">("bcc", input.bcc),
-    email: normalizeEmailContent(input.email ?? {}),
-  };
+  if (input.channel === "email")
+    return {
+      ...input,
+      to: normalizeRecipients<EmailRecipient>(input.to),
+      ...ccBccPayload<EmailRecipient, "cc">("cc", input.cc),
+      ...ccBccPayload<EmailRecipient, "bcc">("bcc", input.bcc),
+      email: normalizeEmailContent(input.email ?? {}),
+    };
+  if (input.channel === "sms" || input.channel === "whatsapp")
+    return { ...input, to: normalizeRecipients<PhoneRecipient>(input.to, "phone") };
+  return input;
 }

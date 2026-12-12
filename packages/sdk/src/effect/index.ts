@@ -32,6 +32,7 @@ export * as ContactGroups from "./contact-groups";
 export * as Contacts from "./contacts";
 export * as Conversations from "./conversations";
 export * as CustomFields from "./custom-fields";
+export * as Delivery from "./delivery";
 export * as Email from "./email";
 export * as Events from "./events";
 export * as Feedback from "./feedback";

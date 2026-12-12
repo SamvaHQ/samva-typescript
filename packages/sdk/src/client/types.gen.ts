@@ -1803,6 +1803,7 @@ export type MailboxWhatsAppEndpointBinding = {
 export type MailboxEndpointId = string;
 
 export type MailboxEmailSendSnapshot = {
+  heldReplacement?: MailboxHeldReplacement | undefined;
   channel: "email";
   draftRevision: number;
   from: string;
@@ -1854,6 +1855,11 @@ export type EmailAttachment = {
 };
 
 export type MediaId = string;
+
+export type MailboxHeldReplacement = {
+  actionId: MailboxActionId;
+  reviewRound: PolicyReviewRound;
+};
 
 export type DenyMailboxActionPayload = {
   reviewRound: PolicyReviewRound;
@@ -1987,6 +1993,7 @@ export type MailboxEmailDraft = {
   subject: string | null;
   createdAt: string;
   updatedAt: string;
+  heldReplacement?: MailboxHeldReplacement | null | undefined;
   revision: number;
   endpointId: MailboxEndpointId | null;
   cc: Array<string>;
@@ -2029,6 +2036,7 @@ export type CreateMailboxChatDraftPayload = {
 };
 
 export type CreateMailboxEmailDraftPayload = {
+  heldReplacement?: MailboxHeldReplacement | null | undefined;
   channel?: "email" | null | undefined;
   endpointId?: MailboxEndpointId | null | undefined;
   to?: Array<string> | null | undefined;
@@ -2060,6 +2068,7 @@ export type MailboxDraftSummary = {
   subject: string | null;
   createdAt: string;
   updatedAt: string;
+  heldReplacement?: MailboxHeldReplacement | null | undefined;
 };
 
 /**
@@ -2786,6 +2795,7 @@ export type OrganizationMailboxDraftSummary = {
   subject: string | null;
   createdAt: string;
   updatedAt: string;
+  heldReplacement?: MailboxHeldReplacement | null | undefined;
   mailbox: MailboxThreadMailbox;
 };
 
@@ -3615,6 +3625,7 @@ export type WebhookEndpoint = {
     | "message.received"
     | "message.opened"
     | "message.clicked"
+    | "message.outcome"
     | "contact.created"
     | "contact.updated"
     | "contact.deleted"
@@ -3677,6 +3688,7 @@ export type UpdateWebhookPayload = {
         | "message.received"
         | "message.opened"
         | "message.clicked"
+        | "message.outcome"
         | "contact.created"
         | "contact.updated"
         | "contact.deleted"
@@ -3747,6 +3759,7 @@ export type WebhookEndpointListItem = {
     | "message.received"
     | "message.opened"
     | "message.clicked"
+    | "message.outcome"
     | "contact.created"
     | "contact.updated"
     | "contact.deleted"
@@ -3817,6 +3830,7 @@ export type CreateWebhookPayload = {
     | "message.received"
     | "message.opened"
     | "message.clicked"
+    | "message.outcome"
     | "contact.created"
     | "contact.updated"
     | "contact.deleted"
@@ -5641,6 +5655,9 @@ export type JourneyRunStep = {
 export type JourneyNodeId = string;
 
 export type JourneyRunStepOutcome =
+  | "delivered"
+  | "undelivered"
+  | "unconfirmed"
   | "completed"
   | "matched"
   | "timed_out"
@@ -5757,6 +5774,7 @@ export type JourneyEventName =
 export type JourneyCustomEventName = string;
 
 export type JourneyNode =
+  | JourneySendNode
   | JourneySendEmailNode
   | WhatsAppJourneySendNode
   | JourneyWaitNode
@@ -5768,6 +5786,7 @@ export type JourneyNode =
   | JourneyExitNode;
 
 export type JourneyNodeWritable =
+  | JourneySendNodeWritable
   | JourneySendEmailNodeWritable
   | WhatsAppJourneySendNodeWritable
   | JourneyWaitNode
@@ -5791,13 +5810,13 @@ export type JourneyEmptyConfig = {
 export type JourneyWebhookNode = {
   type: "webhook";
   config: JourneyWebhookConfig;
-  next: [JourneyNextEdge];
+  next: readonly [JourneyNextEdge];
 };
 
 export type JourneyWebhookNodeWritable = {
   type: "webhook";
   config: JourneyWebhookConfigWritable;
-  next: [JourneyNextEdge];
+  next: readonly [JourneyNextEdge];
 };
 
 export type JourneyNextEdge = {
@@ -5825,7 +5844,7 @@ export type JourneyWebhookConfigWritable = {
 export type JourneyUpdateTagsNode = {
   type: "update_tags";
   config: JourneyUpdateTagsConfig;
-  next: [JourneyNextEdge];
+  next: readonly [JourneyNextEdge];
 };
 
 export type JourneyUpdateTagsConfig = {
@@ -5985,7 +6004,7 @@ export type CallOutcomeName = string;
 export type JourneyWaitForEventNode = {
   type: "wait_for_event";
   config: JourneyWaitForEventConfig;
-  next: [JourneyWaitEventEdge, JourneyWaitEventEdge];
+  next: readonly [JourneyWaitEventEdge, JourneyWaitEventEdge];
 };
 
 export type JourneyWaitEventEdge = {
@@ -6007,7 +6026,7 @@ export type JourneyWaitForEventConfig = {
 export type JourneyWaitNode = {
   type: "wait";
   config: JourneyWaitConfig;
-  next: [JourneyNextEdge];
+  next: readonly [JourneyNextEdge];
 };
 
 export type JourneyWaitConfig = {
@@ -6017,13 +6036,13 @@ export type JourneyWaitConfig = {
 export type WhatsAppJourneySendNode = {
   type: "send_whatsapp";
   config: JourneySendWhatsAppConfig;
-  next: [JourneyNextEdge];
+  next: readonly [JourneyNextEdge];
 };
 
 export type WhatsAppJourneySendNodeWritable = {
   type: "send_whatsapp";
   config: JourneySendWhatsAppConfigWritable;
-  next: [JourneyNextEdge];
+  next: readonly [JourneyNextEdge];
 };
 
 export type JourneySendWhatsAppConfig = {
@@ -6031,6 +6050,10 @@ export type JourneySendWhatsAppConfig = {
   templateData?: WhatsAppTemplateDispatchData | undefined;
   bindings?: WhatsAppTemplateBindings | undefined;
   numberId?: WhatsAppNumberId | undefined;
+  /**
+   * Send only if the approved template matches this category at publication, step execution and delivery.
+   */
+  expectedCategory?: "marketing" | "utility" | "authentication" | undefined;
   pinnedRegistration?:
     | {
         registrationId: TemplateRegistrationId;
@@ -6053,6 +6076,10 @@ export type JourneySendWhatsAppConfigWritable = {
   templateData?: WhatsAppTemplateDispatchDataWritable | undefined;
   bindings?: WhatsAppTemplateBindingsWritable | undefined;
   numberId?: WhatsAppNumberId | undefined;
+  /**
+   * Send only if the approved template matches this category at publication, step execution and delivery.
+   */
+  expectedCategory?: "marketing" | "utility" | "authentication" | undefined;
   pinnedRegistration?:
     | {
         registrationId: TemplateRegistrationId;
@@ -6081,13 +6108,13 @@ export type WhatsAppTemplateDispatchDataWritable = {
 export type JourneySendEmailNode = {
   type: "send_email";
   config: JourneySendEmailConfig;
-  next: [JourneyNextEdge];
+  next: readonly [JourneyNextEdge];
 };
 
 export type JourneySendEmailNodeWritable = {
   type: "send_email";
   config: JourneySendEmailConfigWritable;
-  next: [JourneyNextEdge];
+  next: readonly [JourneyNextEdge];
 };
 
 export type JourneySendEmailConfig = {
@@ -6123,6 +6150,66 @@ export type JourneySendEmailConfigWritable = {
       }
     | undefined;
 };
+
+export type JourneySendNode = {
+  type: "send";
+  config: JourneySendConfig;
+  next: readonly [JourneySendEdge, JourneySendEdge, JourneySendEdge];
+};
+
+export type JourneySendNodeWritable = {
+  type: "send";
+  config: JourneySendConfigWritable;
+  next: readonly [JourneySendEdge, JourneySendEdge, JourneySendEdge];
+};
+
+export type JourneySendEdge = {
+  nodeId: JourneyNodeId;
+  outcome: "delivered" | "undelivered" | "unconfirmed";
+};
+
+export type JourneySendConfig = {
+  templateFamilyId: TemplateFamilyId;
+  delivery: OrderedDelivery;
+  timeoutSeconds: OrderedDeliveryTimeoutSeconds;
+  publicationId?: TemplatePublicationId | undefined;
+  pinnedRegistration?:
+    | {
+        registrationId: TemplateRegistrationId;
+        templateChannelVariantId: TemplateChannelVariantId;
+      }
+    | undefined;
+  templateData?: JsonObject | undefined;
+  eventBindings?:
+    | {
+        [key: string]: string;
+      }
+    | undefined;
+};
+
+export type JourneySendConfigWritable = {
+  templateFamilyId: TemplateFamilyId;
+  delivery: OrderedDelivery;
+  timeoutSeconds: OrderedDeliveryTimeoutSeconds;
+  publicationId?: TemplatePublicationId | undefined;
+  pinnedRegistration?:
+    | {
+        registrationId: TemplateRegistrationId;
+        templateChannelVariantId: TemplateChannelVariantId;
+      }
+    | undefined;
+  templateData?: JsonObjectWritable | undefined;
+  eventBindings?:
+    | {
+        [key: string]: string | undefined;
+      }
+    | undefined;
+};
+
+/**
+ * Deadline in seconds for the whole send. Expiry never selects another channel.
+ */
+export type OrderedDeliveryTimeoutSeconds = number;
 
 export type JourneyTrigger =
   | JourneyCustomEventTrigger
@@ -8555,7 +8642,66 @@ export type OperationPage = {
   nextCursor: string | null;
 };
 
-export type LogDetail = MessageLogDetail | RejectedLogDetail;
+export type LogDetail = MessageLogDetail | RejectedLogDetail | OrderedMessageResponse;
+
+export type OrderedMessageResponse = {
+  kind: "ordered";
+  id: MessageId;
+  status: "pending" | "delivered" | "undelivered" | "unconfirmed";
+  revision: number;
+  deliveredVia: "whatsapp" | "email" | null;
+  attempts: Array<OrderedMessageAttempt>;
+  /**
+   * Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.
+   */
+  confirmedCredits: number | null;
+  /**
+   * Posted provider charges summed by currency, excluding estimates and pending debits.
+   */
+  postedProviderCharges: Array<MoneyAmount>;
+  createdAt: string;
+  updatedAt: string;
+  direction: "outbound";
+  deadline: string;
+  contactId: ContactId;
+  templateFamilyId: TemplateFamilyId;
+};
+
+export type OrderedMessageAttempt = {
+  id: MessageId;
+  channel: "whatsapp" | "email";
+  status:
+    | "pending"
+    | "scheduled"
+    | "queued"
+    | "processing"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "failed"
+    | "bounced"
+    | "complained";
+  errorCode: string | null;
+  /**
+   * Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.
+   */
+  confirmedCredits: number | null;
+  estimatedProviderCost: EstimatedProviderCost | null;
+  /**
+   * A provider charge posted through Samva. Null if none is recorded, including when billed externally.
+   */
+  postedProviderCharge: MoneyAmount | null;
+};
+
+/**
+ * The amount calculated at send time from the provider's published rate card. In samva_pass_through mode, Samva charges this amount for a delivered WhatsApp message. In pass_through mode, the amount estimates the provider's charge.
+ */
+export type EstimatedProviderCost = {
+  amount: string;
+  currency: string;
+  billingMode: "pass_through" | "samva_pass_through";
+  category?: "marketing" | "utility" | "authentication" | "service" | undefined;
+};
 
 export type RejectedLogDetail = {
   kind: "rejected";
@@ -9281,6 +9427,43 @@ export type MessageEventPage = {
 
 export type MessageEventId = string;
 
+export type UnifiedMessageStatus =
+  | OrderedMessageStatus
+  | {
+      id: MessageId;
+      status:
+        | "pending"
+        | "scheduled"
+        | "queued"
+        | "processing"
+        | "sent"
+        | "delivered"
+        | "read"
+        | "failed"
+        | "bounced"
+        | "complained";
+      updatedAt: string;
+    };
+
+export type OrderedMessageStatus = {
+  kind: "ordered";
+  id: MessageId;
+  status: "pending" | "delivered" | "undelivered" | "unconfirmed";
+  revision: number;
+  deliveredVia: "whatsapp" | "email" | null;
+  attempts: Array<OrderedMessageAttempt>;
+  /**
+   * Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.
+   */
+  confirmedCredits: number | null;
+  /**
+   * Posted provider charges summed by currency, excluding estimates and pending debits.
+   */
+  postedProviderCharges: Array<MoneyAmount>;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type ValidateEmailResponse = {
   valid: true;
   from: {
@@ -9330,6 +9513,8 @@ export type EmailContent = {
   headers?: EmailCustomHeadersWritable | null | undefined;
 };
 
+export type UnifiedMessageReceipt = OrderedMessageReceipt | MessageReceipt;
+
 export type MessageReceipt = {
   id: MessageId;
   status:
@@ -9361,7 +9546,16 @@ export type MessageReceipt = {
   createdAt: string;
 };
 
-export type SendMessagePayload =
+export type OrderedMessageReceipt = {
+  kind: "ordered";
+  id: MessageId;
+  status: "pending";
+  attempts: [];
+  createdAt: string;
+};
+
+export type UnifiedSendMessagePayload =
+  | OrderedSendInput
   | EmailSendMessagePayload
   | SmsSendMessagePayload
   | WhatsAppSendMessagePayload;
@@ -9392,10 +9586,77 @@ export type SmsSendMessagePayload = {
   sms: SmsContentWritable;
 };
 
+export type OrderedSendInput = {
+  to: readonly [
+    {
+      contactId: ContactId;
+    },
+  ];
+  templateFamilyId: TemplateFamilyId;
+  templateData: JsonObjectWritable;
+  delivery: OrderedDelivery;
+  timeoutSeconds: OrderedDeliveryTimeoutSeconds;
+};
+
+export type OrderedDelivery = readonly ["whatsapp", "email"] | OrderedDeliveryPolicy;
+
+export type OrderedDeliveryPolicy = readonly [
+  {
+    channel: "whatsapp";
+    from?: string | undefined;
+    expectedCategory?: "marketing" | "utility" | "authentication" | undefined;
+  },
+  {
+    channel: "email";
+    from?:
+      | {
+          email: string;
+          name?: string | undefined;
+        }
+      | undefined;
+    when: readonly ["recipient-unreachable"];
+  },
+];
+
 export type EmailAddress = {
   email: string;
   name: string | null;
 };
+
+export type UnifiedMessageContent = OrderedMessageContent | MessageContent;
+
+export type OrderedMessageContent = {
+  kind: "ordered";
+  id: MessageId;
+  attempts: Array<{
+    id: MessageId;
+    channel: "whatsapp" | "email";
+    status:
+      | "pending"
+      | "scheduled"
+      | "queued"
+      | "processing"
+      | "sent"
+      | "delivered"
+      | "read"
+      | "failed"
+      | "bounced"
+      | "complained";
+    errorCode: string | null;
+    /**
+     * Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.
+     */
+    confirmedCredits: number | null;
+    estimatedProviderCost: EstimatedProviderCost | null;
+    /**
+     * A provider charge posted through Samva. Null if none is recorded, including when billed externally.
+     */
+    postedProviderCharge: MoneyAmount | null;
+    content: MessageContent;
+  }>;
+};
+
+export type UnifiedMessageDeliveryList = OrderedMessageDeliveryList | MessageDeliveryList;
 
 export type MessageDeliveryList = {
   id: MessageId;
@@ -9471,21 +9732,45 @@ export type MessageDeliveryObservation = {
   queuedAt: string | null;
 };
 
-/**
- * The amount calculated at send time from the provider's published rate card. In samva_pass_through mode, Samva charges this amount for a delivered WhatsApp message. In pass_through mode, the amount estimates the provider's charge.
- */
-export type EstimatedProviderCost = {
-  amount: string;
-  currency: string;
-  billingMode: "pass_through" | "samva_pass_through";
-  category?: "marketing" | "utility" | "authentication" | "service" | undefined;
-};
-
 export type MessageDeliveryError = {
   code: string | null;
   message: string | null;
   retryable: boolean | null;
 };
+
+export type OrderedMessageDeliveryList = {
+  kind: "ordered";
+  id: MessageId;
+  status: "pending" | "delivered" | "undelivered" | "unconfirmed";
+  attempts: Array<{
+    id: MessageId;
+    channel: "whatsapp" | "email";
+    status:
+      | "pending"
+      | "scheduled"
+      | "queued"
+      | "processing"
+      | "sent"
+      | "delivered"
+      | "read"
+      | "failed"
+      | "bounced"
+      | "complained";
+    errorCode: string | null;
+    /**
+     * Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.
+     */
+    confirmedCredits: number | null;
+    estimatedProviderCost: EstimatedProviderCost | null;
+    /**
+     * A provider charge posted through Samva. Null if none is recorded, including when billed externally.
+     */
+    postedProviderCharge: MoneyAmount | null;
+    deliveries: MessageDeliveryList;
+  }>;
+};
+
+export type UnifiedMessage = OrderedMessageResponse | Message;
 
 export type Message = {
   id: MessageId;
@@ -9580,6 +9865,13 @@ export type MessageSender = {
   address: string;
   name: string | null;
 };
+
+export type UnifiedMessagePage = {
+  items: Array<UnifiedMessageSummary>;
+  nextCursor: string | null;
+};
+
+export type UnifiedMessageSummary = OrderedMessageResponse | MessageSummary;
 
 export type ApprovalRequest = {
   id: ApprovalRequestId;
@@ -10047,6 +10339,8 @@ export type MessagesListData = {
       | "failed"
       | "bounced"
       | "complained"
+      | "undelivered"
+      | "unconfirmed"
       | undefined;
     conversationId?: ConversationId | undefined;
     contactId?: ContactId | undefined;
@@ -10092,15 +10386,19 @@ export type MessagesListError = MessagesListErrors[keyof MessagesListErrors];
 
 export type MessagesListResponses = {
   /**
-   * MessagePage
+   * UnifiedMessagePage
    */
-  200: MessagePage;
+  200: UnifiedMessagePage;
 };
 
 export type MessagesListResponse = MessagesListResponses[keyof MessagesListResponses];
 
 export type MessagesSendData = {
-  body: EmailSendMessagePayload | SmsSendMessagePayload | WhatsAppSendMessagePayload;
+  body:
+    | OrderedSendInput
+    | EmailSendMessagePayload
+    | SmsSendMessagePayload
+    | WhatsAppSendMessagePayload;
   headers?: {
     /**
      * Optional org-scoped key that makes a send idempotent. Repeating a request with the same key and identical payload replays the original 201 response after the first send succeeds. While it is in progress, wait for Retry-After and retry with the same key and body. Reusing the key with different content also returns 409, without a retry hint.
@@ -10167,9 +10465,9 @@ export type MessagesSendError = MessagesSendErrors[keyof MessagesSendErrors];
 
 export type MessagesSendResponses = {
   /**
-   * MessageReceipt
+   * UnifiedMessageReceipt
    */
-  201: MessageReceipt;
+  201: UnifiedMessageReceipt;
 };
 
 export type MessagesSendResponse = MessagesSendResponses[keyof MessagesSendResponses];
@@ -10200,6 +10498,10 @@ export type MessagesRemoveErrors = {
    * ResourceNotFoundError
    */
   404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
   /**
    * ValidationError
    */
@@ -10276,9 +10578,9 @@ export type MessagesGetError = MessagesGetErrors[keyof MessagesGetErrors];
 
 export type MessagesGetResponses = {
   /**
-   * Message
+   * UnifiedMessage
    */
-  200: Message;
+  200: UnifiedMessage;
 };
 
 export type MessagesGetResponse = MessagesGetResponses[keyof MessagesGetResponses];
@@ -10328,9 +10630,9 @@ export type MessagesListDeliveriesError =
 
 export type MessagesListDeliveriesResponses = {
   /**
-   * MessageDeliveryList
+   * UnifiedMessageDeliveryList
    */
-  200: MessageDeliveryList;
+  200: UnifiedMessageDeliveryList;
 };
 
 export type MessagesListDeliveriesResponse =
@@ -10380,9 +10682,9 @@ export type MessagesGetContentError = MessagesGetContentErrors[keyof MessagesGet
 
 export type MessagesGetContentResponses = {
   /**
-   * MessageContent
+   * UnifiedMessageContent
    */
-  200: MessageContent;
+  200: UnifiedMessageContent;
 };
 
 export type MessagesGetContentResponse =
@@ -10694,23 +10996,9 @@ export type MessagesGetStatusError = MessagesGetStatusErrors[keyof MessagesGetSt
 
 export type MessagesGetStatusResponses = {
   /**
-   * Success
+   * UnifiedMessageStatus
    */
-  200: {
-    id: MessageId;
-    status:
-      | "pending"
-      | "scheduled"
-      | "queued"
-      | "processing"
-      | "sent"
-      | "delivered"
-      | "read"
-      | "failed"
-      | "bounced"
-      | "complained";
-    updatedAt: string;
-  };
+  200: UnifiedMessageStatus;
 };
 
 export type MessagesGetStatusResponse =
@@ -31036,6 +31324,7 @@ export type WebhooksCreateData = {
       | "message.received"
       | "message.opened"
       | "message.clicked"
+      | "message.outcome"
       | "contact.created"
       | "contact.updated"
       | "contact.deleted"
@@ -31267,6 +31556,7 @@ export type WebhooksUpdateData = {
           | "message.received"
           | "message.opened"
           | "message.clicked"
+          | "message.outcome"
           | "contact.created"
           | "contact.updated"
           | "contact.deleted"

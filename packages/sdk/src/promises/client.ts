@@ -78,7 +78,13 @@ import {
   Webhooks as webhooks,
   Whoami as whoami,
 } from "../client/sdk.gen";
-import type { MessagesSendData } from "../client/types.gen";
+import type {
+  MessageReceipt,
+  MessagesSendData,
+  OrderedMessageReceipt,
+  OrderedSendInput,
+  UnifiedMessageReceipt,
+} from "../client/types.gen";
 import { SamvaOperations } from "../effect/generated-metadata";
 import {
   type InlineUpload,
@@ -95,6 +101,7 @@ import {
 import {
   buildEmailSendPayload,
   buildMessagesSendPayload,
+  type ErgonomicMessageSendInput,
   replyToEmailsPayload,
 } from "../normalize";
 import { fromApiError, SamvaTransportError } from "./errors.gen";
@@ -124,7 +131,12 @@ export type SamvaClientConfig =
     });
 
 type MessageSendBody = MessagesSendData["body"];
+export type SendMessagePayload = Exclude<MessageSendBody, OrderedSendInput>;
 type MessageRecipient = EmailMessageSendBody["to"][number];
+type PhoneMessageRecipient = Extract<
+  MessageSendBody,
+  { readonly channel: "whatsapp" }
+>["to"][number];
 type MessageSendRequestOptions<ThrowOnError extends boolean = false> = Omit<
   NonNullable<Parameters<typeof messages.send<ThrowOnError>>[1]>,
   "client"
@@ -168,13 +180,9 @@ type EmailAddSenderOptions<ThrowOnError extends boolean = false> =
   EmailAddSenderRequestOptions<ThrowOnError> & {
     readonly idempotencyKey?: string | undefined;
   };
-type ErgonomicEmailMessageSendBody = Omit<EmailMessageSendBody, "to" | "cc" | "bcc" | "email"> & {
-  readonly to: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient>;
-  readonly cc?: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient> | null;
-  readonly bcc?: ErgonomicMessageRecipient | ReadonlyArray<ErgonomicMessageRecipient> | null;
-  readonly email: ErgonomicEmailContent;
-};
-type ErgonomicMessageSendInput = ErgonomicEmailMessageSendBody;
+type SingleChannelSendInput = ErgonomicMessageSendInput<SendMessagePayload>;
+type OrderedMessageSendInput = ErgonomicMessageSendInput<OrderedSendInput>;
+export type MessageSendInput = SingleChannelSendInput | OrderedMessageSendInput;
 
 type PromiseMessagesTransport = {
   readonly list: typeof messages.list;
@@ -187,7 +195,7 @@ type PromiseMessagesTransport = {
   readonly getContent: typeof messages.getContent;
   readonly validateEmail: typeof messages.validateEmail;
   readonly send: <ThrowOnError extends boolean = false>(
-    input: ErgonomicMessageSendInput,
+    input: MessageSendInput,
     options?: MessageSendOptions<ThrowOnError>,
   ) => MessageSendOutcome<ThrowOnError>;
 };
@@ -359,13 +367,13 @@ function createPromiseMessagesTransport(clientInstance: Client): PromiseMessages
     getContent: boundMessages.getContent,
     validateEmail: boundMessages.validateEmail,
     send: <ThrowOnError extends boolean = false>(
-      input: ErgonomicMessageSendInput,
+      input: MessageSendInput,
       options?: MessageSendOptions<ThrowOnError>,
     ) => {
       const requestOptions = options ?? {};
       return sendWithUploads(
         clientInstance,
-        buildMessagesSendPayload<MessageRecipient>(input),
+        buildMessagesSendPayload<MessageRecipient, PhoneMessageRecipient>(input),
         requestOptions,
         (payload) =>
           messages.send<ThrowOnError>(
@@ -419,6 +427,47 @@ function createPromiseEmailTransport(clientInstance: Client): PromiseEmailTransp
 
 function createPromiseTemplatesTransport(clientInstance: Client): PromiseTemplatesTransport {
   return createBoundService(templates, clientInstance);
+}
+
+type DirectSendOptions = ErgonomicOptions<MessageSendOptions>;
+
+function createPromiseMessagesService(clientInstance: Client) {
+  const { send: submit, ...methods } = createDirectService(
+    createPromiseMessagesTransport(clientInstance),
+  );
+  function send(
+    input: OrderedMessageSendInput,
+    options?: DirectSendOptions,
+  ): Promise<OrderedMessageReceipt>;
+  function send(
+    input: SingleChannelSendInput,
+    options?: DirectSendOptions,
+  ): Promise<MessageReceipt>;
+  function send(
+    input: MessageSendInput,
+    options?: DirectSendOptions,
+  ): Promise<UnifiedMessageReceipt>;
+  async function send(input: MessageSendInput, options?: DirectSendOptions) {
+    const receipt = await submit(input, options);
+    if ((input.delivery !== undefined) !== "kind" in receipt)
+      throw new SamvaTransportError(receipt);
+    return receipt;
+  }
+  return { ...methods, send };
+}
+
+function createPromiseEmailService(clientInstance: Client) {
+  const { send: submit, ...methods } = createDirectService(
+    createPromiseEmailTransport(clientInstance),
+  );
+  return {
+    ...methods,
+    async send(input: ErgonomicEmailSendBody, options?: DirectSendOptions) {
+      const receipt = await submit(input, options);
+      if ("kind" in receipt) throw new SamvaTransportError(receipt);
+      return receipt;
+    },
+  };
 }
 
 function createBoundService<Service extends object>(
@@ -602,7 +651,7 @@ export interface SamvaClient {
   /** Bound, unmodified Hey API methods and their original result envelopes. */
   readonly raw: SamvaRawClient;
   readonly logs: DirectService<typeof logs>;
-  readonly messages: DirectService<PromiseMessagesTransport>;
+  readonly messages: ReturnType<typeof createPromiseMessagesService>;
   readonly scheduledMessages: DirectService<typeof scheduledMessages>;
   readonly brands: DirectService<typeof brands>;
   readonly phoneNumbers: DirectService<typeof phoneNumbers>;
@@ -614,7 +663,7 @@ export interface SamvaClient {
   readonly templateShareLinks: DirectService<typeof templateShareLinks>;
 
   readonly campaigns: DirectService<typeof campaigns>;
-  readonly email: DirectService<PromiseEmailTransport>;
+  readonly email: ReturnType<typeof createPromiseEmailService>;
   readonly media: DirectService<typeof media>;
   readonly templates: DirectService<PromiseTemplatesTransport>;
   readonly contacts: DirectService<typeof contacts & typeof contactEvents>;
@@ -754,12 +803,10 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
       ),
     fetch: config.fetch,
   };
-  const promiseMessages = createPromiseMessagesTransport(clientInstance);
-  const promiseEmail = createPromiseEmailTransport(clientInstance);
   const result: SamvaClient = {
     raw,
     logs: createDirectService(raw.logs),
-    messages: createDirectService(promiseMessages),
+    messages: createPromiseMessagesService(clientInstance),
     scheduledMessages: createDirectService(raw.scheduledMessages),
     brands: createDirectService(raw.brands),
     phoneNumbers: createDirectService(raw.phoneNumbers),
@@ -771,7 +818,7 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     templateShareLinks: createDirectService(raw.templateShareLinks),
 
     campaigns: createDirectService(raw.campaigns),
-    email: createDirectService(promiseEmail),
+    email: createPromiseEmailService(clientInstance),
     media: createDirectService(raw.media),
     templates: createDirectService(raw.templates),
     contacts: createDirectService(raw.contacts),

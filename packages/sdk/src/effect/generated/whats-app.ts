@@ -16,6 +16,7 @@ import {
   JourneyId,
   MalformedRequestError,
   MessageDeliveryId,
+  MoneyAmount,
   NamespaceId,
   OrganizationId,
   PaymentRequiredError,
@@ -38,16 +39,6 @@ export const WhatsAppServiceWindowId = /* @__PURE__ */ (() =>
       identifier: "WhatsAppServiceWindowId",
     }),
   ).pipe(Schema.brand("WhatsAppServiceWindowId")))();
-export type MoneyAmount = { readonly amount: string; readonly currency: string };
-export const MoneyAmount = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    amount: Schema.String.check(
-      Schema.isPattern(new globalThis.RegExp("^\\d+\\.\\d+$", "u")).annotate({
-        expected: "a string matching the RegExp ^\\d+\\.\\d+$",
-      }),
-    ),
-    currency: Schema.String,
-  }).annotate({ identifier: "MoneyAmount" }))();
 export type WhatsAppTemplateStatsSource =
   | { readonly type: "campaign"; readonly campaignId: CampaignId }
   | { readonly type: "journey"; readonly journeyId: JourneyId; readonly nodeId: string }

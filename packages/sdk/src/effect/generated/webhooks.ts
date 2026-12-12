@@ -194,6 +194,7 @@ export type WebhookEndpoint = {
     | "message.received"
     | "message.opened"
     | "message.clicked"
+    | "message.outcome"
     | "contact.created"
     | "contact.updated"
     | "contact.deleted"
@@ -257,6 +258,7 @@ export const WebhookEndpoint = /* @__PURE__ */ (() =>
         Schema.Literal("message.received"),
         Schema.Literal("message.opened"),
         Schema.Literal("message.clicked"),
+        Schema.Literal("message.outcome"),
         Schema.Literal("contact.created"),
         Schema.Literal("contact.updated"),
         Schema.Literal("contact.deleted"),
@@ -324,6 +326,7 @@ export type WebhookEndpointListItem = {
     | "message.received"
     | "message.opened"
     | "message.clicked"
+    | "message.outcome"
     | "contact.created"
     | "contact.updated"
     | "contact.deleted"
@@ -388,6 +391,7 @@ export const WebhookEndpointListItem = /* @__PURE__ */ (() =>
         Schema.Literal("message.received"),
         Schema.Literal("message.opened"),
         Schema.Literal("message.clicked"),
+        Schema.Literal("message.outcome"),
         Schema.Literal("contact.created"),
         Schema.Literal("contact.updated"),
         Schema.Literal("contact.deleted"),
@@ -715,6 +719,7 @@ export type WebhooksCreateRequestJson = {
     | "message.received"
     | "message.opened"
     | "message.clicked"
+    | "message.outcome"
     | "contact.created"
     | "contact.updated"
     | "contact.deleted"
@@ -781,6 +786,7 @@ export const WebhooksCreateRequestJson = /* @__PURE__ */ (() =>
         Schema.Literal("message.received"),
         Schema.Literal("message.opened"),
         Schema.Literal("message.clicked"),
+        Schema.Literal("message.outcome"),
         Schema.Literal("contact.created"),
         Schema.Literal("contact.updated"),
         Schema.Literal("contact.deleted"),
@@ -929,6 +935,7 @@ export type WebhooksUpdateRequestJson = {
     | "message.received"
     | "message.opened"
     | "message.clicked"
+    | "message.outcome"
     | "contact.created"
     | "contact.updated"
     | "contact.deleted"
@@ -1004,6 +1011,7 @@ export const WebhooksUpdateRequestJson = /* @__PURE__ */ (() =>
             Schema.Literal("message.received"),
             Schema.Literal("message.opened"),
             Schema.Literal("message.clicked"),
+            Schema.Literal("message.outcome"),
             Schema.Literal("contact.created"),
             Schema.Literal("contact.updated"),
             Schema.Literal("contact.deleted"),

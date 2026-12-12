@@ -32,6 +32,7 @@ import {
   MailboxDraftId,
   MailboxEndpointId,
   MailboxGrantRole,
+  MailboxHeldReplacement,
   MailboxId,
   MailboxLabelId,
   MailboxMetadata,
@@ -1861,31 +1862,6 @@ export const UnsubscribeThreadResult = /* @__PURE__ */ (() =>
     Schema.Struct({ method: Schema.Literal("mailto"), state: Schema.Literal("pending") }),
     Schema.Struct({ open: Schema.String }),
   ]).annotate({ identifier: "UnsubscribeThreadResult" }))();
-export type MailboxDraftSummary = {
-  readonly id: MailboxDraftId;
-  readonly channel: MailboxChannel;
-  readonly threadId: MailboxThreadId | null;
-  readonly inReplyToMessageId: MessageId | null;
-  readonly state: MailboxDraftState;
-  readonly lockedByActionId: MailboxActionId | null;
-  readonly to: globalThis.ReadonlyArray<string>;
-  readonly subject: string | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-};
-export const MailboxDraftSummary = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MailboxDraftId,
-    channel: MailboxChannel,
-    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
-    inReplyToMessageId: Schema.Union([MessageId, Schema.Null]),
-    state: MailboxDraftState,
-    lockedByActionId: Schema.Union([MailboxActionId, Schema.Null]),
-    to: Schema.Array(Schema.String),
-    subject: Schema.Union([Schema.String, Schema.Null]),
-    createdAt: Schema.String,
-    updatedAt: Schema.String,
-  }).annotate({ identifier: "MailboxDraftSummary" }))();
 export type MailboxChatDraft = {
   readonly id: MailboxDraftId;
   readonly channel: "whatsapp" | "sms";
@@ -3092,33 +3068,6 @@ export const MailBundle = /* @__PURE__ */ (() =>
       Schema.Null,
     ]),
   }).annotate({ identifier: "MailBundle" }))();
-export type OrganizationMailboxDraftSummary = {
-  readonly id: MailboxDraftId;
-  readonly channel: MailboxChannel;
-  readonly threadId: MailboxThreadId | null;
-  readonly inReplyToMessageId: MessageId | null;
-  readonly state: MailboxDraftState;
-  readonly lockedByActionId: MailboxActionId | null;
-  readonly to: globalThis.ReadonlyArray<string>;
-  readonly subject: string | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-  readonly mailbox: MailboxThreadMailbox;
-};
-export const OrganizationMailboxDraftSummary = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MailboxDraftId,
-    channel: MailboxChannel,
-    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
-    inReplyToMessageId: Schema.Union([MessageId, Schema.Null]),
-    state: MailboxDraftState,
-    lockedByActionId: Schema.Union([MailboxActionId, Schema.Null]),
-    to: Schema.Array(Schema.String),
-    subject: Schema.Union([Schema.String, Schema.Null]),
-    createdAt: Schema.String,
-    updatedAt: Schema.String,
-    mailbox: MailboxThreadMailbox,
-  }).annotate({ identifier: "OrganizationMailboxDraftSummary" }))();
 export type OrganizationMailboxThreadSummary = {
   readonly id: MailboxThreadId;
   readonly channel: MailboxChannel;
@@ -3402,61 +3351,6 @@ export const PolicyDecision = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "PolicyDecision" }))();
-export type MailboxEmailDraft = {
-  readonly id: MailboxDraftId;
-  readonly channel: "email";
-  readonly threadId: MailboxThreadId | null;
-  readonly inReplyToMessageId: MessageId | null;
-  readonly state: MailboxDraftState;
-  readonly lockedByActionId: MailboxActionId | null;
-  readonly to: globalThis.ReadonlyArray<string>;
-  readonly subject: string | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-  readonly revision: number;
-  readonly endpointId: MailboxEndpointId | null;
-  readonly cc: globalThis.ReadonlyArray<string>;
-  readonly bcc: globalThis.ReadonlyArray<string>;
-  readonly replyTo: globalThis.ReadonlyArray<string>;
-  readonly html: string | null;
-  readonly text: string | null;
-  readonly attachments: globalThis.ReadonlyArray<EmailAttachment>;
-  readonly forwarded: MailboxDraftForward | null;
-};
-export const MailboxEmailDraft = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MailboxDraftId,
-    channel: Schema.Literal("email"),
-    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
-    inReplyToMessageId: Schema.Union([MessageId, Schema.Null]),
-    state: MailboxDraftState,
-    lockedByActionId: Schema.Union([MailboxActionId, Schema.Null]),
-    to: Schema.Array(Schema.String),
-    subject: Schema.Union([Schema.String, Schema.Null]),
-    createdAt: Schema.String,
-    updatedAt: Schema.String,
-    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(1).annotate({
-          expected: "a value greater than or equal to 1",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-    endpointId: Schema.Union([MailboxEndpointId, Schema.Null]),
-    cc: Schema.Array(Schema.String),
-    bcc: Schema.Array(Schema.String),
-    replyTo: Schema.Array(Schema.String),
-    html: Schema.Union([Schema.String, Schema.Null]),
-    text: Schema.Union([Schema.String, Schema.Null]),
-    attachments: Schema.Array(EmailAttachment).check(
-      Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" }),
-    ),
-    forwarded: Schema.Union([MailboxDraftForward, Schema.Null]),
-  }).annotate({ identifier: "MailboxEmailDraft" }))();
 export type MailboxEndpoint = MailboxEmailEndpoint | MailboxWhatsAppEndpoint | MailboxSmsEndpoint;
 export const MailboxEndpoint = /* @__PURE__ */ (() =>
   Schema.Union([MailboxEmailEndpoint, MailboxWhatsAppEndpoint, MailboxSmsEndpoint]).annotate({
@@ -3504,71 +3398,6 @@ export const MailboxPage = /* @__PURE__ */ (() =>
     items: Schema.Array(MailboxSummary),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxPage" }))();
-export type MailboxEmailSendSnapshot = {
-  readonly channel: "email";
-  readonly draftRevision: number;
-  readonly from: string;
-  readonly fromName: string | null;
-  readonly to: readonly [string, ...globalThis.Array<string>];
-  readonly cc: globalThis.ReadonlyArray<string>;
-  readonly bcc: globalThis.ReadonlyArray<string>;
-  readonly replyTo: globalThis.ReadonlyArray<string>;
-  readonly subject: string;
-  readonly text: string | null;
-  readonly html: string | null;
-  readonly attachments: globalThis.ReadonlyArray<EmailAttachment>;
-  readonly threadId: MailboxThreadId | null;
-  readonly conversationId: ConversationId | null;
-  readonly inReplyToMessageId: MessageId | null;
-  readonly calendar?: EmailCalendarPart;
-  readonly inviteAnswer?: {
-    readonly messageId: MessageId;
-    readonly uid: string;
-    readonly recurrenceKey: string;
-    readonly attendee: string;
-    readonly partstat: string;
-  };
-  readonly filterForward?: MailboxFilterForwardSource;
-  readonly automatic?: true;
-};
-export const MailboxEmailSendSnapshot = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    channel: Schema.Literal("email"),
-    draftRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      )
-      .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
-    from: Schema.String,
-    fromName: Schema.Union([Schema.String, Schema.Null]),
-    to: Schema.TupleWithRest(Schema.Tuple([Schema.String]), [Schema.String]),
-    cc: Schema.Array(Schema.String),
-    bcc: Schema.Array(Schema.String),
-    replyTo: Schema.Array(Schema.String),
-    subject: Schema.String,
-    text: Schema.Union([Schema.String, Schema.Null]),
-    html: Schema.Union([Schema.String, Schema.Null]),
-    attachments: Schema.Array(EmailAttachment).check(
-      Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" }),
-    ),
-    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
-    conversationId: Schema.Union([ConversationId, Schema.Null]),
-    inReplyToMessageId: Schema.Union([MessageId, Schema.Null]),
-    calendar: Schema.optionalKey(EmailCalendarPart),
-    inviteAnswer: Schema.optionalKey(
-      Schema.Struct({
-        messageId: MessageId,
-        uid: Schema.String,
-        recurrenceKey: Schema.String,
-        attendee: Schema.String,
-        partstat: Schema.String,
-      }),
-    ),
-    filterForward: Schema.optionalKey(MailboxFilterForwardSource),
-    automatic: Schema.optionalKey(Schema.Literal(true)),
-  }).annotate({ identifier: "MailboxEmailSendSnapshot" }))();
 export type MailboxSpamHeldPage = {
   readonly items: globalThis.ReadonlyArray<MailboxSpamHeldMessage>;
   readonly nextCursor: string | null;
@@ -3744,6 +3573,186 @@ export const MailFilterApplication = /* @__PURE__ */ (() =>
     runId: Schema.Union([Schema.String, Schema.Null]),
     appliedAt: Schema.String,
   }).annotate({ identifier: "MailFilterApplication" }))();
+export type MailboxEmailSendSnapshot = {
+  readonly heldReplacement?: MailboxHeldReplacement;
+  readonly channel: "email";
+  readonly draftRevision: number;
+  readonly from: string;
+  readonly fromName: string | null;
+  readonly to: readonly [string, ...globalThis.Array<string>];
+  readonly cc: globalThis.ReadonlyArray<string>;
+  readonly bcc: globalThis.ReadonlyArray<string>;
+  readonly replyTo: globalThis.ReadonlyArray<string>;
+  readonly subject: string;
+  readonly text: string | null;
+  readonly html: string | null;
+  readonly attachments: globalThis.ReadonlyArray<EmailAttachment>;
+  readonly threadId: MailboxThreadId | null;
+  readonly conversationId: ConversationId | null;
+  readonly inReplyToMessageId: MessageId | null;
+  readonly calendar?: EmailCalendarPart;
+  readonly inviteAnswer?: {
+    readonly messageId: MessageId;
+    readonly uid: string;
+    readonly recurrenceKey: string;
+    readonly attendee: string;
+    readonly partstat: string;
+  };
+  readonly filterForward?: MailboxFilterForwardSource;
+  readonly automatic?: true;
+};
+export const MailboxEmailSendSnapshot = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    heldReplacement: Schema.optionalKey(MailboxHeldReplacement),
+    channel: Schema.Literal("email"),
+    draftRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      )
+      .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+    from: Schema.String,
+    fromName: Schema.Union([Schema.String, Schema.Null]),
+    to: Schema.TupleWithRest(Schema.Tuple([Schema.String]), [Schema.String]),
+    cc: Schema.Array(Schema.String),
+    bcc: Schema.Array(Schema.String),
+    replyTo: Schema.Array(Schema.String),
+    subject: Schema.String,
+    text: Schema.Union([Schema.String, Schema.Null]),
+    html: Schema.Union([Schema.String, Schema.Null]),
+    attachments: Schema.Array(EmailAttachment).check(
+      Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" }),
+    ),
+    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
+    conversationId: Schema.Union([ConversationId, Schema.Null]),
+    inReplyToMessageId: Schema.Union([MessageId, Schema.Null]),
+    calendar: Schema.optionalKey(EmailCalendarPart),
+    inviteAnswer: Schema.optionalKey(
+      Schema.Struct({
+        messageId: MessageId,
+        uid: Schema.String,
+        recurrenceKey: Schema.String,
+        attendee: Schema.String,
+        partstat: Schema.String,
+      }),
+    ),
+    filterForward: Schema.optionalKey(MailboxFilterForwardSource),
+    automatic: Schema.optionalKey(Schema.Literal(true)),
+  }).annotate({ identifier: "MailboxEmailSendSnapshot" }))();
+export type MailboxDraftSummary = {
+  readonly id: MailboxDraftId;
+  readonly channel: MailboxChannel;
+  readonly threadId: MailboxThreadId | null;
+  readonly inReplyToMessageId: MessageId | null;
+  readonly state: MailboxDraftState;
+  readonly lockedByActionId: MailboxActionId | null;
+  readonly to: globalThis.ReadonlyArray<string>;
+  readonly subject: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly heldReplacement?: MailboxHeldReplacement | null;
+};
+export const MailboxDraftSummary = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailboxDraftId,
+    channel: MailboxChannel,
+    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
+    inReplyToMessageId: Schema.Union([MessageId, Schema.Null]),
+    state: MailboxDraftState,
+    lockedByActionId: Schema.Union([MailboxActionId, Schema.Null]),
+    to: Schema.Array(Schema.String),
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+    heldReplacement: Schema.optionalKey(Schema.Union([MailboxHeldReplacement, Schema.Null])),
+  }).annotate({ identifier: "MailboxDraftSummary" }))();
+export type MailboxEmailDraft = {
+  readonly id: MailboxDraftId;
+  readonly channel: "email";
+  readonly threadId: MailboxThreadId | null;
+  readonly inReplyToMessageId: MessageId | null;
+  readonly state: MailboxDraftState;
+  readonly lockedByActionId: MailboxActionId | null;
+  readonly to: globalThis.ReadonlyArray<string>;
+  readonly subject: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly heldReplacement?: MailboxHeldReplacement | null;
+  readonly revision: number;
+  readonly endpointId: MailboxEndpointId | null;
+  readonly cc: globalThis.ReadonlyArray<string>;
+  readonly bcc: globalThis.ReadonlyArray<string>;
+  readonly replyTo: globalThis.ReadonlyArray<string>;
+  readonly html: string | null;
+  readonly text: string | null;
+  readonly attachments: globalThis.ReadonlyArray<EmailAttachment>;
+  readonly forwarded: MailboxDraftForward | null;
+};
+export const MailboxEmailDraft = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailboxDraftId,
+    channel: Schema.Literal("email"),
+    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
+    inReplyToMessageId: Schema.Union([MessageId, Schema.Null]),
+    state: MailboxDraftState,
+    lockedByActionId: Schema.Union([MailboxActionId, Schema.Null]),
+    to: Schema.Array(Schema.String),
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+    heldReplacement: Schema.optionalKey(Schema.Union([MailboxHeldReplacement, Schema.Null])),
+    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    endpointId: Schema.Union([MailboxEndpointId, Schema.Null]),
+    cc: Schema.Array(Schema.String),
+    bcc: Schema.Array(Schema.String),
+    replyTo: Schema.Array(Schema.String),
+    html: Schema.Union([Schema.String, Schema.Null]),
+    text: Schema.Union([Schema.String, Schema.Null]),
+    attachments: Schema.Array(EmailAttachment).check(
+      Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" }),
+    ),
+    forwarded: Schema.Union([MailboxDraftForward, Schema.Null]),
+  }).annotate({ identifier: "MailboxEmailDraft" }))();
+export type OrganizationMailboxDraftSummary = {
+  readonly id: MailboxDraftId;
+  readonly channel: MailboxChannel;
+  readonly threadId: MailboxThreadId | null;
+  readonly inReplyToMessageId: MessageId | null;
+  readonly state: MailboxDraftState;
+  readonly lockedByActionId: MailboxActionId | null;
+  readonly to: globalThis.ReadonlyArray<string>;
+  readonly subject: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly heldReplacement?: MailboxHeldReplacement | null;
+  readonly mailbox: MailboxThreadMailbox;
+};
+export const OrganizationMailboxDraftSummary = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailboxDraftId,
+    channel: MailboxChannel,
+    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
+    inReplyToMessageId: Schema.Union([MessageId, Schema.Null]),
+    state: MailboxDraftState,
+    lockedByActionId: Schema.Union([MailboxActionId, Schema.Null]),
+    to: Schema.Array(Schema.String),
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+    heldReplacement: Schema.optionalKey(Schema.Union([MailboxHeldReplacement, Schema.Null])),
+    mailbox: MailboxThreadMailbox,
+  }).annotate({ identifier: "OrganizationMailboxDraftSummary" }))();
 export type MailboxNonSendAction = {
   readonly id: MailboxActionId;
   readonly source:
@@ -3936,15 +3945,6 @@ export const MailboxPendingSendReceipt = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "MailboxPendingSendReceipt" }))();
-export type MailboxDraftPage = {
-  readonly items: globalThis.ReadonlyArray<MailboxDraftSummary>;
-  readonly nextCursor: string | null;
-};
-export const MailboxDraftPage = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    items: Schema.Array(MailboxDraftSummary),
-    nextCursor: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "MailboxDraftPage" }))();
 export type MailboxScheduledSendPage = {
   readonly items: globalThis.ReadonlyArray<MailOutboxItem>;
   readonly nextCursor: string | null;
@@ -4205,15 +4205,6 @@ export const TurnedOnMailFilter = /* @__PURE__ */ (() =>
   Schema.Struct({ filter: MailFilter, run: Schema.Union([MailFilterRun, Schema.Null]) }).annotate({
     identifier: "TurnedOnMailFilter",
   }))();
-export type OrganizationMailboxDraftPage = {
-  readonly items: globalThis.ReadonlyArray<OrganizationMailboxDraftSummary>;
-  readonly nextCursor: string | null;
-};
-export const OrganizationMailboxDraftPage = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    items: Schema.Array(OrganizationMailboxDraftSummary),
-    nextCursor: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "OrganizationMailboxDraftPage" }))();
 export type OrganizationMailboxThreadPage = {
   readonly items: globalThis.ReadonlyArray<OrganizationMailboxThreadSummary>;
   readonly nextCursor: string | null;
@@ -4223,9 +4214,6 @@ export const OrganizationMailboxThreadPage = /* @__PURE__ */ (() =>
     items: Schema.Array(OrganizationMailboxThreadSummary),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "OrganizationMailboxThreadPage" }))();
-export type MailboxDraft = MailboxEmailDraft | MailboxChatDraft;
-export const MailboxDraft = /* @__PURE__ */ (() =>
-  Schema.Union([MailboxEmailDraft, MailboxChatDraft]).annotate({ identifier: "MailboxDraft" }))();
 export type Mailbox = {
   readonly id: MailboxId;
   readonly kind: MailboxKind;
@@ -4262,11 +4250,6 @@ export const Mailbox = /* @__PURE__ */ (() =>
     endpoints: Schema.Array(MailboxEndpoint),
     updatedAt: Schema.String,
   }).annotate({ identifier: "Mailbox" }))();
-export type MailboxSendSnapshot = MailboxEmailSendSnapshot | MailboxChatSendIntent;
-export const MailboxSendSnapshot = /* @__PURE__ */ (() =>
-  Schema.Union([MailboxEmailSendSnapshot, MailboxChatSendIntent]).annotate({
-    identifier: "MailboxSendSnapshot",
-  }))();
 export type MailboxThread = {
   readonly id: MailboxThreadId;
   readonly channel: MailboxChannel;
@@ -4374,6 +4357,32 @@ export const MailboxThread = /* @__PURE__ */ (() =>
     currentFiling: Schema.optionalKey(Schema.Union([MailboxCurrentFiling, Schema.Null])),
     createdAt: Schema.String,
   }).annotate({ identifier: "MailboxThread" }))();
+export type MailboxSendSnapshot = MailboxEmailSendSnapshot | MailboxChatSendIntent;
+export const MailboxSendSnapshot = /* @__PURE__ */ (() =>
+  Schema.Union([MailboxEmailSendSnapshot, MailboxChatSendIntent]).annotate({
+    identifier: "MailboxSendSnapshot",
+  }))();
+export type MailboxDraftPage = {
+  readonly items: globalThis.ReadonlyArray<MailboxDraftSummary>;
+  readonly nextCursor: string | null;
+};
+export const MailboxDraftPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(MailboxDraftSummary),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "MailboxDraftPage" }))();
+export type MailboxDraft = MailboxEmailDraft | MailboxChatDraft;
+export const MailboxDraft = /* @__PURE__ */ (() =>
+  Schema.Union([MailboxEmailDraft, MailboxChatDraft]).annotate({ identifier: "MailboxDraft" }))();
+export type OrganizationMailboxDraftPage = {
+  readonly items: globalThis.ReadonlyArray<OrganizationMailboxDraftSummary>;
+  readonly nextCursor: string | null;
+};
+export const OrganizationMailboxDraftPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(OrganizationMailboxDraftSummary),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "OrganizationMailboxDraftPage" }))();
 export type MailCommandReceipt = {
   readonly idempotencyKey: string;
   readonly type:

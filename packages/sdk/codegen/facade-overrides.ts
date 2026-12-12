@@ -3,7 +3,7 @@ const facadePreambles: Readonly<Record<string, string>> = {
   webhooks:
     'export {\n  CreateWebhookPayload as CreatePayload,\n  TestWebhookPayload as TestPayload,\n  UpdateWebhookPayload as UpdatePayload,\n} from "./generated/shared";',
   messages:
-    'import { type MessageSendInput, sendMessage, type SendOptions } from "./internal/send";\n\nexport type { MessageSendInput, SendOptions };',
+    'import { type MessageSendInput, sendMessage, type SendOptions } from "./internal/send";\n\nexport * as Delivery from "./delivery";\nexport type { MessageSendInput, SendOptions };',
   brands:
     'export { CreateBrand as CreatePayload, UpdateBrand as UpdatePayload } from "./generated/shared";',
   "api-keys":
