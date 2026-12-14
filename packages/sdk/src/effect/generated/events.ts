@@ -9,6 +9,7 @@ import {
   ConflictError,
   ContactEvent,
   ContactEventReference,
+  CorrelationRef,
   CreateEventPayload,
   ForbiddenError,
   GatewayTimeoutError,
@@ -108,6 +109,7 @@ export type EventsCreateRequestJson = {
   readonly name: string;
   readonly properties?: JsonObject | null;
   readonly occurredAt?: string | null;
+  readonly correlationRef?: CorrelationRef | null;
 };
 export const EventsCreateRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -136,6 +138,7 @@ export const EventsCreateRequestJson = /* @__PURE__ */ (() =>
       ),
     properties: Schema.optionalKey(Schema.Union([JsonObject, Schema.Null])),
     occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    correlationRef: Schema.optionalKey(Schema.Union([CorrelationRef, Schema.Null])),
   }))();
 export type EventsCreate200 = ContactEvent;
 export const EventsCreate200 = ContactEvent;
@@ -225,7 +228,7 @@ export const EventsCreateEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Record a contact event")
     .annotate(
       OpenApi.Description,
-      "Records a custom contact event. Identify the contact by exactly one ID, external ID, email, or E.164 phone number. An unmatched external ID, email, or phone number creates a contact; an unknown contact ID returns 404. An idempotency key replays the original event in the credential’s scope. Event names use letters, digits, underscores, hyphens, and dots, up to 255 characters; contact. and samva. prefixes are reserved. Properties allow at most 50 keys and 32 KiB of UTF-8 JSON. Events are retained for 90 days.",
+      "Records a custom contact event. Identify the contact by exactly one ID, external ID, email, or E.164 phone number. An unmatched external ID, email, or phone number creates a contact; an unknown contact ID returns 404. An idempotency key replays the original event in the credential’s scope. Event names use letters, digits, underscores, hyphens, and dots, up to 255 characters; contact. and samva. prefixes are reserved. Properties allow at most 50 keys and 32 KiB of UTF-8 JSON. An optional correlationRef is an opaque reference you choose, such as an alert or request ID; a Journey run the event starts reports it on its message webhooks. It never identifies the contact or deduplicates events, and it must not contain personal data. Events are retained for 90 days.",
     ))();
 export const EventsBatchEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("eventsBatch", "/v1/events/batch", {

@@ -137,6 +137,62 @@ export const MessageSentEventSchema = Schema.StructWithRest(
         carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         messageId: Schema.String,
         organizationId: Schema.String,
+        journey: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              journeyId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrny_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrny_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              runId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrun_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrun_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              nodeId: Schema.String,
+              triggerEventId: Schema.String.annotate({
+                description: "The ID of the contact event that started the run.",
+              }),
+              enrollmentKey: Schema.Union([Schema.String, Schema.Null]).annotate({
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              }),
+              correlationRef: Schema.optionalKey(
+                Schema.String.annotate({
+                  description:
+                    "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+                })
+                  .check(
+                    Schema.isMaxCodePoints(128).annotate({
+                      expected: "a string with at most 128 code points",
+                    }),
+                  )
+                  .check(
+                    Schema.isPattern(
+                      new globalThis.RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]*$", "u"),
+                    ).annotate({
+                      expected: "a string matching the RegExp ^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                    }),
+                  ),
+              ),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          }),
+        ),
       }),
       [
         Schema.Record(
@@ -294,6 +350,62 @@ export const MessageDeliveredEventSchema = Schema.StructWithRest(
         carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         messageId: Schema.String,
         organizationId: Schema.String,
+        journey: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              journeyId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrny_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrny_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              runId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrun_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrun_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              nodeId: Schema.String,
+              triggerEventId: Schema.String.annotate({
+                description: "The ID of the contact event that started the run.",
+              }),
+              enrollmentKey: Schema.Union([Schema.String, Schema.Null]).annotate({
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              }),
+              correlationRef: Schema.optionalKey(
+                Schema.String.annotate({
+                  description:
+                    "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+                })
+                  .check(
+                    Schema.isMaxCodePoints(128).annotate({
+                      expected: "a string with at most 128 code points",
+                    }),
+                  )
+                  .check(
+                    Schema.isPattern(
+                      new globalThis.RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]*$", "u"),
+                    ).annotate({
+                      expected: "a string matching the RegExp ^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                    }),
+                  ),
+              ),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          }),
+        ),
       }),
       [
         Schema.Record(
@@ -451,6 +563,62 @@ export const MessageReadEventSchema = Schema.StructWithRest(
         carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         messageId: Schema.String,
         organizationId: Schema.String,
+        journey: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              journeyId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrny_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrny_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              runId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrun_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrun_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              nodeId: Schema.String,
+              triggerEventId: Schema.String.annotate({
+                description: "The ID of the contact event that started the run.",
+              }),
+              enrollmentKey: Schema.Union([Schema.String, Schema.Null]).annotate({
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              }),
+              correlationRef: Schema.optionalKey(
+                Schema.String.annotate({
+                  description:
+                    "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+                })
+                  .check(
+                    Schema.isMaxCodePoints(128).annotate({
+                      expected: "a string with at most 128 code points",
+                    }),
+                  )
+                  .check(
+                    Schema.isPattern(
+                      new globalThis.RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]*$", "u"),
+                    ).annotate({
+                      expected: "a string matching the RegExp ^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                    }),
+                  ),
+              ),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          }),
+        ),
       }),
       [
         Schema.Record(
@@ -585,6 +753,8 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
             "partner-auth",
             "transport",
             "rejected",
+            "marketing-frequency-total-limit",
+            "marketing-frequency-promotional-limit",
           ]),
           conversationId: Schema.optionalKey(
             Schema.Union([Schema.String, Schema.Null]).annotate({
@@ -622,6 +792,96 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
           carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           messageId: Schema.String,
           organizationId: Schema.String,
+          journey: Schema.optionalKey(
+            Schema.StructWithRest(
+              Schema.Struct({
+                journeyId: Schema.String.check(
+                  Schema.isPattern(
+                    new globalThis.RegExp("^jrny_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                  ).annotate({
+                    expected: "a string matching the RegExp ^jrny_[0-9a-hjkmnp-tv-z]{16,24}$",
+                  }),
+                ),
+                runId: Schema.String.check(
+                  Schema.isPattern(
+                    new globalThis.RegExp("^jrun_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                  ).annotate({
+                    expected: "a string matching the RegExp ^jrun_[0-9a-hjkmnp-tv-z]{16,24}$",
+                  }),
+                ),
+                nodeId: Schema.String,
+                triggerEventId: Schema.String.annotate({
+                  description: "The ID of the contact event that started the run.",
+                }),
+                enrollmentKey: Schema.Union([Schema.String, Schema.Null]).annotate({
+                  description:
+                    "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+                }),
+                correlationRef: Schema.optionalKey(
+                  Schema.String.annotate({
+                    description:
+                      "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+                  })
+                    .check(
+                      Schema.isMaxCodePoints(128).annotate({
+                        expected: "a string with at most 128 code points",
+                      }),
+                    )
+                    .check(
+                      Schema.isPattern(
+                        new globalThis.RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]*$", "u"),
+                      ).annotate({
+                        expected: "a string matching the RegExp ^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                      }),
+                    ),
+                ),
+              }),
+              [
+                Schema.Record(
+                  Schema.String,
+                  Schema.Json.annotate({
+                    expected: "JSON value",
+                  }),
+                ),
+              ],
+            ).annotate({
+              description: "The Journey step that made this send. Omitted for a direct send.",
+            }),
+          ),
+          reason: Schema.optionalKey(
+            Schema.Union([
+              Schema.Literals([
+                "marketing-limit",
+                "marketing-quality",
+                "marketing-opted-out",
+                "marketing-disabled",
+                "marketing-experiment",
+                "recipient-unreachable",
+                "recipient-blocked",
+                "recipient-flood-limit",
+                "sender-spam-restricted",
+                "account-restricted",
+                "account-billing",
+                "sender-not-ready",
+                "service-window-closed",
+                "template-invalid",
+                "template-paused",
+                "flow-unavailable",
+                "message-unsupported",
+                "credentials",
+                "rate-limited",
+                "provider-unavailable",
+                "unknown",
+              ]).annotate({
+                description:
+                  "Why WhatsApp did not deliver the message, from its documented error code. unknown covers undocumented, missing and contradictory codes.",
+              }),
+              Schema.Null,
+            ]).annotate({
+              description:
+                "Why WhatsApp refused, when the failure was diagnosed as it was published. Later evidence can make it more specific; read the message for the current reason.",
+            }),
+          ),
         }),
         [
           Schema.Record(
@@ -768,6 +1028,62 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
           carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           messageId: Schema.String,
           organizationId: Schema.String,
+          journey: Schema.optionalKey(
+            Schema.StructWithRest(
+              Schema.Struct({
+                journeyId: Schema.String.check(
+                  Schema.isPattern(
+                    new globalThis.RegExp("^jrny_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                  ).annotate({
+                    expected: "a string matching the RegExp ^jrny_[0-9a-hjkmnp-tv-z]{16,24}$",
+                  }),
+                ),
+                runId: Schema.String.check(
+                  Schema.isPattern(
+                    new globalThis.RegExp("^jrun_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                  ).annotate({
+                    expected: "a string matching the RegExp ^jrun_[0-9a-hjkmnp-tv-z]{16,24}$",
+                  }),
+                ),
+                nodeId: Schema.String,
+                triggerEventId: Schema.String.annotate({
+                  description: "The ID of the contact event that started the run.",
+                }),
+                enrollmentKey: Schema.Union([Schema.String, Schema.Null]).annotate({
+                  description:
+                    "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+                }),
+                correlationRef: Schema.optionalKey(
+                  Schema.String.annotate({
+                    description:
+                      "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+                  })
+                    .check(
+                      Schema.isMaxCodePoints(128).annotate({
+                        expected: "a string with at most 128 code points",
+                      }),
+                    )
+                    .check(
+                      Schema.isPattern(
+                        new globalThis.RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]*$", "u"),
+                      ).annotate({
+                        expected: "a string matching the RegExp ^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                      }),
+                    ),
+                ),
+              }),
+              [
+                Schema.Record(
+                  Schema.String,
+                  Schema.Json.annotate({
+                    expected: "JSON value",
+                  }),
+                ),
+              ],
+            ).annotate({
+              description: "The Journey step that made this send. Omitted for a direct send.",
+            }),
+          ),
         }),
         [
           Schema.Record(
@@ -926,6 +1242,62 @@ export const MessageBouncedEventSchema = Schema.StructWithRest(
         carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         messageId: Schema.String,
         organizationId: Schema.String,
+        journey: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              journeyId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrny_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrny_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              runId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrun_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrun_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              nodeId: Schema.String,
+              triggerEventId: Schema.String.annotate({
+                description: "The ID of the contact event that started the run.",
+              }),
+              enrollmentKey: Schema.Union([Schema.String, Schema.Null]).annotate({
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              }),
+              correlationRef: Schema.optionalKey(
+                Schema.String.annotate({
+                  description:
+                    "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+                })
+                  .check(
+                    Schema.isMaxCodePoints(128).annotate({
+                      expected: "a string with at most 128 code points",
+                    }),
+                  )
+                  .check(
+                    Schema.isPattern(
+                      new globalThis.RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]*$", "u"),
+                    ).annotate({
+                      expected: "a string matching the RegExp ^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                    }),
+                  ),
+              ),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          }),
+        ),
       }),
       [
         Schema.Record(
@@ -1083,6 +1455,62 @@ export const MessageComplainedEventSchema = Schema.StructWithRest(
         carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         messageId: Schema.String,
         organizationId: Schema.String,
+        journey: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              journeyId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrny_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrny_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              runId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrun_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrun_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              nodeId: Schema.String,
+              triggerEventId: Schema.String.annotate({
+                description: "The ID of the contact event that started the run.",
+              }),
+              enrollmentKey: Schema.Union([Schema.String, Schema.Null]).annotate({
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              }),
+              correlationRef: Schema.optionalKey(
+                Schema.String.annotate({
+                  description:
+                    "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+                })
+                  .check(
+                    Schema.isMaxCodePoints(128).annotate({
+                      expected: "a string with at most 128 code points",
+                    }),
+                  )
+                  .check(
+                    Schema.isPattern(
+                      new globalThis.RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]*$", "u"),
+                    ).annotate({
+                      expected: "a string matching the RegExp ^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                    }),
+                  ),
+              ),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          }),
+        ),
       }),
       [
         Schema.Record(
@@ -2786,6 +3214,70 @@ export const MessageOutcomeEventSchema = Schema.StructWithRest(
         ),
         status: Schema.Literals(["delivered", "undelivered", "unconfirmed"]),
         deliveredVia: Schema.Union([Schema.Literals(["whatsapp", "email"]), Schema.Null]),
+        journey: Schema.optionalKey(
+          Schema.StructWithRest(
+            Schema.Struct({
+              journeyId: Schema.optionalKey(
+                Schema.String.annotate({
+                  description:
+                    "Omitted only on outcomes published before Journey attribution existed.",
+                }).check(
+                  Schema.isPattern(
+                    new globalThis.RegExp("^jrny_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                  ).annotate({
+                    expected: "a string matching the RegExp ^jrny_[0-9a-hjkmnp-tv-z]{16,24}$",
+                  }),
+                ),
+              ),
+              runId: Schema.String.check(
+                Schema.isPattern(
+                  new globalThis.RegExp("^jrun_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
+                ).annotate({
+                  expected: "a string matching the RegExp ^jrun_[0-9a-hjkmnp-tv-z]{16,24}$",
+                }),
+              ),
+              nodeId: Schema.String,
+              triggerEventId: Schema.optionalKey(
+                Schema.String.annotate({
+                  description:
+                    "The ID of the contact event that started the run. Omitted only on outcomes published before Journey attribution existed.",
+                }),
+              ),
+              enrollmentKey: Schema.Union([Schema.String, Schema.Null]).annotate({
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              }),
+              correlationRef: Schema.optionalKey(
+                Schema.String.annotate({
+                  description:
+                    "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+                })
+                  .check(
+                    Schema.isMaxCodePoints(128).annotate({
+                      expected: "a string with at most 128 code points",
+                    }),
+                  )
+                  .check(
+                    Schema.isPattern(
+                      new globalThis.RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]*$", "u"),
+                    ).annotate({
+                      expected: "a string matching the RegExp ^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                    }),
+                  ),
+              ),
+            }),
+            [
+              Schema.Record(
+                Schema.String,
+                Schema.Json.annotate({
+                  expected: "JSON value",
+                }),
+              ),
+            ],
+          ).annotate({
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          }),
+        ),
       }),
       [
         Schema.Record(

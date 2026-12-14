@@ -1127,6 +1127,24 @@ export const ContactIdentityId = /* @__PURE__ */ (() =>
       identifier: "ContactIdentityId",
     }),
   ).pipe(Schema.brand("ContactIdentityId")))();
+export type CorrelationRef = string;
+export const CorrelationRef = /* @__PURE__ */ (() =>
+  Schema.String.annotate({
+    description:
+      "An opaque reference you choose for the record behind this event, 1 to 128 characters: a letter or digit, then letters, digits, `.`, `_`, `:` or `-`. Samva echoes it on the Journey run it starts and on that run's message webhooks. It does not identify the contact, deduplicate events or affect enrollment. Never put personal data in it.",
+  })
+    .check(
+      Schema.isMaxCodePoints(128).annotate({ expected: "a string with at most 128 code points" }),
+    )
+    .check(
+      Schema.isPattern(new globalThis.RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]*$", "u")).annotate({
+        expected: "a string matching the RegExp ^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+        identifier: "CorrelationRef",
+      }),
+    )
+    .check(
+      Schema.isMaxLength(128).annotate({ expected: "a value with a length of at most 128" }),
+    ))();
 export type WebhookEndpointId = string & EffectBrand.Brand<"WebhookEndpointId">;
 export const WebhookEndpointId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1309,58 +1327,17 @@ export const TemplateFamilyId = /* @__PURE__ */ (() =>
       identifier: "TemplateFamilyId",
     }),
   ).pipe(Schema.brand("TemplateFamilyId")))();
-export type OrderedDeliveryPolicy = readonly [
-  {
-    readonly channel: "whatsapp";
-    readonly from?: string;
-    readonly expectedCategory?: "marketing" | "utility" | "authentication";
-  },
-  {
-    readonly channel: "email";
-    readonly from?: { readonly email: string; readonly name?: string };
-    readonly when: readonly ["recipient-unreachable"];
-  },
-];
-export const OrderedDeliveryPolicy = /* @__PURE__ */ (() =>
-  Schema.Tuple([
-    Schema.Struct({
-      channel: Schema.Literal("whatsapp"),
-      from: Schema.optionalKey(
-        Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
-            expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
-          }),
-        ),
-      ),
-      expectedCategory: Schema.optionalKey(
-        Schema.Union([
-          Schema.Literal("marketing"),
-          Schema.Literal("utility"),
-          Schema.Literal("authentication"),
-        ]),
-      ),
+export type WhatsAppRequestedAlertReference = string;
+export const WhatsAppRequestedAlertReference = /* @__PURE__ */ (() =>
+  Schema.String.annotate({
+    description:
+      "Opaque, stable reference for the recipient's request, up to 128 letters, digits, '.', '_', ':' or '-'. Never put personal data in it.",
+    identifier: "WhatsAppRequestedAlertReference",
+  }).check(
+    Schema.isPattern(new globalThis.RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")).annotate({
+      expected: "a string matching the RegExp ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
     }),
-    Schema.Struct({
-      channel: Schema.Literal("email"),
-      from: Schema.optionalKey(
-        Schema.Struct({
-          email: Schema.String,
-          name: Schema.optionalKey(
-            Schema.String.check(
-              Schema.isMaxCodePoints(120).annotate({
-                expected: "a string with at most 120 code points",
-              }),
-            ).check(
-              Schema.isMaxLength(120).annotate({
-                expected: "a value with a length of at most 120",
-              }),
-            ),
-          ),
-        }),
-      ),
-      when: Schema.Tuple([Schema.Literal("recipient-unreachable")]),
-    }),
-  ]).annotate({ identifier: "OrderedDeliveryPolicy" }))();
+  ))();
 export type OrderedDeliveryTimeoutSeconds = number;
 export const OrderedDeliveryTimeoutSeconds = /* @__PURE__ */ (() =>
   Schema.Finite.annotate({
@@ -1392,6 +1369,28 @@ export const TemplateChannelVariantId = /* @__PURE__ */ (() =>
       identifier: "TemplateChannelVariantId",
     }),
   ).pipe(Schema.brand("TemplateChannelVariantId")))();
+export type JourneySendIdentityBindings = { readonly email: string; readonly phone: string };
+export const JourneySendIdentityBindings = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    email: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ).check(
+      Schema.isPattern(new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u")).annotate(
+        { expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$" },
+      ),
+    ),
+    phone: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ).check(
+      Schema.isPattern(new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u")).annotate(
+        { expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$" },
+      ),
+    ),
+  }).annotate({
+    description:
+      "Entry-event property paths to the contact identity IDs the send must use. Both channels are bound together; an identity that is missing, belongs to another contact, or has the wrong type refuses the send.",
+    identifier: "JourneySendIdentityBindings",
+  }))();
 export type JourneyWaitConfig = { readonly durationSeconds: number };
 export const JourneyWaitConfig = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1554,6 +1553,56 @@ export const DeliveryErrorDetails = /* @__PURE__ */ (() =>
     ),
     retryable: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
   }).annotate({ identifier: "DeliveryErrorDetails" }))();
+export type WhatsAppFailureReason =
+  | "marketing-limit"
+  | "marketing-quality"
+  | "marketing-opted-out"
+  | "marketing-disabled"
+  | "marketing-experiment"
+  | "recipient-unreachable"
+  | "recipient-blocked"
+  | "recipient-flood-limit"
+  | "sender-spam-restricted"
+  | "account-restricted"
+  | "account-billing"
+  | "sender-not-ready"
+  | "service-window-closed"
+  | "template-invalid"
+  | "template-paused"
+  | "flow-unavailable"
+  | "message-unsupported"
+  | "credentials"
+  | "rate-limited"
+  | "provider-unavailable"
+  | "unknown";
+export const WhatsAppFailureReason = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("marketing-limit"),
+    Schema.Literal("marketing-quality"),
+    Schema.Literal("marketing-opted-out"),
+    Schema.Literal("marketing-disabled"),
+    Schema.Literal("marketing-experiment"),
+    Schema.Literal("recipient-unreachable"),
+    Schema.Literal("recipient-blocked"),
+    Schema.Literal("recipient-flood-limit"),
+    Schema.Literal("sender-spam-restricted"),
+    Schema.Literal("account-restricted"),
+    Schema.Literal("account-billing"),
+    Schema.Literal("sender-not-ready"),
+    Schema.Literal("service-window-closed"),
+    Schema.Literal("template-invalid"),
+    Schema.Literal("template-paused"),
+    Schema.Literal("flow-unavailable"),
+    Schema.Literal("message-unsupported"),
+    Schema.Literal("credentials"),
+    Schema.Literal("rate-limited"),
+    Schema.Literal("provider-unavailable"),
+    Schema.Literal("unknown"),
+  ]).annotate({
+    description:
+      "Why WhatsApp did not deliver the message, from its documented error code. unknown covers undocumented, missing and contradictory codes.",
+    identifier: "WhatsAppFailureReason",
+  }))();
 export type SmsMessageContent = {
   readonly text: string;
   readonly unicode?: boolean | null;
@@ -4463,25 +4512,6 @@ export const ContactReferenceSummary = /* @__PURE__ */ (() =>
     name: Schema.String,
     displayName: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "ContactReferenceSummary" }))();
-export type ContactEvent = {
-  readonly id: string;
-  readonly contactId: ContactId;
-  readonly name: string;
-  readonly source: "api" | "samva";
-  readonly properties: JsonObject;
-  readonly occurredAt: string;
-  readonly recordedAt: string;
-};
-export const ContactEvent = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: Schema.String,
-    contactId: ContactId,
-    name: Schema.String,
-    source: Schema.Union([Schema.Literal("api"), Schema.Literal("samva")]),
-    properties: JsonObject,
-    occurredAt: Schema.String,
-    recordedAt: Schema.String,
-  }).annotate({ identifier: "ContactEvent" }))();
 export type ContactEventReference =
   | {
       readonly id: ContactId;
@@ -6182,6 +6212,27 @@ export const MessageSummary = /* @__PURE__ */ (() =>
     ]),
     createdAt: Schema.String,
   }).annotate({ identifier: "MessageSummary" }))();
+export type ContactEvent = {
+  readonly id: string;
+  readonly contactId: ContactId;
+  readonly name: string;
+  readonly source: "api" | "samva";
+  readonly properties: JsonObject;
+  readonly correlationRef: CorrelationRef | null;
+  readonly occurredAt: string;
+  readonly recordedAt: string;
+};
+export const ContactEvent = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: Schema.String,
+    contactId: ContactId,
+    name: Schema.String,
+    source: Schema.Union([Schema.Literal("api"), Schema.Literal("samva")]),
+    properties: JsonObject,
+    correlationRef: Schema.Union([CorrelationRef, Schema.Null]),
+    occurredAt: Schema.String,
+    recordedAt: Schema.String,
+  }).annotate({ identifier: "ContactEvent" }))();
 export type JourneySendEmailConfig = {
   readonly template: TemplateId | string;
   readonly publicationId?: TemplatePublicationId;
@@ -6430,12 +6481,13 @@ export const JourneyCallEdge = /* @__PURE__ */ (() =>
   Schema.Struct({ nodeId: JourneyNodeId, outcome: CallOutcome }).annotate({
     identifier: "JourneyCallEdge",
   }))();
-export type OrderedDelivery = readonly ["whatsapp", "email"] | OrderedDeliveryPolicy;
-export const OrderedDelivery = /* @__PURE__ */ (() =>
-  Schema.Union([
-    Schema.Tuple([Schema.Literal("whatsapp"), Schema.Literal("email")]),
-    OrderedDeliveryPolicy,
-  ]).annotate({ identifier: "OrderedDelivery" }))();
+export type WhatsAppRequestedAlert = { readonly reference: WhatsAppRequestedAlertReference };
+export const WhatsAppRequestedAlert = /* @__PURE__ */ (() =>
+  Schema.Struct({ reference: WhatsAppRequestedAlertReference }).annotate({
+    description:
+      "Marks a marketing template the recipient explicitly requested, so it may use room the marketing limit keeps from promotions. It is still a marketing message: consent, opt-outs and price apply.",
+    identifier: "WhatsAppRequestedAlert",
+  }))();
 export type JourneyExitNode = {
   readonly type: "exit";
   readonly config: JourneyEmptyConfig;
@@ -6459,6 +6511,21 @@ export const JourneyComparison = /* @__PURE__ */ (() =>
     JourneyStringComparison,
     JourneyPresenceComparison,
   ]).annotate({ identifier: "JourneyComparison" }))();
+export type WhatsAppFailureDiagnosis = {
+  readonly reason: WhatsAppFailureReason;
+  readonly message: string;
+  readonly action: string;
+};
+export const WhatsAppFailureDiagnosis = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    reason: WhatsAppFailureReason,
+    message: Schema.String,
+    action: Schema.String,
+  }).annotate({
+    description:
+      "Why WhatsApp did not deliver this message and what to do next. It can become more specific after the failure event; read the message again for the current reason.",
+    identifier: "WhatsAppFailureDiagnosis",
+  }))();
 export type WhatsAppListSection = {
   readonly title?: string;
   readonly rows: globalThis.ReadonlyArray<WhatsAppListRow>;
@@ -6665,65 +6732,6 @@ export const WhatsAppStoredFlowMessage = /* @__PURE__ */ (() =>
     flowVersionId: WhatsAppFlowVersionId,
     providerFlowId: Schema.String,
   }).annotate({ identifier: "WhatsAppStoredFlowMessage" }))();
-export type OrderedMessageAttempt = {
-  readonly id: MessageId;
-  readonly channel: "whatsapp" | "email";
-  readonly status:
-    | "pending"
-    | "scheduled"
-    | "queued"
-    | "processing"
-    | "sent"
-    | "delivered"
-    | "read"
-    | "failed"
-    | "bounced"
-    | "complained";
-  readonly errorCode: string | null;
-  readonly confirmedCredits: number | null;
-  readonly estimatedProviderCost: EstimatedProviderCost | null;
-  readonly postedProviderCharge: MoneyAmount | null;
-};
-export const OrderedMessageAttempt = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MessageId,
-    channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
-    status: Schema.Union([
-      Schema.Literal("pending"),
-      Schema.Literal("scheduled"),
-      Schema.Literal("queued"),
-      Schema.Literal("processing"),
-      Schema.Literal("sent"),
-      Schema.Literal("delivered"),
-      Schema.Literal("read"),
-      Schema.Literal("failed"),
-      Schema.Literal("bounced"),
-      Schema.Literal("complained"),
-    ]),
-    errorCode: Schema.Union([Schema.String, Schema.Null]),
-    confirmedCredits: Schema.Union([
-      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-        .check(
-          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
-            expected: "a value greater than or equal to -9007199254740991",
-          }),
-        )
-        .check(
-          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-            expected: "a value less than or equal to 9007199254740991",
-          }),
-        ),
-      Schema.Null,
-    ]).annotate({
-      description:
-        "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
-    }),
-    estimatedProviderCost: Schema.Union([EstimatedProviderCost, Schema.Null]),
-    postedProviderCharge: Schema.Union([MoneyAmount, Schema.Null]).annotate({
-      description:
-        "A provider charge posted through Samva. Null if none is recorded, including when billed externally.",
-    }),
-  }).annotate({ identifier: "OrderedMessageAttempt" }))();
 export type CreateMailboxEndpointPayload = {
   readonly channel: MailboxChannel;
   readonly address: string;
@@ -8013,6 +8021,7 @@ export type CreateEventPayload = {
   readonly name: string;
   readonly properties?: JsonObject | null;
   readonly occurredAt?: string | null;
+  readonly correlationRef?: CorrelationRef | null;
 };
 export const CreateEventPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -8041,6 +8050,7 @@ export const CreateEventPayload = /* @__PURE__ */ (() =>
       ),
     properties: Schema.optionalKey(Schema.Union([JsonObject, Schema.Null])),
     occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    correlationRef: Schema.optionalKey(Schema.Union([CorrelationRef, Schema.Null])),
   }).annotate({ identifier: "CreateEventPayload" }))();
 export type EmailRecipients = globalThis.ReadonlyArray<EmailRecipient>;
 export const EmailRecipients = /* @__PURE__ */ (() =>
@@ -8607,67 +8617,60 @@ export const JourneyWebhookNode = /* @__PURE__ */ (() =>
     config: JourneyWebhookConfig,
     next: Schema.Tuple([JourneyNextEdge]),
   }).annotate({ identifier: "JourneyWebhookNode" }))();
-export type JourneySendConfig = {
-  readonly templateFamilyId: TemplateFamilyId;
-  readonly delivery: OrderedDelivery;
-  readonly timeoutSeconds: OrderedDeliveryTimeoutSeconds;
-  readonly publicationId?: TemplatePublicationId;
-  readonly pinnedRegistration?: {
-    readonly registrationId: TemplateRegistrationId;
-    readonly templateChannelVariantId: TemplateChannelVariantId;
-  };
-  readonly templateData?: JsonObject;
-  readonly eventBindings?: { readonly [x: string]: string };
-};
-export const JourneySendConfig = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    templateFamilyId: TemplateFamilyId,
-    delivery: OrderedDelivery,
-    timeoutSeconds: OrderedDeliveryTimeoutSeconds,
-    publicationId: Schema.optionalKey(TemplatePublicationId),
-    pinnedRegistration: Schema.optionalKey(
-      Schema.Struct({
-        registrationId: TemplateRegistrationId,
-        templateChannelVariantId: TemplateChannelVariantId,
-      }),
-    ),
-    templateData: Schema.optionalKey(JsonObject),
-    eventBindings: Schema.optionalKey(
-      Schema.Record(
-        Schema.String,
+export type OrderedDeliveryPolicy = readonly [
+  {
+    readonly channel: "whatsapp";
+    readonly from?: string;
+    readonly expectedCategory?: "marketing" | "utility" | "authentication";
+    readonly requestedAlert?: WhatsAppRequestedAlert;
+  },
+  {
+    readonly channel: "email";
+    readonly from?: { readonly email: string; readonly name?: string };
+    readonly when: readonly ["recipient-unreachable"];
+  },
+];
+export const OrderedDeliveryPolicy = /* @__PURE__ */ (() =>
+  Schema.Tuple([
+    Schema.Struct({
+      channel: Schema.Literal("whatsapp"),
+      from: Schema.optionalKey(
         Schema.String.check(
-          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-        ).check(
-          Schema.isPattern(
-            new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
-          ).annotate({
-            expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+          Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+            expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
           }),
         ),
-      ).check(
-        Schema.isPropertyNames(
-          Schema.String.check(
-            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-          ),
-        ).annotate({ expected: "an object with property names matching the schema" }),
       ),
-    ),
-  }).annotate({ identifier: "JourneySendConfig" }))();
-export type OrderedSendInput = {
-  readonly to: readonly [{ readonly contactId: ContactId }];
-  readonly templateFamilyId: TemplateFamilyId;
-  readonly templateData: JsonObject;
-  readonly delivery: OrderedDelivery;
-  readonly timeoutSeconds: OrderedDeliveryTimeoutSeconds;
-};
-export const OrderedSendInput = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    to: Schema.Tuple([Schema.Struct({ contactId: ContactId })]),
-    templateFamilyId: TemplateFamilyId,
-    templateData: JsonObject,
-    delivery: OrderedDelivery,
-    timeoutSeconds: OrderedDeliveryTimeoutSeconds,
-  }).annotate({ identifier: "OrderedSendInput" }))();
+      expectedCategory: Schema.optionalKey(
+        Schema.Union([
+          Schema.Literal("marketing"),
+          Schema.Literal("utility"),
+          Schema.Literal("authentication"),
+        ]),
+      ),
+      requestedAlert: Schema.optionalKey(WhatsAppRequestedAlert),
+    }),
+    Schema.Struct({
+      channel: Schema.Literal("email"),
+      from: Schema.optionalKey(
+        Schema.Struct({
+          email: Schema.String,
+          name: Schema.optionalKey(
+            Schema.String.check(
+              Schema.isMaxCodePoints(120).annotate({
+                expected: "a string with at most 120 code points",
+              }),
+            ).check(
+              Schema.isMaxLength(120).annotate({
+                expected: "a value with a length of at most 120",
+              }),
+            ),
+          ),
+        }),
+      ),
+      when: Schema.Tuple([Schema.Literal("recipient-unreachable")]),
+    }),
+  ]).annotate({ identifier: "OrderedDeliveryPolicy" }))();
 export type JourneyPropertyPredicate = {
   readonly type: "property";
   readonly field: JourneyContactProperty;
@@ -8709,6 +8712,70 @@ export const JourneyEntryEventPropertyPredicate = /* @__PURE__ */ (() =>
     ),
     comparison: JourneyComparison,
   }).annotate({ identifier: "JourneyEntryEventPropertyPredicate" }))();
+export type OrderedMessageAttempt = {
+  readonly id: MessageId;
+  readonly channel: "whatsapp" | "email";
+  readonly status:
+    | "pending"
+    | "scheduled"
+    | "queued"
+    | "processing"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "failed"
+    | "bounced"
+    | "complained";
+  readonly errorCode: string | null;
+  readonly diagnosis: WhatsAppFailureDiagnosis | null;
+  readonly confirmedCredits: number | null;
+  readonly estimatedProviderCost: EstimatedProviderCost | null;
+  readonly postedProviderCharge: MoneyAmount | null;
+};
+export const OrderedMessageAttempt = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MessageId,
+    channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("scheduled"),
+      Schema.Literal("queued"),
+      Schema.Literal("processing"),
+      Schema.Literal("sent"),
+      Schema.Literal("delivered"),
+      Schema.Literal("read"),
+      Schema.Literal("failed"),
+      Schema.Literal("bounced"),
+      Schema.Literal("complained"),
+    ]),
+    errorCode: Schema.Union([Schema.String, Schema.Null]),
+    diagnosis: Schema.Union([WhatsAppFailureDiagnosis, Schema.Null]).annotate({
+      description:
+        "Why a failed WhatsApp attempt was not delivered and what to do next; null otherwise. It can become more specific after the attempt's failure event.",
+    }),
+    confirmedCredits: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
+    }),
+    estimatedProviderCost: Schema.Union([EstimatedProviderCost, Schema.Null]),
+    postedProviderCharge: Schema.Union([MoneyAmount, Schema.Null]).annotate({
+      description:
+        "A provider charge posted through Samva. Null if none is recorded, including when billed externally.",
+    }),
+  }).annotate({ identifier: "OrderedMessageAttempt" }))();
 export type WhatsAppListMessage = {
   readonly type: "list";
   readonly header?: WhatsAppTextHeader;
@@ -8767,76 +8834,6 @@ export const WhatsAppListMessage = /* @__PURE__ */ (() =>
       .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
       .check(Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" })),
   }).annotate({ identifier: "WhatsAppListMessage" }))();
-export type OrderedMessageResponse = {
-  readonly kind: "ordered";
-  readonly id: MessageId;
-  readonly status: "pending" | "delivered" | "undelivered" | "unconfirmed";
-  readonly revision: number;
-  readonly deliveredVia: "whatsapp" | "email" | null;
-  readonly attempts: globalThis.ReadonlyArray<OrderedMessageAttempt>;
-  readonly confirmedCredits: number | null;
-  readonly postedProviderCharges: globalThis.ReadonlyArray<MoneyAmount>;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-  readonly direction: "outbound";
-  readonly deadline: string;
-  readonly contactId: ContactId;
-  readonly templateFamilyId: TemplateFamilyId;
-};
-export const OrderedMessageResponse = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    kind: Schema.Literal("ordered"),
-    id: MessageId,
-    status: Schema.Union([
-      Schema.Literal("pending"),
-      Schema.Literal("delivered"),
-      Schema.Literal("undelivered"),
-      Schema.Literal("unconfirmed"),
-    ]),
-    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
-          expected: "a value greater than or equal to -9007199254740991",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-    deliveredVia: Schema.Union([
-      Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
-      Schema.Null,
-    ]),
-    attempts: Schema.Array(OrderedMessageAttempt),
-    confirmedCredits: Schema.Union([
-      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-        .check(
-          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
-            expected: "a value greater than or equal to -9007199254740991",
-          }),
-        )
-        .check(
-          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-            expected: "a value less than or equal to 9007199254740991",
-          }),
-        ),
-      Schema.Null,
-    ]).annotate({
-      description:
-        "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
-    }),
-    postedProviderCharges: Schema.Array(MoneyAmount).annotate({
-      description:
-        "Posted provider charges summed by currency, excluding estimates and pending debits.",
-    }),
-    createdAt: Schema.String,
-    updatedAt: Schema.String,
-    direction: Schema.Literal("outbound"),
-    deadline: Schema.String,
-    contactId: ContactId,
-    templateFamilyId: TemplateFamilyId,
-  }).annotate({ identifier: "OrderedMessageResponse" }))();
 export type CreateMailboxPayload = {
   readonly namespaceId?: NamespaceId | null;
   readonly endpoint: CreateMailboxEndpointPayload;
@@ -9468,6 +9465,7 @@ export type JourneySendWhatsAppConfig = {
   };
   readonly eventBindings?: { readonly [x: string]: string };
   readonly flowActionDataBinding?: string;
+  readonly requestedAlertBinding?: string;
 };
 export const JourneySendWhatsAppConfig = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -9532,6 +9530,20 @@ export const JourneySendWhatsAppConfig = /* @__PURE__ */ (() =>
           }),
         ),
     ),
+    requestedAlertBinding: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "Entry-event property path to the person's own request reference, such as a back-in-stock subscription ID. The WhatsApp send then counts as a requested alert under the marketing frequency limit. The value must be a reference of up to 128 letters, digits, `.`, `_`, `:` or `-`; a missing or invalid one stops the step before it sends. Omit it and the send counts as a promotion.",
+      })
+        .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+        .check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+          }),
+        ),
+    ),
   }).annotate({ identifier: "JourneySendWhatsAppConfig" }))();
 export type JourneyWaitForEventNode = {
   readonly type: "wait_for_event";
@@ -9544,17 +9556,12 @@ export const JourneyWaitForEventNode = /* @__PURE__ */ (() =>
     config: JourneyWaitForEventConfig,
     next: Schema.Tuple([JourneyWaitEventEdge, JourneyWaitEventEdge]),
   }).annotate({ identifier: "JourneyWaitForEventNode" }))();
-export type JourneySendNode = {
-  readonly type: "send";
-  readonly config: JourneySendConfig;
-  readonly next: readonly [JourneySendEdge, JourneySendEdge, JourneySendEdge];
-};
-export const JourneySendNode = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    type: Schema.Literal("send"),
-    config: JourneySendConfig,
-    next: Schema.Tuple([JourneySendEdge, JourneySendEdge, JourneySendEdge]),
-  }).annotate({ identifier: "JourneySendNode" }))();
+export type OrderedDelivery = readonly ["whatsapp", "email"] | OrderedDeliveryPolicy;
+export const OrderedDelivery = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Tuple([Schema.Literal("whatsapp"), Schema.Literal("email")]),
+    OrderedDeliveryPolicy,
+  ]).annotate({ identifier: "OrderedDelivery" }))();
 export type JourneyPredicate =
   | JourneyTagPredicate
   | JourneyPropertyPredicate
@@ -9569,6 +9576,76 @@ export const JourneyPredicate = /* @__PURE__ */ (() =>
     JourneyEventPredicate,
     JourneyEntryEventPropertyPredicate,
   ]).annotate({ identifier: "JourneyPredicate" }))();
+export type OrderedMessageResponse = {
+  readonly kind: "ordered";
+  readonly id: MessageId;
+  readonly status: "pending" | "delivered" | "undelivered" | "unconfirmed";
+  readonly revision: number;
+  readonly deliveredVia: "whatsapp" | "email" | null;
+  readonly attempts: globalThis.ReadonlyArray<OrderedMessageAttempt>;
+  readonly confirmedCredits: number | null;
+  readonly postedProviderCharges: globalThis.ReadonlyArray<MoneyAmount>;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly direction: "outbound";
+  readonly deadline: string;
+  readonly contactId: ContactId;
+  readonly templateFamilyId: TemplateFamilyId;
+};
+export const OrderedMessageResponse = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("ordered"),
+    id: MessageId,
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("delivered"),
+      Schema.Literal("undelivered"),
+      Schema.Literal("unconfirmed"),
+    ]),
+    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    deliveredVia: Schema.Union([
+      Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
+      Schema.Null,
+    ]),
+    attempts: Schema.Array(OrderedMessageAttempt),
+    confirmedCredits: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
+    }),
+    postedProviderCharges: Schema.Array(MoneyAmount).annotate({
+      description:
+        "Posted provider charges summed by currency, excluding estimates and pending debits.",
+    }),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+    direction: Schema.Literal("outbound"),
+    deadline: Schema.String,
+    contactId: ContactId,
+    templateFamilyId: TemplateFamilyId,
+  }).annotate({ identifier: "OrderedMessageResponse" }))();
 export type CreateMailboxDraftPayload =
   | CreateMailboxEmailDraftPayload
   | CreateMailboxChatDraftPayload;
@@ -9836,6 +9913,117 @@ export const WhatsAppJourneySendNode = /* @__PURE__ */ (() =>
     config: JourneySendWhatsAppConfig,
     next: Schema.Tuple([JourneyNextEdge]),
   }).annotate({ identifier: "WhatsAppJourneySendNode" }))();
+export type JourneySendConfig = {
+  readonly templateFamilyId: TemplateFamilyId;
+  readonly delivery: OrderedDelivery;
+  readonly timeoutSeconds: OrderedDeliveryTimeoutSeconds;
+  readonly publicationId?: TemplatePublicationId;
+  readonly pinnedRegistration?: {
+    readonly registrationId: TemplateRegistrationId;
+    readonly templateChannelVariantId: TemplateChannelVariantId;
+  };
+  readonly templateData?: JsonObject;
+  readonly eventBindings?: { readonly [x: string]: string };
+  readonly flowActionDataBinding?: string;
+  readonly tracking?: EmailTrackingOverrideV1;
+  readonly topicName?: string;
+  readonly identityBindings?: JourneySendIdentityBindings;
+  readonly requestedAlertBinding?: string;
+};
+export const JourneySendConfig = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    templateFamilyId: TemplateFamilyId,
+    delivery: OrderedDelivery,
+    timeoutSeconds: OrderedDeliveryTimeoutSeconds,
+    publicationId: Schema.optionalKey(TemplatePublicationId),
+    pinnedRegistration: Schema.optionalKey(
+      Schema.Struct({
+        registrationId: TemplateRegistrationId,
+        templateChannelVariantId: TemplateChannelVariantId,
+      }),
+    ),
+    templateData: Schema.optionalKey(JsonObject),
+    eventBindings: Schema.optionalKey(
+      Schema.Record(
+        Schema.String,
+        Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        ).check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+          }),
+        ),
+      ).check(
+        Schema.isPropertyNames(
+          Schema.String.check(
+            Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+          ),
+        ).annotate({ expected: "an object with property names matching the schema" }),
+      ),
+    ),
+    flowActionDataBinding: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "Entry-event property path to the JSON object that initializes the WhatsApp attempt's navigate Flow button. The email attempt never receives it.",
+      })
+        .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+        .check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+          }),
+        ),
+    ),
+    tracking: Schema.optionalKey(EmailTrackingOverrideV1),
+    topicName: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "Topic name in the run's namespace for the email attempt. Omit to use the email template's topic, or the namespace default when the family is shared into the namespace.",
+      })
+        .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+        .check(
+          Schema.isMaxCodePoints(120).annotate({
+            expected: "a string with at most 120 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
+        ),
+    ),
+    identityBindings: Schema.optionalKey(JourneySendIdentityBindings),
+    requestedAlertBinding: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "Entry-event property path to the person's own request reference, such as a back-in-stock subscription ID. The WhatsApp send then counts as a requested alert under the marketing frequency limit. The value must be a reference of up to 128 letters, digits, `.`, `_`, `:` or `-`; a missing or invalid one stops the step before it sends. Omit it and the send counts as a promotion.",
+      })
+        .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+        .check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+          }),
+        ),
+    ),
+  }).annotate({ identifier: "JourneySendConfig" }))();
+export type OrderedSendInput = {
+  readonly to: readonly [{ readonly contactId: ContactId }];
+  readonly templateFamilyId: TemplateFamilyId;
+  readonly templateData: JsonObject;
+  readonly delivery: OrderedDelivery;
+  readonly timeoutSeconds: OrderedDeliveryTimeoutSeconds;
+};
+export const OrderedSendInput = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    to: Schema.Tuple([Schema.Struct({ contactId: ContactId })]),
+    templateFamilyId: TemplateFamilyId,
+    templateData: JsonObject,
+    delivery: OrderedDelivery,
+    timeoutSeconds: OrderedDeliveryTimeoutSeconds,
+  }).annotate({ identifier: "OrderedSendInput" }))();
 export type JourneyCondition = {
   readonly match: "all" | "any";
   readonly predicates: readonly [JourneyPredicate, ...globalThis.Array<JourneyPredicate>];
@@ -10097,6 +10285,17 @@ export const CampaignContentInput = /* @__PURE__ */ (() =>
     SmsCampaignContentInput,
     WhatsAppCampaignContentInput,
   ]).annotate({ identifier: "CampaignContentInput" }))();
+export type JourneySendNode = {
+  readonly type: "send";
+  readonly config: JourneySendConfig;
+  readonly next: readonly [JourneySendEdge, JourneySendEdge, JourneySendEdge];
+};
+export const JourneySendNode = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    type: Schema.Literal("send"),
+    config: JourneySendConfig,
+    next: Schema.Tuple([JourneySendEdge, JourneySendEdge, JourneySendEdge]),
+  }).annotate({ identifier: "JourneySendNode" }))();
 export type JourneyBranchEdge = {
   readonly nodeId: JourneyNodeId;
   readonly condition?: JourneyCondition;
@@ -10491,6 +10690,7 @@ export type WhatsAppSendMessagePayload = {
   readonly channel: "whatsapp";
   readonly from?: string;
   readonly to: WhatsAppRecipients;
+  readonly requestedAlert?: WhatsAppRequestedAlert;
   readonly whatsapp: WhatsAppContent;
 };
 export const WhatsAppSendMessagePayload = /* @__PURE__ */ (() =>
@@ -10509,6 +10709,7 @@ export const WhatsAppSendMessagePayload = /* @__PURE__ */ (() =>
       ),
     ),
     to: WhatsAppRecipients,
+    requestedAlert: Schema.optionalKey(WhatsAppRequestedAlert),
     whatsapp: WhatsAppContent,
   }).annotate({
     description: "Send WhatsApp messages from a connected number.",

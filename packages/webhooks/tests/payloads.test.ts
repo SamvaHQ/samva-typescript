@@ -80,6 +80,86 @@ describe("typed webhook payload boundary", () => {
       expectTypeOf(event.data.deliveredVia).toEqualTypeOf<"email" | "whatsapp" | null>();
     }
   });
+  const journey = {
+    journeyId: "jrny_k9mvt4znw8rh7q2x",
+    runId: "jrun_k9mvt4znw8rh7q2x",
+    nodeId: "send_restock",
+    triggerEventId: "cevt_k9mvt4znw8rh7q2x",
+    enrollmentKey: null,
+    correlationRef: "restock:1002",
+  };
+  const delivered = {
+    type: "message.delivered",
+    timestamp,
+    data: {
+      messageId: "msg_k9mvt4znw8rh7q2x",
+      organizationId: "org_k9mvt4znw8rh7q2x",
+      channel: "whatsapp",
+      status: "delivered",
+      to: "+919800000001",
+      from: "+919800000002",
+      providerMessageId: "wamid.example",
+      journey,
+    },
+  };
+
+  it("names the Journey step of a signed message event and still verifies one without it", async () => {
+    const { correlationRef: _ref, ...unreferenced } = journey;
+    const { journey: _journey, ...direct } = delivered.data;
+    for (const candidate of [
+      delivered,
+      { ...delivered, data: { ...delivered.data, journey: unreferenced } },
+      { ...delivered, data: direct },
+    ]) {
+      const { options } = await delivery(candidate);
+      for (const { event } of [
+        await verify(options),
+        await Effect.runPromise(verifyEffect(options)),
+      ]) {
+        if (!isKnownEvent(event) || event.type !== "message.delivered")
+          throw new Error("Wrong event type");
+        expect(event.data).toEqual(candidate.data);
+        expectTypeOf(event.data.journey?.correlationRef).toEqualTypeOf<string | undefined>();
+      }
+    }
+  });
+
+  it.each([
+    { ...journey, correlationRef: "has space" },
+    { ...journey, correlationRef: ".leading" },
+    { ...journey, correlationRef: "x".repeat(129) },
+    { ...journey, triggerEventId: undefined },
+  ])("rejects a message event whose journey breaks its contract", async (invalid) => {
+    const { options } = await delivery({
+      ...delivered,
+      data: { ...delivered.data, journey: invalid },
+    });
+    await expect(verify(options)).rejects.toBeInstanceOf(MalformedWebhookPayloadError);
+  });
+
+  it("verifies an outcome with the full Journey step and one stored before it was enriched", async () => {
+    const outcome = {
+      messageId: "msg_k9mvt4znw8rh7q2x",
+      organizationId: "org_k9mvt4znw8rh7q2x",
+      revision: 1,
+      status: "delivered",
+      deliveredVia: "whatsapp",
+    };
+    for (const data of [
+      { ...outcome, journey },
+      {
+        ...outcome,
+        journey: { runId: journey.runId, nodeId: journey.nodeId, enrollmentKey: null },
+      },
+    ]) {
+      const { options } = await delivery({ type: "message.outcome", timestamp, data });
+      const { event } = await verify(options);
+      if (!isKnownEvent(event) || event.type !== "message.outcome")
+        throw new Error("Wrong event type");
+      expect(event.data).toEqual(data);
+    }
+  });
+
   it("returns recipient feedback through Promise and Effect entrypoints", async () => {
     const { options, request, secret } = await delivery(bounced);
     const results = [

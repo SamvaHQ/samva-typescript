@@ -92,10 +92,10 @@ export const whatsappCompleteSignupSession = {
 } as const;
 export const whatsappGetSignupSessionStatus = {
   group: "WhatsApp",
-  method: "POST",
+  method: "GET",
   idempotent: false,
   paginated: false,
-  call: { kind: "payload" },
+  call: { kind: "path", paths: ["sessionId"] },
 } as const;
 export const whatsappReleaseNumber = {
   group: "WhatsApp",
@@ -110,6 +110,20 @@ export const whatsappSetDefaultNumber = {
   idempotent: false,
   paginated: false,
   call: { kind: "path", paths: ["numberId"] },
+} as const;
+export const whatsappGetMarketingLimit = {
+  group: "WhatsApp",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "params" },
+} as const;
+export const whatsappUpdateMarketingLimit = {
+  group: "WhatsApp",
+  method: "PUT",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "payload" },
 } as const;
 export const whatsappSyncNumberStatus = {
   group: "WhatsApp",

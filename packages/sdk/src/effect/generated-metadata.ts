@@ -1330,47 +1330,54 @@ const operationMetadata160 = {
 
 const operationMetadata161 = {
   group: "WhatsApp",
-  method: "DELETE",
+  method: "PUT",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata162 = {
   group: "WhatsApp",
-  method: "PATCH",
+  method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata163 = {
   group: "WhatsApp",
-  method: "POST",
+  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata164 = {
+  group: "WhatsApp",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata165 = {
   group: "WhatsApp setup links",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata165 = {
+const operationMetadata166 = {
   group: "WhatsApp setup links",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata166 = {
+const operationMetadata167 = {
   group: "WhatsApp setup links",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata167 = {
+const operationMetadata168 = {
   group: "Whoami",
   method: "GET",
   idempotent: false,
@@ -1859,24 +1866,26 @@ export const SamvaOperations = {
   whatsappFlowsListVersions: operationMetadata158,
   whatsappFlowsRecordVersion: operationMetadata159,
   whatsappFlowsRotateEncryptionKey: operationMetadata159,
+  whatsappGetMarketingLimit: operationMetadata157,
+  whatsappUpdateMarketingLimit: operationMetadata161,
   whatsappGetMediaDownloadUrl: operationMetadata157,
   whatsappListNumbers: operationMetadata156,
   whatsappGetNumber: operationMetadata157,
-  whatsappDisconnectNumber: operationMetadata161,
-  whatsappUpdateNumber: operationMetadata162,
-  whatsappReleaseNumber: operationMetadata163,
-  whatsappSetDefaultNumber: operationMetadata163,
-  whatsappSyncNumberStatus: operationMetadata163,
+  whatsappDisconnectNumber: operationMetadata162,
+  whatsappUpdateNumber: operationMetadata163,
+  whatsappReleaseNumber: operationMetadata164,
+  whatsappSetDefaultNumber: operationMetadata164,
+  whatsappSyncNumberStatus: operationMetadata164,
   whatsappGetServiceWindowBilling: operationMetadata157,
   whatsappGetServiceWindowStatus: operationMetadata157,
-  whatsappSetupLinksList: operationMetadata164,
-  whatsappSetupLinksCreate: operationMetadata165,
-  whatsappSetupLinksGet: operationMetadata166,
-  whatsappSetupLinksRevoke: operationMetadata165,
-  whatsappCreateSignupSession: operationMetadata163,
-  whatsappCompleteSignupSession: operationMetadata163,
-  whatsappGetSignupSessionStatus: operationMetadata163,
+  whatsappSetupLinksList: operationMetadata165,
+  whatsappSetupLinksCreate: operationMetadata166,
+  whatsappSetupLinksGet: operationMetadata167,
+  whatsappSetupLinksRevoke: operationMetadata166,
+  whatsappCreateSignupSession: operationMetadata164,
+  whatsappGetSignupSessionStatus: operationMetadata157,
+  whatsappCompleteSignupSession: operationMetadata164,
   whatsappGetStats: operationMetadata157,
   whatsappGetTemplateStats: operationMetadata157,
-  whoamiGet: operationMetadata167,
+  whoamiGet: operationMetadata168,
 } as const;

@@ -20,6 +20,7 @@ import {
   UnauthorizedError,
   UserId,
   ValidationError,
+  WhatsAppFailureDiagnosis,
   __SamvaRuntimeAbsoluteInstant,
 } from "./shared";
 
@@ -333,6 +334,7 @@ export type MessageLogDetail = {
     readonly errorCode: string | null;
     readonly errorMessage: string | null;
     readonly errorDetails: DeliveryErrorDetails | null;
+    readonly diagnosis?: WhatsAppFailureDiagnosis;
     readonly cost: string;
     readonly currency: string;
     readonly idempotencyKey: string | null;
@@ -435,6 +437,7 @@ export const MessageLogDetail = /* @__PURE__ */ (() =>
         errorCode: Schema.Union([Schema.String, Schema.Null]),
         errorMessage: Schema.Union([Schema.String, Schema.Null]),
         errorDetails: Schema.Union([DeliveryErrorDetails, Schema.Null]),
+        diagnosis: Schema.optionalKey(WhatsAppFailureDiagnosis),
         cost: Schema.String,
         currency: Schema.String,
         idempotencyKey: Schema.Union([Schema.String, Schema.Null]),

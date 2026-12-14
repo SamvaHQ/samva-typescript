@@ -16,6 +16,8 @@ import {
   whatsappGetSignupSessionStatus,
   whatsappReleaseNumber,
   whatsappSetDefaultNumber,
+  whatsappGetMarketingLimit,
+  whatsappUpdateMarketingLimit,
   whatsappSyncNumberStatus,
 } from "./descriptors/whats-app";
 import {
@@ -35,6 +37,8 @@ import {
   WhatsappGetSignupSessionStatusEndpoint,
   WhatsappReleaseNumberEndpoint,
   WhatsappSetDefaultNumberEndpoint,
+  WhatsappGetMarketingLimitEndpoint,
+  WhatsappUpdateMarketingLimitEndpoint,
   WhatsappSyncNumberStatusEndpoint,
 } from "./generated/whats-app";
 import { operation } from "./internal/operation";
@@ -118,6 +122,16 @@ export const setDefaultNumber = /* @__PURE__ */ operation(
   "whatsappSetDefaultNumber",
   WhatsappSetDefaultNumberEndpoint,
   whatsappSetDefaultNumber,
+);
+export const getMarketingLimit = /* @__PURE__ */ operation(
+  "whatsappGetMarketingLimit",
+  WhatsappGetMarketingLimitEndpoint,
+  whatsappGetMarketingLimit,
+);
+export const updateMarketingLimit = /* @__PURE__ */ operation(
+  "whatsappUpdateMarketingLimit",
+  WhatsappUpdateMarketingLimitEndpoint,
+  whatsappUpdateMarketingLimit,
 );
 export const syncNumberStatus = /* @__PURE__ */ operation(
   "whatsappSyncNumberStatus",

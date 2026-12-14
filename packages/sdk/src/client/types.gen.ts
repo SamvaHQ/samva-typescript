@@ -411,6 +411,91 @@ export type CreateWhatsAppFlowPayload = {
   submissionHandler?: "agent" | "app" | undefined;
 };
 
+export type WhatsAppMarketingLimit = {
+  namespaceId: NamespaceId | null;
+  mode: WhatsAppMarketingLimitMode;
+  /**
+   * Marketing messages one person may receive in a rolling 24 hours, promotional and requested together.
+   */
+  totalLimit: number;
+  /**
+   * How many of those may be promotional. Must be lower than totalLimit, so requested alerts always keep room.
+   */
+  promotionalLimit: number;
+  windowHours: number;
+  enforcedAt: string | null;
+  updatedAt: string | null;
+  history: {
+    /**
+     * When Samva started recording this scope's marketing attempts; null while off.
+     */
+    since: string | null;
+    /**
+     * How many hours of the rolling window the recorded history covers.
+     */
+    coveredHours: number;
+    /**
+     * Whether history covers the whole window. An enforced limit counts only recorded attempts, so earlier sends are missed until it does.
+     */
+    complete: boolean;
+  };
+  impact: WhatsAppMarketingLimitImpact | null;
+};
+
+export type WhatsAppMarketingLimitImpact = {
+  from: string;
+  /**
+   * Marketing sends the preview would have let through.
+   */
+  wouldSend: number;
+  /**
+   * Sends the preview would have skipped, by refusing limit and counted class.
+   */
+  wouldSkip: Array<WhatsAppMarketingSkipCount>;
+  /**
+   * Sends the enforced limit skipped. Each cost no credits and reached no provider.
+   */
+  skipped: Array<WhatsAppMarketingSkipCount>;
+  /**
+   * Marketing sends that went to WhatsApp.
+   */
+  sent: number;
+  delivered: number;
+  /**
+   * Failed sends whose own WhatsApp report was a single error naming Meta's marketing limit for the person (reason `marketing-limit`). A report with other errors or a contradicting code, or a reason only a copy of the receipt supplied, does not count.
+   */
+  verifiedRestrictions: number;
+  credits: {
+    /**
+     * Sending credits recorded as charged when a send's billing settled. Only sends with a recorded charge count.
+     */
+    confirmed: number;
+    /**
+     * Credits estimated at the marketing rate for sends WhatsApp accepted that have no recorded charge. An estimate, never verified billing.
+     */
+    estimated: number;
+    /**
+     * Confirmed plus estimated credits per delivered marketing message; null before any delivery. Includes estimates whenever `estimated` is above zero.
+     */
+    perDelivery: number | null;
+  };
+  /**
+   * Marketing sends WhatsApp accepted that the summary is missing because Samva could not record them. A preview never holds a send back to record it, so these totals and the recorded history undercount by this many.
+   */
+  unrecordedSends: number;
+};
+
+export type WhatsAppMarketingSkipCount = {
+  limit: "total" | "promotional";
+  countedClass: "promotional" | "requested";
+  count: number;
+};
+
+/**
+ * off records nothing. preview sends everything and records what the limit would have skipped. enforce skips marketing sends the limit refuses.
+ */
+export type WhatsAppMarketingLimitMode = "off" | "preview" | "enforce";
+
 export type MessageDeliveryId = string;
 
 export type MoneyAmount = {
@@ -2399,6 +2484,7 @@ export type MailboxEmailMessage = {
     references: Array<string>;
   };
   authentication: MailboxMessageAuthentication | null;
+  safety?: MailboxMessageSafety | undefined;
   attachments: Array<{
     id: AttachmentId;
     filename: string;
@@ -2431,6 +2517,25 @@ export type MailboxMessageInvite = {
     response: MailboxInviteResponse;
     respondedAt: string | null;
   } | null;
+};
+
+export type MailboxMessageSafety = {
+  level: "normal" | "warning" | "protected";
+  reasons: Array<
+    | "phishing"
+    | "fraud"
+    | "malicious"
+    | "suspicious"
+    | "impersonation"
+    | "credential_lure"
+    | "payment_pressure"
+    | "agent_instruction"
+    | "deceptive_link"
+    | "deceptive_sender"
+    | "unverified_brand"
+    | "offsite_sign_in"
+    | "screening_unavailable"
+  >;
 };
 
 export type MailboxMessageAuthentication = {
@@ -2536,6 +2641,10 @@ export type MailboxThread = {
   hasDraft: boolean;
   folder: MailboxThreadFolder;
   spam?: MailboxThreadSpam | undefined;
+  /**
+   * How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.
+   */
+  safety?: "normal" | "warning" | "protected" | undefined;
   priority: MailboxThreadPriority;
   labels: Array<MailboxLabelId>;
   read: boolean;
@@ -2717,6 +2826,10 @@ export type MailboxThreadSummary = {
   hasDraft: boolean;
   folder: MailboxThreadFolder;
   spam?: MailboxThreadSpam | undefined;
+  /**
+   * How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.
+   */
+  safety?: "normal" | "warning" | "protected" | undefined;
   priority: MailboxThreadPriority;
   labels: Array<MailboxLabelId>;
   read: boolean;
@@ -2755,6 +2868,10 @@ export type OrganizationMailboxThreadSummary = {
   hasDraft: boolean;
   folder: MailboxThreadFolder;
   spam?: MailboxThreadSpam | undefined;
+  /**
+   * How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.
+   */
+  safety?: "normal" | "warning" | "protected" | undefined;
   priority: MailboxThreadPriority;
   labels: Array<MailboxLabelId>;
   read: boolean;
@@ -5670,7 +5787,13 @@ export type JourneyRunTrigger = {
   eventId: string;
   eventName: string;
   properties: JsonObject;
+  correlationRef: CorrelationRef | null;
 };
+
+/**
+ * An opaque reference you choose for the record behind this event, 1 to 128 characters: a letter or digit, then letters, digits, `.`, `_`, `:` or `-`. Samva echoes it on the Journey run it starts and on that run's message webhooks. It does not identify the contact, deduplicate events or affect enrollment. Never put personal data in it.
+ */
+export type CorrelationRef = string;
 
 export type JourneyRunExitReason = "completed" | "goal" | "archived" | "merged";
 
@@ -6069,6 +6192,10 @@ export type JourneySendWhatsAppConfig = {
    * Entry-event property path to the JSON object that initializes a navigate Flow button.
    */
   flowActionDataBinding?: string | undefined;
+  /**
+   * Entry-event property path to the person's own request reference, such as a back-in-stock subscription ID. The WhatsApp send then counts as a requested alert under the marketing frequency limit. The value must be a reference of up to 128 letters, digits, `.`, `_`, `:` or `-`; a missing or invalid one stops the step before it sends. Omit it and the send counts as a promotion.
+   */
+  requestedAlertBinding?: string | undefined;
 };
 
 export type JourneySendWhatsAppConfigWritable = {
@@ -6095,6 +6222,10 @@ export type JourneySendWhatsAppConfigWritable = {
    * Entry-event property path to the JSON object that initializes a navigate Flow button.
    */
   flowActionDataBinding?: string | undefined;
+  /**
+   * Entry-event property path to the person's own request reference, such as a back-in-stock subscription ID. The WhatsApp send then counts as a requested alert under the marketing frequency limit. The value must be a reference of up to 128 letters, digits, `.`, `_`, `:` or `-`; a missing or invalid one stops the step before it sends. Omit it and the send counts as a promotion.
+   */
+  requestedAlertBinding?: string | undefined;
 };
 
 export type WhatsAppTemplateDispatchData = {
@@ -6185,6 +6316,20 @@ export type JourneySendConfig = {
         [key: string]: string;
       }
     | undefined;
+  /**
+   * Entry-event property path to the JSON object that initializes the WhatsApp attempt's navigate Flow button. The email attempt never receives it.
+   */
+  flowActionDataBinding?: string | undefined;
+  tracking?: EmailTrackingOverrideV1 | undefined;
+  /**
+   * Topic name in the run's namespace for the email attempt. Omit to use the email template's topic, or the namespace default when the family is shared into the namespace.
+   */
+  topicName?: string | undefined;
+  identityBindings?: JourneySendIdentityBindings | undefined;
+  /**
+   * Entry-event property path to the person's own request reference, such as a back-in-stock subscription ID. The WhatsApp send then counts as a requested alert under the marketing frequency limit. The value must be a reference of up to 128 letters, digits, `.`, `_`, `:` or `-`; a missing or invalid one stops the step before it sends. Omit it and the send counts as a promotion.
+   */
+  requestedAlertBinding?: string | undefined;
 };
 
 export type JourneySendConfigWritable = {
@@ -6204,12 +6349,39 @@ export type JourneySendConfigWritable = {
         [key: string]: string | undefined;
       }
     | undefined;
+  /**
+   * Entry-event property path to the JSON object that initializes the WhatsApp attempt's navigate Flow button. The email attempt never receives it.
+   */
+  flowActionDataBinding?: string | undefined;
+  tracking?: EmailTrackingOverrideV1 | undefined;
+  /**
+   * Topic name in the run's namespace for the email attempt. Omit to use the email template's topic, or the namespace default when the family is shared into the namespace.
+   */
+  topicName?: string | undefined;
+  identityBindings?: JourneySendIdentityBindings | undefined;
+  /**
+   * Entry-event property path to the person's own request reference, such as a back-in-stock subscription ID. The WhatsApp send then counts as a requested alert under the marketing frequency limit. The value must be a reference of up to 128 letters, digits, `.`, `_`, `:` or `-`; a missing or invalid one stops the step before it sends. Omit it and the send counts as a promotion.
+   */
+  requestedAlertBinding?: string | undefined;
+};
+
+/**
+ * Entry-event property paths to the contact identity IDs the send must use. Both channels are bound together; an identity that is missing, belongs to another contact, or has the wrong type refuses the send.
+ */
+export type JourneySendIdentityBindings = {
+  email: string;
+  phone: string;
 };
 
 /**
  * Deadline in seconds for the whole send. Expiry never selects another channel.
  */
 export type OrderedDeliveryTimeoutSeconds = number;
+
+/**
+ * Opaque, stable reference for the recipient's request, up to 128 letters, digits, '.', '_', ':' or '-'. Never put personal data in it.
+ */
+export type WhatsAppRequestedAlertReference = string;
 
 export type JourneyTrigger =
   | JourneyCustomEventTrigger
@@ -6304,6 +6476,7 @@ export type ContactEvent = {
   name: string;
   source: "api" | "samva";
   properties: JsonObject;
+  correlationRef: CorrelationRef | null;
   occurredAt: string;
   recordedAt: string;
 };
@@ -6329,6 +6502,7 @@ export type CreateEventPayload = {
   name: string;
   properties?: JsonObjectWritable | null | undefined;
   occurredAt?: string | null | undefined;
+  correlationRef?: CorrelationRef | null | undefined;
 };
 
 export type ContactEventReference =
@@ -8155,6 +8329,7 @@ export type StoredWhatsAppSendMessage = {
    */
   from?: string | undefined;
   to: [SavedPhoneRecipient];
+  requestedAlert?: WhatsAppRequestedAlert | undefined;
   whatsapp: WhatsAppContent;
 };
 
@@ -8544,6 +8719,7 @@ export type WhatsAppDispatchSendMessagePayload = {
    */
   from?: string | undefined;
   to: WhatsAppRecipients;
+  requestedAlert?: WhatsAppRequestedAlert | undefined;
   whatsapp: WhatsAppContentWritable;
 };
 
@@ -8683,6 +8859,10 @@ export type OrderedMessageAttempt = {
     | "complained";
   errorCode: string | null;
   /**
+   * Why a failed WhatsApp attempt was not delivered and what to do next; null otherwise. It can become more specific after the attempt's failure event.
+   */
+  diagnosis: WhatsAppFailureDiagnosis | null;
+  /**
    * Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.
    */
   confirmedCredits: number | null;
@@ -8702,6 +8882,41 @@ export type EstimatedProviderCost = {
   billingMode: "pass_through" | "samva_pass_through";
   category?: "marketing" | "utility" | "authentication" | "service" | undefined;
 };
+
+/**
+ * Why WhatsApp did not deliver this message and what to do next. It can become more specific after the failure event; read the message again for the current reason.
+ */
+export type WhatsAppFailureDiagnosis = {
+  reason: WhatsAppFailureReason;
+  message: string;
+  action: string;
+};
+
+/**
+ * Why WhatsApp did not deliver the message, from its documented error code. unknown covers undocumented, missing and contradictory codes.
+ */
+export type WhatsAppFailureReason =
+  | "marketing-limit"
+  | "marketing-quality"
+  | "marketing-opted-out"
+  | "marketing-disabled"
+  | "marketing-experiment"
+  | "recipient-unreachable"
+  | "recipient-blocked"
+  | "recipient-flood-limit"
+  | "sender-spam-restricted"
+  | "account-restricted"
+  | "account-billing"
+  | "sender-not-ready"
+  | "service-window-closed"
+  | "template-invalid"
+  | "template-paused"
+  | "flow-unavailable"
+  | "message-unsupported"
+  | "credentials"
+  | "rate-limited"
+  | "provider-unavailable"
+  | "unknown";
 
 export type RejectedLogDetail = {
   kind: "rejected";
@@ -8888,6 +9103,7 @@ export type MessageLogDetail = {
     errorCode: string | null;
     errorMessage: string | null;
     errorDetails: DeliveryErrorDetails | null;
+    diagnosis?: WhatsAppFailureDiagnosis | undefined;
     cost: string;
     currency: string;
     idempotencyKey: string | null;
@@ -9572,6 +9788,7 @@ export type WhatsAppSendMessagePayload = {
    */
   from?: string | undefined;
   to: WhatsAppRecipients;
+  requestedAlert?: WhatsAppRequestedAlert | undefined;
   whatsapp: WhatsAppContentWritable;
 };
 
@@ -9605,6 +9822,7 @@ export type OrderedDeliveryPolicy = readonly [
     channel: "whatsapp";
     from?: string | undefined;
     expectedCategory?: "marketing" | "utility" | "authentication" | undefined;
+    requestedAlert?: WhatsAppRequestedAlert | undefined;
   },
   {
     channel: "email";
@@ -9617,6 +9835,13 @@ export type OrderedDeliveryPolicy = readonly [
     when: readonly ["recipient-unreachable"];
   },
 ];
+
+/**
+ * Marks a marketing template the recipient explicitly requested, so it may use room the marketing limit keeps from promotions. It is still a marketing message: consent, opt-outs and price apply.
+ */
+export type WhatsAppRequestedAlert = {
+  reference: WhatsAppRequestedAlertReference;
+};
 
 export type EmailAddress = {
   email: string;
@@ -9643,6 +9868,10 @@ export type OrderedMessageContent = {
       | "bounced"
       | "complained";
     errorCode: string | null;
+    /**
+     * Why a failed WhatsApp attempt was not delivered and what to do next; null otherwise. It can become more specific after the attempt's failure event.
+     */
+    diagnosis: WhatsAppFailureDiagnosis | null;
     /**
      * Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.
      */
@@ -9736,6 +9965,7 @@ export type MessageDeliveryError = {
   code: string | null;
   message: string | null;
   retryable: boolean | null;
+  diagnosis?: WhatsAppFailureDiagnosis | undefined;
 };
 
 export type OrderedMessageDeliveryList = {
@@ -9757,6 +9987,10 @@ export type OrderedMessageDeliveryList = {
       | "bounced"
       | "complained";
     errorCode: string | null;
+    /**
+     * Why a failed WhatsApp attempt was not delivered and what to do next; null otherwise. It can become more specific after the attempt's failure event.
+     */
+    diagnosis: WhatsAppFailureDiagnosis | null;
     /**
      * Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.
      */
@@ -10788,6 +11022,7 @@ export type MessagesGetEmailResponses = {
       errorCode: string | null;
       errorMessage: string | null;
       errorDetails: DeliveryErrorDetails | null;
+      diagnosis?: WhatsAppFailureDiagnosis | undefined;
       cost: string;
       currency: string;
       idempotencyKey: string | null;
@@ -19944,6 +20179,7 @@ export type EventsCreateData = {
     name: string;
     properties?: JsonObjectWritable | null | undefined;
     occurredAt?: string | null | undefined;
+    correlationRef?: CorrelationRef | null | undefined;
   };
   headers?: {
     "idempotency-key"?: string | undefined;
@@ -41747,7 +41983,7 @@ export type WhatsappCompleteSignupSessionResponses = {
    * Success
    */
   202: {
-    signupId: string;
+    sessionId: string;
   };
 };
 
@@ -41755,12 +41991,12 @@ export type WhatsappCompleteSignupSessionResponse =
   WhatsappCompleteSignupSessionResponses[keyof WhatsappCompleteSignupSessionResponses];
 
 export type WhatsappGetSignupSessionStatusData = {
-  body: {
-    signupId: string;
+  body?: never;
+  path: {
+    sessionId: string;
   };
-  path?: never;
   query?: never;
-  url: "/v1/whatsapp/signup-sessions/status";
+  url: "/v1/whatsapp/signup-sessions/{sessionId}";
 };
 
 export type WhatsappGetSignupSessionStatusErrors = {
@@ -41825,6 +42061,10 @@ export type WhatsappGetSignupSessionStatusResponses = {
             | "connection_refused";
           message: string;
         };
+      }
+    | {
+        status: "unconfirmed";
+        message: string;
       }
     | {
         status: "connected";
@@ -42042,6 +42282,121 @@ export type WhatsappSetDefaultNumberResponses = {
 
 export type WhatsappSetDefaultNumberResponse =
   WhatsappSetDefaultNumberResponses[keyof WhatsappSetDefaultNumberResponses];
+
+export type WhatsappGetMarketingLimitData = {
+  body?: never;
+  path?: never;
+  query?: {
+    namespaceId?: NamespaceId | undefined;
+  };
+  url: "/v1/whatsapp/marketing-limit";
+};
+
+export type WhatsappGetMarketingLimitErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type WhatsappGetMarketingLimitError =
+  WhatsappGetMarketingLimitErrors[keyof WhatsappGetMarketingLimitErrors];
+
+export type WhatsappGetMarketingLimitResponses = {
+  /**
+   * WhatsAppMarketingLimit
+   */
+  200: WhatsAppMarketingLimit;
+};
+
+export type WhatsappGetMarketingLimitResponse =
+  WhatsappGetMarketingLimitResponses[keyof WhatsappGetMarketingLimitResponses];
+
+export type WhatsappUpdateMarketingLimitData = {
+  body: {
+    namespaceId?: NamespaceId | null | undefined;
+    mode: WhatsAppMarketingLimitMode;
+    /**
+     * Marketing messages one person may receive in a rolling 24 hours, promotional and requested together.
+     */
+    totalLimit: number;
+    /**
+     * How many of those may be promotional. Must be lower than totalLimit, so requested alerts always keep room.
+     */
+    promotionalLimit: number;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/whatsapp/marketing-limit";
+};
+
+export type WhatsappUpdateMarketingLimitErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type WhatsappUpdateMarketingLimitError =
+  WhatsappUpdateMarketingLimitErrors[keyof WhatsappUpdateMarketingLimitErrors];
+
+export type WhatsappUpdateMarketingLimitResponses = {
+  /**
+   * WhatsAppMarketingLimit
+   */
+  200: WhatsAppMarketingLimit;
+};
+
+export type WhatsappUpdateMarketingLimitResponse =
+  WhatsappUpdateMarketingLimitResponses[keyof WhatsappUpdateMarketingLimitResponses];
 
 export type WhatsappSyncNumberStatusData = {
   body?: never;

@@ -49,6 +49,14 @@ export type MessageSentEvent = {
     readonly carrier?: string | null;
     readonly messageId: string;
     readonly organizationId: string;
+    readonly journey?: {
+      readonly journeyId: string;
+      readonly runId: string;
+      readonly nodeId: string;
+      readonly triggerEventId: string;
+      readonly enrollmentKey: string | null;
+      readonly correlationRef?: string;
+    } & { readonly [x: string]: JsonValue };
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type MessageSentPayload = MessageSentEvent["data"];
@@ -95,6 +103,14 @@ export type MessageDeliveredEvent = {
     readonly carrier?: string | null;
     readonly messageId: string;
     readonly organizationId: string;
+    readonly journey?: {
+      readonly journeyId: string;
+      readonly runId: string;
+      readonly nodeId: string;
+      readonly triggerEventId: string;
+      readonly enrollmentKey: string | null;
+      readonly correlationRef?: string;
+    } & { readonly [x: string]: JsonValue };
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type MessageDeliveredPayload = MessageDeliveredEvent["data"];
@@ -141,6 +157,14 @@ export type MessageReadEvent = {
     readonly carrier?: string | null;
     readonly messageId: string;
     readonly organizationId: string;
+    readonly journey?: {
+      readonly journeyId: string;
+      readonly runId: string;
+      readonly nodeId: string;
+      readonly triggerEventId: string;
+      readonly enrollmentKey: string | null;
+      readonly correlationRef?: string;
+    } & { readonly [x: string]: JsonValue };
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type MessageReadPayload = MessageReadEvent["data"];
@@ -176,7 +200,9 @@ export type MessageFailedEvent = {
           | "customer-auth"
           | "partner-auth"
           | "transport"
-          | "rejected";
+          | "rejected"
+          | "marketing-frequency-total-limit"
+          | "marketing-frequency-promotional-limit";
         readonly conversationId?: string | null;
         readonly isBillable?: boolean | null;
         readonly messageType?: string | null;
@@ -197,6 +223,37 @@ export type MessageFailedEvent = {
         readonly carrier?: string | null;
         readonly messageId: string;
         readonly organizationId: string;
+        readonly journey?: {
+          readonly journeyId: string;
+          readonly runId: string;
+          readonly nodeId: string;
+          readonly triggerEventId: string;
+          readonly enrollmentKey: string | null;
+          readonly correlationRef?: string;
+        } & { readonly [x: string]: JsonValue };
+        readonly reason?:
+          | "marketing-limit"
+          | "marketing-quality"
+          | "marketing-opted-out"
+          | "marketing-disabled"
+          | "marketing-experiment"
+          | "recipient-unreachable"
+          | "recipient-blocked"
+          | "recipient-flood-limit"
+          | "sender-spam-restricted"
+          | "account-restricted"
+          | "account-billing"
+          | "sender-not-ready"
+          | "service-window-closed"
+          | "template-invalid"
+          | "template-paused"
+          | "flow-unavailable"
+          | "message-unsupported"
+          | "credentials"
+          | "rate-limited"
+          | "provider-unavailable"
+          | "unknown"
+          | null;
       } & { readonly [x: string]: JsonValue })
     | ({
         readonly orderedMessageId?: string;
@@ -238,6 +295,14 @@ export type MessageFailedEvent = {
         readonly carrier?: string | null;
         readonly messageId: string;
         readonly organizationId: string;
+        readonly journey?: {
+          readonly journeyId: string;
+          readonly runId: string;
+          readonly nodeId: string;
+          readonly triggerEventId: string;
+          readonly enrollmentKey: string | null;
+          readonly correlationRef?: string;
+        } & { readonly [x: string]: JsonValue };
       } & { readonly [x: string]: JsonValue });
 } & { readonly [x: string]: JsonValue };
 export type MessageFailedPayload = MessageFailedEvent["data"];
@@ -284,6 +349,14 @@ export type MessageBouncedEvent = {
     readonly carrier?: string | null;
     readonly messageId: string;
     readonly organizationId: string;
+    readonly journey?: {
+      readonly journeyId: string;
+      readonly runId: string;
+      readonly nodeId: string;
+      readonly triggerEventId: string;
+      readonly enrollmentKey: string | null;
+      readonly correlationRef?: string;
+    } & { readonly [x: string]: JsonValue };
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type MessageBouncedPayload = MessageBouncedEvent["data"];
@@ -330,6 +403,14 @@ export type MessageComplainedEvent = {
     readonly carrier?: string | null;
     readonly messageId: string;
     readonly organizationId: string;
+    readonly journey?: {
+      readonly journeyId: string;
+      readonly runId: string;
+      readonly nodeId: string;
+      readonly triggerEventId: string;
+      readonly enrollmentKey: string | null;
+      readonly correlationRef?: string;
+    } & { readonly [x: string]: JsonValue };
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type MessageComplainedPayload = MessageComplainedEvent["data"];
@@ -736,6 +817,14 @@ export type MessageOutcomeEvent = {
     readonly revision: number;
     readonly status: "delivered" | "undelivered" | "unconfirmed";
     readonly deliveredVia: "whatsapp" | "email" | null;
+    readonly journey?: {
+      readonly journeyId?: string;
+      readonly runId: string;
+      readonly nodeId: string;
+      readonly triggerEventId?: string;
+      readonly enrollmentKey: string | null;
+      readonly correlationRef?: string;
+    } & { readonly [x: string]: JsonValue };
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type MessageOutcomePayload = MessageOutcomeEvent["data"];

@@ -55,6 +55,7 @@ import {
   UnauthorizedError,
   UserId,
   ValidationError,
+  WhatsAppFailureDiagnosis,
   WhatsAppSendMessagePayload,
 } from "./shared";
 
@@ -64,17 +65,6 @@ export const MessageSender = /* @__PURE__ */ (() =>
     address: Schema.String,
     name: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MessageSender" }))();
-export type MessageDeliveryError = {
-  readonly code: string | null;
-  readonly message: string | null;
-  readonly retryable: boolean | null;
-};
-export const MessageDeliveryError = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    code: Schema.Union([Schema.String, Schema.Null]),
-    message: Schema.Union([Schema.String, Schema.Null]),
-    retryable: Schema.Union([Schema.Boolean, Schema.Null]),
-  }).annotate({ identifier: "MessageDeliveryError" }))();
 export type EmailAddress = { readonly email: string; readonly name: string | null };
 export const EmailAddress = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -192,89 +182,6 @@ export const MessageReplyObservation = /* @__PURE__ */ (() =>
       Schema.Null,
     ]),
   }).annotate({ identifier: "MessageReplyObservation" }))();
-export type MessageDeliveryObservation = {
-  readonly id: MessageDeliveryId;
-  readonly recipient: string | null;
-  readonly status:
-    | "pending"
-    | "scheduled"
-    | "queued"
-    | "processing"
-    | "sent"
-    | "delivered"
-    | "read"
-    | "failed"
-    | "bounced"
-    | "complained";
-  readonly attemptCount: number;
-  readonly waitReason:
-    | "rate"
-    | "daily-quota"
-    | "domain-health"
-    | "sending-paused"
-    | "upstream-unavailable"
-    | "retry"
-    | "campaign-paused"
-    | "domain-warming"
-    | "onboarding-review"
-    | "content-review"
-    | "screening-unavailable"
-    | null;
-  readonly nextRetryAt: string | null;
-  readonly sentAt: string | null;
-  readonly deliveredAt: string | null;
-  readonly readAt: string | null;
-  readonly failedAt: string | null;
-  readonly error: MessageDeliveryError | null;
-  readonly estimatedProviderCost: EstimatedProviderCost | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-  readonly queuedAt: string | null;
-};
-export const MessageDeliveryObservation = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MessageDeliveryId,
-    recipient: Schema.Union([Schema.String, Schema.Null]),
-    status: Schema.Union([
-      Schema.Literal("pending"),
-      Schema.Literal("scheduled"),
-      Schema.Literal("queued"),
-      Schema.Literal("processing"),
-      Schema.Literal("sent"),
-      Schema.Literal("delivered"),
-      Schema.Literal("read"),
-      Schema.Literal("failed"),
-      Schema.Literal("bounced"),
-      Schema.Literal("complained"),
-    ]),
-    attemptCount: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
-    waitReason: Schema.Union([
-      Schema.Union([
-        Schema.Literal("rate"),
-        Schema.Literal("daily-quota"),
-        Schema.Literal("domain-health"),
-        Schema.Literal("sending-paused"),
-        Schema.Literal("upstream-unavailable"),
-        Schema.Literal("retry"),
-        Schema.Literal("campaign-paused"),
-        Schema.Literal("domain-warming"),
-        Schema.Literal("onboarding-review"),
-        Schema.Literal("content-review"),
-        Schema.Literal("screening-unavailable"),
-      ]),
-      Schema.Null,
-    ]),
-    nextRetryAt: Schema.Union([Schema.String, Schema.Null]),
-    sentAt: Schema.Union([Schema.String, Schema.Null]),
-    deliveredAt: Schema.Union([Schema.String, Schema.Null]),
-    readAt: Schema.Union([Schema.String, Schema.Null]),
-    failedAt: Schema.Union([Schema.String, Schema.Null]),
-    error: Schema.Union([MessageDeliveryError, Schema.Null]),
-    estimatedProviderCost: Schema.Union([EstimatedProviderCost, Schema.Null]),
-    createdAt: Schema.String,
-    updatedAt: Schema.String,
-    queuedAt: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "MessageDeliveryObservation" }))();
 export type MessageEventPage = {
   readonly items: globalThis.ReadonlyArray<{
     readonly id: MessageEventId;
@@ -400,104 +307,19 @@ export const MessageReceipt = /* @__PURE__ */ (() =>
     skippedRecipients: Schema.Array(SkippedRecipient),
     createdAt: Schema.String,
   }).annotate({ identifier: "MessageReceipt" }))();
-export type OrderedMessageStatus = {
-  readonly kind: "ordered";
-  readonly id: MessageId;
-  readonly status: "pending" | "delivered" | "undelivered" | "unconfirmed";
-  readonly revision: number;
-  readonly deliveredVia: "whatsapp" | "email" | null;
-  readonly attempts: globalThis.ReadonlyArray<OrderedMessageAttempt>;
-  readonly confirmedCredits: number | null;
-  readonly postedProviderCharges: globalThis.ReadonlyArray<MoneyAmount>;
-  readonly createdAt: string;
-  readonly updatedAt: string;
+export type MessageDeliveryError = {
+  readonly code: string | null;
+  readonly message: string | null;
+  readonly retryable: boolean | null;
+  readonly diagnosis?: WhatsAppFailureDiagnosis;
 };
-export const OrderedMessageStatus = /* @__PURE__ */ (() =>
+export const MessageDeliveryError = /* @__PURE__ */ (() =>
   Schema.Struct({
-    kind: Schema.Literal("ordered"),
-    id: MessageId,
-    status: Schema.Union([
-      Schema.Literal("pending"),
-      Schema.Literal("delivered"),
-      Schema.Literal("undelivered"),
-      Schema.Literal("unconfirmed"),
-    ]),
-    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
-          expected: "a value greater than or equal to -9007199254740991",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-    deliveredVia: Schema.Union([
-      Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
-      Schema.Null,
-    ]),
-    attempts: Schema.Array(OrderedMessageAttempt),
-    confirmedCredits: Schema.Union([
-      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-        .check(
-          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
-            expected: "a value greater than or equal to -9007199254740991",
-          }),
-        )
-        .check(
-          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-            expected: "a value less than or equal to 9007199254740991",
-          }),
-        ),
-      Schema.Null,
-    ]).annotate({
-      description:
-        "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
-    }),
-    postedProviderCharges: Schema.Array(MoneyAmount).annotate({
-      description:
-        "Posted provider charges summed by currency, excluding estimates and pending debits.",
-    }),
-    createdAt: Schema.String,
-    updatedAt: Schema.String,
-  }).annotate({ identifier: "OrderedMessageStatus" }))();
-export type MessageDeliveryList = {
-  readonly id: MessageId;
-  readonly status:
-    | "pending"
-    | "scheduled"
-    | "queued"
-    | "processing"
-    | "sent"
-    | "delivered"
-    | "read"
-    | "failed"
-    | "bounced"
-    | "complained";
-  readonly skippedRecipients: globalThis.ReadonlyArray<SkippedRecipient>;
-  readonly items: globalThis.ReadonlyArray<MessageDeliveryObservation>;
-  readonly reply: MessageReplyObservation;
-};
-export const MessageDeliveryList = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MessageId,
-    status: Schema.Union([
-      Schema.Literal("pending"),
-      Schema.Literal("scheduled"),
-      Schema.Literal("queued"),
-      Schema.Literal("processing"),
-      Schema.Literal("sent"),
-      Schema.Literal("delivered"),
-      Schema.Literal("read"),
-      Schema.Literal("failed"),
-      Schema.Literal("bounced"),
-      Schema.Literal("complained"),
-    ]),
-    skippedRecipients: Schema.Array(SkippedRecipient),
-    items: Schema.Array(MessageDeliveryObservation),
-    reply: MessageReplyObservation,
-  }).annotate({ identifier: "MessageDeliveryList" }))();
+    code: Schema.Union([Schema.String, Schema.Null]),
+    message: Schema.Union([Schema.String, Schema.Null]),
+    retryable: Schema.Union([Schema.Boolean, Schema.Null]),
+    diagnosis: Schema.optionalKey(WhatsAppFailureDiagnosis),
+  }).annotate({ identifier: "MessageDeliveryError" }))();
 export type Message = {
   readonly id: MessageId;
   readonly campaign?: { readonly campaignId: CampaignId; readonly runId: CampaignRunId } | null;
@@ -608,11 +430,159 @@ export const UnifiedMessageReceipt = /* @__PURE__ */ (() =>
   Schema.Union([OrderedMessageReceipt, MessageReceipt]).annotate({
     identifier: "UnifiedMessageReceipt",
   }))();
+export type OrderedMessageStatus = {
+  readonly kind: "ordered";
+  readonly id: MessageId;
+  readonly status: "pending" | "delivered" | "undelivered" | "unconfirmed";
+  readonly revision: number;
+  readonly deliveredVia: "whatsapp" | "email" | null;
+  readonly attempts: globalThis.ReadonlyArray<OrderedMessageAttempt>;
+  readonly confirmedCredits: number | null;
+  readonly postedProviderCharges: globalThis.ReadonlyArray<MoneyAmount>;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+};
+export const OrderedMessageStatus = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("ordered"),
+    id: MessageId,
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("delivered"),
+      Schema.Literal("undelivered"),
+      Schema.Literal("unconfirmed"),
+    ]),
+    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    deliveredVia: Schema.Union([
+      Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("email")]),
+      Schema.Null,
+    ]),
+    attempts: Schema.Array(OrderedMessageAttempt),
+    confirmedCredits: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release.",
+    }),
+    postedProviderCharges: Schema.Array(MoneyAmount).annotate({
+      description:
+        "Posted provider charges summed by currency, excluding estimates and pending debits.",
+    }),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+  }).annotate({ identifier: "OrderedMessageStatus" }))();
+export type MessageDeliveryObservation = {
+  readonly id: MessageDeliveryId;
+  readonly recipient: string | null;
+  readonly status:
+    | "pending"
+    | "scheduled"
+    | "queued"
+    | "processing"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "failed"
+    | "bounced"
+    | "complained";
+  readonly attemptCount: number;
+  readonly waitReason:
+    | "rate"
+    | "daily-quota"
+    | "domain-health"
+    | "sending-paused"
+    | "upstream-unavailable"
+    | "retry"
+    | "campaign-paused"
+    | "domain-warming"
+    | "onboarding-review"
+    | "content-review"
+    | "screening-unavailable"
+    | null;
+  readonly nextRetryAt: string | null;
+  readonly sentAt: string | null;
+  readonly deliveredAt: string | null;
+  readonly readAt: string | null;
+  readonly failedAt: string | null;
+  readonly error: MessageDeliveryError | null;
+  readonly estimatedProviderCost: EstimatedProviderCost | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly queuedAt: string | null;
+};
+export const MessageDeliveryObservation = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MessageDeliveryId,
+    recipient: Schema.Union([Schema.String, Schema.Null]),
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("scheduled"),
+      Schema.Literal("queued"),
+      Schema.Literal("processing"),
+      Schema.Literal("sent"),
+      Schema.Literal("delivered"),
+      Schema.Literal("read"),
+      Schema.Literal("failed"),
+      Schema.Literal("bounced"),
+      Schema.Literal("complained"),
+    ]),
+    attemptCount: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+    waitReason: Schema.Union([
+      Schema.Union([
+        Schema.Literal("rate"),
+        Schema.Literal("daily-quota"),
+        Schema.Literal("domain-health"),
+        Schema.Literal("sending-paused"),
+        Schema.Literal("upstream-unavailable"),
+        Schema.Literal("retry"),
+        Schema.Literal("campaign-paused"),
+        Schema.Literal("domain-warming"),
+        Schema.Literal("onboarding-review"),
+        Schema.Literal("content-review"),
+        Schema.Literal("screening-unavailable"),
+      ]),
+      Schema.Null,
+    ]),
+    nextRetryAt: Schema.Union([Schema.String, Schema.Null]),
+    sentAt: Schema.Union([Schema.String, Schema.Null]),
+    deliveredAt: Schema.Union([Schema.String, Schema.Null]),
+    readAt: Schema.Union([Schema.String, Schema.Null]),
+    failedAt: Schema.Union([Schema.String, Schema.Null]),
+    error: Schema.Union([MessageDeliveryError, Schema.Null]),
+    estimatedProviderCost: Schema.Union([EstimatedProviderCost, Schema.Null]),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+    queuedAt: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "MessageDeliveryObservation" }))();
 export type UnifiedMessageSummary = OrderedMessageResponse | MessageSummary;
 export const UnifiedMessageSummary = /* @__PURE__ */ (() =>
   Schema.Union([OrderedMessageResponse, MessageSummary]).annotate({
     identifier: "UnifiedMessageSummary",
   }))();
+export type UnifiedMessage = OrderedMessageResponse | Message;
+export const UnifiedMessage = /* @__PURE__ */ (() =>
+  Schema.Union([OrderedMessageResponse, Message]).annotate({ identifier: "UnifiedMessage" }))();
 export type UnifiedMessageStatus =
   | OrderedMessageStatus
   | {
@@ -650,6 +620,51 @@ export const UnifiedMessageStatus = /* @__PURE__ */ (() =>
       updatedAt: Schema.String,
     }),
   ]).annotate({ identifier: "UnifiedMessageStatus" }))();
+export type MessageDeliveryList = {
+  readonly id: MessageId;
+  readonly status:
+    | "pending"
+    | "scheduled"
+    | "queued"
+    | "processing"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "failed"
+    | "bounced"
+    | "complained";
+  readonly skippedRecipients: globalThis.ReadonlyArray<SkippedRecipient>;
+  readonly items: globalThis.ReadonlyArray<MessageDeliveryObservation>;
+  readonly reply: MessageReplyObservation;
+};
+export const MessageDeliveryList = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MessageId,
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("scheduled"),
+      Schema.Literal("queued"),
+      Schema.Literal("processing"),
+      Schema.Literal("sent"),
+      Schema.Literal("delivered"),
+      Schema.Literal("read"),
+      Schema.Literal("failed"),
+      Schema.Literal("bounced"),
+      Schema.Literal("complained"),
+    ]),
+    skippedRecipients: Schema.Array(SkippedRecipient),
+    items: Schema.Array(MessageDeliveryObservation),
+    reply: MessageReplyObservation,
+  }).annotate({ identifier: "MessageDeliveryList" }))();
+export type UnifiedMessagePage = {
+  readonly items: globalThis.ReadonlyArray<UnifiedMessageSummary>;
+  readonly nextCursor: string | null;
+};
+export const UnifiedMessagePage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(UnifiedMessageSummary),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "UnifiedMessagePage" }))();
 export type OrderedMessageDeliveryList = {
   readonly kind: "ordered";
   readonly id: MessageId;
@@ -669,6 +684,7 @@ export type OrderedMessageDeliveryList = {
       | "bounced"
       | "complained";
     readonly errorCode: string | null;
+    readonly diagnosis: WhatsAppFailureDiagnosis | null;
     readonly confirmedCredits: number | null;
     readonly estimatedProviderCost: EstimatedProviderCost | null;
     readonly postedProviderCharge: MoneyAmount | null;
@@ -702,6 +718,10 @@ export const OrderedMessageDeliveryList = /* @__PURE__ */ (() =>
           Schema.Literal("complained"),
         ]),
         errorCode: Schema.Union([Schema.String, Schema.Null]),
+        diagnosis: Schema.Union([WhatsAppFailureDiagnosis, Schema.Null]).annotate({
+          description:
+            "Why a failed WhatsApp attempt was not delivered and what to do next; null otherwise. It can become more specific after the attempt's failure event.",
+        }),
         confirmedCredits: Schema.Union([
           Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
             .check(
@@ -728,18 +748,6 @@ export const OrderedMessageDeliveryList = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "OrderedMessageDeliveryList" }))();
-export type UnifiedMessage = OrderedMessageResponse | Message;
-export const UnifiedMessage = /* @__PURE__ */ (() =>
-  Schema.Union([OrderedMessageResponse, Message]).annotate({ identifier: "UnifiedMessage" }))();
-export type UnifiedMessagePage = {
-  readonly items: globalThis.ReadonlyArray<UnifiedMessageSummary>;
-  readonly nextCursor: string | null;
-};
-export const UnifiedMessagePage = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    items: Schema.Array(UnifiedMessageSummary),
-    nextCursor: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "UnifiedMessagePage" }))();
 export type UnifiedMessageDeliveryList = OrderedMessageDeliveryList | MessageDeliveryList;
 export const UnifiedMessageDeliveryList = /* @__PURE__ */ (() =>
   Schema.Union([OrderedMessageDeliveryList, MessageDeliveryList]).annotate({
@@ -763,6 +771,7 @@ export type OrderedMessageContent = {
       | "bounced"
       | "complained";
     readonly errorCode: string | null;
+    readonly diagnosis: WhatsAppFailureDiagnosis | null;
     readonly confirmedCredits: number | null;
     readonly estimatedProviderCost: EstimatedProviderCost | null;
     readonly postedProviderCharge: MoneyAmount | null;
@@ -790,6 +799,10 @@ export const OrderedMessageContent = /* @__PURE__ */ (() =>
           Schema.Literal("complained"),
         ]),
         errorCode: Schema.Union([Schema.String, Schema.Null]),
+        diagnosis: Schema.Union([WhatsAppFailureDiagnosis, Schema.Null]).annotate({
+          description:
+            "Why a failed WhatsApp attempt was not delivered and what to do next; null otherwise. It can become more specific after the attempt's failure event.",
+        }),
         confirmedCredits: Schema.Union([
           Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
             .check(
@@ -1117,6 +1130,7 @@ export type MessagesGetEmail200 = {
     readonly errorCode: string | null;
     readonly errorMessage: string | null;
     readonly errorDetails: DeliveryErrorDetails | null;
+    readonly diagnosis?: WhatsAppFailureDiagnosis;
     readonly cost: string;
     readonly currency: string;
     readonly idempotencyKey: string | null;
@@ -1281,6 +1295,7 @@ export const MessagesGetEmail200 = /* @__PURE__ */ (() =>
         errorCode: Schema.Union([Schema.String, Schema.Null]),
         errorMessage: Schema.Union([Schema.String, Schema.Null]),
         errorDetails: Schema.Union([DeliveryErrorDetails, Schema.Null]),
+        diagnosis: Schema.optionalKey(WhatsAppFailureDiagnosis),
         cost: Schema.String,
         currency: Schema.String,
         idempotencyKey: Schema.Union([Schema.String, Schema.Null]),

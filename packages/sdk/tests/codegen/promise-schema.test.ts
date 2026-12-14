@@ -64,9 +64,11 @@ describe("Promise schema types", () => {
     expect(typeOf({ type: "array", items: false })).toBe("[]");
   });
 
-  it("keeps a closed prefix a fixed tuple", () => {
+  it("keeps a closed prefix a readonly fixed tuple", () => {
+    // `arrayToIr` marks a closed or fixed-length prefix readonly, so a caller's readonly tuple
+    // (such as an ordered delivery policy) is accepted.
     expect(typeOf({ type: "array", prefixItems: [{ type: "string" }], items: false })).toBe(
-      "[string]",
+      "readonly [string]",
     );
   });
 

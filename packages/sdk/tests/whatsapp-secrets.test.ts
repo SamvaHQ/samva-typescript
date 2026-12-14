@@ -101,11 +101,10 @@ describe("public WhatsApp credential protection", () => {
         }
       }
     }
-    expect(operationCount).toBe(34);
+    expect(operationCount).toBe(36);
     expect(observed.sort()).toEqual([
       "whatsapp.completeSignupSession.request.code",
       "whatsapp.getMediaDownloadUrl.response.url",
-      "whatsapp.getSignupSessionStatus.request.signupId",
       "whatsappFlows.rotateEndpointSecret.response.secret",
       "whatsappFlows.setEndpoint.response.secret",
       "whatsappSetupLinks.create.response.url",

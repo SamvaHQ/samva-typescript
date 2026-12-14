@@ -47,6 +47,7 @@ import {
   ValidationError,
   WhatsAppContent,
   WhatsAppRecipients,
+  WhatsAppRequestedAlert,
   __SamvaRuntimeAbsoluteInstant,
 } from "./shared";
 
@@ -284,6 +285,7 @@ export type StoredWhatsAppSendMessage = {
   readonly channel: "whatsapp";
   readonly from?: string;
   readonly to: globalThis.ReadonlyArray<SavedPhoneRecipient>;
+  readonly requestedAlert?: WhatsAppRequestedAlert;
   readonly whatsapp: WhatsAppContent;
 };
 export const StoredWhatsAppSendMessage = /* @__PURE__ */ (() =>
@@ -304,6 +306,7 @@ export const StoredWhatsAppSendMessage = /* @__PURE__ */ (() =>
     to: Schema.Array(SavedPhoneRecipient)
       .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
       .check(Schema.isMaxLength(1).annotate({ expected: "a value with a length of at most 1" })),
+    requestedAlert: Schema.optionalKey(WhatsAppRequestedAlert),
     whatsapp: WhatsAppContent,
   }).annotate({ identifier: "StoredWhatsAppSendMessage" }))();
 export type WhatsAppDispatchSendMessagePayload = {
@@ -312,6 +315,7 @@ export type WhatsAppDispatchSendMessagePayload = {
   readonly channel: "whatsapp";
   readonly from?: string;
   readonly to: WhatsAppRecipients;
+  readonly requestedAlert?: WhatsAppRequestedAlert;
   readonly whatsapp: WhatsAppContent;
 };
 export const WhatsAppDispatchSendMessagePayload = /* @__PURE__ */ (() =>
@@ -330,6 +334,7 @@ export const WhatsAppDispatchSendMessagePayload = /* @__PURE__ */ (() =>
       ),
     ),
     to: WhatsAppRecipients,
+    requestedAlert: Schema.optionalKey(WhatsAppRequestedAlert),
     whatsapp: WhatsAppContent,
   }).annotate({
     description: "Send WhatsApp messages from a connected number.",

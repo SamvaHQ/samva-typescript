@@ -10,6 +10,7 @@ import {
   ConflictError,
   ContactId,
   ContactReferenceSummary,
+  CorrelationRef,
   ForbiddenError,
   GatewayTimeoutError,
   InternalError,
@@ -140,12 +141,14 @@ export type JourneyRunTrigger = {
   readonly eventId: string;
   readonly eventName: string;
   readonly properties: JsonObject;
+  readonly correlationRef: CorrelationRef | null;
 };
 export const JourneyRunTrigger = /* @__PURE__ */ (() =>
   Schema.Struct({
     eventId: Schema.String,
     eventName: Schema.String,
     properties: JsonObject,
+    correlationRef: Schema.Union([CorrelationRef, Schema.Null]),
   }).annotate({ identifier: "JourneyRunTrigger" }))();
 export type JourneyListItem = {
   readonly id: JourneyId;

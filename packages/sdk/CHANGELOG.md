@@ -1,3 +1,32 @@
+## samva@0.65.0
+
+### Correlate Journey deliveries with your own records
+
+`events.create` and batch accept an optional opaque `correlationRef` (1 to 128 characters, no
+personal data). It never deduplicates events or affects enrollment. The run it starts reports
+`trigger.correlationRef`, and that run's message webhooks, including `message.outcome`, carry
+`data.journey` with `journeyId`, `runId`, `nodeId`, `triggerEventId`, `enrollmentKey` and the
+reference from the first event. `samva events send` prints it.
+
+### Open a WhatsApp Flow with data from a Journey event
+
+Set `config.flowActionDataBinding` on an ordered Journey `send` step to load the first screen of a
+navigate Flow from the entry event. Only WhatsApp receives that data. If the path is missing or
+does not point to a JSON object, the step takes `undelivered` without sending either message.
+
+### Read a WhatsApp signup's status by its session
+
+Save `sessionId` before calling `completeSignupSession`, which returns `202` with that ID.
+In the `getSignupSessionStatus` path, replace `signupId` with `sessionId`. If you lose the response,
+check the status. Retrying completion returns `409`. If the status is `unconfirmed`, WhatsApp
+hasn’t confirmed registration. Check the number before signing up again.
+
+### Send shared template families from namespaces with ordered Journey steps
+
+Ordered Journey `send` steps accept `topicName`, `tracking` and `identityBindings`. A namespace can use
+a shared organization family. Each template receives only the template data it declares.
+`message.outcome` for a Journey send includes `data.journey` with its run, step and enrollment key.
+
 ## samva@0.64.0
 
 ### Require a WhatsApp category for a journey step

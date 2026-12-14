@@ -31,6 +31,38 @@ import {
   __SamvaRuntimeSensitiveString,
 } from "./shared";
 
+export type WhatsAppMarketingLimitMode = "off" | "preview" | "enforce";
+export const WhatsAppMarketingLimitMode = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("off"),
+    Schema.Literal("preview"),
+    Schema.Literal("enforce"),
+  ]).annotate({
+    description:
+      "off records nothing. preview sends everything and records what the limit would have skipped. enforce skips marketing sends the limit refuses.",
+    identifier: "WhatsAppMarketingLimitMode",
+  }))();
+export type WhatsAppMarketingSkipCount = {
+  readonly limit: "total" | "promotional";
+  readonly countedClass: "promotional" | "requested";
+  readonly count: number;
+};
+export const WhatsAppMarketingSkipCount = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    limit: Schema.Union([Schema.Literal("total"), Schema.Literal("promotional")]),
+    countedClass: Schema.Union([Schema.Literal("promotional"), Schema.Literal("requested")]),
+    count: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "WhatsAppMarketingSkipCount" }))();
 export type WhatsAppServiceWindowId = string & EffectBrand.Brand<"WhatsAppServiceWindowId">;
 export const WhatsAppServiceWindowId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -49,6 +81,138 @@ export const WhatsAppTemplateStatsSource = /* @__PURE__ */ (() =>
     Schema.Struct({ type: Schema.Literal("journey"), journeyId: JourneyId, nodeId: Schema.String }),
     Schema.Struct({ type: Schema.Literal("direct") }),
   ]).annotate({ identifier: "WhatsAppTemplateStatsSource" }))();
+export type WhatsAppMarketingLimitImpact = {
+  readonly from: string;
+  readonly wouldSend: number;
+  readonly wouldSkip: globalThis.ReadonlyArray<WhatsAppMarketingSkipCount>;
+  readonly skipped: globalThis.ReadonlyArray<WhatsAppMarketingSkipCount>;
+  readonly sent: number;
+  readonly delivered: number;
+  readonly verifiedRestrictions: number;
+  readonly credits: {
+    readonly confirmed: number;
+    readonly estimated: number;
+    readonly perDelivery: number | null;
+  };
+  readonly unrecordedSends: number;
+};
+export const WhatsAppMarketingLimitImpact = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    from: Schema.String,
+    wouldSend: Schema.Finite.annotate({
+      description: "Marketing sends the preview would have let through.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    wouldSkip: Schema.Array(WhatsAppMarketingSkipCount).annotate({
+      description: "Sends the preview would have skipped, by refusing limit and counted class.",
+    }),
+    skipped: Schema.Array(WhatsAppMarketingSkipCount).annotate({
+      description:
+        "Sends the enforced limit skipped. Each cost no credits and reached no provider.",
+    }),
+    sent: Schema.Finite.annotate({ description: "Marketing sends that went to WhatsApp." })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    delivered: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    verifiedRestrictions: Schema.Finite.annotate({
+      description:
+        "Failed sends whose own WhatsApp report was a single error naming Meta's marketing limit for the person (reason `marketing-limit`). A report with other errors or a contradicting code, or a reason only a copy of the receipt supplied, does not count.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    credits: Schema.Struct({
+      confirmed: Schema.Finite.annotate({
+        description:
+          "Sending credits recorded as charged when a send's billing settled. Only sends with a recorded charge count.",
+      })
+        .check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      estimated: Schema.Finite.annotate({
+        description:
+          "Credits estimated at the marketing rate for sends WhatsApp accepted that have no recorded charge. An estimate, never verified billing.",
+      })
+        .check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      perDelivery: Schema.Union([
+        Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+        Schema.Null,
+      ]).annotate({
+        description:
+          "Confirmed plus estimated credits per delivered marketing message; null before any delivery. Includes estimates whenever `estimated` is above zero.",
+      }),
+    }),
+    unrecordedSends: Schema.Finite.annotate({
+      description:
+        "Marketing sends WhatsApp accepted that the summary is missing because Samva could not record them. A preview never holds a send back to record it, so these totals and the recorded history undercount by this many.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "WhatsAppMarketingLimitImpact" }))();
 export type WhatsAppTemplateStatsRow = {
   readonly templateId: TemplateId;
   readonly templateSlug: string;
@@ -126,6 +290,94 @@ export const WhatsAppTemplateStatsRow = /* @__PURE__ */ (() =>
         "Recorded WhatsApp charges for messages WhatsApp accepted, grouped by currency. The total includes undelivered messages and historical estimates. For sends billed through Samva, the recorded amount uses WhatsApp's USD list rate and is charged only on delivery.",
     }),
   }).annotate({ identifier: "WhatsAppTemplateStatsRow" }))();
+export type WhatsAppMarketingLimit = {
+  readonly namespaceId: NamespaceId | null;
+  readonly mode: WhatsAppMarketingLimitMode;
+  readonly totalLimit: number;
+  readonly promotionalLimit: number;
+  readonly windowHours: number;
+  readonly enforcedAt: string | null;
+  readonly updatedAt: string | null;
+  readonly history: {
+    readonly since: string | null;
+    readonly coveredHours: number;
+    readonly complete: boolean;
+  };
+  readonly impact: WhatsAppMarketingLimitImpact | null;
+};
+export const WhatsAppMarketingLimit = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    namespaceId: Schema.Union([NamespaceId, Schema.Null]),
+    mode: WhatsAppMarketingLimitMode,
+    totalLimit: Schema.Finite.annotate({
+      description:
+        "Marketing messages one person may receive in a rolling 24 hours, promotional and requested together.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(2147483647).annotate({
+          expected: "a value less than or equal to 2147483647",
+        }),
+      ),
+    promotionalLimit: Schema.Finite.annotate({
+      description:
+        "How many of those may be promotional. Must be lower than totalLimit, so requested alerts always keep room.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(2147483647).annotate({
+          expected: "a value less than or equal to 2147483647",
+        }),
+      ),
+    windowHours: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    enforcedAt: Schema.Union([Schema.String, Schema.Null]),
+    updatedAt: Schema.Union([Schema.String, Schema.Null]),
+    history: Schema.Struct({
+      since: Schema.Union([Schema.String, Schema.Null]).annotate({
+        description:
+          "When Samva started recording this scope's marketing attempts; null while off.",
+      }),
+      coveredHours: Schema.Finite.annotate({
+        description: "How many hours of the rolling window the recorded history covers.",
+      })
+        .check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      complete: Schema.Boolean.annotate({
+        description:
+          "Whether history covers the whole window. An enforced limit counts only recorded attempts, so earlier sends are missed until it does.",
+      }),
+    }),
+    impact: Schema.Union([WhatsAppMarketingLimitImpact, Schema.Null]),
+  }).annotate({ identifier: "WhatsAppMarketingLimit" }))();
 export type WhatsAppTemplateStats = {
   readonly items: globalThis.ReadonlyArray<WhatsAppTemplateStatsRow>;
 };
@@ -255,6 +507,82 @@ export type WhatsappGetAccount500 = InternalError;
 export const WhatsappGetAccount500 = InternalError;
 export type WhatsappGetAccount504 = GatewayTimeoutError;
 export const WhatsappGetAccount504 = GatewayTimeoutError;
+export type WhatsappGetMarketingLimitQuery = { readonly namespaceId?: NamespaceId };
+export const WhatsappGetMarketingLimitQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({ namespaceId: Schema.optionalKey(NamespaceId) }))();
+export type WhatsappGetMarketingLimit200 = WhatsAppMarketingLimit;
+export const WhatsappGetMarketingLimit200 = WhatsAppMarketingLimit;
+export type WhatsappGetMarketingLimit400 = MalformedRequestError;
+export const WhatsappGetMarketingLimit400 = MalformedRequestError;
+export type WhatsappGetMarketingLimit401 = UnauthorizedError;
+export const WhatsappGetMarketingLimit401 = UnauthorizedError;
+export type WhatsappGetMarketingLimit403 = ForbiddenError;
+export const WhatsappGetMarketingLimit403 = ForbiddenError;
+export type WhatsappGetMarketingLimit404 = ResourceNotFoundError;
+export const WhatsappGetMarketingLimit404 = ResourceNotFoundError;
+export type WhatsappGetMarketingLimit422 = ValidationError;
+export const WhatsappGetMarketingLimit422 = ValidationError;
+export type WhatsappGetMarketingLimit500 = InternalError;
+export const WhatsappGetMarketingLimit500 = InternalError;
+export type WhatsappGetMarketingLimit504 = GatewayTimeoutError;
+export const WhatsappGetMarketingLimit504 = GatewayTimeoutError;
+export type WhatsappUpdateMarketingLimitRequestJson = {
+  readonly namespaceId?: NamespaceId | null;
+  readonly mode: WhatsAppMarketingLimitMode;
+  readonly totalLimit: number;
+  readonly promotionalLimit: number;
+};
+export const WhatsappUpdateMarketingLimitRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
+    mode: WhatsAppMarketingLimitMode,
+    totalLimit: Schema.Finite.annotate({
+      description:
+        "Marketing messages one person may receive in a rolling 24 hours, promotional and requested together.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(2147483647).annotate({
+          expected: "a value less than or equal to 2147483647",
+        }),
+      ),
+    promotionalLimit: Schema.Finite.annotate({
+      description:
+        "How many of those may be promotional. Must be lower than totalLimit, so requested alerts always keep room.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(2147483647).annotate({
+          expected: "a value less than or equal to 2147483647",
+        }),
+      ),
+  }))();
+export type WhatsappUpdateMarketingLimit200 = WhatsAppMarketingLimit;
+export const WhatsappUpdateMarketingLimit200 = WhatsAppMarketingLimit;
+export type WhatsappUpdateMarketingLimit400 = MalformedRequestError;
+export const WhatsappUpdateMarketingLimit400 = MalformedRequestError;
+export type WhatsappUpdateMarketingLimit401 = UnauthorizedError;
+export const WhatsappUpdateMarketingLimit401 = UnauthorizedError;
+export type WhatsappUpdateMarketingLimit403 = ForbiddenError;
+export const WhatsappUpdateMarketingLimit403 = ForbiddenError;
+export type WhatsappUpdateMarketingLimit404 = ResourceNotFoundError;
+export const WhatsappUpdateMarketingLimit404 = ResourceNotFoundError;
+export type WhatsappUpdateMarketingLimit422 = ValidationError;
+export const WhatsappUpdateMarketingLimit422 = ValidationError;
+export type WhatsappUpdateMarketingLimit500 = InternalError;
+export const WhatsappUpdateMarketingLimit500 = InternalError;
+export type WhatsappUpdateMarketingLimit504 = GatewayTimeoutError;
+export const WhatsappUpdateMarketingLimit504 = GatewayTimeoutError;
 export type WhatsappGetMediaDownloadUrlPathParams = { readonly deliveryId: MessageDeliveryId };
 export const WhatsappGetMediaDownloadUrlPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ deliveryId: MessageDeliveryId }))();
@@ -1194,8 +1522,8 @@ export type WhatsappCreateSignupSession500 = InternalError;
 export const WhatsappCreateSignupSession500 = InternalError;
 export type WhatsappCreateSignupSession504 = GatewayTimeoutError;
 export const WhatsappCreateSignupSession504 = GatewayTimeoutError;
-export type WhatsappCompleteSignupSessionPathParams = { readonly sessionId: string };
-export const WhatsappCompleteSignupSessionPathParams = /* @__PURE__ */ (() =>
+export type WhatsappGetSignupSessionStatusPathParams = { readonly sessionId: string };
+export const WhatsappGetSignupSessionStatusPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({
     sessionId: Schema.String.annotate({ format: "uuid" }).check(
       Schema.isPattern(
@@ -1209,56 +1537,6 @@ export const WhatsappCompleteSignupSessionPathParams = /* @__PURE__ */ (() =>
       }),
     ),
   }))();
-export type WhatsappCompleteSignupSessionRequestJson = {
-  readonly code: __SamvaRuntimeNonEmptySensitiveString;
-  readonly wabaId: string;
-  readonly phoneNumberId: string;
-  readonly event: "FINISH" | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
-};
-export const WhatsappCompleteSignupSessionRequestJson = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    code: __SamvaRuntimeNonEmptySensitiveString,
-    wabaId: Schema.String.check(
-      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-    ),
-    phoneNumberId: Schema.String.check(
-      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-    ),
-    event: Schema.Union([
-      Schema.Literal("FINISH"),
-      Schema.Literal("FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"),
-    ]),
-  }))();
-export type WhatsappCompleteSignupSession202 = { readonly signupId: string };
-export const WhatsappCompleteSignupSession202 = /* @__PURE__ */ (() =>
-  Schema.Struct({ signupId: Schema.String }))();
-export type WhatsappCompleteSignupSession400 = MalformedRequestError;
-export const WhatsappCompleteSignupSession400 = MalformedRequestError;
-export type WhatsappCompleteSignupSession401 = UnauthorizedError;
-export const WhatsappCompleteSignupSession401 = UnauthorizedError;
-export type WhatsappCompleteSignupSession402 = PaymentRequiredError;
-export const WhatsappCompleteSignupSession402 = PaymentRequiredError;
-export type WhatsappCompleteSignupSession403 = ForbiddenError;
-export const WhatsappCompleteSignupSession403 = ForbiddenError;
-export type WhatsappCompleteSignupSession404 = ResourceNotFoundError;
-export const WhatsappCompleteSignupSession404 = ResourceNotFoundError;
-export type WhatsappCompleteSignupSession409 = ConflictError;
-export const WhatsappCompleteSignupSession409 = ConflictError;
-export type WhatsappCompleteSignupSession422 = ValidationError;
-export const WhatsappCompleteSignupSession422 = ValidationError;
-export type WhatsappCompleteSignupSession500 = InternalError | CredentialsError;
-export const WhatsappCompleteSignupSession500 = /* @__PURE__ */ (() =>
-  Schema.Union([InternalError, CredentialsError]))();
-export type WhatsappCompleteSignupSession502 = WhatsAppChannelError | BillingProviderError;
-export const WhatsappCompleteSignupSession502 = /* @__PURE__ */ (() =>
-  Schema.Union([WhatsAppChannelError, BillingProviderError]))();
-export type WhatsappCompleteSignupSession504 = GatewayTimeoutError;
-export const WhatsappCompleteSignupSession504 = GatewayTimeoutError;
-export type WhatsappGetSignupSessionStatusRequestJson = {
-  readonly signupId: __SamvaRuntimeNonEmptySensitiveString;
-};
-export const WhatsappGetSignupSessionStatusRequestJson = /* @__PURE__ */ (() =>
-  Schema.Struct({ signupId: __SamvaRuntimeNonEmptySensitiveString }))();
 export type WhatsappGetSignupSessionStatus200 =
   | { readonly status: "pending" }
   | {
@@ -1282,6 +1560,7 @@ export type WhatsappGetSignupSessionStatus200 =
         readonly message: string;
       };
     }
+  | { readonly status: "unconfirmed"; readonly message: string }
   | {
       readonly status: "connected";
       readonly number: {
@@ -1349,6 +1628,7 @@ export const WhatsappGetSignupSessionStatus200 = /* @__PURE__ */ (() =>
         message: Schema.String,
       }),
     }),
+    Schema.Struct({ status: Schema.Literal("unconfirmed"), message: Schema.String }),
     Schema.Struct({
       status: Schema.Literal("connected"),
       number: Schema.Struct({
@@ -1461,6 +1741,78 @@ export type WhatsappGetSignupSessionStatus500 = InternalError;
 export const WhatsappGetSignupSessionStatus500 = InternalError;
 export type WhatsappGetSignupSessionStatus504 = GatewayTimeoutError;
 export const WhatsappGetSignupSessionStatus504 = GatewayTimeoutError;
+export type WhatsappCompleteSignupSessionPathParams = { readonly sessionId: string };
+export const WhatsappCompleteSignupSessionPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    sessionId: Schema.String.annotate({ format: "uuid" }).check(
+      Schema.isPattern(
+        new globalThis.RegExp(
+          "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
+          "u",
+        ),
+      ).annotate({
+        expected:
+          "a string matching the RegExp ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
+      }),
+    ),
+  }))();
+export type WhatsappCompleteSignupSessionRequestJson = {
+  readonly code: __SamvaRuntimeNonEmptySensitiveString;
+  readonly wabaId: string;
+  readonly phoneNumberId: string;
+  readonly event: "FINISH" | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
+};
+export const WhatsappCompleteSignupSessionRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    code: __SamvaRuntimeNonEmptySensitiveString,
+    wabaId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+    phoneNumberId: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    ),
+    event: Schema.Union([
+      Schema.Literal("FINISH"),
+      Schema.Literal("FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"),
+    ]),
+  }))();
+export type WhatsappCompleteSignupSession202 = { readonly sessionId: string };
+export const WhatsappCompleteSignupSession202 = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    sessionId: Schema.String.annotate({ format: "uuid" }).check(
+      Schema.isPattern(
+        new globalThis.RegExp(
+          "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
+          "u",
+        ),
+      ).annotate({
+        expected:
+          "a string matching the RegExp ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$",
+      }),
+    ),
+  }))();
+export type WhatsappCompleteSignupSession400 = MalformedRequestError;
+export const WhatsappCompleteSignupSession400 = MalformedRequestError;
+export type WhatsappCompleteSignupSession401 = UnauthorizedError;
+export const WhatsappCompleteSignupSession401 = UnauthorizedError;
+export type WhatsappCompleteSignupSession402 = PaymentRequiredError;
+export const WhatsappCompleteSignupSession402 = PaymentRequiredError;
+export type WhatsappCompleteSignupSession403 = ForbiddenError;
+export const WhatsappCompleteSignupSession403 = ForbiddenError;
+export type WhatsappCompleteSignupSession404 = ResourceNotFoundError;
+export const WhatsappCompleteSignupSession404 = ResourceNotFoundError;
+export type WhatsappCompleteSignupSession409 = ConflictError;
+export const WhatsappCompleteSignupSession409 = ConflictError;
+export type WhatsappCompleteSignupSession422 = ValidationError;
+export const WhatsappCompleteSignupSession422 = ValidationError;
+export type WhatsappCompleteSignupSession500 = InternalError | CredentialsError;
+export const WhatsappCompleteSignupSession500 = /* @__PURE__ */ (() =>
+  Schema.Union([InternalError, CredentialsError]))();
+export type WhatsappCompleteSignupSession502 = WhatsAppChannelError | BillingProviderError;
+export const WhatsappCompleteSignupSession502 = /* @__PURE__ */ (() =>
+  Schema.Union([WhatsAppChannelError, BillingProviderError]))();
+export type WhatsappCompleteSignupSession504 = GatewayTimeoutError;
+export const WhatsappCompleteSignupSession504 = GatewayTimeoutError;
 export type WhatsappGetStatsQuery = { readonly startDate?: string; readonly endDate?: string };
 export const WhatsappGetStatsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1608,6 +1960,48 @@ export const WhatsappGetAccountEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Returns an account by its Samva account ID, including its credential and sending status.",
+    ))();
+export const WhatsappGetMarketingLimitEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappGetMarketingLimit", "/v1/whatsapp/marketing-limit", {
+    query: WhatsappGetMarketingLimitQuery,
+    success: WhatsappGetMarketingLimit200,
+    error: [
+      WhatsappGetMarketingLimit400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetMarketingLimit401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetMarketingLimit403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetMarketingLimit404.pipe(HttpApiSchema.status(404)),
+      WhatsappGetMarketingLimit422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetMarketingLimit500,
+      WhatsappGetMarketingLimit504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getMarketingLimit")
+    .annotate(OpenApi.Summary, "Get the WhatsApp marketing limit")
+    .annotate(
+      OpenApi.Description,
+      "Returns the marketing frequency limit of the organization or one namespace, how much of its rolling window the recorded history covers, and what it did or would have done since the current settings took effect. Omit namespaceId for the organization's own scope.",
+    ))();
+export const WhatsappUpdateMarketingLimitEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.put("whatsappUpdateMarketingLimit", "/v1/whatsapp/marketing-limit", {
+    payload: WhatsappUpdateMarketingLimitRequestJson,
+    success: WhatsappUpdateMarketingLimit200,
+    error: [
+      WhatsappUpdateMarketingLimit400.pipe(HttpApiSchema.status(400)),
+      WhatsappUpdateMarketingLimit401.pipe(HttpApiSchema.status(401)),
+      WhatsappUpdateMarketingLimit403.pipe(HttpApiSchema.status(403)),
+      WhatsappUpdateMarketingLimit404.pipe(HttpApiSchema.status(404)),
+      WhatsappUpdateMarketingLimit422.pipe(HttpApiSchema.status(422)),
+      WhatsappUpdateMarketingLimit500,
+      WhatsappUpdateMarketingLimit504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.updateMarketingLimit")
+    .annotate(OpenApi.Summary, "Set the WhatsApp marketing limit")
+    .annotate(
+      OpenApi.Description,
+      "Sets how many marketing messages one person may receive in a rolling 24 hours, and how many of those may be promotional. Requested alerts may use any remaining total. Preview first: enforce is accepted only from preview. Any change restarts the preview summary; recorded history is kept. These are local limits, never an estimate of what Meta will deliver.",
     ))();
 export const WhatsappGetMediaDownloadUrlEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get(
@@ -1844,6 +2238,27 @@ export const WhatsappCreateSignupSessionEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Starts a session to connect a WhatsApp number in the selected scope. Use the returned session details to open signup.",
     ))();
+export const WhatsappGetSignupSessionStatusEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappGetSignupSessionStatus", "/v1/whatsapp/signup-sessions/:sessionId", {
+    params: WhatsappGetSignupSessionStatusPathParams,
+    success: WhatsappGetSignupSessionStatus200,
+    error: [
+      WhatsappGetSignupSessionStatus400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetSignupSessionStatus401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetSignupSessionStatus403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetSignupSessionStatus404.pipe(HttpApiSchema.status(404)),
+      WhatsappGetSignupSessionStatus422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetSignupSessionStatus500,
+      WhatsappGetSignupSessionStatus504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getSignupSessionStatus")
+    .annotate(OpenApi.Summary, "Check WhatsApp signup status")
+    .annotate(
+      OpenApi.Description,
+      "Returns a pending status, the connected number, a failure with recovery guidance, or `unconfirmed` when WhatsApp never confirmed the registration, for a signup session. A session whose completion has not arrived yet reads pending until the session expires, so a page can read the session ID it kept before completing. Read it again after a lost completion response instead of completing the session twice. Check the number before signing up again after `unconfirmed`, because a second signup could register it twice.",
+    ))();
 export const WhatsappCompleteSignupSessionEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post(
     "whatsappCompleteSignupSession",
@@ -1871,28 +2286,7 @@ export const WhatsappCompleteSignupSessionEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Complete a WhatsApp signup session")
     .annotate(
       OpenApi.Description,
-      "Starts provisioning the selected WhatsApp number. Check signup status with the returned signup ID before using the number.",
-    ))();
-export const WhatsappGetSignupSessionStatusEndpoint = /* @__PURE__ */ (() =>
-  HttpApiEndpoint.post("whatsappGetSignupSessionStatus", "/v1/whatsapp/signup-sessions/status", {
-    payload: WhatsappGetSignupSessionStatusRequestJson,
-    success: WhatsappGetSignupSessionStatus200,
-    error: [
-      WhatsappGetSignupSessionStatus400.pipe(HttpApiSchema.status(400)),
-      WhatsappGetSignupSessionStatus401.pipe(HttpApiSchema.status(401)),
-      WhatsappGetSignupSessionStatus403.pipe(HttpApiSchema.status(403)),
-      WhatsappGetSignupSessionStatus404.pipe(HttpApiSchema.status(404)),
-      WhatsappGetSignupSessionStatus422.pipe(HttpApiSchema.status(422)),
-      WhatsappGetSignupSessionStatus500,
-      WhatsappGetSignupSessionStatus504.pipe(HttpApiSchema.status(504)),
-    ],
-  })
-    .middleware(ApiKeySecurityMiddleware)
-    .annotate(OpenApi.Identifier, "whatsapp.getSignupSessionStatus")
-    .annotate(OpenApi.Summary, "Check WhatsApp signup status")
-    .annotate(
-      OpenApi.Description,
-      "Use the signup ID returned by the connect endpoint. Returns a pending status, the connected number, or a failure with recovery guidance.",
+      "Starts provisioning the selected WhatsApp number. Check the session's signup status before using the number. A session completes once; a second completion answers 409.",
     ))();
 export const WhatsappGetStatsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("whatsappGetStats", "/v1/whatsapp/stats", {

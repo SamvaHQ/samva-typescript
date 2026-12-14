@@ -542,6 +542,8 @@ import {
 import {
   WhatsappListAccountsEndpoint,
   WhatsappGetAccountEndpoint,
+  WhatsappGetMarketingLimitEndpoint,
+  WhatsappUpdateMarketingLimitEndpoint,
   WhatsappGetMediaDownloadUrlEndpoint,
   WhatsappListNumbersEndpoint,
   WhatsappGetNumberEndpoint,
@@ -553,8 +555,8 @@ import {
   WhatsappGetServiceWindowBillingEndpoint,
   WhatsappGetServiceWindowStatusEndpoint,
   WhatsappCreateSignupSessionEndpoint,
-  WhatsappCompleteSignupSessionEndpoint,
   WhatsappGetSignupSessionStatusEndpoint,
+  WhatsappCompleteSignupSessionEndpoint,
   WhatsappGetStatsEndpoint,
   WhatsappGetTemplateStatsEndpoint,
 } from "./whats-app";
@@ -1946,6 +1948,8 @@ const WhatsAppGroupBase: HttpApiGroup.HttpApiGroup<
   "WhatsApp",
   | typeof WhatsappListAccountsEndpoint
   | typeof WhatsappGetAccountEndpoint
+  | typeof WhatsappGetMarketingLimitEndpoint
+  | typeof WhatsappUpdateMarketingLimitEndpoint
   | typeof WhatsappGetMediaDownloadUrlEndpoint
   | typeof WhatsappListNumbersEndpoint
   | typeof WhatsappGetNumberEndpoint
@@ -1957,14 +1961,16 @@ const WhatsAppGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof WhatsappGetServiceWindowBillingEndpoint
   | typeof WhatsappGetServiceWindowStatusEndpoint
   | typeof WhatsappCreateSignupSessionEndpoint
-  | typeof WhatsappCompleteSignupSessionEndpoint
   | typeof WhatsappGetSignupSessionStatusEndpoint
+  | typeof WhatsappCompleteSignupSessionEndpoint
   | typeof WhatsappGetStatsEndpoint
   | typeof WhatsappGetTemplateStatsEndpoint
 > = HttpApiGroup.make("WhatsApp")
   .add(
     WhatsappListAccountsEndpoint,
     WhatsappGetAccountEndpoint,
+    WhatsappGetMarketingLimitEndpoint,
+    WhatsappUpdateMarketingLimitEndpoint,
     WhatsappGetMediaDownloadUrlEndpoint,
     WhatsappListNumbersEndpoint,
     WhatsappGetNumberEndpoint,
@@ -1976,8 +1982,8 @@ const WhatsAppGroupBase: HttpApiGroup.HttpApiGroup<
     WhatsappGetServiceWindowBillingEndpoint,
     WhatsappGetServiceWindowStatusEndpoint,
     WhatsappCreateSignupSessionEndpoint,
-    WhatsappCompleteSignupSessionEndpoint,
     WhatsappGetSignupSessionStatusEndpoint,
+    WhatsappCompleteSignupSessionEndpoint,
     WhatsappGetStatsEndpoint,
     WhatsappGetTemplateStatsEndpoint,
   )

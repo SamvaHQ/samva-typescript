@@ -282,6 +282,7 @@ import type {
   ConversationsRemoveTagsResponses,
   ConversationsUpdateErrors,
   ConversationsUpdateResponses,
+  CorrelationRef,
   CreateEventPayload,
   CreateMailboxChatDraftPayload,
   CreateMailboxEmailDraftPayload,
@@ -1113,6 +1114,8 @@ import type {
   WhatsappFlowsSetEndpointResponses,
   WhatsappGetAccountErrors,
   WhatsappGetAccountResponses,
+  WhatsappGetMarketingLimitErrors,
+  WhatsappGetMarketingLimitResponses,
   WhatsappGetMediaDownloadUrlErrors,
   WhatsappGetMediaDownloadUrlResponses,
   WhatsappGetNumberErrors,
@@ -1131,6 +1134,7 @@ import type {
   WhatsappListAccountsResponses,
   WhatsappListNumbersErrors,
   WhatsappListNumbersResponses,
+  WhatsAppMarketingLimitMode,
   WhatsAppNumberId,
   WhatsappReleaseNumberErrors,
   WhatsappReleaseNumberResponses,
@@ -1152,6 +1156,8 @@ import type {
   WhatsAppSetupLinkStatus,
   WhatsappSyncNumberStatusErrors,
   WhatsappSyncNumberStatusResponses,
+  WhatsappUpdateMarketingLimitErrors,
+  WhatsappUpdateMarketingLimitResponses,
   WhatsappUpdateNumberErrors,
   WhatsappUpdateNumberResponses,
   WhoamiGetErrors,
@@ -8303,7 +8309,7 @@ export class Events {
   /**
    * Record a contact event
    *
-   * Records a custom contact event. Identify the contact by exactly one ID, external ID, email, or E.164 phone number. An unmatched external ID, email, or phone number creates a contact; an unknown contact ID returns 404. An idempotency key replays the original event in the credential’s scope. Event names use letters, digits, underscores, hyphens, and dots, up to 255 characters; contact. and samva. prefixes are reserved. Properties allow at most 50 keys and 32 KiB of UTF-8 JSON. Events are retained for 90 days.
+   * Records a custom contact event. Identify the contact by exactly one ID, external ID, email, or E.164 phone number. An unmatched external ID, email, or phone number creates a contact; an unknown contact ID returns 404. An idempotency key replays the original event in the credential’s scope. Event names use letters, digits, underscores, hyphens, and dots, up to 255 characters; contact. and samva. prefixes are reserved. Properties allow at most 50 keys and 32 KiB of UTF-8 JSON. An optional correlationRef is an opaque reference you choose, such as an alert or request ID; a Journey run the event starts reports it on its message webhooks. It never identifies the contact or deduplicates events, and it must not contain personal data. Events are retained for 90 days.
    */
   public static create<ThrowOnError extends boolean = false>(
     parameters: {
@@ -8311,6 +8317,7 @@ export class Events {
       name: string;
       properties?: JsonObjectWritable | null | undefined;
       occurredAt?: string | null | undefined;
+      correlationRef?: CorrelationRef | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<EventsCreateResponses, EventsCreateErrors, ThrowOnError> {
@@ -8323,6 +8330,7 @@ export class Events {
             { in: "body", key: "name" },
             { in: "body", key: "properties" },
             { in: "body", key: "occurredAt" },
+            { in: "body", key: "correlationRef" },
           ],
         },
       ],
@@ -22541,7 +22549,7 @@ export class Whatsapp {
   /**
    * Complete a WhatsApp signup session
    *
-   * Starts provisioning the selected WhatsApp number. Check signup status with the returned signup ID before using the number.
+   * Starts provisioning the selected WhatsApp number. Check the session's signup status before using the number. A session completes once; a second completion answers 409.
    */
   public static completeSignupSession<ThrowOnError extends boolean = false>(
     parameters: {
@@ -22595,11 +22603,11 @@ export class Whatsapp {
   /**
    * Check WhatsApp signup status
    *
-   * Use the signup ID returned by the connect endpoint. Returns a pending status, the connected number, or a failure with recovery guidance.
+   * Returns a pending status, the connected number, a failure with recovery guidance, or `unconfirmed` when WhatsApp never confirmed the registration, for a signup session. A session whose completion has not arrived yet reads pending until the session expires, so a page can read the session ID it kept before completing. Read it again after a lost completion response instead of completing the session twice. Check the number before signing up again after `unconfirmed`, because a second signup could register it twice.
    */
   public static getSignupSessionStatus<ThrowOnError extends boolean = false>(
     parameters: {
-      signupId: string;
+      sessionId: string;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
@@ -22607,23 +22615,22 @@ export class Whatsapp {
     WhatsappGetSignupSessionStatusErrors,
     ThrowOnError
   > {
-    const params = buildClientParams([parameters], [{ args: [{ in: "body", key: "signupId" }] }]);
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "sessionId" }] }]);
     return requestWithPolicy(
       options?.client ?? client,
       "whatsappGetSignupSessionStatus",
       options,
       (headers, signal) =>
-        (options?.client ?? client).post<
+        (options?.client ?? client).get<
           WhatsappGetSignupSessionStatusResponses,
           WhatsappGetSignupSessionStatusErrors,
           ThrowOnError
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/whatsapp/signup-sessions/status",
+          url: "/v1/whatsapp/signup-sessions/{sessionId}",
           ...options,
           ...params,
-          body: params.body ?? {},
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          headers: { ...headers, ...params.headers },
           signal,
         }),
     );
@@ -22704,6 +22711,97 @@ export class Whatsapp {
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get the WhatsApp marketing limit
+   *
+   * Returns the marketing frequency limit of the organization or one namespace, how much of its rolling window the recorded history covers, and what it did or would have done since the current settings took effect. Omit namespaceId for the organization's own scope.
+   */
+  public static getMarketingLimit<ThrowOnError extends boolean = false>(
+    parameters?: {
+      namespaceId?: NamespaceId | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    WhatsappGetMarketingLimitResponses,
+    WhatsappGetMarketingLimitErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [{ args: [{ in: "query", key: "namespaceId" }] }],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "whatsappGetMarketingLimit",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          WhatsappGetMarketingLimitResponses,
+          WhatsappGetMarketingLimitErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/whatsapp/marketing-limit",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Set the WhatsApp marketing limit
+   *
+   * Sets how many marketing messages one person may receive in a rolling 24 hours, and how many of those may be promotional. Requested alerts may use any remaining total. Preview first: enforce is accepted only from preview. Any change restarts the preview summary; recorded history is kept. These are local limits, never an estimate of what Meta will deliver.
+   */
+  public static updateMarketingLimit<ThrowOnError extends boolean = false>(
+    parameters: {
+      namespaceId?: NamespaceId | null | undefined;
+      mode: WhatsAppMarketingLimitMode;
+      totalLimit: number;
+      promotionalLimit: number;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    WhatsappUpdateMarketingLimitResponses,
+    WhatsappUpdateMarketingLimitErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "namespaceId" },
+            { in: "body", key: "mode" },
+            { in: "body", key: "totalLimit" },
+            { in: "body", key: "promotionalLimit" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "whatsappUpdateMarketingLimit",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).put<
+          WhatsappUpdateMarketingLimitResponses,
+          WhatsappUpdateMarketingLimitErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/whatsapp/marketing-limit",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
           signal,
         }),
     );
@@ -24472,6 +24570,10 @@ Object.assign(Whatsapp.getSignupSessionStatus, { operation: "whatsappGetSignupSe
 Object.assign(Whatsapp.releaseNumber, { operation: "whatsappReleaseNumber" });
 
 Object.assign(Whatsapp.setDefaultNumber, { operation: "whatsappSetDefaultNumber" });
+
+Object.assign(Whatsapp.getMarketingLimit, { operation: "whatsappGetMarketingLimit" });
+
+Object.assign(Whatsapp.updateMarketingLimit, { operation: "whatsappUpdateMarketingLimit" });
 
 Object.assign(Whatsapp.syncNumberStatus, { operation: "whatsappSyncNumberStatus" });
 

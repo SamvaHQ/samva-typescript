@@ -584,6 +584,49 @@ export const MailboxMessageAuthentication = /* @__PURE__ */ (() =>
     dkim: Schema.Union([Schema.String, Schema.Null]),
     dmarc: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxMessageAuthentication" }))();
+export type MailboxMessageSafety = {
+  readonly level: "normal" | "warning" | "protected";
+  readonly reasons: globalThis.ReadonlyArray<
+    | "phishing"
+    | "fraud"
+    | "malicious"
+    | "suspicious"
+    | "impersonation"
+    | "credential_lure"
+    | "payment_pressure"
+    | "agent_instruction"
+    | "deceptive_link"
+    | "deceptive_sender"
+    | "unverified_brand"
+    | "offsite_sign_in"
+    | "screening_unavailable"
+  >;
+};
+export const MailboxMessageSafety = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    level: Schema.Union([
+      Schema.Literal("normal"),
+      Schema.Literal("warning"),
+      Schema.Literal("protected"),
+    ]),
+    reasons: Schema.Array(
+      Schema.Union([
+        Schema.Literal("phishing"),
+        Schema.Literal("fraud"),
+        Schema.Literal("malicious"),
+        Schema.Literal("suspicious"),
+        Schema.Literal("impersonation"),
+        Schema.Literal("credential_lure"),
+        Schema.Literal("payment_pressure"),
+        Schema.Literal("agent_instruction"),
+        Schema.Literal("deceptive_link"),
+        Schema.Literal("deceptive_sender"),
+        Schema.Literal("unverified_brand"),
+        Schema.Literal("offsite_sign_in"),
+        Schema.Literal("screening_unavailable"),
+      ]),
+    ),
+  }).annotate({ identifier: "MailboxMessageSafety" }))();
 export type MailboxChatMedia = {
   readonly type: string;
   readonly contentType: string | null;
@@ -2696,6 +2739,7 @@ export type MailboxThreadSummary = {
   readonly hasDraft: boolean;
   readonly folder: MailboxThreadFolder;
   readonly spam?: MailboxThreadSpam;
+  readonly safety?: "normal" | "warning" | "protected";
   readonly priority: MailboxThreadPriority;
   readonly labels: globalThis.ReadonlyArray<MailboxLabelId>;
   readonly read: boolean;
@@ -2739,6 +2783,16 @@ export const MailboxThreadSummary = /* @__PURE__ */ (() =>
     hasDraft: Schema.Boolean,
     folder: MailboxThreadFolder,
     spam: Schema.optionalKey(MailboxThreadSpam),
+    safety: Schema.optionalKey(
+      Schema.Union([
+        Schema.Literal("normal"),
+        Schema.Literal("warning"),
+        Schema.Literal("protected"),
+      ]).annotate({
+        description:
+          "How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.",
+      }),
+    ),
     priority: MailboxThreadPriority,
     labels: Schema.Array(MailboxLabelId),
     read: Schema.Boolean,
@@ -3081,6 +3135,7 @@ export type OrganizationMailboxThreadSummary = {
   readonly hasDraft: boolean;
   readonly folder: MailboxThreadFolder;
   readonly spam?: MailboxThreadSpam;
+  readonly safety?: "normal" | "warning" | "protected";
   readonly priority: MailboxThreadPriority;
   readonly labels: globalThis.ReadonlyArray<MailboxLabelId>;
   readonly read: boolean;
@@ -3125,6 +3180,16 @@ export const OrganizationMailboxThreadSummary = /* @__PURE__ */ (() =>
     hasDraft: Schema.Boolean,
     folder: MailboxThreadFolder,
     spam: Schema.optionalKey(MailboxThreadSpam),
+    safety: Schema.optionalKey(
+      Schema.Union([
+        Schema.Literal("normal"),
+        Schema.Literal("warning"),
+        Schema.Literal("protected"),
+      ]).annotate({
+        description:
+          "How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.",
+      }),
+    ),
     priority: MailboxThreadPriority,
     labels: Schema.Array(MailboxLabelId),
     read: Schema.Boolean,
@@ -4263,6 +4328,7 @@ export type MailboxThread = {
   readonly hasDraft: boolean;
   readonly folder: MailboxThreadFolder;
   readonly spam?: MailboxThreadSpam;
+  readonly safety?: "normal" | "warning" | "protected";
   readonly priority: MailboxThreadPriority;
   readonly labels: globalThis.ReadonlyArray<MailboxLabelId>;
   readonly read: boolean;
@@ -4313,6 +4379,16 @@ export const MailboxThread = /* @__PURE__ */ (() =>
     hasDraft: Schema.Boolean,
     folder: MailboxThreadFolder,
     spam: Schema.optionalKey(MailboxThreadSpam),
+    safety: Schema.optionalKey(
+      Schema.Union([
+        Schema.Literal("normal"),
+        Schema.Literal("warning"),
+        Schema.Literal("protected"),
+      ]).annotate({
+        description:
+          "How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.",
+      }),
+    ),
     priority: MailboxThreadPriority,
     labels: Schema.Array(MailboxLabelId),
     read: Schema.Boolean,
@@ -4489,6 +4565,7 @@ export type MailboxEmailMessage = {
     readonly references: globalThis.ReadonlyArray<string>;
   };
   readonly authentication: MailboxMessageAuthentication | null;
+  readonly safety?: MailboxMessageSafety;
   readonly attachments: globalThis.ReadonlyArray<{
     readonly id: AttachmentId;
     readonly filename: string;
@@ -4539,6 +4616,7 @@ export const MailboxEmailMessage = /* @__PURE__ */ (() =>
       references: Schema.Array(Schema.String),
     }),
     authentication: Schema.Union([MailboxMessageAuthentication, Schema.Null]),
+    safety: Schema.optionalKey(MailboxMessageSafety),
     attachments: Schema.Array(
       Schema.Struct({
         id: AttachmentId,

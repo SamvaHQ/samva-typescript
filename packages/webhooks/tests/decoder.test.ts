@@ -33,6 +33,14 @@ const fixture = (input: unknown, definitions: Readonly<Record<string, unknown>>)
         ) {
           return "0.000000";
         }
+        // E.164, as `call.completed` reports the caller and callee.
+        if (schema.pattern === String.raw`^\+[1-9]\d{1,14}$`) return "+15555550100";
+        // A call outcome name (`OUTCOME_NAME_PATTERN` in core's `voice/call.ts`).
+        if (schema.pattern === String.raw`^[a-z][a-z0-9_]{0,63}$`) return "booked";
+        // A 24-hour local time such as business hours.
+        if (schema.pattern === String.raw`^(?:[01]\d|2[0-3]):[0-5]\d$`) return "09:30";
+        // A caller's opaque correlation reference (`CorrelationRef` in core's `events/correlation-ref.ts`).
+        if (schema.pattern === String.raw`^[A-Za-z0-9][A-Za-z0-9._:-]*$`) return "restock:1002";
         const hexLength = /^\^\[0-9a-f\]\{(\d+)\}\$$/.exec(schema.pattern)?.[1];
         if (hexLength !== undefined) return "0".repeat(Number(hexLength));
         const prefix = /^\^([a-z]+_)/.exec(schema.pattern)?.[1];

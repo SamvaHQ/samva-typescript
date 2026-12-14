@@ -208,6 +208,8 @@ const effectSchemaExports = {
   feedback: ["SendPayload"],
   logs: ["events", "streamCursor"],
   mailboxes: ["MailboxEventStreamError", "events"],
+  // Ordered-delivery builders: `Messages.Delivery.make` (`src/effect/messages.ts`).
+  messages: ["Delivery"],
   templates: ["CreatePayload", "UpdatePayload"],
   webhooks: ["CreatePayload", "TestPayload", "UpdatePayload"],
 } as const satisfies Partial<Record<keyof typeof SDK_SERVICE_OPERATIONS, ReadonlyArray<string>>>;

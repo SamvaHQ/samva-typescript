@@ -95,6 +95,33 @@ export const WebhookEventJsonSchemas: Readonly<
           carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
           messageId: { type: "string" },
           organizationId: { type: "string" },
+          journey: {
+            type: "object",
+            properties: {
+              journeyId: { type: "string", pattern: "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              runId: { type: "string", pattern: "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              nodeId: { type: "string" },
+              triggerEventId: {
+                type: "string",
+                description: "The ID of the contact event that started the run.",
+              },
+              enrollmentKey: {
+                anyOf: [{ type: "string" }, { type: "null" }],
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              },
+              correlationRef: {
+                type: "string",
+                maxLength: 128,
+                pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                description:
+                  "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+              },
+            },
+            required: ["journeyId", "runId", "nodeId", "triggerEventId", "enrollmentKey"],
+            additionalProperties: true,
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          },
         },
         required: ["channel", "messageId", "organizationId"],
         additionalProperties: true,
@@ -195,6 +222,33 @@ export const WebhookEventJsonSchemas: Readonly<
           carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
           messageId: { type: "string" },
           organizationId: { type: "string" },
+          journey: {
+            type: "object",
+            properties: {
+              journeyId: { type: "string", pattern: "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              runId: { type: "string", pattern: "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              nodeId: { type: "string" },
+              triggerEventId: {
+                type: "string",
+                description: "The ID of the contact event that started the run.",
+              },
+              enrollmentKey: {
+                anyOf: [{ type: "string" }, { type: "null" }],
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              },
+              correlationRef: {
+                type: "string",
+                maxLength: 128,
+                pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                description:
+                  "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+              },
+            },
+            required: ["journeyId", "runId", "nodeId", "triggerEventId", "enrollmentKey"],
+            additionalProperties: true,
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          },
         },
         required: ["channel", "messageId", "organizationId"],
         additionalProperties: true,
@@ -295,6 +349,33 @@ export const WebhookEventJsonSchemas: Readonly<
           carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
           messageId: { type: "string" },
           organizationId: { type: "string" },
+          journey: {
+            type: "object",
+            properties: {
+              journeyId: { type: "string", pattern: "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              runId: { type: "string", pattern: "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              nodeId: { type: "string" },
+              triggerEventId: {
+                type: "string",
+                description: "The ID of the contact event that started the run.",
+              },
+              enrollmentKey: {
+                anyOf: [{ type: "string" }, { type: "null" }],
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              },
+              correlationRef: {
+                type: "string",
+                maxLength: 128,
+                pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                description:
+                  "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+              },
+            },
+            required: ["journeyId", "runId", "nodeId", "triggerEventId", "enrollmentKey"],
+            additionalProperties: true,
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          },
         },
         required: ["channel", "messageId", "organizationId"],
         additionalProperties: true,
@@ -374,6 +455,8 @@ export const WebhookEventJsonSchemas: Readonly<
                   "partner-auth",
                   "transport",
                   "rejected",
+                  "marketing-frequency-total-limit",
+                  "marketing-frequency-promotional-limit",
                 ],
               },
               conversationId: {
@@ -410,6 +493,68 @@ export const WebhookEventJsonSchemas: Readonly<
               carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
               messageId: { type: "string" },
               organizationId: { type: "string" },
+              journey: {
+                type: "object",
+                properties: {
+                  journeyId: { type: "string", pattern: "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$" },
+                  runId: { type: "string", pattern: "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$" },
+                  nodeId: { type: "string" },
+                  triggerEventId: {
+                    type: "string",
+                    description: "The ID of the contact event that started the run.",
+                  },
+                  enrollmentKey: {
+                    anyOf: [{ type: "string" }, { type: "null" }],
+                    description:
+                      "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+                  },
+                  correlationRef: {
+                    type: "string",
+                    maxLength: 128,
+                    pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                    description:
+                      "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+                  },
+                },
+                required: ["journeyId", "runId", "nodeId", "triggerEventId", "enrollmentKey"],
+                additionalProperties: true,
+                description: "The Journey step that made this send. Omitted for a direct send.",
+              },
+              reason: {
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "marketing-limit",
+                      "marketing-quality",
+                      "marketing-opted-out",
+                      "marketing-disabled",
+                      "marketing-experiment",
+                      "recipient-unreachable",
+                      "recipient-blocked",
+                      "recipient-flood-limit",
+                      "sender-spam-restricted",
+                      "account-restricted",
+                      "account-billing",
+                      "sender-not-ready",
+                      "service-window-closed",
+                      "template-invalid",
+                      "template-paused",
+                      "flow-unavailable",
+                      "message-unsupported",
+                      "credentials",
+                      "rate-limited",
+                      "provider-unavailable",
+                      "unknown",
+                    ],
+                    description:
+                      "Why WhatsApp did not deliver the message, from its documented error code. unknown covers undocumented, missing and contradictory codes.",
+                  },
+                  { type: "null" },
+                ],
+                description:
+                  "Why WhatsApp refused, when the failure was diagnosed as it was published. Later evidence can make it more specific; read the message for the current reason.",
+              },
             },
             required: ["channel", "errorCode", "messageId", "organizationId"],
             additionalProperties: true,
@@ -501,6 +646,33 @@ export const WebhookEventJsonSchemas: Readonly<
               carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
               messageId: { type: "string" },
               organizationId: { type: "string" },
+              journey: {
+                type: "object",
+                properties: {
+                  journeyId: { type: "string", pattern: "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$" },
+                  runId: { type: "string", pattern: "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$" },
+                  nodeId: { type: "string" },
+                  triggerEventId: {
+                    type: "string",
+                    description: "The ID of the contact event that started the run.",
+                  },
+                  enrollmentKey: {
+                    anyOf: [{ type: "string" }, { type: "null" }],
+                    description:
+                      "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+                  },
+                  correlationRef: {
+                    type: "string",
+                    maxLength: 128,
+                    pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                    description:
+                      "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+                  },
+                },
+                required: ["journeyId", "runId", "nodeId", "triggerEventId", "enrollmentKey"],
+                additionalProperties: true,
+                description: "The Journey step that made this send. Omitted for a direct send.",
+              },
             },
             required: ["channel", "messageId", "organizationId"],
             additionalProperties: true,
@@ -603,6 +775,33 @@ export const WebhookEventJsonSchemas: Readonly<
           carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
           messageId: { type: "string" },
           organizationId: { type: "string" },
+          journey: {
+            type: "object",
+            properties: {
+              journeyId: { type: "string", pattern: "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              runId: { type: "string", pattern: "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              nodeId: { type: "string" },
+              triggerEventId: {
+                type: "string",
+                description: "The ID of the contact event that started the run.",
+              },
+              enrollmentKey: {
+                anyOf: [{ type: "string" }, { type: "null" }],
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              },
+              correlationRef: {
+                type: "string",
+                maxLength: 128,
+                pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                description:
+                  "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+              },
+            },
+            required: ["journeyId", "runId", "nodeId", "triggerEventId", "enrollmentKey"],
+            additionalProperties: true,
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          },
         },
         required: ["channel", "recipient", "occurredAt", "messageId", "organizationId"],
         additionalProperties: true,
@@ -703,6 +902,33 @@ export const WebhookEventJsonSchemas: Readonly<
           carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
           messageId: { type: "string" },
           organizationId: { type: "string" },
+          journey: {
+            type: "object",
+            properties: {
+              journeyId: { type: "string", pattern: "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              runId: { type: "string", pattern: "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              nodeId: { type: "string" },
+              triggerEventId: {
+                type: "string",
+                description: "The ID of the contact event that started the run.",
+              },
+              enrollmentKey: {
+                anyOf: [{ type: "string" }, { type: "null" }],
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              },
+              correlationRef: {
+                type: "string",
+                maxLength: 128,
+                pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                description:
+                  "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+              },
+            },
+            required: ["journeyId", "runId", "nodeId", "triggerEventId", "enrollmentKey"],
+            additionalProperties: true,
+            description: "The Journey step that made this send. Omitted for a direct send.",
+          },
         },
         required: ["channel", "recipient", "occurredAt", "messageId", "organizationId"],
         additionalProperties: true,
@@ -1665,6 +1891,39 @@ export const WebhookEventJsonSchemas: Readonly<
           status: { type: "string", enum: ["delivered", "undelivered", "unconfirmed"] },
           deliveredVia: {
             anyOf: [{ type: "string", enum: ["whatsapp", "email"] }, { type: "null" }],
+          },
+          journey: {
+            type: "object",
+            properties: {
+              journeyId: {
+                type: "string",
+                pattern: "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$",
+                description:
+                  "Omitted only on outcomes published before Journey attribution existed.",
+              },
+              runId: { type: "string", pattern: "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$" },
+              nodeId: { type: "string" },
+              triggerEventId: {
+                type: "string",
+                description:
+                  "The ID of the contact event that started the run. Omitted only on outcomes published before Journey attribution existed.",
+              },
+              enrollmentKey: {
+                anyOf: [{ type: "string" }, { type: "null" }],
+                description:
+                  "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values.",
+              },
+              correlationRef: {
+                type: "string",
+                maxLength: 128,
+                pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                description:
+                  "The `correlationRef` recorded with the event that started the run. Omitted when that event had none.",
+              },
+            },
+            required: ["runId", "nodeId", "enrollmentKey"],
+            additionalProperties: true,
+            description: "The Journey step that made this send. Omitted for a direct send.",
           },
         },
         required: ["messageId", "organizationId", "revision", "status", "deliveredVia"],
