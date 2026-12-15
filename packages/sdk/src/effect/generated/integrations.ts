@@ -9,7 +9,6 @@ import {
   AnswerWithoutApproval,
   ApiKeySecurityMiddleware,
   ConflictError,
-  FlagDisabledError,
   ForbiddenError,
   GatewayTimeoutError,
   IntegrationAccountId,
@@ -356,9 +355,8 @@ export type IntegrationsListCalendars400 = MalformedRequestError;
 export const IntegrationsListCalendars400 = MalformedRequestError;
 export type IntegrationsListCalendars401 = UnauthorizedError;
 export const IntegrationsListCalendars401 = UnauthorizedError;
-export type IntegrationsListCalendars403 = FlagDisabledError | ForbiddenError;
-export const IntegrationsListCalendars403 = /* @__PURE__ */ (() =>
-  Schema.Union([FlagDisabledError, ForbiddenError]))();
+export type IntegrationsListCalendars403 = ForbiddenError;
+export const IntegrationsListCalendars403 = ForbiddenError;
 export type IntegrationsListCalendars404 = ResourceNotFoundError;
 export const IntegrationsListCalendars404 = ResourceNotFoundError;
 export type IntegrationsListCalendars422 = ValidationError;
@@ -655,7 +653,7 @@ export const IntegrationsListCalendarsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List an integration's calendar choices")
     .annotate(
       OpenApi.Description,
-      "For a Google Calendar integration, lists the calendars an administrator can pick: the destination bookings go into, the calendars of each of the organization's connected Google accounts (only the primary for an account connected before Samva listed calendars), and each calendar a member shares with the organization's agents as free/busy only. Calendars the integration's settings already name are listed too, with a status saying whether they can still be read. Busy times are read live when an agent checks availability; this list carries no events. Requires the calendars feature; returns 400 for an integration of another app.",
+      "For a Google Calendar integration, lists the calendars an administrator can pick: the destination bookings go into, the calendars of each of the organization's connected Google accounts (the primary calendar when the account has not granted calendar list access), and each calendar a member shares with the organization's agents as free/busy only. Calendars the integration's settings already name are listed too, with a status saying whether they can still be read. Busy times are read live when an agent checks availability; this list carries no events. Returns 422 for an integration of another app.",
     ))();
 export const IntegrationsListToolsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("integrationsListTools", "/v1/integrations/:integrationId/tools", {

@@ -10169,7 +10169,7 @@ export class Integrations {
   /**
    * List an integration's calendar choices
    *
-   * For a Google Calendar integration, lists the calendars an administrator can pick: the destination bookings go into, the calendars of each of the organization's connected Google accounts (only the primary for an account connected before Samva listed calendars), and each calendar a member shares with the organization's agents as free/busy only. Calendars the integration's settings already name are listed too, with a status saying whether they can still be read. Busy times are read live when an agent checks availability; this list carries no events. Requires the calendars feature; returns 400 for an integration of another app.
+   * For a Google Calendar integration, lists the calendars an administrator can pick: the destination bookings go into, the calendars of each of the organization's connected Google accounts (the primary calendar when the account has not granted calendar list access), and each calendar a member shares with the organization's agents as free/busy only. Calendars the integration's settings already name are listed too, with a status saying whether they can still be read. Busy times are read live when an agent checks availability; this list carries no events. Returns 422 for an integration of another app.
    */
   public static listCalendars<ThrowOnError extends boolean = false>(
     parameters: {

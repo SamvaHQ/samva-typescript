@@ -1,3 +1,12 @@
+## samva@0.66.0
+
+###Send only the WhatsApp template you reviewed
+
+For mailbox WhatsApp sends and replies, pass the reviewed `templateChannelVariantId` from the
+template’s WhatsApp registration with `templateId`. If different content is approved before Samva
+accepts the send, even while it awaits approval, Samva returns `409` `ConflictError`.
+Omit `templateChannelVariantId` to use the currently approved content.
+
 ## samva@0.65.0
 
 ### Correlate Journey deliveries with your own records

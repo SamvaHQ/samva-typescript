@@ -2377,6 +2377,7 @@ export type ReplyMailboxChatPayload = {
   text?: string | null | undefined;
   templateId?: TemplateId | null | undefined;
   templateData?: JsonObjectWritable | null | undefined;
+  templateChannelVariantId?: TemplateChannelVariantId | null | undefined;
 };
 
 export type ReplyMailboxEmailPayload = {
@@ -2566,6 +2567,7 @@ export type SendMailboxChatPayload = {
   text?: string | null | undefined;
   templateId?: TemplateId | null | undefined;
   templateData?: JsonObjectWritable | null | undefined;
+  templateChannelVariantId?: TemplateChannelVariantId | null | undefined;
 };
 
 export type SendMailboxEmailPayload = {
@@ -22804,9 +22806,9 @@ export type IntegrationsListCalendarsErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * ForbiddenError
    */
-  403: FlagDisabledError | ForbiddenError;
+  403: ForbiddenError;
   /**
    * ResourceNotFoundError
    */

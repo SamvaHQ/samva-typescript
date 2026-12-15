@@ -4953,48 +4953,6 @@ export const WorkingHoursRange = /* @__PURE__ */ (() =>
   Schema.Struct({ day: Weekday, opens: ClockTime, closes: ClockTime }).annotate({
     identifier: "WorkingHoursRange",
   }))();
-export type SendMailboxChatPayload = {
-  readonly channel: "whatsapp" | "sms";
-  readonly to: string;
-  readonly text?: string | null;
-  readonly templateId?: TemplateId | null;
-  readonly templateData?: JsonObject | null;
-};
-export const SendMailboxChatPayload = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("sms")]),
-    to: Schema.String,
-    text: Schema.optionalKey(
-      Schema.Union([
-        Schema.String.check(
-          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-        ),
-        Schema.Null,
-      ]),
-    ),
-    templateId: Schema.optionalKey(Schema.Union([TemplateId, Schema.Null])),
-    templateData: Schema.optionalKey(Schema.Union([JsonObject, Schema.Null])),
-  }).annotate({ identifier: "SendMailboxChatPayload" }))();
-export type ReplyMailboxChatPayload = {
-  readonly channel: "whatsapp" | "sms";
-  readonly text?: string | null;
-  readonly templateId?: TemplateId | null;
-  readonly templateData?: JsonObject | null;
-};
-export const ReplyMailboxChatPayload = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("sms")]),
-    text: Schema.optionalKey(
-      Schema.Union([
-        Schema.String.check(
-          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-        ),
-        Schema.Null,
-      ]),
-    ),
-    templateId: Schema.optionalKey(Schema.Union([TemplateId, Schema.Null])),
-    templateData: Schema.optionalKey(Schema.Union([JsonObject, Schema.Null])),
-  }).annotate({ identifier: "ReplyMailboxChatPayload" }))();
 export type CreateTemplateFromBriefPayload = {
   readonly brief: string;
   readonly channel?: "email" | "whatsapp" | null;
@@ -6488,6 +6446,56 @@ export const WhatsAppRequestedAlert = /* @__PURE__ */ (() =>
       "Marks a marketing template the recipient explicitly requested, so it may use room the marketing limit keeps from promotions. It is still a marketing message: consent, opt-outs and price apply.",
     identifier: "WhatsAppRequestedAlert",
   }))();
+export type SendMailboxChatPayload = {
+  readonly channel: "whatsapp" | "sms";
+  readonly to: string;
+  readonly text?: string | null;
+  readonly templateId?: TemplateId | null;
+  readonly templateData?: JsonObject | null;
+  readonly templateChannelVariantId?: TemplateChannelVariantId | null;
+};
+export const SendMailboxChatPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("sms")]),
+    to: Schema.String,
+    text: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+    templateId: Schema.optionalKey(Schema.Union([TemplateId, Schema.Null])),
+    templateData: Schema.optionalKey(Schema.Union([JsonObject, Schema.Null])),
+    templateChannelVariantId: Schema.optionalKey(
+      Schema.Union([TemplateChannelVariantId, Schema.Null]),
+    ),
+  }).annotate({ identifier: "SendMailboxChatPayload" }))();
+export type ReplyMailboxChatPayload = {
+  readonly channel: "whatsapp" | "sms";
+  readonly text?: string | null;
+  readonly templateId?: TemplateId | null;
+  readonly templateData?: JsonObject | null;
+  readonly templateChannelVariantId?: TemplateChannelVariantId | null;
+};
+export const ReplyMailboxChatPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("sms")]),
+    text: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+    templateId: Schema.optionalKey(Schema.Union([TemplateId, Schema.Null])),
+    templateData: Schema.optionalKey(Schema.Union([JsonObject, Schema.Null])),
+    templateChannelVariantId: Schema.optionalKey(
+      Schema.Union([TemplateChannelVariantId, Schema.Null]),
+    ),
+  }).annotate({ identifier: "ReplyMailboxChatPayload" }))();
 export type JourneyExitNode = {
   readonly type: "exit";
   readonly config: JourneyEmptyConfig;
