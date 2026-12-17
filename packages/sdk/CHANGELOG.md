@@ -1,3 +1,19 @@
+## samva@0.68.0
+
+### Display contact names
+
+Journey runs, campaign recipients, contact connections and group members now include `label`
+in contact summaries. Callers who can read contacts also get `address`. Show `label`, or the
+address when `label` is `null` because the name repeats the address or external ID.
+`listSubscriptions` includes the same `contact` summary for topic subscriptions. The CLI
+displays contacts the same way.
+
+### Search phone numbers by state
+
+`searchAvailableNumbers` accepts `region`, a two-letter US state code such as `TX`, alongside
+`areaCode` and `locality`. Specify the state to distinguish cities with the same name.
+Results include the city in `locality` and state in `region` when the carrier provides them.
+
 ## samva@0.67.0
 
 ### Quote the message a reply draft answers
