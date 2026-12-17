@@ -1613,6 +1613,8 @@ export const SamvaOperations = {
   mailboxesRetryAction: operationMetadata83,
   mailboxesListAddresses: operationMetadata80,
   mailboxesGetAgentActivity: operationMetadata80,
+  mailboxesListAutomatedSends: operationMetadata78,
+  mailboxesGetAutomatedSend: operationMetadata80,
   mailboxesListDrafts: operationMetadata78,
   mailboxesCreateDraft: operationMetadata83,
   mailboxesGetDraft: operationMetadata80,

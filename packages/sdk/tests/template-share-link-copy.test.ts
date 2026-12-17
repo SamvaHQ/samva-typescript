@@ -37,6 +37,7 @@ const template = Schema.decodeSync(TemplatesCreate201)({
   fromDefault: null,
   replyToDefault: null,
   trackingDefault: null,
+  mailboxHistory: null,
   createdAt: "2026-11-15T00:00:00.000Z",
   updatedAt: "2026-11-15T00:00:00.000Z",
 });

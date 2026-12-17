@@ -8,6 +8,7 @@ import {
   BillingProviderError,
   ConflictError,
   ContactId,
+  ContactReferenceSummary,
   EmailSenderId,
   ForbiddenError,
   GatewayTimeoutError,
@@ -134,31 +135,6 @@ export const TopicSetSubscriptionsResult = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "TopicSetSubscriptionsResult" }))();
-export type TopicSubscription = {
-  readonly contactId: ContactId;
-  readonly channel: "sms" | "whatsapp" | "email";
-  readonly status: "subscribed" | "unsubscribed";
-  readonly source: string;
-  readonly subscribedAt: string | null;
-  readonly unsubscribedAt: string | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-};
-export const TopicSubscription = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    contactId: ContactId,
-    channel: Schema.Union([
-      Schema.Literal("sms"),
-      Schema.Literal("whatsapp"),
-      Schema.Literal("email"),
-    ]),
-    status: Schema.Union([Schema.Literal("subscribed"), Schema.Literal("unsubscribed")]),
-    source: Schema.String,
-    subscribedAt: Schema.Union([Schema.String, Schema.Null]),
-    unsubscribedAt: Schema.Union([Schema.String, Schema.Null]),
-    createdAt: Schema.String,
-    updatedAt: Schema.String,
-  }).annotate({ identifier: "TopicSubscription" }))();
 export type TopicSubscriptionCheck = {
   readonly contactId: ContactId | null;
   readonly channel: "sms" | "whatsapp" | "email";
@@ -219,15 +195,33 @@ export const Topic = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "Topic" }))();
-export type TopicSubscriptionPage = {
-  readonly items: globalThis.ReadonlyArray<TopicSubscription>;
-  readonly nextCursor: string | null;
+export type TopicSubscription = {
+  readonly contactId: ContactId;
+  readonly contact: ContactReferenceSummary | null;
+  readonly channel: "sms" | "whatsapp" | "email";
+  readonly status: "subscribed" | "unsubscribed";
+  readonly source: string;
+  readonly subscribedAt: string | null;
+  readonly unsubscribedAt: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
 };
-export const TopicSubscriptionPage = /* @__PURE__ */ (() =>
+export const TopicSubscription = /* @__PURE__ */ (() =>
   Schema.Struct({
-    items: Schema.Array(TopicSubscription),
-    nextCursor: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "TopicSubscriptionPage" }))();
+    contactId: ContactId,
+    contact: Schema.Union([ContactReferenceSummary, Schema.Null]),
+    channel: Schema.Union([
+      Schema.Literal("sms"),
+      Schema.Literal("whatsapp"),
+      Schema.Literal("email"),
+    ]),
+    status: Schema.Union([Schema.Literal("subscribed"), Schema.Literal("unsubscribed")]),
+    source: Schema.String,
+    subscribedAt: Schema.Union([Schema.String, Schema.Null]),
+    unsubscribedAt: Schema.Union([Schema.String, Schema.Null]),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+  }).annotate({ identifier: "TopicSubscription" }))();
 export type TopicList = {
   readonly items: globalThis.ReadonlyArray<Topic>;
   readonly nextCursor: string | null;
@@ -237,6 +231,15 @@ export const TopicList = /* @__PURE__ */ (() =>
     items: Schema.Array(Topic),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "TopicList" }))();
+export type TopicSubscriptionPage = {
+  readonly items: globalThis.ReadonlyArray<TopicSubscription>;
+  readonly nextCursor: string | null;
+};
+export const TopicSubscriptionPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(TopicSubscription),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "TopicSubscriptionPage" }))();
 export type TopicsListQuery = {
   readonly limit?: number | null;
   readonly cursor?: string;

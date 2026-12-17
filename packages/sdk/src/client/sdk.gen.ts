@@ -514,6 +514,7 @@ import type {
   LogsListErrors,
   LogsListResponses,
   MailboxActionId,
+  MailboxAutomatedSendId,
   MailboxChannel,
   MailboxDraftId,
   MailboxEndpointId,
@@ -587,6 +588,8 @@ import type {
   MailboxesGetActionResponses,
   MailboxesGetAgentActivityErrors,
   MailboxesGetAgentActivityResponses,
+  MailboxesGetAutomatedSendErrors,
+  MailboxesGetAutomatedSendResponses,
   MailboxesGetDraftErrors,
   MailboxesGetDraftResponses,
   MailboxesGetErrors,
@@ -615,6 +618,8 @@ import type {
   MailboxesListActionsResponses,
   MailboxesListAddressesErrors,
   MailboxesListAddressesResponses,
+  MailboxesListAutomatedSendsErrors,
+  MailboxesListAutomatedSendsResponses,
   MailboxesListBundlesErrors,
   MailboxesListBundlesResponses,
   MailboxesListDraftsErrors,
@@ -735,6 +740,7 @@ import type {
   MailboxesUpdateThreadResponses,
   MailboxGrantId,
   MailboxGrantRole,
+  MailboxHistoryChoice,
   MailboxId,
   MailboxLabelId,
   MailboxMetadataPatch,
@@ -921,6 +927,7 @@ import type {
   ScheduledMessagesListResponses,
   ScheduledMessagesResumeErrors,
   ScheduledMessagesResumeResponses,
+  SenderMailboxHistoryChoice,
   SendMailboxChatPayload,
   SendMailboxEmailPayload,
   SmsPhoneNumberId,
@@ -933,6 +940,7 @@ import type {
   TemplateFromDefaultInput,
   TemplateId,
   TemplateInputContractId,
+  TemplateMailboxHistory,
   TemplateProjectId,
   TemplatePublicationId,
   TemplateRegistrationApproval,
@@ -1715,6 +1723,7 @@ export class Messages {
       bcc?: EmailBccRecipients | undefined;
       from?: EmailSender | undefined;
       email: EmailContent;
+      mailboxHistory?: MailboxHistoryChoice | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<MessagesValidateEmailResponses, MessagesValidateEmailErrors, ThrowOnError> {
@@ -1731,6 +1740,7 @@ export class Messages {
             { in: "body", key: "bcc" },
             { in: "body", key: "from" },
             { in: "body", key: "email" },
+            { in: "body", key: "mailboxHistory" },
           ],
         },
       ],
@@ -1842,7 +1852,7 @@ export class PhoneNumbers {
   /**
    * Search available phone numbers
    *
-   * Find US phone numbers by type and location. Each result identifies the channels the number supports.
+   * Find US phone numbers by type and location: an area code, a city (`locality`) or a state (`region`). Each result identifies the channels the number supports.
    */
   public static searchAvailableNumbers<ThrowOnError extends boolean = false>(
     parameters: {
@@ -1850,6 +1860,59 @@ export class PhoneNumbers {
       type?: "local" | "tollfree" | "mobile" | undefined;
       areaCode?: string | undefined;
       locality?: string | undefined;
+      region?:
+        | "AL"
+        | "AK"
+        | "AZ"
+        | "AR"
+        | "CA"
+        | "CO"
+        | "CT"
+        | "DE"
+        | "DC"
+        | "FL"
+        | "GA"
+        | "HI"
+        | "ID"
+        | "IL"
+        | "IN"
+        | "IA"
+        | "KS"
+        | "KY"
+        | "LA"
+        | "ME"
+        | "MD"
+        | "MA"
+        | "MI"
+        | "MN"
+        | "MS"
+        | "MO"
+        | "MT"
+        | "NE"
+        | "NV"
+        | "NH"
+        | "NJ"
+        | "NM"
+        | "NY"
+        | "NC"
+        | "ND"
+        | "OH"
+        | "OK"
+        | "OR"
+        | "PA"
+        | "RI"
+        | "SC"
+        | "SD"
+        | "TN"
+        | "TX"
+        | "UT"
+        | "VT"
+        | "VA"
+        | "WA"
+        | "WV"
+        | "WI"
+        | "WY"
+        | undefined;
       limit?: number | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
@@ -1867,6 +1930,7 @@ export class PhoneNumbers {
             { in: "query", key: "type" },
             { in: "query", key: "areaCode" },
             { in: "query", key: "locality" },
+            { in: "query", key: "region" },
             { in: "query", key: "limit" },
           ],
         },
@@ -4294,7 +4358,7 @@ export class Email {
   /**
    * Update a domain's send-settings config
    *
-   * Overrides the domain's open/click tracking, reply-to, topic defaults, and the brand its mail uses for the settings cascade. An omitted field is left unchanged; null clears it back to the organization default. Returns the saved config.
+   * Overrides the domain's open/click tracking, reply-to, topic defaults, mailbox history, and the brand its mail uses for the settings cascade. An omitted field is left unchanged; null clears it back to the organization default. Returns the saved config.
    */
   public static updateDomainConfig<ThrowOnError extends boolean = false>(
     parameters: {
@@ -4306,6 +4370,7 @@ export class Email {
       topicId?: TopicId | null | undefined;
       footerEnabled?: boolean | null | undefined;
       brandSlug?: string | null | undefined;
+      mailboxHistory?: MailboxHistoryChoice | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<EmailUpdateDomainConfigResponses, EmailUpdateDomainConfigErrors, ThrowOnError> {
@@ -4322,6 +4387,7 @@ export class Email {
             { in: "body", key: "topicId" },
             { in: "body", key: "footerEnabled" },
             { in: "body", key: "brandSlug" },
+            { in: "body", key: "mailboxHistory" },
           ],
         },
       ],
@@ -4840,13 +4906,14 @@ export class Email {
   /**
    * Update a sender
    *
-   * Updates a sender's display name and reply-to addresses without re-verification. Omit a field to leave it unchanged. Set it to null to clear it. Set replyToEmails to an empty array to suppress inherited reply-to addresses.
+   * Updates a sender's display name, reply-to addresses, and mailbox history without re-verification. Omit a field to leave it unchanged. Set it to null to clear it. Set replyToEmails to an empty array to suppress inherited reply-to addresses.
    */
   public static updateSender<ThrowOnError extends boolean = false>(
     parameters: {
       id: EmailSenderId;
       name?: string | null | undefined;
       replyToEmails?: Array<string> | null | undefined;
+      mailboxHistory?: SenderMailboxHistoryChoice | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<EmailUpdateSenderResponses, EmailUpdateSenderErrors, ThrowOnError> {
@@ -4858,6 +4925,7 @@ export class Email {
             { in: "path", key: "id" },
             { in: "body", key: "name" },
             { in: "body", key: "replyToEmails" },
+            { in: "body", key: "mailboxHistory" },
           ],
         },
       ],
@@ -13234,6 +13302,10 @@ export class Templates {
          * Share the template's project with every namespace, or stop sharing it. Applies to every entry in the project. Only an organization-level project is shared.
          */
         shared?: boolean | null | undefined;
+        /**
+         * `{ visibility: "excluded" }` keeps every send of this template out of mailbox history, whatever its domain, sender, or send chooses. Null clears it to inherit; omit to leave it unchanged. A template has no recording choice. Verification templates are always excluded.
+         */
+        mailboxHistory?: TemplateMailboxHistory | null | undefined;
       };
     },
     options?: Options<never, ThrowOnError>,
@@ -17656,10 +17728,11 @@ export class Mailboxes {
   /**
    * List threads across your mailboxes
    *
-   * Lists only threads in mailboxes the caller can read. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.
+   * Lists only threads in mailboxes the caller can read. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.
    */
   public static listOrganizationThreads<ThrowOnError extends boolean = false>(
     parameters?: {
+      includeReplyEvidence?: boolean | null | undefined;
       limit?: number | null | undefined;
       cursor?: string | undefined;
       after?: string | undefined;
@@ -17691,6 +17764,7 @@ export class Mailboxes {
       [
         {
           args: [
+            { in: "query", key: "includeReplyEvidence" },
             { in: "query", key: "limit" },
             { in: "query", key: "cursor" },
             { in: "query", key: "after" },
@@ -17737,7 +17811,7 @@ export class Mailboxes {
   /**
    * List threads in a mailbox
    *
-   * Returns thread summaries. With `q`, semantic and keyword search returns up to 100 best-matching threads in relevance order across cursor pages. It searches subjects, participants, message text including quoted history, and attachment filenames, not attachment contents. New mail can take a few seconds to become searchable. Other filters narrow the searchable set. Without `q`, threads use most recent activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. The `after` and `before` filters always use last activity. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. In an activity-ordered list, a thread that gains activity while you page moves ahead of the cursor, so a walk lists each thread at most once. Omit `folder` to list every folder except Spam; Spam is listed only when `folder` is `spam` and the caller can read it. A thread's folder is set when it is created and does not move on later replies: a thread a send started stays in `sent`, so find replies with `unread: true` and no `folder`.
+   * Returns thread summaries. With `q`, semantic and keyword search returns up to 100 best-matching threads in relevance order across cursor pages. It searches subjects, participants, message text including quoted history, and attachment filenames, not attachment contents. New mail can take a few seconds to become searchable. Other filters narrow the searchable set. Without `q`, threads use most recent activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. The `after` and `before` filters always use last activity. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. In an activity-ordered list, a thread that gains activity while you page moves ahead of the cursor, so a walk lists each thread at most once. Omit `folder` to list every folder except Spam; Spam is listed only when `folder` is `spam` and the caller can read it. A thread's folder is set when it is created and does not move on later replies: a thread a send started stays in `sent`, so find replies with `unread: true` and no `folder`. `folder=sent` also lists any thread outside Trash and Spam where the mailbox sent a message (`hasSentMessage`), such as a reply in an inbox thread, without moving it.
    */
   public static listThreads<ThrowOnError extends boolean = false>(
     parameters: {
@@ -17950,6 +18024,127 @@ export class Mailboxes {
           ...params,
           body: params.body ?? {},
           headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List a mailbox's automated sends
+   *
+   * Lists the direct transactional sends this mailbox keeps in its Automated history, one entry per recipient, newest first. A domain, sender, or send chooses the mailbox: `full_history` entries appear when the send is accepted, and `on_reply` entries appear only once that recipient's reply reaches this mailbox. Entries are not threads: they carry no unread state, raise no notification, and wake no agent. `q` matches every word as a prefix of the subject, recipient, or sender. `threadId` lists the entries a reply in that thread answers. Requires thread read access on the mailbox. Pass `nextCursor` back as `cursor` for the next page.
+   */
+  public static listAutomatedSends<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+      q?: string | undefined;
+      threadId?: MailboxThreadId | undefined;
+      from?: string | undefined;
+      to?: string | undefined;
+      status?:
+        | "pending"
+        | "scheduled"
+        | "queued"
+        | "processing"
+        | "sent"
+        | "delivered"
+        | "read"
+        | "failed"
+        | "bounced"
+        | "complained"
+        | undefined;
+      after?: string | undefined;
+      before?: string | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesListAutomatedSendsResponses,
+    MailboxesListAutomatedSendsErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+            { in: "query", key: "q" },
+            { in: "query", key: "threadId" },
+            { in: "query", key: "from" },
+            { in: "query", key: "to" },
+            { in: "query", key: "status" },
+            { in: "query", key: "after" },
+            { in: "query", key: "before" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListAutomatedSends",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListAutomatedSendsResponses,
+          MailboxesListAutomatedSendsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/automated",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get an automated send
+   *
+   * Returns one Automated history entry with the content its recipient was sent: the send's shared HTML and text, before per-recipient tracking and unsubscribe links, and its attachments' names, types, and sizes. Attachment contents are not served here. A hidden `on_reply` entry, and one in another mailbox, is not found. Requires thread read access on the mailbox.
+   */
+  public static getAutomatedSend<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      automatedSendId: MailboxAutomatedSendId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesGetAutomatedSendResponses,
+    MailboxesGetAutomatedSendErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "automatedSendId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesGetAutomatedSend",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesGetAutomatedSendResponses,
+          MailboxesGetAutomatedSendErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/automated/{automatedSendId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
           signal,
         }),
     );
@@ -19377,7 +19572,7 @@ export class Mailboxes {
   /**
    * Create a draft
    *
-   * Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. An email reply draft defaults missing To and Subject to the reply headers. With `replyAll: true`, missing To and Cc include the other original recipients, excluding the mailbox’s own addresses. Explicit headers take precedence. With `forwardedMessageId`, the draft forwards that message: its `html` and `text` are your note, and the send appends the original's HTML and text, unchanged, below a forwarded-message header. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.
+   * Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. For an unanswered outbound email, pass `followUp` with the reply evidence version and a stable request key, the original message ID and plain text only. Samva verifies authorship and resolves one external recipient. An email reply draft defaults missing To and Subject to the reply headers. With `replyAll: true`, missing To and Cc include the other original recipients, excluding the mailbox’s own addresses. Explicit headers take precedence. With `forwardedMessageId`, the draft forwards that message: its `html` and `text` are your note, and the send appends the original's HTML and text, unchanged, below a forwarded-message header. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.
    */
   public static createDraft<ThrowOnError extends boolean = false>(
     parameters: {
@@ -19498,7 +19693,7 @@ export class Mailboxes {
   /**
    * Update a draft
    *
-   * Updates the fields you name and keeps the rest; `null` clears an optional field. A draft whose send waits for approval cannot change and conflicts.
+   * Updates the fields you name and keeps the rest; `null` clears an optional field. `quoteOriginal` adds or removes the quote of the message a reply draft answers. A draft whose send waits for approval cannot change and conflicts.
    */
   public static updateDraft<ThrowOnError extends boolean = false>(
     parameters: {
@@ -19512,6 +19707,7 @@ export class Mailboxes {
       text?: string | null | undefined;
       html?: string | null | undefined;
       attachments?: Array<EmailAttachment> | null | undefined;
+      quoteOriginal?: boolean | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<MailboxesUpdateDraftResponses, MailboxesUpdateDraftErrors, ThrowOnError> {
@@ -19530,6 +19726,7 @@ export class Mailboxes {
             { in: "body", key: "text" },
             { in: "body", key: "html" },
             { in: "body", key: "attachments" },
+            { in: "body", key: "quoteOriginal" },
           ],
         },
       ],
@@ -19558,12 +19755,13 @@ export class Mailboxes {
   /**
    * Send a draft
    *
-   * Sends one of the caller's drafts: a reply draft in its thread, any other draft as a new conversation. A draft needs recipients, a subject, and a body.
+   * Sends one of the caller's drafts: a reply draft in its thread, any other draft as a new conversation. A draft needs recipients, a subject, and a body. A guarded follow-up requires separate send authorization, the reviewed `draftRevision` and an `Idempotency-Key`. Reuse that key and revision after a lost response.
    */
   public static sendDraft<ThrowOnError extends boolean = false>(
     parameters: {
       id: MailboxId;
       draftId: MailboxDraftId;
+      draftRevision?: number | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<MailboxesSendDraftResponses, MailboxesSendDraftErrors, ThrowOnError> {
@@ -19574,6 +19772,7 @@ export class Mailboxes {
           args: [
             { in: "path", key: "id" },
             { in: "path", key: "draftId" },
+            { in: "query", key: "draftRevision" },
           ],
         },
       ],
@@ -19798,7 +19997,7 @@ export class Mailboxes {
   /**
    * Approve a mailbox action
    *
-   * Records approval of a send and returns 202 while it is pending. A send is queued for automatic retry within 15 minutes of approval; repeating approval does not extend this deadline. Accepted, completed, and notSent replays return 200. No expiry applies before approval. Only a person signed in or through OAuth may approve, and never the proposer; an API key is rejected with `403`. Non-send approvals execute synchronously and return 200 with their own execution states. Set `always: true` to add an actor-specific rule allowing matching future actions, subject to policy floors and guards. Remembering an allowance for a hosted agent or API key requires an organization owner or admin; for a hosted agent's integration tool call it lets that tool run without approval for every agent, which only the organization owner may do. A held action's `alwaysAllow` says who may and whether the caller can. A hand-off cannot be always allowed. The action's `resolution` names the approver; approving a held send publishes one `mailbox.action.resolved` event.
+   * Records approval of a send and returns 202 while it is pending. A send is queued for automatic retry within 15 minutes of approval; repeating approval does not extend this deadline. Accepted, completed, and notSent replays return 200. No expiry applies before approval. Only a person signed in or through OAuth may approve, and never the proposer; an API key is rejected with `403`. Approving a held tool call records the decision and returns 200 without running it. Its agent runs the call later only if Samva authorizes that run against the current policy and conversation. Other non-send approvals complete synchronously and return 200 with their own execution states. For a send, reply or tool call, set `always: true` to add an actor-specific rule allowing matching future actions, subject to policy floors and guards. Other actions refuse it. Remembering an allowance for a hosted agent or API key requires an organization owner or admin; for a hosted agent's integration tool call it lets that tool run without approval for every agent, which only the organization owner may do. A held action's `alwaysAllow` says who may and whether the caller can. A hand-off cannot be always allowed. The action's `resolution` names the approver; approving a held send publishes one `mailbox.action.resolved` event.
    */
   public static approveAction<ThrowOnError extends boolean = false>(
     parameters: {
@@ -24358,6 +24557,10 @@ Object.assign(Mailboxes.deleteThread, { operation: "mailboxesDeleteThread" });
 Object.assign(Mailboxes.getThread, { operation: "mailboxesGetThread" });
 
 Object.assign(Mailboxes.updateThread, { operation: "mailboxesUpdateThread" });
+
+Object.assign(Mailboxes.listAutomatedSends, { operation: "mailboxesListAutomatedSends" });
+
+Object.assign(Mailboxes.getAutomatedSend, { operation: "mailboxesGetAutomatedSend" });
 
 Object.assign(Mailboxes.unsubscribeThread, { operation: "mailboxesUnsubscribeThread" });
 

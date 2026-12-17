@@ -373,6 +373,7 @@ export type AnalyticsGetStats200 = {
     readonly email: number;
     readonly whatsapp: number;
     readonly sms: number;
+    readonly emailDelivered: number;
     readonly emailFailed: number;
   }>;
 };
@@ -404,6 +405,21 @@ export const AnalyticsGetStats200 = /* @__PURE__ */ (() =>
             }),
           ),
         sms: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(0).annotate({
+              expected: "a value greater than or equal to 0",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        emailDelivered: Schema.Finite.annotate({
+          description:
+            "Emails in this bucket that reached the recipient's server, including ones later reported as spam. A subset of `email`; `email - emailDelivered - emailFailed` is still in flight.",
+        })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isGreaterThanOrEqualTo(0).annotate({
               expected: "a value greater than or equal to 0",

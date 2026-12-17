@@ -35,6 +35,8 @@ import {
   mailboxesGetThread,
   mailboxesUpdateThread,
   mailboxesDeleteThread,
+  mailboxesListAutomatedSends,
+  mailboxesGetAutomatedSend,
   mailboxesUnsubscribeThread,
   mailboxesEmptyTrash,
   mailboxesEmptySpam,
@@ -145,6 +147,8 @@ import {
   MailboxesGetThreadEndpoint,
   MailboxesUpdateThreadEndpoint,
   MailboxesDeleteThreadEndpoint,
+  MailboxesListAutomatedSendsEndpoint,
+  MailboxesGetAutomatedSendEndpoint,
   MailboxesUnsubscribeThreadEndpoint,
   MailboxesEmptyTrashEndpoint,
   MailboxesEmptySpamEndpoint,
@@ -403,6 +407,16 @@ export const deleteThread = /* @__PURE__ */ operation(
   "mailboxesDeleteThread",
   MailboxesDeleteThreadEndpoint,
   mailboxesDeleteThread,
+);
+export const listAutomatedSends = /* @__PURE__ */ operation(
+  "mailboxesListAutomatedSends",
+  MailboxesListAutomatedSendsEndpoint,
+  mailboxesListAutomatedSends,
+);
+export const getAutomatedSend = /* @__PURE__ */ operation(
+  "mailboxesGetAutomatedSend",
+  MailboxesGetAutomatedSendEndpoint,
+  mailboxesGetAutomatedSend,
 );
 export const unsubscribeThread = /* @__PURE__ */ operation(
   "mailboxesUnsubscribeThread",

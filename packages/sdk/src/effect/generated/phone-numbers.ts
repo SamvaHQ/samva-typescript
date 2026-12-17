@@ -392,6 +392,58 @@ export type PhoneNumbersSearchAvailableNumbersQuery = {
   readonly type?: "local" | "tollfree" | "mobile";
   readonly areaCode?: string;
   readonly locality?: string;
+  readonly region?:
+    | "AL"
+    | "AK"
+    | "AZ"
+    | "AR"
+    | "CA"
+    | "CO"
+    | "CT"
+    | "DE"
+    | "DC"
+    | "FL"
+    | "GA"
+    | "HI"
+    | "ID"
+    | "IL"
+    | "IN"
+    | "IA"
+    | "KS"
+    | "KY"
+    | "LA"
+    | "ME"
+    | "MD"
+    | "MA"
+    | "MI"
+    | "MN"
+    | "MS"
+    | "MO"
+    | "MT"
+    | "NE"
+    | "NV"
+    | "NH"
+    | "NJ"
+    | "NM"
+    | "NY"
+    | "NC"
+    | "ND"
+    | "OH"
+    | "OK"
+    | "OR"
+    | "PA"
+    | "RI"
+    | "SC"
+    | "SD"
+    | "TN"
+    | "TX"
+    | "UT"
+    | "VT"
+    | "VA"
+    | "WA"
+    | "WV"
+    | "WI"
+    | "WY";
   readonly limit?: number | null;
 };
 export const PhoneNumbersSearchAvailableNumbersQuery = /* @__PURE__ */ (() =>
@@ -402,6 +454,63 @@ export const PhoneNumbersSearchAvailableNumbersQuery = /* @__PURE__ */ (() =>
     ),
     areaCode: Schema.optionalKey(Schema.String),
     locality: Schema.optionalKey(Schema.String),
+    region: Schema.optionalKey(
+      Schema.Union([
+        Schema.Literal("AL"),
+        Schema.Literal("AK"),
+        Schema.Literal("AZ"),
+        Schema.Literal("AR"),
+        Schema.Literal("CA"),
+        Schema.Literal("CO"),
+        Schema.Literal("CT"),
+        Schema.Literal("DE"),
+        Schema.Literal("DC"),
+        Schema.Literal("FL"),
+        Schema.Literal("GA"),
+        Schema.Literal("HI"),
+        Schema.Literal("ID"),
+        Schema.Literal("IL"),
+        Schema.Literal("IN"),
+        Schema.Literal("IA"),
+        Schema.Literal("KS"),
+        Schema.Literal("KY"),
+        Schema.Literal("LA"),
+        Schema.Literal("ME"),
+        Schema.Literal("MD"),
+        Schema.Literal("MA"),
+        Schema.Literal("MI"),
+        Schema.Literal("MN"),
+        Schema.Literal("MS"),
+        Schema.Literal("MO"),
+        Schema.Literal("MT"),
+        Schema.Literal("NE"),
+        Schema.Literal("NV"),
+        Schema.Literal("NH"),
+        Schema.Literal("NJ"),
+        Schema.Literal("NM"),
+        Schema.Literal("NY"),
+        Schema.Literal("NC"),
+        Schema.Literal("ND"),
+        Schema.Literal("OH"),
+        Schema.Literal("OK"),
+        Schema.Literal("OR"),
+        Schema.Literal("PA"),
+        Schema.Literal("RI"),
+        Schema.Literal("SC"),
+        Schema.Literal("SD"),
+        Schema.Literal("TN"),
+        Schema.Literal("TX"),
+        Schema.Literal("UT"),
+        Schema.Literal("VT"),
+        Schema.Literal("VA"),
+        Schema.Literal("WA"),
+        Schema.Literal("WV"),
+        Schema.Literal("WI"),
+        Schema.Literal("WY"),
+      ]).annotate({
+        description: "Two-letter US state code, such as `CA`. `DC` names the District of Columbia.",
+      }),
+    ),
     limit: Schema.optionalKey(
       Schema.Union([
         Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
@@ -445,8 +554,16 @@ export const PhoneNumbersSearchAvailableNumbers200 = /* @__PURE__ */ (() =>
         sms: Schema.Boolean,
         mms: Schema.Boolean,
       }),
-      region: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-      locality: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      region: Schema.optionalKey(
+        Schema.Union([Schema.String, Schema.Null]).annotate({
+          description: "The number's US state code, such as `CA`, when the provider reports one",
+        }),
+      ),
+      locality: Schema.optionalKey(
+        Schema.Union([Schema.String, Schema.Null]).annotate({
+          description: "The number's city or rate center, when the provider reports one",
+        }),
+      ),
       monthlyPrice: Schema.optionalKey(
         Schema.Union([
           Schema.Struct({
@@ -608,5 +725,5 @@ export const PhoneNumbersSearchAvailableNumbersEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Search available phone numbers")
     .annotate(
       OpenApi.Description,
-      "Find US phone numbers by type and location. Each result identifies the channels the number supports.",
+      "Find US phone numbers by type and location: an area code, a city (`locality`) or a state (`region`). Each result identifies the channels the number supports.",
     ))();

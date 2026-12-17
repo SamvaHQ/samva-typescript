@@ -179,6 +179,7 @@
       "whatsapp": null,
       "replyToDefault": null,
       "trackingDefault": null,
+      "mailboxHistory": null,
       "publicationId": null,
       "inputContractId": null,
       "inputSchema": null
@@ -213,6 +214,7 @@
       },
       "replyToDefault": null,
       "trackingDefault": null,
+      "mailboxHistory": null,
       "publicationId": null,
       "inputContractId": null,
       "inputSchema": null
@@ -247,6 +249,7 @@
       "whatsapp": null,
       "replyToDefault": null,
       "trackingDefault": null,
+      "mailboxHistory": null,
       "publicationId": null,
       "inputContractId": null,
       "inputSchema": null

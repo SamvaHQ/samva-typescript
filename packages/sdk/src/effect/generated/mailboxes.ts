@@ -33,6 +33,7 @@ import {
   MailboxEndpointId,
   MailboxGrantRole,
   MailboxHeldReplacement,
+  MailboxHistoryRecording,
   MailboxId,
   MailboxLabelId,
   MailboxMetadata,
@@ -402,6 +403,35 @@ export const MailboxAgentActivity = /* @__PURE__ */ (() =>
       Schema.Null,
     ]),
   }).annotate({ identifier: "MailboxAgentActivity" }))();
+export type MailboxAutomatedSendId = string & EffectBrand.Brand<"MailboxAutomatedSendId">;
+export const MailboxAutomatedSendId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^mbxauto_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^mbxauto_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "MailboxAutomatedSendId",
+    }),
+  ).pipe(Schema.brand("MailboxAutomatedSendId")))();
+export type MailboxAutomatedSendAttachment = {
+  readonly filename: string;
+  readonly contentType: string;
+  readonly size: number;
+};
+export const MailboxAutomatedSendAttachment = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    filename: Schema.String,
+    contentType: Schema.String,
+    size: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "MailboxAutomatedSendAttachment" }))();
 export type MailboxDraftState = "saved" | "locked" | "sent";
 export const MailboxDraftState = /* @__PURE__ */ (() =>
   Schema.Union([
@@ -1483,6 +1513,47 @@ export const MailboxDraftForward = /* @__PURE__ */ (() =>
     subject: Schema.String,
     occurredAt: Schema.String,
   }).annotate({ identifier: "MailboxDraftForward" }))();
+export type MailboxDraftQuote = {
+  readonly messageId: MessageId;
+  readonly fromName: string | null;
+  readonly fromAddress: string;
+  readonly occurredAt: string;
+  readonly participants: globalThis.ReadonlyArray<string>;
+};
+export const MailboxDraftQuote = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    messageId: MessageId,
+    fromName: Schema.Union([Schema.String, Schema.Null]),
+    fromAddress: Schema.String,
+    occurredAt: Schema.String,
+    participants: Schema.Array(Schema.String),
+  }).annotate({ identifier: "MailboxDraftQuote" }))();
+export type MailboxReplyEvidence = {
+  readonly waitingOn: "them" | "us" | "review";
+  readonly reason: "outbound" | "inbound" | "automatic" | "unknown";
+  readonly outboundMessageId: MessageId | null;
+  readonly latestMessageId: MessageId | null;
+  readonly authoredByCaller: boolean | null;
+  readonly version: string;
+};
+export const MailboxReplyEvidence = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    waitingOn: Schema.Union([
+      Schema.Literal("them"),
+      Schema.Literal("us"),
+      Schema.Literal("review"),
+    ]),
+    reason: Schema.Union([
+      Schema.Literal("outbound"),
+      Schema.Literal("inbound"),
+      Schema.Literal("automatic"),
+      Schema.Literal("unknown"),
+    ]),
+    outboundMessageId: Schema.Union([MessageId, Schema.Null]),
+    latestMessageId: Schema.Union([MessageId, Schema.Null]),
+    authoredByCaller: Schema.Union([Schema.Boolean, Schema.Null]),
+    version: Schema.String,
+  }).annotate({ identifier: "MailboxReplyEvidence" }))();
 export type MailboxSmsEndpoint = {
   readonly id: MailboxEndpointId;
   readonly address: string;
@@ -1616,6 +1687,17 @@ export const MailboxFilterForwardSource = /* @__PURE__ */ (() =>
     messageId: MessageId,
     to: Schema.String,
   }).annotate({ identifier: "MailboxFilterForwardSource" }))();
+export type MailboxAutomatedSendReply = {
+  readonly threadId: MailboxThreadId;
+  readonly messageId: MessageId;
+  readonly receivedAt: string;
+};
+export const MailboxAutomatedSendReply = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    threadId: MailboxThreadId,
+    messageId: MessageId,
+    receivedAt: Schema.String,
+  }).annotate({ identifier: "MailboxAutomatedSendReply" }))();
 export type MailboxSpamHeldMessage = {
   readonly id: MessageId;
   readonly disposition: "quarantined" | "isolated";
@@ -1905,6 +1987,19 @@ export const UnsubscribeThreadResult = /* @__PURE__ */ (() =>
     Schema.Struct({ method: Schema.Literal("mailto"), state: Schema.Literal("pending") }),
     Schema.Struct({ open: Schema.String }),
   ]).annotate({ identifier: "UnsubscribeThreadResult" }))();
+export type MailboxAutomatedOrigin = {
+  readonly id: MailboxAutomatedSendId;
+  readonly messageId: MessageId;
+  readonly subject: string | null;
+  readonly acceptedAt: string;
+};
+export const MailboxAutomatedOrigin = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailboxAutomatedSendId,
+    messageId: MessageId,
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    acceptedAt: Schema.String,
+  }).annotate({ identifier: "MailboxAutomatedOrigin" }))();
 export type MailboxChatDraft = {
   readonly id: MailboxDraftId;
   readonly channel: "whatsapp" | "sms";
@@ -2738,6 +2833,7 @@ export type MailboxThreadSummary = {
   readonly hasAttachments: boolean;
   readonly hasDraft: boolean;
   readonly folder: MailboxThreadFolder;
+  readonly hasSentMessage?: boolean;
   readonly spam?: MailboxThreadSpam;
   readonly safety?: "normal" | "warning" | "protected";
   readonly priority: MailboxThreadPriority;
@@ -2782,6 +2878,12 @@ export const MailboxThreadSummary = /* @__PURE__ */ (() =>
     hasAttachments: Schema.Boolean,
     hasDraft: Schema.Boolean,
     folder: MailboxThreadFolder,
+    hasSentMessage: Schema.optionalKey(
+      Schema.Boolean.annotate({
+        description:
+          "Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`.",
+      }),
+    ),
     spam: Schema.optionalKey(MailboxThreadSpam),
     safety: Schema.optionalKey(
       Schema.Union([
@@ -3122,101 +3224,6 @@ export const MailBundle = /* @__PURE__ */ (() =>
       Schema.Null,
     ]),
   }).annotate({ identifier: "MailBundle" }))();
-export type OrganizationMailboxThreadSummary = {
-  readonly id: MailboxThreadId;
-  readonly channel: MailboxChannel;
-  readonly endpointId: MailboxEndpointId | null;
-  readonly deliveredTo: string | null;
-  readonly subject: string | null;
-  readonly preview: string | null;
-  readonly from: MailboxThreadSender | null;
-  readonly messageCount: number;
-  readonly hasAttachments: boolean;
-  readonly hasDraft: boolean;
-  readonly folder: MailboxThreadFolder;
-  readonly spam?: MailboxThreadSpam;
-  readonly safety?: "normal" | "warning" | "protected";
-  readonly priority: MailboxThreadPriority;
-  readonly labels: globalThis.ReadonlyArray<MailboxLabelId>;
-  readonly read: boolean;
-  readonly starred: boolean;
-  readonly snoozedUntil: string | null;
-  readonly reminderSetAt?: string | null;
-  readonly reminderInboxAt?: string | null;
-  readonly doneAt: string | null;
-  readonly closedAt: string | null;
-  readonly closedBy: {
-    readonly kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
-    readonly id: string;
-    readonly displayName?: string | null;
-  } | null;
-  readonly lastActivityAt: string;
-  readonly mailbox: MailboxThreadMailbox;
-};
-export const OrganizationMailboxThreadSummary = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MailboxThreadId,
-    channel: MailboxChannel,
-    endpointId: Schema.Union([MailboxEndpointId, Schema.Null]),
-    deliveredTo: Schema.Union([Schema.String, Schema.Null]).annotate({
-      description:
-        "The mailbox address that received the thread's first inbound email, including any plus tag. Null when no receiving address is known.",
-    }),
-    subject: Schema.Union([Schema.String, Schema.Null]),
-    preview: Schema.Union([Schema.String, Schema.Null]),
-    from: Schema.Union([MailboxThreadSender, Schema.Null]),
-    messageCount: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(0).annotate({
-          expected: "a value greater than or equal to 0",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-    hasAttachments: Schema.Boolean,
-    hasDraft: Schema.Boolean,
-    folder: MailboxThreadFolder,
-    spam: Schema.optionalKey(MailboxThreadSpam),
-    safety: Schema.optionalKey(
-      Schema.Union([
-        Schema.Literal("normal"),
-        Schema.Literal("warning"),
-        Schema.Literal("protected"),
-      ]).annotate({
-        description:
-          "How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.",
-      }),
-    ),
-    priority: MailboxThreadPriority,
-    labels: Schema.Array(MailboxLabelId),
-    read: Schema.Boolean,
-    starred: Schema.Boolean,
-    snoozedUntil: Schema.Union([Schema.String, Schema.Null]),
-    reminderSetAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-    reminderInboxAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-    doneAt: Schema.Union([Schema.String, Schema.Null]),
-    closedAt: Schema.Union([Schema.String, Schema.Null]),
-    closedBy: Schema.Union([
-      Schema.Struct({
-        kind: Schema.Union([
-          Schema.Literal("user"),
-          Schema.Literal("apiKey"),
-          Schema.Literal("extension"),
-          Schema.Literal("externalAgent"),
-          Schema.Literal("samvaAgent"),
-          Schema.Literal("system"),
-        ]),
-        id: Schema.String,
-        displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-      }),
-      Schema.Null,
-    ]),
-    lastActivityAt: Schema.String,
-    mailbox: MailboxThreadMailbox,
-  }).annotate({ identifier: "OrganizationMailboxThreadSummary" }))();
 export type PolicyDecision = {
   readonly requirement: PolicyRequirement;
   readonly decider: PolicyDecider;
@@ -3416,6 +3423,110 @@ export const PolicyDecision = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "PolicyDecision" }))();
+export type OrganizationMailboxThreadSummary = {
+  readonly replyEvidence?: MailboxReplyEvidence;
+  readonly id: MailboxThreadId;
+  readonly channel: MailboxChannel;
+  readonly endpointId: MailboxEndpointId | null;
+  readonly deliveredTo: string | null;
+  readonly subject: string | null;
+  readonly preview: string | null;
+  readonly from: MailboxThreadSender | null;
+  readonly messageCount: number;
+  readonly hasAttachments: boolean;
+  readonly hasDraft: boolean;
+  readonly folder: MailboxThreadFolder;
+  readonly hasSentMessage?: boolean;
+  readonly spam?: MailboxThreadSpam;
+  readonly safety?: "normal" | "warning" | "protected";
+  readonly priority: MailboxThreadPriority;
+  readonly labels: globalThis.ReadonlyArray<MailboxLabelId>;
+  readonly read: boolean;
+  readonly starred: boolean;
+  readonly snoozedUntil: string | null;
+  readonly reminderSetAt?: string | null;
+  readonly reminderInboxAt?: string | null;
+  readonly doneAt: string | null;
+  readonly closedAt: string | null;
+  readonly closedBy: {
+    readonly kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
+    readonly id: string;
+    readonly displayName?: string | null;
+  } | null;
+  readonly lastActivityAt: string;
+  readonly mailbox: MailboxThreadMailbox;
+};
+export const OrganizationMailboxThreadSummary = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    replyEvidence: Schema.optionalKey(MailboxReplyEvidence),
+    id: MailboxThreadId,
+    channel: MailboxChannel,
+    endpointId: Schema.Union([MailboxEndpointId, Schema.Null]),
+    deliveredTo: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description:
+        "The mailbox address that received the thread's first inbound email, including any plus tag. Null when no receiving address is known.",
+    }),
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    preview: Schema.Union([Schema.String, Schema.Null]),
+    from: Schema.Union([MailboxThreadSender, Schema.Null]),
+    messageCount: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    hasAttachments: Schema.Boolean,
+    hasDraft: Schema.Boolean,
+    folder: MailboxThreadFolder,
+    hasSentMessage: Schema.optionalKey(
+      Schema.Boolean.annotate({
+        description:
+          "Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`.",
+      }),
+    ),
+    spam: Schema.optionalKey(MailboxThreadSpam),
+    safety: Schema.optionalKey(
+      Schema.Union([
+        Schema.Literal("normal"),
+        Schema.Literal("warning"),
+        Schema.Literal("protected"),
+      ]).annotate({
+        description:
+          "How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.",
+      }),
+    ),
+    priority: MailboxThreadPriority,
+    labels: Schema.Array(MailboxLabelId),
+    read: Schema.Boolean,
+    starred: Schema.Boolean,
+    snoozedUntil: Schema.Union([Schema.String, Schema.Null]),
+    reminderSetAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    reminderInboxAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    doneAt: Schema.Union([Schema.String, Schema.Null]),
+    closedAt: Schema.Union([Schema.String, Schema.Null]),
+    closedBy: Schema.Union([
+      Schema.Struct({
+        kind: Schema.Union([
+          Schema.Literal("user"),
+          Schema.Literal("apiKey"),
+          Schema.Literal("extension"),
+          Schema.Literal("externalAgent"),
+          Schema.Literal("samvaAgent"),
+          Schema.Literal("system"),
+        ]),
+        id: Schema.String,
+        displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      }),
+      Schema.Null,
+    ]),
+    lastActivityAt: Schema.String,
+    mailbox: MailboxThreadMailbox,
+  }).annotate({ identifier: "OrganizationMailboxThreadSummary" }))();
 export type MailboxEndpoint = MailboxEmailEndpoint | MailboxWhatsAppEndpoint | MailboxSmsEndpoint;
 export const MailboxEndpoint = /* @__PURE__ */ (() =>
   Schema.Union([MailboxEmailEndpoint, MailboxWhatsAppEndpoint, MailboxSmsEndpoint]).annotate({
@@ -3463,6 +3574,114 @@ export const MailboxPage = /* @__PURE__ */ (() =>
     items: Schema.Array(MailboxSummary),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxPage" }))();
+export type MailboxAutomatedSend = {
+  readonly id: MailboxAutomatedSendId;
+  readonly messageId: MessageId;
+  readonly recipient: { readonly email: string; readonly kind: "to" | "cc" };
+  readonly from: { readonly email: string; readonly name: string | null };
+  readonly replyTo: globalThis.ReadonlyArray<string>;
+  readonly subject: string | null;
+  readonly visibility: MailboxHistoryRecording;
+  readonly status:
+    | "pending"
+    | "scheduled"
+    | "queued"
+    | "processing"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "failed"
+    | "bounced"
+    | "complained";
+  readonly acceptedAt: string;
+  readonly visibleAt: string;
+  readonly reply: MailboxAutomatedSendReply | null;
+};
+export const MailboxAutomatedSend = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailboxAutomatedSendId,
+    messageId: MessageId,
+    recipient: Schema.Struct({
+      email: Schema.String,
+      kind: Schema.Union([Schema.Literal("to"), Schema.Literal("cc")]),
+    }),
+    from: Schema.Struct({ email: Schema.String, name: Schema.Union([Schema.String, Schema.Null]) }),
+    replyTo: Schema.Array(Schema.String),
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    visibility: MailboxHistoryRecording,
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("scheduled"),
+      Schema.Literal("queued"),
+      Schema.Literal("processing"),
+      Schema.Literal("sent"),
+      Schema.Literal("delivered"),
+      Schema.Literal("read"),
+      Schema.Literal("failed"),
+      Schema.Literal("bounced"),
+      Schema.Literal("complained"),
+    ]),
+    acceptedAt: Schema.String,
+    visibleAt: Schema.String,
+    reply: Schema.Union([MailboxAutomatedSendReply, Schema.Null]),
+  }).annotate({ identifier: "MailboxAutomatedSend" }))();
+export type MailboxAutomatedSendContent = {
+  readonly id: MailboxAutomatedSendId;
+  readonly messageId: MessageId;
+  readonly recipient: { readonly email: string; readonly kind: "to" | "cc" };
+  readonly from: { readonly email: string; readonly name: string | null };
+  readonly replyTo: globalThis.ReadonlyArray<string>;
+  readonly subject: string | null;
+  readonly visibility: MailboxHistoryRecording;
+  readonly status:
+    | "pending"
+    | "scheduled"
+    | "queued"
+    | "processing"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "failed"
+    | "bounced"
+    | "complained";
+  readonly acceptedAt: string;
+  readonly visibleAt: string;
+  readonly reply: MailboxAutomatedSendReply | null;
+  readonly html: string | null;
+  readonly text: string | null;
+  readonly attachments: globalThis.ReadonlyArray<MailboxAutomatedSendAttachment>;
+};
+export const MailboxAutomatedSendContent = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailboxAutomatedSendId,
+    messageId: MessageId,
+    recipient: Schema.Struct({
+      email: Schema.String,
+      kind: Schema.Union([Schema.Literal("to"), Schema.Literal("cc")]),
+    }),
+    from: Schema.Struct({ email: Schema.String, name: Schema.Union([Schema.String, Schema.Null]) }),
+    replyTo: Schema.Array(Schema.String),
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    visibility: MailboxHistoryRecording,
+    status: Schema.Union([
+      Schema.Literal("pending"),
+      Schema.Literal("scheduled"),
+      Schema.Literal("queued"),
+      Schema.Literal("processing"),
+      Schema.Literal("sent"),
+      Schema.Literal("delivered"),
+      Schema.Literal("read"),
+      Schema.Literal("failed"),
+      Schema.Literal("bounced"),
+      Schema.Literal("complained"),
+    ]),
+    acceptedAt: Schema.String,
+    visibleAt: Schema.String,
+    reply: Schema.Union([MailboxAutomatedSendReply, Schema.Null]),
+    html: Schema.Union([Schema.String, Schema.Null]),
+    text: Schema.Union([Schema.String, Schema.Null]),
+    attachments: Schema.Array(MailboxAutomatedSendAttachment),
+  }).annotate({ identifier: "MailboxAutomatedSendContent" }))();
 export type MailboxSpamHeldPage = {
   readonly items: globalThis.ReadonlyArray<MailboxSpamHeldMessage>;
   readonly nextCursor: string | null;
@@ -3639,6 +3858,7 @@ export const MailFilterApplication = /* @__PURE__ */ (() =>
     appliedAt: Schema.String,
   }).annotate({ identifier: "MailFilterApplication" }))();
 export type MailboxEmailSendSnapshot = {
+  readonly followUpVersion?: string;
   readonly heldReplacement?: MailboxHeldReplacement;
   readonly channel: "email";
   readonly draftRevision: number;
@@ -3668,6 +3888,7 @@ export type MailboxEmailSendSnapshot = {
 };
 export const MailboxEmailSendSnapshot = /* @__PURE__ */ (() =>
   Schema.Struct({
+    followUpVersion: Schema.optionalKey(Schema.String),
     heldReplacement: Schema.optionalKey(MailboxHeldReplacement),
     channel: Schema.Literal("email"),
     draftRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
@@ -3753,6 +3974,7 @@ export type MailboxEmailDraft = {
   readonly text: string | null;
   readonly attachments: globalThis.ReadonlyArray<EmailAttachment>;
   readonly forwarded: MailboxDraftForward | null;
+  readonly quotedMessage: MailboxDraftQuote | null;
 };
 export const MailboxEmailDraft = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -3788,6 +4010,7 @@ export const MailboxEmailDraft = /* @__PURE__ */ (() =>
       Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" }),
     ),
     forwarded: Schema.Union([MailboxDraftForward, Schema.Null]),
+    quotedMessage: Schema.Union([MailboxDraftQuote, Schema.Null]),
   }).annotate({ identifier: "MailboxEmailDraft" }))();
 export type OrganizationMailboxDraftSummary = {
   readonly id: MailboxDraftId;
@@ -4315,6 +4538,15 @@ export const Mailbox = /* @__PURE__ */ (() =>
     endpoints: Schema.Array(MailboxEndpoint),
     updatedAt: Schema.String,
   }).annotate({ identifier: "Mailbox" }))();
+export type MailboxAutomatedSendPage = {
+  readonly items: globalThis.ReadonlyArray<MailboxAutomatedSend>;
+  readonly nextCursor: string | null;
+};
+export const MailboxAutomatedSendPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(MailboxAutomatedSend),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "MailboxAutomatedSendPage" }))();
 export type MailboxThread = {
   readonly id: MailboxThreadId;
   readonly channel: MailboxChannel;
@@ -4327,6 +4559,7 @@ export type MailboxThread = {
   readonly hasAttachments: boolean;
   readonly hasDraft: boolean;
   readonly folder: MailboxThreadFolder;
+  readonly hasSentMessage?: boolean;
   readonly spam?: MailboxThreadSpam;
   readonly safety?: "normal" | "warning" | "protected";
   readonly priority: MailboxThreadPriority;
@@ -4350,6 +4583,7 @@ export type MailboxThread = {
   readonly unsubscribe?: { readonly method: "oneClick" | "mailto" | "link" } | null;
   readonly unsubscribed?: boolean;
   readonly currentFiling?: MailboxCurrentFiling | null;
+  readonly automatedOrigins?: globalThis.ReadonlyArray<MailboxAutomatedOrigin>;
   readonly createdAt: string;
 };
 export const MailboxThread = /* @__PURE__ */ (() =>
@@ -4378,6 +4612,12 @@ export const MailboxThread = /* @__PURE__ */ (() =>
     hasAttachments: Schema.Boolean,
     hasDraft: Schema.Boolean,
     folder: MailboxThreadFolder,
+    hasSentMessage: Schema.optionalKey(
+      Schema.Boolean.annotate({
+        description:
+          "Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`.",
+      }),
+    ),
     spam: Schema.optionalKey(MailboxThreadSpam),
     safety: Schema.optionalKey(
       Schema.Union([
@@ -4431,6 +4671,7 @@ export const MailboxThread = /* @__PURE__ */ (() =>
     ),
     unsubscribed: Schema.optionalKey(Schema.Boolean),
     currentFiling: Schema.optionalKey(Schema.Union([MailboxCurrentFiling, Schema.Null])),
+    automatedOrigins: Schema.optionalKey(Schema.Array(MailboxAutomatedOrigin)),
     createdAt: Schema.String,
   }).annotate({ identifier: "MailboxThread" }))();
 export type MailboxSendSnapshot = MailboxEmailSendSnapshot | MailboxChatSendIntent;
@@ -4566,6 +4807,7 @@ export type MailboxEmailMessage = {
   };
   readonly authentication: MailboxMessageAuthentication | null;
   readonly safety?: MailboxMessageSafety;
+  readonly warningReportedAsMistaken?: true;
   readonly attachments: globalThis.ReadonlyArray<{
     readonly id: AttachmentId;
     readonly filename: string;
@@ -4617,6 +4859,7 @@ export const MailboxEmailMessage = /* @__PURE__ */ (() =>
     }),
     authentication: Schema.Union([MailboxMessageAuthentication, Schema.Null]),
     safety: Schema.optionalKey(MailboxMessageSafety),
+    warningReportedAsMistaken: Schema.optionalKey(Schema.Literal(true)),
     attachments: Schema.Array(
       Schema.Struct({
         id: AttachmentId,
@@ -5457,6 +5700,145 @@ export type MailboxesGetAgentActivity500 = InternalError;
 export const MailboxesGetAgentActivity500 = InternalError;
 export type MailboxesGetAgentActivity504 = GatewayTimeoutError;
 export const MailboxesGetAgentActivity504 = GatewayTimeoutError;
+export type MailboxesListAutomatedSendsPathParams = { readonly id: MailboxId };
+export const MailboxesListAutomatedSendsPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId }))();
+export type MailboxesListAutomatedSendsQuery = {
+  readonly limit?: number | null;
+  readonly cursor?: string;
+  readonly q?: string;
+  readonly threadId?: MailboxThreadId;
+  readonly from?: string;
+  readonly to?: string;
+  readonly status?:
+    | "pending"
+    | "scheduled"
+    | "queued"
+    | "processing"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "failed"
+    | "bounced"
+    | "complained";
+  readonly after?: string;
+  readonly before?: string;
+};
+export const MailboxesListAutomatedSendsQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    limit: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isLessThanOrEqualTo(100).annotate({
+              expected: "a value less than or equal to 100",
+            }),
+          )
+          .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        Schema.Null,
+      ]),
+    ),
+    cursor: Schema.optionalKey(Schema.String),
+    q: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "Match words or word prefixes in the subject, the recipient address, and the sender address. Every word must match.",
+      })
+        .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+        .check(
+          Schema.isMaxCodePoints(200).annotate({
+            expected: "a string with at most 200 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(200).annotate({ expected: "a value with a length of at most 200" }),
+        ),
+    ),
+    threadId: Schema.optionalKey(MailboxThreadId),
+    from: Schema.optionalKey(
+      Schema.String.annotate({
+        description: "Only entries sent from this exact address, compared case-insensitively.",
+      })
+        .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+        .check(
+          Schema.isMaxCodePoints(320).annotate({
+            expected: "a string with at most 320 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(320).annotate({ expected: "a value with a length of at most 320" }),
+        ),
+    ),
+    to: Schema.optionalKey(
+      Schema.String.annotate({
+        description: "Only entries delivered to this exact recipient, compared case-insensitively.",
+      })
+        .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+        .check(
+          Schema.isMaxCodePoints(320).annotate({
+            expected: "a string with at most 320 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(320).annotate({ expected: "a value with a length of at most 320" }),
+        ),
+    ),
+    status: Schema.optionalKey(
+      Schema.Union([
+        Schema.Literal("pending"),
+        Schema.Literal("scheduled"),
+        Schema.Literal("queued"),
+        Schema.Literal("processing"),
+        Schema.Literal("sent"),
+        Schema.Literal("delivered"),
+        Schema.Literal("read"),
+        Schema.Literal("failed"),
+        Schema.Literal("bounced"),
+        Schema.Literal("complained"),
+      ]).annotate({ description: "Only entries whose delivery has this status." }),
+    ),
+    after: Schema.optionalKey(Schema.String),
+    before: Schema.optionalKey(Schema.String),
+  }))();
+export type MailboxesListAutomatedSends200 = MailboxAutomatedSendPage;
+export const MailboxesListAutomatedSends200 = MailboxAutomatedSendPage;
+export type MailboxesListAutomatedSends400 = MalformedRequestError;
+export const MailboxesListAutomatedSends400 = MalformedRequestError;
+export type MailboxesListAutomatedSends401 = UnauthorizedError;
+export const MailboxesListAutomatedSends401 = UnauthorizedError;
+export type MailboxesListAutomatedSends403 = ForbiddenError;
+export const MailboxesListAutomatedSends403 = ForbiddenError;
+export type MailboxesListAutomatedSends404 = ResourceNotFoundError;
+export const MailboxesListAutomatedSends404 = ResourceNotFoundError;
+export type MailboxesListAutomatedSends422 = ValidationError;
+export const MailboxesListAutomatedSends422 = ValidationError;
+export type MailboxesListAutomatedSends500 = InternalError;
+export const MailboxesListAutomatedSends500 = InternalError;
+export type MailboxesListAutomatedSends504 = GatewayTimeoutError;
+export const MailboxesListAutomatedSends504 = GatewayTimeoutError;
+export type MailboxesGetAutomatedSendPathParams = {
+  readonly id: MailboxId;
+  readonly automatedSendId: MailboxAutomatedSendId;
+};
+export const MailboxesGetAutomatedSendPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId, automatedSendId: MailboxAutomatedSendId }))();
+export type MailboxesGetAutomatedSend200 = MailboxAutomatedSendContent;
+export const MailboxesGetAutomatedSend200 = MailboxAutomatedSendContent;
+export type MailboxesGetAutomatedSend400 = MalformedRequestError;
+export const MailboxesGetAutomatedSend400 = MalformedRequestError;
+export type MailboxesGetAutomatedSend401 = UnauthorizedError;
+export const MailboxesGetAutomatedSend401 = UnauthorizedError;
+export type MailboxesGetAutomatedSend403 = ForbiddenError;
+export const MailboxesGetAutomatedSend403 = ForbiddenError;
+export type MailboxesGetAutomatedSend404 = ResourceNotFoundError;
+export const MailboxesGetAutomatedSend404 = ResourceNotFoundError;
+export type MailboxesGetAutomatedSend422 = ValidationError;
+export const MailboxesGetAutomatedSend422 = ValidationError;
+export type MailboxesGetAutomatedSend500 = InternalError;
+export const MailboxesGetAutomatedSend500 = InternalError;
+export type MailboxesGetAutomatedSend504 = GatewayTimeoutError;
+export const MailboxesGetAutomatedSend504 = GatewayTimeoutError;
 export type MailboxesListDraftsPathParams = { readonly id: MailboxId };
 export const MailboxesListDraftsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId }))();
@@ -5517,6 +5899,8 @@ export type MailboxesCreateDraft403 = ForbiddenError;
 export const MailboxesCreateDraft403 = ForbiddenError;
 export type MailboxesCreateDraft404 = ResourceNotFoundError;
 export const MailboxesCreateDraft404 = ResourceNotFoundError;
+export type MailboxesCreateDraft409 = ConflictError;
+export const MailboxesCreateDraft409 = ConflictError;
 export type MailboxesCreateDraft422 = ValidationError;
 export const MailboxesCreateDraft422 = ValidationError;
 export type MailboxesCreateDraft500 = InternalError;
@@ -5582,6 +5966,7 @@ export type MailboxesUpdateDraftRequestJson = {
   readonly text?: string | null;
   readonly html?: string | null;
   readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
+  readonly quoteOriginal?: boolean | null;
 };
 export const MailboxesUpdateDraftRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -5600,6 +5985,7 @@ export const MailboxesUpdateDraftRequestJson = /* @__PURE__ */ (() =>
         Schema.Null,
       ]),
     ),
+    quoteOriginal: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
   }))();
 export type MailboxesUpdateDraft200 = MailboxDraft;
 export const MailboxesUpdateDraft200 = MailboxDraft;
@@ -5688,13 +6074,33 @@ export type MailboxesSendDraftPathParams = {
 };
 export const MailboxesSendDraftPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId, draftId: MailboxDraftId }))();
+export type MailboxesSendDraftQuery = { readonly draftRevision?: number | null };
+export const MailboxesSendDraftQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    draftRevision: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.annotate({
+          description:
+            "Reviewed draft revision. Required with Idempotency-Key for guarded follow-ups.",
+        })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          )
+          .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        Schema.Null,
+      ]),
+    ),
+  }))();
 export type MailboxesSendDraftHeaders = { readonly "idempotency-key"?: string };
 export const MailboxesSendDraftHeaders = /* @__PURE__ */ (() =>
   Schema.Struct({
     "idempotency-key": Schema.optionalKey(
       Schema.String.annotate({
         description:
-          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
       }).check(
         Schema.isPattern(new globalThis.RegExp("^[\\s\\S]{1,255}$")).annotate({
           expected: "a string matching the RegExp ^[\\s\\S]{1,255}$",
@@ -6595,7 +7001,7 @@ export const MailboxesSendMessageHeaders = /* @__PURE__ */ (() =>
     "idempotency-key": Schema.optionalKey(
       Schema.String.annotate({
         description:
-          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
       }).check(
         Schema.isPattern(new globalThis.RegExp("^[\\s\\S]{1,255}$")).annotate({
           expected: "a string matching the RegExp ^[\\s\\S]{1,255}$",
@@ -6725,7 +7131,7 @@ export const MailboxesForwardHeaders = /* @__PURE__ */ (() =>
     "idempotency-key": Schema.optionalKey(
       Schema.String.annotate({
         description:
-          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
       }).check(
         Schema.isPattern(new globalThis.RegExp("^[\\s\\S]{1,255}$")).annotate({
           expected: "a string matching the RegExp ^[\\s\\S]{1,255}$",
@@ -6822,7 +7228,7 @@ export const MailboxesReplyHeaders = /* @__PURE__ */ (() =>
     "idempotency-key": Schema.optionalKey(
       Schema.String.annotate({
         description:
-          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
       }).check(
         Schema.isPattern(new globalThis.RegExp("^[\\s\\S]{1,255}$")).annotate({
           expected: "a string matching the RegExp ^[\\s\\S]{1,255}$",
@@ -6882,7 +7288,7 @@ export const MailboxesReplyAllHeaders = /* @__PURE__ */ (() =>
     "idempotency-key": Schema.optionalKey(
       Schema.String.annotate({
         description:
-          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
       }).check(
         Schema.isPattern(new globalThis.RegExp("^[\\s\\S]{1,255}$")).annotate({
           expected: "a string matching the RegExp ^[\\s\\S]{1,255}$",
@@ -6942,7 +7348,7 @@ export const MailboxesRsvpHeaders = /* @__PURE__ */ (() =>
     "idempotency-key": Schema.optionalKey(
       Schema.String.annotate({
         description:
-          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+          "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
       }).check(
         Schema.isPattern(new globalThis.RegExp("^[\\s\\S]{1,255}$")).annotate({
           expected: "a string matching the RegExp ^[\\s\\S]{1,255}$",
@@ -9689,6 +10095,7 @@ export const MailboxesCountSplits500 = InternalError;
 export type MailboxesCountSplits504 = GatewayTimeoutError;
 export const MailboxesCountSplits504 = GatewayTimeoutError;
 export type MailboxesListOrganizationThreadsQuery = {
+  readonly includeReplyEvidence?: boolean | null;
   readonly limit?: number | null;
   readonly cursor?: string;
   readonly after?: string;
@@ -9711,6 +10118,7 @@ export type MailboxesListOrganizationThreadsQuery = {
 };
 export const MailboxesListOrganizationThreadsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
+    includeReplyEvidence: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     limit: Schema.optionalKey(
       Schema.Union([
         Schema.Finite.annotate({ description: "Items per page, at most 100." })
@@ -9953,7 +10361,7 @@ export const MailboxesApproveActionEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Approve a mailbox action")
     .annotate(
       OpenApi.Description,
-      "Records approval of a send and returns 202 while it is pending. A send is queued for automatic retry within 15 minutes of approval; repeating approval does not extend this deadline. Accepted, completed, and notSent replays return 200. No expiry applies before approval. Only a person signed in or through OAuth may approve, and never the proposer; an API key is rejected with `403`. Non-send approvals execute synchronously and return 200 with their own execution states. Set `always: true` to add an actor-specific rule allowing matching future actions, subject to policy floors and guards. Remembering an allowance for a hosted agent or API key requires an organization owner or admin; for a hosted agent's integration tool call it lets that tool run without approval for every agent, which only the organization owner may do. A held action's `alwaysAllow` says who may and whether the caller can. A hand-off cannot be always allowed. The action's `resolution` names the approver; approving a held send publishes one `mailbox.action.resolved` event.",
+      "Records approval of a send and returns 202 while it is pending. A send is queued for automatic retry within 15 minutes of approval; repeating approval does not extend this deadline. Accepted, completed, and notSent replays return 200. No expiry applies before approval. Only a person signed in or through OAuth may approve, and never the proposer; an API key is rejected with `403`. Approving a held tool call records the decision and returns 200 without running it. Its agent runs the call later only if Samva authorizes that run against the current policy and conversation. Other non-send approvals complete synchronously and return 200 with their own execution states. For a send, reply or tool call, set `always: true` to add an actor-specific rule allowing matching future actions, subject to policy floors and guards. Other actions refuse it. Remembering an allowance for a hosted agent or API key requires an organization owner or admin; for a hosted agent's integration tool call it lets that tool run without approval for every agent, which only the organization owner may do. A held action's `alwaysAllow` says who may and whether the caller can. A hand-off cannot be always allowed. The action's `resolution` names the approver; approving a held send publishes one `mailbox.action.resolved` event.",
     ))();
 export const MailboxesCancelActionEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesCancelAction", "/v1/mailboxes/:id/actions/:actionId/cancel", {
@@ -10074,6 +10482,49 @@ export const MailboxesGetAgentActivityEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Counts the actions proposed, events recorded, and bookings created, rescheduled, or cancelled in the mailbox window. Returns the median time from an inbound message to its first accepted agent reply in the window, or null when there are no pairs. Omit `after` and `before` for all time. Pending approvals count what is waiting now. List the underlying actions and events with `GET /v1/mailboxes/{id}/actions` and `GET /v1/mailboxes/{id}/events`.",
     ))();
+export const MailboxesListAutomatedSendsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListAutomatedSends", "/v1/mailboxes/:id/automated", {
+    params: MailboxesListAutomatedSendsPathParams,
+    query: MailboxesListAutomatedSendsQuery,
+    success: MailboxesListAutomatedSends200,
+    error: [
+      MailboxesListAutomatedSends400.pipe(HttpApiSchema.status(400)),
+      MailboxesListAutomatedSends401.pipe(HttpApiSchema.status(401)),
+      MailboxesListAutomatedSends403.pipe(HttpApiSchema.status(403)),
+      MailboxesListAutomatedSends404.pipe(HttpApiSchema.status(404)),
+      MailboxesListAutomatedSends422.pipe(HttpApiSchema.status(422)),
+      MailboxesListAutomatedSends500,
+      MailboxesListAutomatedSends504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listAutomatedSends")
+    .annotate(OpenApi.Summary, "List a mailbox's automated sends")
+    .annotate(
+      OpenApi.Description,
+      "Lists the direct transactional sends this mailbox keeps in its Automated history, one entry per recipient, newest first. A domain, sender, or send chooses the mailbox: `full_history` entries appear when the send is accepted, and `on_reply` entries appear only once that recipient's reply reaches this mailbox. Entries are not threads: they carry no unread state, raise no notification, and wake no agent. `q` matches every word as a prefix of the subject, recipient, or sender. `threadId` lists the entries a reply in that thread answers. Requires thread read access on the mailbox. Pass `nextCursor` back as `cursor` for the next page.",
+    ))();
+export const MailboxesGetAutomatedSendEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetAutomatedSend", "/v1/mailboxes/:id/automated/:automatedSendId", {
+    params: MailboxesGetAutomatedSendPathParams,
+    success: MailboxesGetAutomatedSend200,
+    error: [
+      MailboxesGetAutomatedSend400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetAutomatedSend401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetAutomatedSend403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetAutomatedSend404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetAutomatedSend422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetAutomatedSend500,
+      MailboxesGetAutomatedSend504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getAutomatedSend")
+    .annotate(OpenApi.Summary, "Get an automated send")
+    .annotate(
+      OpenApi.Description,
+      "Returns one Automated history entry with the content its recipient was sent: the send's shared HTML and text, before per-recipient tracking and unsubscribe links, and its attachments' names, types, and sizes. Attachment contents are not served here. A hidden `on_reply` entry, and one in another mailbox, is not found. Requires thread read access on the mailbox.",
+    ))();
 export const MailboxesListDraftsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesListDrafts", "/v1/mailboxes/:id/drafts", {
     params: MailboxesListDraftsPathParams,
@@ -10106,6 +10557,7 @@ export const MailboxesCreateDraftEndpoint = /* @__PURE__ */ (() =>
       MailboxesCreateDraft401.pipe(HttpApiSchema.status(401)),
       MailboxesCreateDraft403.pipe(HttpApiSchema.status(403)),
       MailboxesCreateDraft404.pipe(HttpApiSchema.status(404)),
+      MailboxesCreateDraft409.pipe(HttpApiSchema.status(409)),
       MailboxesCreateDraft422.pipe(HttpApiSchema.status(422)),
       MailboxesCreateDraft500,
       MailboxesCreateDraft504.pipe(HttpApiSchema.status(504)),
@@ -10116,7 +10568,7 @@ export const MailboxesCreateDraftEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Create a draft")
     .annotate(
       OpenApi.Description,
-      "Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. An email reply draft defaults missing To and Subject to the reply headers. With `replyAll: true`, missing To and Cc include the other original recipients, excluding the mailbox’s own addresses. Explicit headers take precedence. With `forwardedMessageId`, the draft forwards that message: its `html` and `text` are your note, and the send appends the original's HTML and text, unchanged, below a forwarded-message header. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.",
+      "Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. For an unanswered outbound email, pass `followUp` with the reply evidence version and a stable request key, the original message ID and plain text only. Samva verifies authorship and resolves one external recipient. An email reply draft defaults missing To and Subject to the reply headers. With `replyAll: true`, missing To and Cc include the other original recipients, excluding the mailbox’s own addresses. Explicit headers take precedence. With `forwardedMessageId`, the draft forwards that message: its `html` and `text` are your note, and the send appends the original's HTML and text, unchanged, below a forwarded-message header. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.",
     ))();
 export const MailboxesGetDraftEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesGetDraft", "/v1/mailboxes/:id/drafts/:draftId", {
@@ -10178,7 +10630,7 @@ export const MailboxesUpdateDraftEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Update a draft")
     .annotate(
       OpenApi.Description,
-      "Updates the fields you name and keeps the rest; `null` clears an optional field. A draft whose send waits for approval cannot change and conflicts.",
+      "Updates the fields you name and keeps the rest; `null` clears an optional field. `quoteOriginal` adds or removes the quote of the message a reply draft answers. A draft whose send waits for approval cannot change and conflicts.",
     ))();
 export const MailboxesScheduleDraftEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesScheduleDraft", "/v1/mailboxes/:id/drafts/:draftId/schedule", {
@@ -10207,6 +10659,7 @@ export const MailboxesScheduleDraftEndpoint = /* @__PURE__ */ (() =>
 export const MailboxesSendDraftEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesSendDraft", "/v1/mailboxes/:id/drafts/:draftId/send", {
     params: MailboxesSendDraftPathParams,
+    query: MailboxesSendDraftQuery,
     headers: MailboxesSendDraftHeaders,
     success: [MailboxesSendDraft200, MailboxesSendDraft202.pipe(HttpApiSchema.status(202))],
     error: [
@@ -10229,7 +10682,7 @@ export const MailboxesSendDraftEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Send a draft")
     .annotate(
       OpenApi.Description,
-      "Sends one of the caller's drafts: a reply draft in its thread, any other draft as a new conversation. A draft needs recipients, a subject, and a body.",
+      "Sends one of the caller's drafts: a reply draft in its thread, any other draft as a new conversation. A draft needs recipients, a subject, and a body. A guarded follow-up requires separate send authorization, the reviewed `draftRevision` and an `Idempotency-Key`. Reuse that key and revision after a lost response.",
     ))();
 export const MailboxesCreateEndpointEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesCreateEndpoint", "/v1/mailboxes/:id/endpoints", {
@@ -11179,7 +11632,7 @@ export const MailboxesListThreadsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List threads in a mailbox")
     .annotate(
       OpenApi.Description,
-      "Returns thread summaries. With `q`, semantic and keyword search returns up to 100 best-matching threads in relevance order across cursor pages. It searches subjects, participants, message text including quoted history, and attachment filenames, not attachment contents. New mail can take a few seconds to become searchable. Other filters narrow the searchable set. Without `q`, threads use most recent activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. The `after` and `before` filters always use last activity. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. In an activity-ordered list, a thread that gains activity while you page moves ahead of the cursor, so a walk lists each thread at most once. Omit `folder` to list every folder except Spam; Spam is listed only when `folder` is `spam` and the caller can read it. A thread's folder is set when it is created and does not move on later replies: a thread a send started stays in `sent`, so find replies with `unread: true` and no `folder`.",
+      "Returns thread summaries. With `q`, semantic and keyword search returns up to 100 best-matching threads in relevance order across cursor pages. It searches subjects, participants, message text including quoted history, and attachment filenames, not attachment contents. New mail can take a few seconds to become searchable. Other filters narrow the searchable set. Without `q`, threads use most recent activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. The `after` and `before` filters always use last activity. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. In an activity-ordered list, a thread that gains activity while you page moves ahead of the cursor, so a walk lists each thread at most once. Omit `folder` to list every folder except Spam; Spam is listed only when `folder` is `spam` and the caller can read it. A thread's folder is set when it is created and does not move on later replies: a thread a send started stays in `sent`, so find replies with `unread: true` and no `folder`. `folder=sent` also lists any thread outside Trash and Spam where the mailbox sent a message (`hasSentMessage`), such as a reply in an inbox thread, without moving it.",
     ))();
 export const MailboxesGetThreadEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesGetThread", "/v1/mailboxes/:id/threads/:threadId", {
@@ -12234,5 +12687,5 @@ export const MailboxesListOrganizationThreadsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List threads across your mailboxes")
     .annotate(
       OpenApi.Description,
-      "Lists only threads in mailboxes the caller can read. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
+      "Lists only threads in mailboxes the caller can read. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
     ))();

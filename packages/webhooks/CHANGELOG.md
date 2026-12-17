@@ -1,3 +1,44 @@
+## @samva/webhooks@0.67.0
+
+### Quote the message a reply draft answers
+
+Mailbox email reply drafts accept `quoteOriginal: true` on create and update. Each send reads the
+answered message again and appends it below your reply, naming only its sender and date, so a saved
+or retried draft never quotes twice. Drafts report the quote as `quotedMessage`, and
+`quoteOriginal: false` removes it. A message held back as unsafe cannot be quoted. Drafts without
+`quoteOriginal` are unchanged.
+
+### See who owes a reply and draft a follow-up
+
+Use `includeReplyEvidence` on `listOrganizationThreads` or run
+`samva mailboxes all-threads --include-reply-evidence`. For an unanswered email you sent, pass
+`followUp` with the thread version and a request key to `createDraft`. Samva addresses the draft
+to the original recipient. To send it, supply the reviewed `draftRevision` and an idempotency key.
+If a reply arrives first, Samva blocks the send.
+
+### Say whether you reported a message's warning as wrong
+
+Mailbox email messages carry `warningReportedAsMistaken: true` when your latest report on the
+message said its safety warning was mistaken and the message has gained no reason or level since
+that report. A phishing report never sets it. It is your own: other readers of the same mailbox do
+not see it, and neither do API keys or connected agents acting for you.
+
+### List a conversation the mailbox replied in under Sent
+
+`listThreads` with `folder=sent` now also returns any thread outside Trash and Spam that holds a
+message the mailbox sent, such as a reply to an inbound conversation. The thread stays filed where
+it is, so it still lists under `folder=inbox` too. Threads the mailbox started list under Sent as
+before. Thread summaries carry `hasSentMessage`, `true` when the thread holds such a message.
+
+### Keep direct transactional sends in a mailbox's Automated history
+
+Set `mailboxHistory` on `updateDomainConfig` or `updateSender` to `full_history` or `on_reply` with
+a shared mailbox's `mailboxId`, or to `off`. A sender can be `excluded`, and `templates.update` can
+exclude a template; no send overrides either. A `POST /v1/messages` email send may pass its own
+choice, or `null` to inherit. Nothing is recorded until you opt in. Read entries with
+`listAutomatedSends` and `getAutomatedSend`. See
+[Automated history](https://samva.dev/docs/mailboxes/automated-history).
+
 ## @samva/webhooks@0.66.0
 
 ###Send only the WhatsApp template you reviewed

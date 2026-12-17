@@ -186,6 +186,7 @@ export interface EmailSendFields<Recipient> {
   readonly conversationId?: string | null | undefined;
   readonly metadata?: Metadata;
   readonly from?: unknown;
+  readonly mailboxHistory?: unknown;
   readonly replyTo?: ErgonomicReplyTo | null | undefined;
   readonly [key: string]: unknown;
 }
@@ -193,12 +194,14 @@ export interface EmailSendFields<Recipient> {
 export function buildEmailSendPayload<Recipient extends object>(
   input: EmailSendFields<Recipient>,
 ): Record<string, unknown> {
-  const { to, cc, bcc, conversationId, metadata, from, ...emailContent } = input;
+  // Message-level fields stay beside `email`; everything else is the flat email content.
+  const { to, cc, bcc, conversationId, metadata, from, mailboxHistory, ...emailContent } = input;
   return {
     channel: "email",
     conversationId,
     metadata,
     from,
+    mailboxHistory,
     to: normalizeRecipients<Recipient>(to),
     ...ccBccPayload<Recipient, "cc">("cc", cc),
     ...ccBccPayload<Recipient, "bcc">("bcc", bcc),

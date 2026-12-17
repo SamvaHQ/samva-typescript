@@ -8,6 +8,7 @@ import {
   ContactGroupId,
   ContactId,
   ContactIdentity,
+  ContactReferenceAddress,
   ForbiddenError,
   GatewayTimeoutError,
   InternalError,
@@ -101,6 +102,8 @@ export type ContactGroupMemberPage = {
       readonly id: ContactId;
       readonly name: string;
       readonly displayName: string | null;
+      readonly label: string | null;
+      readonly address?: ContactReferenceAddress;
       readonly type: string;
       readonly identities?: globalThis.ReadonlyArray<ContactIdentity> | null;
     } | null;
@@ -128,6 +131,8 @@ export const ContactGroupMemberPage = /* @__PURE__ */ (() =>
             id: ContactId,
             name: Schema.String,
             displayName: Schema.Union([Schema.String, Schema.Null]),
+            label: Schema.Union([Schema.String, Schema.Null]),
+            address: Schema.optionalKey(ContactReferenceAddress),
             type: Schema.String,
             identities: Schema.optionalKey(
               Schema.Union([Schema.Array(ContactIdentity), Schema.Null]),

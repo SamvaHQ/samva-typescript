@@ -31,6 +31,7 @@ import {
   InternalError,
   JsonValue,
   MailboxEndpointId,
+  MailboxHistoryChoice,
   MailboxId,
   MailboxThreadId,
   MalformedRequestError,
@@ -1542,6 +1543,7 @@ export type MessagesValidateEmailRequestJson = {
   readonly bcc?: EmailBccRecipients;
   readonly from?: EmailSender;
   readonly email: EmailContent;
+  readonly mailboxHistory?: MailboxHistoryChoice | null;
 };
 export const MessagesValidateEmailRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1553,6 +1555,12 @@ export const MessagesValidateEmailRequestJson = /* @__PURE__ */ (() =>
     bcc: Schema.optionalKey(EmailBccRecipients),
     from: Schema.optionalKey(EmailSender),
     email: EmailContent,
+    mailboxHistory: Schema.optionalKey(
+      Schema.Union([MailboxHistoryChoice, Schema.Null]).annotate({
+        description:
+          "Keep this send's history in one shared mailbox, overriding the sender and domain: `full_history` shows it there when accepted, `on_reply` only once a recipient replies into that mailbox, `off` keeps none. Choosing a mailbox requires permission to send from it. A verification template, a template or sender excluded from mailbox history, and any send that is not a direct email refuse a mailbox. Null or omitted inherits. Each recipient's entry names only that recipient.",
+      }),
+    ),
   }))();
 export type MessagesValidateEmail200 = ValidateEmailResponse;
 export const MessagesValidateEmail200 = ValidateEmailResponse;

@@ -16,6 +16,8 @@ import {
   GatewayTimeoutError,
   InternalError,
   JsonValue,
+  MailboxHistoryChoice,
+  MailboxHistoryRecording,
   MailboxId,
   MalformedRequestError,
   MediaId,
@@ -932,6 +934,44 @@ export const EmailDomainDetailed = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "EmailDomainDetailed" }))();
+export type MailboxHistorySetting =
+  | { readonly visibility: MailboxHistoryRecording; readonly mailboxId: MailboxId | null }
+  | { readonly visibility: "off" };
+export const MailboxHistorySetting = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({
+      visibility: MailboxHistoryRecording,
+      mailboxId: Schema.Union([MailboxId, Schema.Null]).annotate({
+        description: "The mailbox that keeps the history; null once that mailbox was deleted.",
+      }),
+    }),
+    Schema.Struct({ visibility: Schema.Literal("off") }),
+  ]).annotate({ identifier: "MailboxHistorySetting" }))();
+export type SenderMailboxHistorySetting =
+  | { readonly visibility: MailboxHistoryRecording; readonly mailboxId: MailboxId | null }
+  | { readonly visibility: "off" }
+  | { readonly visibility: "excluded" };
+export const SenderMailboxHistorySetting = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({
+      visibility: MailboxHistoryRecording,
+      mailboxId: Schema.Union([MailboxId, Schema.Null]).annotate({
+        description: "The mailbox that keeps the history; null once that mailbox was deleted.",
+      }),
+    }),
+    Schema.Struct({ visibility: Schema.Literal("off") }),
+    Schema.Struct({ visibility: Schema.Literal("excluded") }),
+  ]).annotate({ identifier: "SenderMailboxHistorySetting" }))();
+export type SenderMailboxHistoryChoice =
+  | { readonly visibility: MailboxHistoryRecording; readonly mailboxId: MailboxId }
+  | { readonly visibility: "off" }
+  | { readonly visibility: "excluded" };
+export const SenderMailboxHistoryChoice = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({ visibility: MailboxHistoryRecording, mailboxId: MailboxId }),
+    Schema.Struct({ visibility: Schema.Literal("off") }),
+    Schema.Struct({ visibility: Schema.Literal("excluded") }),
+  ]).annotate({ identifier: "SenderMailboxHistoryChoice" }))();
 export type CustomTrackingStatus = {
   readonly enabled: boolean;
   readonly customTracking: {
@@ -1570,72 +1610,6 @@ export const OnboardingReviewStatus = /* @__PURE__ */ (() =>
     identities: Schema.Array(IdentityClearanceStatus),
     updatedAt: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "OnboardingReviewStatus" }))();
-export type EmailSenderPage = {
-  readonly items: globalThis.ReadonlyArray<{
-    readonly id: EmailSenderId;
-    readonly organizationId: string;
-    readonly email: string;
-    readonly name: string | null;
-    readonly domainId: EmailDomainId | null;
-    readonly namespaceId: NamespaceId | null;
-    readonly verificationStatus: "pending" | "verified" | "failed";
-    readonly verifiedAt: string | null;
-    readonly verificationToken: string | null;
-    readonly sendable: boolean;
-    readonly providerLifecycle: "provisioning" | "active" | "deleting" | "failed";
-    readonly providerFailureCode: string | null;
-    readonly isDefault: boolean;
-    readonly replyToEmails: globalThis.ReadonlyArray<string> | null;
-    readonly deliverability: DeliverabilityFacts;
-    readonly series: SendsSeries;
-    readonly isActive: boolean;
-    readonly createdAt: string;
-    readonly updatedAt: string;
-  }>;
-  readonly nextCursor: string | null;
-};
-export const EmailSenderPage = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    items: Schema.Array(
-      Schema.Struct({
-        id: EmailSenderId,
-        organizationId: Schema.String,
-        email: Schema.String,
-        name: Schema.Union([Schema.String, Schema.Null]),
-        domainId: Schema.Union([EmailDomainId, Schema.Null]),
-        namespaceId: Schema.Union([NamespaceId, Schema.Null]).annotate({
-          description:
-            "The namespace the sender belongs to, or null at organization level. A sender on a domain takes the domain's namespace.",
-        }),
-        verificationStatus: Schema.Union([
-          Schema.Literal("pending"),
-          Schema.Literal("verified"),
-          Schema.Literal("failed"),
-        ]),
-        verifiedAt: Schema.Union([Schema.String, Schema.Null]),
-        verificationToken: Schema.Union([Schema.String, Schema.Null]),
-        sendable: Schema.Boolean.annotate({
-          description:
-            "Whether a send from this address passes the ownership check every send runs: the sender is verified and active, and the address or its domain is a sending identity this organization owns. Always false for a pending, failed, or inactive sender. A verified sender whose domain is no longer verified here, or whose sending identity setup failed, is not sendable, and sends from it are refused with 403.",
-        }),
-        providerLifecycle: Schema.Union([
-          Schema.Literal("provisioning"),
-          Schema.Literal("active"),
-          Schema.Literal("deleting"),
-          Schema.Literal("failed"),
-        ]),
-        providerFailureCode: Schema.Union([Schema.String, Schema.Null]),
-        isDefault: Schema.Boolean,
-        replyToEmails: Schema.Union([Schema.Array(Schema.String), Schema.Null]),
-        deliverability: DeliverabilityFacts,
-        series: SendsSeries,
-        isActive: Schema.Boolean,
-        createdAt: Schema.String,
-        updatedAt: Schema.String,
-      }),
-    ),
-    nextCursor: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "EmailSenderPage" }))();
 export type SuppressionEntry = {
   readonly id: SuppressionId;
   readonly email: string;
@@ -2101,6 +2075,77 @@ export const EmailDomainVerification = /* @__PURE__ */ (() =>
     }),
     rotation: Schema.Union([EmailDkimRotation, Schema.Null]),
   }).annotate({ identifier: "EmailDomainVerification" }))();
+export type EmailSenderPage = {
+  readonly items: globalThis.ReadonlyArray<{
+    readonly id: EmailSenderId;
+    readonly organizationId: string;
+    readonly email: string;
+    readonly name: string | null;
+    readonly domainId: EmailDomainId | null;
+    readonly namespaceId: NamespaceId | null;
+    readonly verificationStatus: "pending" | "verified" | "failed";
+    readonly verifiedAt: string | null;
+    readonly verificationToken: string | null;
+    readonly sendable: boolean;
+    readonly providerLifecycle: "provisioning" | "active" | "deleting" | "failed";
+    readonly providerFailureCode: string | null;
+    readonly isDefault: boolean;
+    readonly replyToEmails: globalThis.ReadonlyArray<string> | null;
+    readonly mailboxHistory: SenderMailboxHistorySetting | null;
+    readonly deliverability: DeliverabilityFacts;
+    readonly series: SendsSeries;
+    readonly isActive: boolean;
+    readonly createdAt: string;
+    readonly updatedAt: string;
+  }>;
+  readonly nextCursor: string | null;
+};
+export const EmailSenderPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(
+      Schema.Struct({
+        id: EmailSenderId,
+        organizationId: Schema.String,
+        email: Schema.String,
+        name: Schema.Union([Schema.String, Schema.Null]),
+        domainId: Schema.Union([EmailDomainId, Schema.Null]),
+        namespaceId: Schema.Union([NamespaceId, Schema.Null]).annotate({
+          description:
+            "The namespace the sender belongs to, or null at organization level. A sender on a domain takes the domain's namespace.",
+        }),
+        verificationStatus: Schema.Union([
+          Schema.Literal("pending"),
+          Schema.Literal("verified"),
+          Schema.Literal("failed"),
+        ]),
+        verifiedAt: Schema.Union([Schema.String, Schema.Null]),
+        verificationToken: Schema.Union([Schema.String, Schema.Null]),
+        sendable: Schema.Boolean.annotate({
+          description:
+            "Whether a send from this address passes the ownership check every send runs: the sender is verified and active, and the address or its domain is a sending identity this organization owns. Always false for a pending, failed, or inactive sender. A verified sender whose domain is no longer verified here, or whose sending identity setup failed, is not sendable, and sends from it are refused with 403.",
+        }),
+        providerLifecycle: Schema.Union([
+          Schema.Literal("provisioning"),
+          Schema.Literal("active"),
+          Schema.Literal("deleting"),
+          Schema.Literal("failed"),
+        ]),
+        providerFailureCode: Schema.Union([Schema.String, Schema.Null]),
+        isDefault: Schema.Boolean,
+        replyToEmails: Schema.Union([Schema.Array(Schema.String), Schema.Null]),
+        mailboxHistory: Schema.Union([SenderMailboxHistorySetting, Schema.Null]).annotate({
+          description:
+            "This sender's mailbox history choice. Null inherits its domain's. `excluded` keeps every send from this sender out of mailbox history, and a send cannot override it.",
+        }),
+        deliverability: DeliverabilityFacts,
+        series: SendsSeries,
+        isActive: Schema.Boolean,
+        createdAt: Schema.String,
+        updatedAt: Schema.String,
+      }),
+    ),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "EmailSenderPage" }))();
 export type DomainWarming = {
   readonly domain: DomainWarmingDomainRef;
   readonly plan: DomainWarmingPlan | null;
@@ -2672,6 +2717,7 @@ export type EmailUpdateDomainConfigRequestJson = {
   readonly topicId?: TopicId | null;
   readonly footerEnabled?: boolean | null;
   readonly brandSlug?: string | null;
+  readonly mailboxHistory?: MailboxHistoryChoice | null;
 };
 export const EmailUpdateDomainConfigRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -2693,6 +2739,12 @@ export const EmailUpdateDomainConfigRequestJson = /* @__PURE__ */ (() =>
         Schema.Null,
       ]),
     ),
+    mailboxHistory: Schema.optionalKey(
+      Schema.Union([MailboxHistoryChoice, Schema.Null]).annotate({
+        description:
+          "Keep the history of direct sends from this domain in one shared mailbox: `full_history` shows each send there when it is accepted, `on_reply` only once its recipient replies into that mailbox, `off` keeps none. Null clears it. Choosing a mailbox requires permission to configure that mailbox, which must be a shared mailbox available to every namespace the domain sends from. Reply-To is unchanged: replies reach the mailbox only through an address it receives.",
+      }),
+    ),
   }))();
 export type EmailUpdateDomainConfig200 = {
   readonly id: EmailDomainId;
@@ -2703,6 +2755,7 @@ export type EmailUpdateDomainConfig200 = {
   readonly topicId: TopicId | null;
   readonly footerEnabled: boolean | null;
   readonly brandSlug: string | null;
+  readonly mailboxHistory: MailboxHistorySetting | null;
 };
 export const EmailUpdateDomainConfig200 = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -2723,6 +2776,10 @@ export const EmailUpdateDomainConfig200 = /* @__PURE__ */ (() =>
       ),
       Schema.Null,
     ]),
+    mailboxHistory: Schema.Union([MailboxHistorySetting, Schema.Null]).annotate({
+      description:
+        "Which mailbox keeps the history of direct sends from this domain's senders, and when its readers see it. Null is unconfigured, which keeps no history. A sender's own choice wins.",
+    }),
   }))();
 export type EmailUpdateDomainConfig400 = MalformedRequestError;
 export const EmailUpdateDomainConfig400 = MalformedRequestError;
@@ -4083,6 +4140,7 @@ export type EmailGetSender200 = {
   readonly providerFailureCode: string | null;
   readonly isDefault: boolean;
   readonly replyToEmails: globalThis.ReadonlyArray<string> | null;
+  readonly mailboxHistory: SenderMailboxHistorySetting | null;
   readonly deliverability: DeliverabilityFacts;
   readonly series: SendsSeries;
   readonly isActive: boolean;
@@ -4120,6 +4178,10 @@ export const EmailGetSender200 = /* @__PURE__ */ (() =>
     providerFailureCode: Schema.Union([Schema.String, Schema.Null]),
     isDefault: Schema.Boolean,
     replyToEmails: Schema.Union([Schema.Array(Schema.String), Schema.Null]),
+    mailboxHistory: Schema.Union([SenderMailboxHistorySetting, Schema.Null]).annotate({
+      description:
+        "This sender's mailbox history choice. Null inherits its domain's. `excluded` keeps every send from this sender out of mailbox history, and a send cannot override it.",
+    }),
     deliverability: DeliverabilityFacts,
     series: SendsSeries,
     isActive: Schema.Boolean,
@@ -4165,6 +4227,7 @@ export const EmailUpdateSenderPathParams = /* @__PURE__ */ (() =>
 export type EmailUpdateSenderRequestJson = {
   readonly name?: string | null;
   readonly replyToEmails?: globalThis.ReadonlyArray<string> | null;
+  readonly mailboxHistory?: SenderMailboxHistoryChoice | null;
 };
 export const EmailUpdateSenderRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -4181,6 +4244,12 @@ export const EmailUpdateSenderRequestJson = /* @__PURE__ */ (() =>
       ]),
     ),
     replyToEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+    mailboxHistory: Schema.optionalKey(
+      Schema.Union([SenderMailboxHistoryChoice, Schema.Null]).annotate({
+        description:
+          "This sender's mailbox history, which wins over its domain's: `full_history`, `on_reply` or `off` with the same meaning as on a domain, or `excluded`, which no send can override. Null inherits the domain. Choosing a mailbox requires permission to configure that mailbox, which must be a shared mailbox available to every namespace the sender sends from.",
+      }),
+    ),
   }))();
 export type EmailUpdateSender200 = SuccessResult;
 export const EmailUpdateSender200 = SuccessResult;
@@ -4814,7 +4883,7 @@ export const EmailUpdateDomainConfigEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Update a domain's send-settings config")
     .annotate(
       OpenApi.Description,
-      "Overrides the domain's open/click tracking, reply-to, topic defaults, and the brand its mail uses for the settings cascade. An omitted field is left unchanged; null clears it back to the organization default. Returns the saved config.",
+      "Overrides the domain's open/click tracking, reply-to, topic defaults, mailbox history, and the brand its mail uses for the settings cascade. An omitted field is left unchanged; null clears it back to the organization default. Returns the saved config.",
     ))();
 export const EmailGetCustomTrackingEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("emailGetCustomTracking", "/v1/email/domains/:id/custom-tracking", {
@@ -5723,7 +5792,7 @@ export const EmailUpdateSenderEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Update a sender")
     .annotate(
       OpenApi.Description,
-      "Updates a sender's display name and reply-to addresses without re-verification. Omit a field to leave it unchanged. Set it to null to clear it. Set replyToEmails to an empty array to suppress inherited reply-to addresses.",
+      "Updates a sender's display name, reply-to addresses, and mailbox history without re-verification. Omit a field to leave it unchanged. Set it to null to clear it. Set replyToEmails to an empty array to suppress inherited reply-to addresses.",
     ))();
 export const EmailSetDefaultSenderEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("emailSetDefaultSender", "/v1/email/senders/:id/default", {

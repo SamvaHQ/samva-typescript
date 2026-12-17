@@ -263,6 +263,8 @@ import {
   MailboxesRetryActionEndpoint,
   MailboxesListAddressesEndpoint,
   MailboxesGetAgentActivityEndpoint,
+  MailboxesListAutomatedSendsEndpoint,
+  MailboxesGetAutomatedSendEndpoint,
   MailboxesListDraftsEndpoint,
   MailboxesCreateDraftEndpoint,
   MailboxesGetDraftEndpoint,
@@ -1293,6 +1295,8 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesRetryActionEndpoint
   | typeof MailboxesListAddressesEndpoint
   | typeof MailboxesGetAgentActivityEndpoint
+  | typeof MailboxesListAutomatedSendsEndpoint
+  | typeof MailboxesGetAutomatedSendEndpoint
   | typeof MailboxesListDraftsEndpoint
   | typeof MailboxesCreateDraftEndpoint
   | typeof MailboxesGetDraftEndpoint
@@ -1403,6 +1407,8 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesRetryActionEndpoint,
     MailboxesListAddressesEndpoint,
     MailboxesGetAgentActivityEndpoint,
+    MailboxesListAutomatedSendsEndpoint,
+    MailboxesGetAutomatedSendEndpoint,
     MailboxesListDraftsEndpoint,
     MailboxesCreateDraftEndpoint,
     MailboxesGetDraftEndpoint,

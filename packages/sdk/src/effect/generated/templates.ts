@@ -27,6 +27,7 @@ import {
   TemplateId,
   TemplateInUseError,
   TemplateInputContractId,
+  TemplateMailboxHistory,
   TemplateProjectId,
   TemplatePublicationId,
   TemplateSourceError,
@@ -475,6 +476,7 @@ export type Template = {
     | null;
   readonly replyToDefault: globalThis.ReadonlyArray<string> | null;
   readonly trackingDefault: TemplateTrackingDefault | null;
+  readonly mailboxHistory: TemplateMailboxHistory | null;
   readonly email: {
     readonly subject: string;
     readonly preheader: string | null;
@@ -568,6 +570,10 @@ export const Template = /* @__PURE__ */ (() =>
     ]),
     replyToDefault: Schema.Union([Schema.Array(Schema.String), Schema.Null]),
     trackingDefault: Schema.Union([TemplateTrackingDefault, Schema.Null]),
+    mailboxHistory: Schema.Union([TemplateMailboxHistory, Schema.Null]).annotate({
+      description:
+        '`{ visibility: "excluded" }` keeps every send of this template out of mailbox history, whatever its domain, sender, or send chooses. Null inherits them. Verification templates are always excluded.',
+    }),
     email: Schema.Union([
       Schema.Struct({
         subject: Schema.String,
@@ -991,6 +997,7 @@ export type TemplatesUpdateRequestJson = {
     readonly replyToDefault?: globalThis.ReadonlyArray<string> | null;
     readonly trackingDefault?: TemplateTrackingDefault | null;
     readonly shared?: boolean | null;
+    readonly mailboxHistory?: TemplateMailboxHistory | null;
   };
 };
 export const TemplatesUpdateRequestJson = /* @__PURE__ */ (() =>
@@ -1053,6 +1060,12 @@ export const TemplatesUpdateRequestJson = /* @__PURE__ */ (() =>
         Schema.Union([Schema.Boolean, Schema.Null]).annotate({
           description:
             "Share the template's project with every namespace, or stop sharing it. Applies to every entry in the project. Only an organization-level project is shared.",
+        }),
+      ),
+      mailboxHistory: Schema.optionalKey(
+        Schema.Union([TemplateMailboxHistory, Schema.Null]).annotate({
+          description:
+            '`{ visibility: "excluded" }` keeps every send of this template out of mailbox history, whatever its domain, sender, or send chooses. Null clears it to inherit; omit to leave it unchanged. A template has no recording choice. Verification templates are always excluded.',
         }),
       ),
     }),

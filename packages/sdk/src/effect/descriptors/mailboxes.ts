@@ -244,6 +244,20 @@ export const mailboxesDeleteThread = {
   paginated: false,
   call: { kind: "path", paths: ["id", "threadId"] },
 } as const;
+export const mailboxesListAutomatedSends = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+  call: { kind: "pathParams", paths: ["id"] },
+} as const;
+export const mailboxesGetAutomatedSend = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "automatedSendId"] },
+} as const;
 export const mailboxesUnsubscribeThread = {
   group: "Mailboxes",
   method: "POST",
@@ -487,7 +501,7 @@ export const mailboxesSendDraft = {
   method: "POST",
   idempotent: true,
   paginated: false,
-  call: { kind: "path", paths: ["id", "draftId"] },
+  call: { kind: "pathParams", paths: ["id", "draftId"] },
 } as const;
 export const mailboxesListActions = {
   group: "Mailboxes",

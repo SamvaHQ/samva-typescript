@@ -5,6 +5,7 @@ import { FetchHttpClient } from "effect/http";
 import * as Client from "../src/effect/client";
 import { SamvaApi, MailboxDraftId } from "../src/effect/generated";
 import type { MailboxEmailDraft } from "../src/effect/generated/mailboxes";
+import { MailboxSendReceipt } from "../src/effect/generated/shared";
 import * as Mailboxes from "../src/effect/mailboxes";
 import { createClient } from "../src/promises";
 import { fakeSamvaApi, type ApiRequest } from "./support/fake-samva-api";
@@ -30,6 +31,7 @@ const assertRequests = (requests: ReadonlyArray<ApiRequest>) => {
   ]);
   expect(requests[0]?.query.state).toBe("active");
   expect(requests[0]?.query.kind).toBe("shared");
+  expect(requests[0]?.query.includeReplyEvidence).toBe("true");
   expect(requests[1]?.query.cursor).toBe("past-end");
 };
 
@@ -40,6 +42,7 @@ describe("mailbox triage facade transport", () => {
     expect(
       await client.mailboxes.listOrganizationThreads({
         mailboxId: mailboxIds,
+        includeReplyEvidence: true,
         state: "active",
         kind: "shared",
       }),
@@ -57,6 +60,7 @@ describe("mailbox triage facade transport", () => {
       expect(
         yield* Mailboxes.listOrganizationThreads({
           mailboxId: mailboxIds,
+          includeReplyEvidence: true,
           state: "active",
           kind: "shared",
         }),
@@ -97,11 +101,83 @@ const draft: MailboxEmailDraft = {
   text: "Saved content",
   attachments: [],
   forwarded: null,
+  quotedMessage: null,
 };
 const draftTransport = () =>
   fakeSamvaApi(SamvaApi)({
     Mailboxes: { mailboxesGetDraft: () => Effect.succeed(draft) },
   });
+
+const followUpBody = {
+  inReplyToMessageId: "msg_7q2xk9mvt4znw8rh",
+  text: "Have you had a chance to look at the quote?",
+  followUp: { version: "a".repeat(64), requestKey: "draft-1" },
+};
+const followUpInput = { id: mailboxIds[0]!, ...followUpBody };
+const reviewed = { id: followUpInput.id, draftId: draft.id, draftRevision: draft.revision };
+const authorization = { idempotencyKey: "send-1" };
+const followUpTransport = () =>
+  fakeSamvaApi(SamvaApi)({
+    Mailboxes: {
+      mailboxesCreateDraft: ({ payload }) => {
+        expect(payload).toEqual(followUpBody);
+        return Effect.succeed(draft);
+      },
+      mailboxesSendDraft: ({ query, headers }) => {
+        expect(query.draftRevision).toBe(draft.revision);
+        expect(headers["idempotency-key"]).toBe(authorization.idempotencyKey);
+        return Effect.succeed(
+          Schema.decodeSync(MailboxSendReceipt)({
+            actionId: "mbxact_7q2xk9mvt4znw8rh",
+            draftId: draft.id,
+            state: "approvalRequired",
+            messageId: null,
+            threadId: null,
+            acceptedAt: null,
+            waitReason: null,
+            reviewExpectedAt: null,
+            skippedRecipients: [],
+            executeUntil: null,
+            retryAt: null,
+            problem: null,
+            retryEligible: false,
+            decision: null,
+            createdAt: draft.createdAt,
+            updatedAt: draft.updatedAt,
+          }),
+        );
+      },
+    },
+  });
+
+describe("reviewed follow-up transport", () => {
+  it("preserves the parent, request key, revision and send key through Promise", async () => {
+    const fake = followUpTransport();
+    const client = createClient({ apiKey: "samva_sk_test", fetch: fake.fetch });
+    expect((await client.mailboxes.createDraft(followUpInput)).revision).toBe(
+      reviewed.draftRevision,
+    );
+    expect((await client.mailboxes.sendDraft(reviewed, authorization)).state).toBe(
+      "approvalRequired",
+    );
+    fake.assertComplete();
+  });
+  it.effect("preserves the same inputs through Effect", () => {
+    const fake = followUpTransport();
+    return Effect.gen(function* () {
+      expect((yield* Mailboxes.createDraft(followUpInput)).revision).toBe(reviewed.draftRevision);
+      expect((yield* Mailboxes.sendDraft(reviewed, authorization)).state).toBe("approvalRequired");
+      fake.assertComplete();
+    }).pipe(
+      Effect.provide(
+        Layer.provide(
+          Client.layer({ apiKey: "samva_sk_test" }),
+          Layer.provide(FetchHttpClient.layer, Layer.succeed(FetchHttpClient.Fetch, fake.fetch)),
+        ),
+      ),
+    );
+  });
+});
 
 describe("mailbox draft content revision", () => {
   it("preserves the revision through the Promise draft read", async () => {

@@ -171,6 +171,15 @@ export const ContactId = /* @__PURE__ */ (() =>
       identifier: "ContactId",
     }),
   ).pipe(Schema.brand("ContactId")))();
+export type ContactReferenceAddress = {
+  readonly type: "email" | "phone";
+  readonly identifier: string;
+};
+export const ContactReferenceAddress = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    type: Schema.Union([Schema.Literal("email"), Schema.Literal("phone")]),
+    identifier: Schema.String,
+  }).annotate({ identifier: "ContactReferenceAddress" }))();
 export type NamespaceId = string & EffectBrand.Brand<"NamespaceId">;
 export const NamespaceId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1173,6 +1182,13 @@ export class EmailChannelError
         ),
       }),
     ))() {}
+export type MailboxHistoryRecording = "full_history" | "on_reply";
+export const MailboxHistoryRecording = /* @__PURE__ */ (() =>
+  Schema.Union([Schema.Literal("full_history"), Schema.Literal("on_reply")]).annotate({
+    description:
+      "`full_history` shows every send in the mailbox's Automated history at acceptance. `on_reply` keeps a send hidden until its own recipient answers it into the same mailbox.",
+    identifier: "MailboxHistoryRecording",
+  }))();
 export type OperationId = string & EffectBrand.Brand<"OperationId">;
 export const OperationId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -3186,6 +3202,11 @@ export const TemplateTrackingDefault = /* @__PURE__ */ (() =>
     opens: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     clicks: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
   }).annotate({ identifier: "TemplateTrackingDefault" }))();
+export type TemplateMailboxHistory = { readonly visibility: "excluded" };
+export const TemplateMailboxHistory = /* @__PURE__ */ (() =>
+  Schema.Struct({ visibility: Schema.Literal("excluded") }).annotate({
+    identifier: "TemplateMailboxHistory",
+  }))();
 export class TemplateInUseError
   extends /* @__PURE__ */ (() =>
     Schema.TaggedError<TemplateInUseError>()(
@@ -4501,17 +4522,6 @@ export const ConnectAccountPayload = /* @__PURE__ */ (() =>
     expectedHosts: Schema.optionalKey(Schema.Array(Schema.String)),
     returnTo: IntegrationReturnTo,
   }).annotate({ identifier: "ConnectAccountPayload" }))();
-export type ContactReferenceSummary = {
-  readonly id: ContactId;
-  readonly name: string;
-  readonly displayName: string | null;
-};
-export const ContactReferenceSummary = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: ContactId,
-    name: Schema.String,
-    displayName: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "ContactReferenceSummary" }))();
 export type ContactEventReference =
   | {
       readonly id: ContactId;
@@ -4687,6 +4697,21 @@ export const ConversationContacts = /* @__PURE__ */ (() =>
 export type MergeContactPayload = { readonly from: ContactId };
 export const MergeContactPayload = /* @__PURE__ */ (() =>
   Schema.Struct({ from: ContactId }).annotate({ identifier: "MergeContactPayload" }))();
+export type ContactReferenceSummary = {
+  readonly id: ContactId;
+  readonly name: string;
+  readonly displayName: string | null;
+  readonly label: string | null;
+  readonly address?: ContactReferenceAddress;
+};
+export const ContactReferenceSummary = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: ContactId,
+    name: Schema.String,
+    displayName: Schema.Union([Schema.String, Schema.Null]),
+    label: Schema.Union([Schema.String, Schema.Null]),
+    address: Schema.optionalKey(ContactReferenceAddress),
+  }).annotate({ identifier: "ContactReferenceSummary" }))();
 export type CreateTemplateFamilyPayload = {
   readonly name: string;
   readonly namespaceId?: NamespaceId | null;
@@ -6191,6 +6216,14 @@ export const ContactEvent = /* @__PURE__ */ (() =>
     occurredAt: Schema.String,
     recordedAt: Schema.String,
   }).annotate({ identifier: "ContactEvent" }))();
+export type MailboxHistoryChoice =
+  | { readonly visibility: MailboxHistoryRecording; readonly mailboxId: MailboxId }
+  | { readonly visibility: "off" };
+export const MailboxHistoryChoice = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({ visibility: MailboxHistoryRecording, mailboxId: MailboxId }),
+    Schema.Struct({ visibility: Schema.Literal("off") }),
+  ]).annotate({ identifier: "MailboxHistoryChoice" }))();
 export type JourneySendEmailConfig = {
   readonly template: TemplateId | string;
   readonly publicationId?: TemplatePublicationId;
@@ -7835,6 +7868,7 @@ export type UpdateTemplatePayload = {
     readonly replyToDefault?: globalThis.ReadonlyArray<string> | null;
     readonly trackingDefault?: TemplateTrackingDefault | null;
     readonly shared?: boolean | null;
+    readonly mailboxHistory?: TemplateMailboxHistory | null;
   };
 };
 export const UpdateTemplatePayload = /* @__PURE__ */ (() =>
@@ -7897,6 +7931,12 @@ export const UpdateTemplatePayload = /* @__PURE__ */ (() =>
         Schema.Union([Schema.Boolean, Schema.Null]).annotate({
           description:
             "Share the template's project with every namespace, or stop sharing it. Applies to every entry in the project. Only an organization-level project is shared.",
+        }),
+      ),
+      mailboxHistory: Schema.optionalKey(
+        Schema.Union([TemplateMailboxHistory, Schema.Null]).annotate({
+          description:
+            '`{ visibility: "excluded" }` keeps every send of this template out of mailbox history, whatever its domain, sender, or send chooses. Null clears it to inherit; omit to leave it unchanged. A template has no recording choice. Verification templates are always excluded.',
         }),
       ),
     }),
@@ -8441,6 +8481,7 @@ export type UpdateMailboxDraftPayload = {
   readonly text?: string | null;
   readonly html?: string | null;
   readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
+  readonly quoteOriginal?: boolean | null;
 };
 export const UpdateMailboxDraftPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -8459,6 +8500,7 @@ export const UpdateMailboxDraftPayload = /* @__PURE__ */ (() =>
         Schema.Null,
       ]),
     ),
+    quoteOriginal: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
   }).annotate({ identifier: "UpdateMailboxDraftPayload" }))();
 export type WhatsAppImageHeader = WhatsAppImageHeaderLink | WhatsAppImageHeaderUpload;
 export const WhatsAppImageHeader = /* @__PURE__ */ (() =>
@@ -8860,6 +8902,7 @@ export const CreateMailboxPayload = /* @__PURE__ */ (() =>
     metadata: Schema.optionalKey(Schema.Union([MailboxMetadata, Schema.Null])),
   }).annotate({ identifier: "CreateMailboxPayload" }))();
 export type CreateMailboxEmailDraftPayload = {
+  readonly followUp?: { readonly version: string; readonly requestKey: string } | null;
   readonly heldReplacement?: MailboxHeldReplacement | null;
   readonly channel?: "email" | null;
   readonly endpointId?: MailboxEndpointId | null;
@@ -8874,9 +8917,37 @@ export type CreateMailboxEmailDraftPayload = {
   readonly inReplyToMessageId?: MessageId | null;
   readonly replyAll?: boolean | null;
   readonly forwardedMessageId?: MessageId | null;
+  readonly quoteOriginal?: boolean | null;
 };
 export const CreateMailboxEmailDraftPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
+    followUp: Schema.optionalKey(
+      Schema.Union([
+        Schema.Struct({
+          version: Schema.String.check(
+            Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+              expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+            }),
+          ),
+          requestKey: Schema.String.check(
+            Schema.isMaxCodePoints(255).annotate({
+              expected: "a string with at most 255 code points",
+            }),
+          )
+            .check(
+              Schema.isPattern(new globalThis.RegExp("\\S", "u")).annotate({
+                expected: "a string matching the RegExp \\S",
+              }),
+            )
+            .check(
+              Schema.isMaxLength(255).annotate({
+                expected: "a value with a length of at most 255",
+              }),
+            ),
+        }),
+        Schema.Null,
+      ]),
+    ),
     heldReplacement: Schema.optionalKey(Schema.Union([MailboxHeldReplacement, Schema.Null])),
     channel: Schema.optionalKey(Schema.Union([Schema.Literal("email"), Schema.Null])),
     endpointId: Schema.optionalKey(Schema.Union([MailboxEndpointId, Schema.Null])),
@@ -8898,6 +8969,7 @@ export const CreateMailboxEmailDraftPayload = /* @__PURE__ */ (() =>
     inReplyToMessageId: Schema.optionalKey(Schema.Union([MessageId, Schema.Null])),
     replyAll: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     forwardedMessageId: Schema.optionalKey(Schema.Union([MessageId, Schema.Null])),
+    quoteOriginal: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
   }).annotate({ identifier: "CreateMailboxEmailDraftPayload" }))();
 export type MailboxSendReceipt = {
   readonly actionId: MailboxActionId;
@@ -9779,6 +9851,7 @@ export type EmailSendMessagePayload = {
   readonly bcc?: EmailBccRecipients;
   readonly from?: EmailSender;
   readonly email: EmailContent;
+  readonly mailboxHistory?: MailboxHistoryChoice | null;
 };
 export const EmailSendMessagePayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -9790,6 +9863,12 @@ export const EmailSendMessagePayload = /* @__PURE__ */ (() =>
     bcc: Schema.optionalKey(EmailBccRecipients),
     from: Schema.optionalKey(EmailSender),
     email: EmailContent,
+    mailboxHistory: Schema.optionalKey(
+      Schema.Union([MailboxHistoryChoice, Schema.Null]).annotate({
+        description:
+          "Keep this send's history in one shared mailbox, overriding the sender and domain: `full_history` shows it there when accepted, `on_reply` only once a recipient replies into that mailbox, `off` keeps none. Choosing a mailbox requires permission to send from it. A verification template, a template or sender excluded from mailbox history, and any send that is not a direct email refuse a mailbox. Null or omitted inherits. Each recipient's entry names only that recipient.",
+      }),
+    ),
   }).annotate({ identifier: "EmailSendMessagePayload" }))();
 export type WhatsAppButtonsMessage = {
   readonly type: "buttons";

@@ -1888,6 +1888,7 @@ export type MailboxWhatsAppEndpointBinding = {
 export type MailboxEndpointId = string;
 
 export type MailboxEmailSendSnapshot = {
+  followUpVersion?: string | undefined;
   heldReplacement?: MailboxHeldReplacement | undefined;
   channel: "email";
   draftRevision: number;
@@ -2088,6 +2089,15 @@ export type MailboxEmailDraft = {
   text: string | null;
   attachments: Array<EmailAttachment>;
   forwarded: MailboxDraftForward | null;
+  quotedMessage: MailboxDraftQuote | null;
+};
+
+export type MailboxDraftQuote = {
+  messageId: MessageId;
+  fromName: string | null;
+  fromAddress: string;
+  occurredAt: string;
+  participants: Array<string>;
 };
 
 export type MailboxDraftForward = {
@@ -2107,6 +2117,7 @@ export type UpdateMailboxDraftPayload = {
   text?: string | null | undefined;
   html?: string | null | undefined;
   attachments?: Array<EmailAttachment> | null | undefined;
+  quoteOriginal?: boolean | null | undefined;
 };
 
 export type CreateMailboxDraftPayload =
@@ -2121,6 +2132,13 @@ export type CreateMailboxChatDraftPayload = {
 };
 
 export type CreateMailboxEmailDraftPayload = {
+  followUp?:
+    | {
+        version: string;
+        requestKey: string;
+      }
+    | null
+    | undefined;
   heldReplacement?: MailboxHeldReplacement | null | undefined;
   channel?: "email" | null | undefined;
   endpointId?: MailboxEndpointId | null | undefined;
@@ -2135,6 +2153,7 @@ export type CreateMailboxEmailDraftPayload = {
   inReplyToMessageId?: MessageId | null | undefined;
   replyAll?: boolean | null | undefined;
   forwardedMessageId?: MessageId | null | undefined;
+  quoteOriginal?: boolean | null | undefined;
 };
 
 export type MailboxDraftPage = {
@@ -2486,6 +2505,7 @@ export type MailboxEmailMessage = {
   };
   authentication: MailboxMessageAuthentication | null;
   safety?: MailboxMessageSafety | undefined;
+  warningReportedAsMistaken?: true | undefined;
   attachments: Array<{
     id: AttachmentId;
     filename: string;
@@ -2642,6 +2662,10 @@ export type MailboxThread = {
   hasAttachments: boolean;
   hasDraft: boolean;
   folder: MailboxThreadFolder;
+  /**
+   * Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`.
+   */
+  hasSentMessage?: boolean | undefined;
   spam?: MailboxThreadSpam | undefined;
   /**
    * How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.
@@ -2673,8 +2697,18 @@ export type MailboxThread = {
     | undefined;
   unsubscribed?: boolean | undefined;
   currentFiling?: MailboxCurrentFiling | null | undefined;
+  automatedOrigins?: Array<MailboxAutomatedOrigin> | undefined;
   createdAt: string;
 };
+
+export type MailboxAutomatedOrigin = {
+  id: MailboxAutomatedSendId;
+  messageId: MessageId;
+  subject: string | null;
+  acceptedAt: string;
+};
+
+export type MailboxAutomatedSendId = string;
 
 export type MailboxCurrentFiling = {
   kind: "keepLatest";
@@ -2807,6 +2841,91 @@ export type UnsubscribeThreadPayload = {
   confirm?: boolean | undefined;
 };
 
+export type MailboxAutomatedSendContent = {
+  id: MailboxAutomatedSendId;
+  messageId: MessageId;
+  recipient: {
+    email: string;
+    kind: "to" | "cc";
+  };
+  from: {
+    email: string;
+    name: string | null;
+  };
+  replyTo: Array<string>;
+  subject: string | null;
+  visibility: MailboxHistoryRecording;
+  status:
+    | "pending"
+    | "scheduled"
+    | "queued"
+    | "processing"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "failed"
+    | "bounced"
+    | "complained";
+  acceptedAt: string;
+  visibleAt: string;
+  reply: MailboxAutomatedSendReply | null;
+  html: string | null;
+  text: string | null;
+  attachments: Array<MailboxAutomatedSendAttachment>;
+};
+
+export type MailboxAutomatedSendAttachment = {
+  filename: string;
+  contentType: string;
+  size: number;
+};
+
+export type MailboxAutomatedSendReply = {
+  threadId: MailboxThreadId;
+  messageId: MessageId;
+  receivedAt: string;
+};
+
+/**
+ * `full_history` shows every send in the mailbox's Automated history at acceptance. `on_reply` keeps a send hidden until its own recipient answers it into the same mailbox.
+ */
+export type MailboxHistoryRecording = "full_history" | "on_reply";
+
+export type MailboxAutomatedSendPage = {
+  items: Array<MailboxAutomatedSend>;
+  nextCursor: string | null;
+};
+
+export type MailboxAutomatedSend = {
+  id: MailboxAutomatedSendId;
+  messageId: MessageId;
+  recipient: {
+    email: string;
+    kind: "to" | "cc";
+  };
+  from: {
+    email: string;
+    name: string | null;
+  };
+  replyTo: Array<string>;
+  subject: string | null;
+  visibility: MailboxHistoryRecording;
+  status:
+    | "pending"
+    | "scheduled"
+    | "queued"
+    | "processing"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "failed"
+    | "bounced"
+    | "complained";
+  acceptedAt: string;
+  visibleAt: string;
+  reply: MailboxAutomatedSendReply | null;
+};
+
 export type MailboxThreadPage = {
   items: Array<MailboxThreadSummary>;
   nextCursor: string | null;
@@ -2827,6 +2946,10 @@ export type MailboxThreadSummary = {
   hasAttachments: boolean;
   hasDraft: boolean;
   folder: MailboxThreadFolder;
+  /**
+   * Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`.
+   */
+  hasSentMessage?: boolean | undefined;
   spam?: MailboxThreadSpam | undefined;
   /**
    * How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.
@@ -2855,6 +2978,7 @@ export type OrganizationMailboxThreadPage = {
 };
 
 export type OrganizationMailboxThreadSummary = {
+  replyEvidence?: MailboxReplyEvidence | undefined;
   id: MailboxThreadId;
   channel: MailboxChannel;
   endpointId: MailboxEndpointId | null;
@@ -2869,6 +2993,10 @@ export type OrganizationMailboxThreadSummary = {
   hasAttachments: boolean;
   hasDraft: boolean;
   folder: MailboxThreadFolder;
+  /**
+   * Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`.
+   */
+  hasSentMessage?: boolean | undefined;
   spam?: MailboxThreadSpam | undefined;
   /**
    * How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.
@@ -2896,6 +3024,15 @@ export type MailboxThreadMailbox = {
   id: MailboxId;
   address: string | null;
   kind: "personal" | "shared";
+};
+
+export type MailboxReplyEvidence = {
+  waitingOn: "them" | "us" | "review";
+  reason: "outbound" | "inbound" | "automatic" | "unknown";
+  outboundMessageId: MessageId | null;
+  latestMessageId: MessageId | null;
+  authoredByCaller: boolean | null;
+  version: string;
 };
 
 export type OrganizationMailboxDraftPage = {
@@ -4214,6 +4351,10 @@ export type Template = {
     | null;
   replyToDefault: Array<string> | null;
   trackingDefault: TemplateTrackingDefault | null;
+  /**
+   * `{ visibility: "excluded" }` keeps every send of this template out of mailbox history, whatever its domain, sender, or send chooses. Null inherits them. Verification templates are always excluded.
+   */
+  mailboxHistory: TemplateMailboxHistory | null;
   email: {
     subject: string;
     preheader: string | null;
@@ -4297,6 +4438,10 @@ export type WhatsAppTemplateButton =
       navigate_screen?: string | undefined;
     };
 
+export type TemplateMailboxHistory = {
+  visibility: "excluded";
+};
+
 export type TemplateTrackingDefault = {
   opens?: boolean | null | undefined;
   clicks?: boolean | null | undefined;
@@ -4350,6 +4495,10 @@ export type UpdateTemplatePayload = {
      * Share the template's project with every namespace, or stop sharing it. Applies to every entry in the project. Only an organization-level project is shared.
      */
     shared?: boolean | null | undefined;
+    /**
+     * `{ visibility: "excluded" }` keeps every send of this template out of mailbox history, whatever its domain, sender, or send chooses. Null clears it to inherit; omit to leave it unchanged. A template has no recording choice. Verification templates are always excluded.
+     */
+    mailboxHistory?: TemplateMailboxHistory | null | undefined;
   };
 };
 
@@ -4866,6 +5015,7 @@ export type TopicSubscriptionPage = {
 
 export type TopicSubscription = {
   contactId: ContactId;
+  contact: ContactReferenceSummary | null;
   channel: "sms" | "whatsapp" | "email";
   status: "subscribed" | "unsubscribed";
   source: string;
@@ -4873,6 +5023,19 @@ export type TopicSubscription = {
   unsubscribedAt: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type ContactReferenceSummary = {
+  id: ContactId;
+  name: string;
+  displayName: string | null;
+  label: string | null;
+  address?: ContactReferenceAddress | undefined;
+};
+
+export type ContactReferenceAddress = {
+  type: "email" | "phone";
+  identifier: string;
 };
 
 export type Topic = {
@@ -4978,6 +5141,8 @@ export type ContactGroupMemberPage = {
       id: ContactId;
       name: string;
       displayName: string | null;
+      label: string | null;
+      address?: ContactReferenceAddress | undefined;
       type: string;
       identities?: Array<ContactIdentity> | null | undefined;
     } | null;
@@ -5378,12 +5543,6 @@ export type AccountStatus = "pending" | "connected" | "needsReconnect";
 
 export type IntegrationAccountList = {
   items: Array<IntegrationAccount>;
-};
-
-export type ContactReferenceSummary = {
-  id: ContactId;
-  name: string;
-  displayName: string | null;
 };
 
 export type AgentVersion = {
@@ -7331,6 +7490,10 @@ export type EmailSenderPage = {
     providerFailureCode: string | null;
     isDefault: boolean;
     replyToEmails: Array<string> | null;
+    /**
+     * This sender's mailbox history choice. Null inherits its domain's. `excluded` keeps every send from this sender out of mailbox history, and a send cannot override it.
+     */
+    mailboxHistory: SenderMailboxHistorySetting | null;
     deliverability: DeliverabilityFacts;
     series: SendsSeries;
     isActive: boolean;
@@ -7354,6 +7517,33 @@ export type DeliverabilityFacts = {
   windowSends: number;
   sendingStatus: "enabled" | "disabled" | "reinstated" | "unknown";
 };
+
+export type SenderMailboxHistorySetting =
+  | {
+      visibility: MailboxHistoryRecording;
+      /**
+       * The mailbox that keeps the history; null once that mailbox was deleted.
+       */
+      mailboxId: MailboxId | null;
+    }
+  | {
+      visibility: "off";
+    }
+  | {
+      visibility: "excluded";
+    };
+
+export type SenderMailboxHistoryChoice =
+  | {
+      visibility: MailboxHistoryRecording;
+      mailboxId: MailboxId;
+    }
+  | {
+      visibility: "off";
+    }
+  | {
+      visibility: "excluded";
+    };
 
 export type CustomTrackingDomainConnectCompleteResult = {
   status: "applied" | "cancelled" | "failed" | "stale" | "invalid";
@@ -7420,6 +7610,27 @@ export type CustomTrackingCertificate = {
   lastCheckedAt: string | null;
   nextCheckAt: string | null;
 };
+
+export type MailboxHistorySetting =
+  | {
+      visibility: MailboxHistoryRecording;
+      /**
+       * The mailbox that keeps the history; null once that mailbox was deleted.
+       */
+      mailboxId: MailboxId | null;
+    }
+  | {
+      visibility: "off";
+    };
+
+export type MailboxHistoryChoice =
+  | {
+      visibility: MailboxHistoryRecording;
+      mailboxId: MailboxId;
+    }
+  | {
+      visibility: "off";
+    };
 
 export type ReceivingStatus = {
   domain: string;
@@ -9706,6 +9917,10 @@ export type EmailSendMessagePayload = {
   bcc?: EmailBccRecipients | undefined;
   from?: EmailSender | undefined;
   email: EmailContent;
+  /**
+   * Keep this send's history in one shared mailbox, overriding the sender and domain: `full_history` shows it there when accepted, `on_reply` only once a recipient replies into that mailbox, `off` keeps none. Choosing a mailbox requires permission to send from it. A verification template, a template or sender excluded from mailbox history, and any send that is not a direct email refuse a mailbox. Null or omitted inherits. Each recipient's entry names only that recipient.
+   */
+  mailboxHistory?: MailboxHistoryChoice | null | undefined;
 };
 
 export type EmailContent = {
@@ -11135,6 +11350,10 @@ export type MessagesValidateEmailData = {
     bcc?: EmailBccRecipients | undefined;
     from?: EmailSender | undefined;
     email: EmailContent;
+    /**
+     * Keep this send's history in one shared mailbox, overriding the sender and domain: `full_history` shows it there when accepted, `on_reply` only once a recipient replies into that mailbox, `off` keeps none. Choosing a mailbox requires permission to send from it. A verification template, a template or sender excluded from mailbox history, and any send that is not a direct email refuse a mailbox. Null or omitted inherits. Each recipient's entry names only that recipient.
+     */
+    mailboxHistory?: MailboxHistoryChoice | null | undefined;
   };
   path?: never;
   query?: never;
@@ -11304,6 +11523,62 @@ export type PhoneNumbersSearchAvailableNumbersData = {
     type?: "local" | "tollfree" | "mobile" | undefined;
     areaCode?: string | undefined;
     locality?: string | undefined;
+    /**
+     * Two-letter US state code, such as `CA`. `DC` names the District of Columbia.
+     */
+    region?:
+      | "AL"
+      | "AK"
+      | "AZ"
+      | "AR"
+      | "CA"
+      | "CO"
+      | "CT"
+      | "DE"
+      | "DC"
+      | "FL"
+      | "GA"
+      | "HI"
+      | "ID"
+      | "IL"
+      | "IN"
+      | "IA"
+      | "KS"
+      | "KY"
+      | "LA"
+      | "ME"
+      | "MD"
+      | "MA"
+      | "MI"
+      | "MN"
+      | "MS"
+      | "MO"
+      | "MT"
+      | "NE"
+      | "NV"
+      | "NH"
+      | "NJ"
+      | "NM"
+      | "NY"
+      | "NC"
+      | "ND"
+      | "OH"
+      | "OK"
+      | "OR"
+      | "PA"
+      | "RI"
+      | "SC"
+      | "SD"
+      | "TN"
+      | "TX"
+      | "UT"
+      | "VT"
+      | "VA"
+      | "WA"
+      | "WV"
+      | "WI"
+      | "WY"
+      | undefined;
     limit?: number | null | undefined;
   };
   url: "/v1/phone-numbers/available";
@@ -11359,7 +11634,13 @@ export type PhoneNumbersSearchAvailableNumbersResponses = {
       sms: boolean;
       mms: boolean;
     };
+    /**
+     * The number's US state code, such as `CA`, when the provider reports one
+     */
     region?: string | null | undefined;
+    /**
+     * The number's city or rate center, when the provider reports one
+     */
     locality?: string | null | undefined;
     monthlyPrice?:
       | {
@@ -14821,6 +15102,10 @@ export type EmailUpdateDomainConfigData = {
     topicId?: TopicId | null | undefined;
     footerEnabled?: boolean | null | undefined;
     brandSlug?: string | null | undefined;
+    /**
+     * Keep the history of direct sends from this domain in one shared mailbox: `full_history` shows each send there when it is accepted, `on_reply` only once its recipient replies into that mailbox, `off` keeps none. Null clears it. Choosing a mailbox requires permission to configure that mailbox, which must be a shared mailbox available to every namespace the domain sends from. Reply-To is unchanged: replies reach the mailbox only through an address it receives.
+     */
+    mailboxHistory?: MailboxHistoryChoice | null | undefined;
   };
   path: {
     id: EmailDomainId;
@@ -14888,6 +15173,10 @@ export type EmailUpdateDomainConfigResponses = {
     topicId: TopicId | null;
     footerEnabled: boolean | null;
     brandSlug: string | null;
+    /**
+     * Which mailbox keeps the history of direct sends from this domain's senders, and when its readers see it. Null is unconfigured, which keeps no history. A sender's own choice wins.
+     */
+    mailboxHistory: MailboxHistorySetting | null;
   };
 };
 
@@ -15612,6 +15901,10 @@ export type EmailGetSenderResponses = {
     providerFailureCode: string | null;
     isDefault: boolean;
     replyToEmails: Array<string> | null;
+    /**
+     * This sender's mailbox history choice. Null inherits its domain's. `excluded` keeps every send from this sender out of mailbox history, and a send cannot override it.
+     */
+    mailboxHistory: SenderMailboxHistorySetting | null;
     deliverability: DeliverabilityFacts;
     series: SendsSeries;
     isActive: boolean;
@@ -15626,6 +15919,10 @@ export type EmailUpdateSenderData = {
   body: {
     name?: string | null | undefined;
     replyToEmails?: Array<string> | null | undefined;
+    /**
+     * This sender's mailbox history, which wins over its domain's: `full_history`, `on_reply` or `off` with the same meaning as on a domain, or `excluded`, which no send can override. Null inherits the domain. Choosing a mailbox requires permission to configure that mailbox, which must be a shared mailbox available to every namespace the sender sends from.
+     */
+    mailboxHistory?: SenderMailboxHistoryChoice | null | undefined;
   };
   path: {
     id: EmailSenderId;
@@ -26755,6 +27052,10 @@ export type AnalyticsGetStatsResponses = {
       whatsapp: number;
       sms: number;
       /**
+       * Emails in this bucket that reached the recipient's server, including ones later reported as spam. A subset of `email`; `email - emailDelivered - emailFailed` is still in flight.
+       */
+      emailDelivered: number;
+      /**
        * Emails in this bucket that bounced or failed. A subset of `email`.
        */
       emailFailed: number;
@@ -27815,6 +28116,10 @@ export type TemplatesUpdateData = {
        * Share the template's project with every namespace, or stop sharing it. Applies to every entry in the project. Only an organization-level project is shared.
        */
       shared?: boolean | null | undefined;
+      /**
+       * `{ visibility: "excluded" }` keeps every send of this template out of mailbox history, whatever its domain, sender, or send chooses. Null clears it to inherit; omit to leave it unchanged. A template has no recording choice. Verification templates are always excluded.
+       */
+      mailboxHistory?: TemplateMailboxHistory | null | undefined;
     };
   };
   path: {
@@ -35265,6 +35570,7 @@ export type MailboxesListOrganizationThreadsData = {
   body?: never;
   path?: never;
   query?: {
+    includeReplyEvidence?: boolean | null | undefined;
     limit?: number | null | undefined;
     cursor?: string | undefined;
     after?: string | undefined;
@@ -35594,6 +35900,146 @@ export type MailboxesUpdateThreadResponses = {
 
 export type MailboxesUpdateThreadResponse =
   MailboxesUpdateThreadResponses[keyof MailboxesUpdateThreadResponses];
+
+export type MailboxesListAutomatedSendsData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+  };
+  query?: {
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+    /**
+     * Match words or word prefixes in the subject, the recipient address, and the sender address. Every word must match.
+     */
+    q?: string | undefined;
+    threadId?: MailboxThreadId | undefined;
+    /**
+     * Only entries sent from this exact address, compared case-insensitively.
+     */
+    from?: string | undefined;
+    /**
+     * Only entries delivered to this exact recipient, compared case-insensitively.
+     */
+    to?: string | undefined;
+    /**
+     * Only entries whose delivery has this status.
+     */
+    status?:
+      | "pending"
+      | "scheduled"
+      | "queued"
+      | "processing"
+      | "sent"
+      | "delivered"
+      | "read"
+      | "failed"
+      | "bounced"
+      | "complained"
+      | undefined;
+    after?: string | undefined;
+    before?: string | undefined;
+  };
+  url: "/v1/mailboxes/{id}/automated";
+};
+
+export type MailboxesListAutomatedSendsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListAutomatedSendsError =
+  MailboxesListAutomatedSendsErrors[keyof MailboxesListAutomatedSendsErrors];
+
+export type MailboxesListAutomatedSendsResponses = {
+  /**
+   * MailboxAutomatedSendPage
+   */
+  200: MailboxAutomatedSendPage;
+};
+
+export type MailboxesListAutomatedSendsResponse =
+  MailboxesListAutomatedSendsResponses[keyof MailboxesListAutomatedSendsResponses];
+
+export type MailboxesGetAutomatedSendData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+    automatedSendId: MailboxAutomatedSendId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/automated/{automatedSendId}";
+};
+
+export type MailboxesGetAutomatedSendErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesGetAutomatedSendError =
+  MailboxesGetAutomatedSendErrors[keyof MailboxesGetAutomatedSendErrors];
+
+export type MailboxesGetAutomatedSendResponses = {
+  /**
+   * MailboxAutomatedSendContent
+   */
+  200: MailboxAutomatedSendContent;
+};
+
+export type MailboxesGetAutomatedSendResponse =
+  MailboxesGetAutomatedSendResponses[keyof MailboxesGetAutomatedSendResponses];
 
 export type MailboxesUnsubscribeThreadData = {
   body: {
@@ -36285,7 +36731,7 @@ export type MailboxesSendMessageData = {
   body: SendMailboxEmailPayload | SendMailboxChatPayload;
   headers?: {
     /**
-     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.
+     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.
      */
     "idempotency-key"?: string | undefined;
   };
@@ -36589,7 +37035,7 @@ export type MailboxesReplyData = {
   body: ReplyMailboxEmailPayload | ReplyMailboxChatPayload;
   headers?: {
     /**
-     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.
+     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.
      */
     "idempotency-key"?: string | undefined;
   };
@@ -36671,7 +37117,7 @@ export type MailboxesReplyAllData = {
   body: ReplyMailboxEmailPayload | ReplyMailboxChatPayload;
   headers?: {
     /**
-     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.
+     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.
      */
     "idempotency-key"?: string | undefined;
   };
@@ -36761,7 +37207,7 @@ export type MailboxesForwardData = {
   };
   headers?: {
     /**
-     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.
+     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.
      */
     "idempotency-key"?: string | undefined;
   };
@@ -36849,7 +37295,7 @@ export type MailboxesRsvpData = {
   };
   headers?: {
     /**
-     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.
+     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.
      */
     "idempotency-key"?: string | undefined;
   };
@@ -37504,6 +37950,10 @@ export type MailboxesCreateDraftErrors = {
    */
   404: ResourceNotFoundError;
   /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
    * ValidationError
    */
   422: ValidationError;
@@ -37647,6 +38097,7 @@ export type MailboxesUpdateDraftData = {
     text?: string | null | undefined;
     html?: string | null | undefined;
     attachments?: Array<EmailAttachment> | null | undefined;
+    quoteOriginal?: boolean | null | undefined;
   };
   path: {
     id: MailboxId;
@@ -37708,7 +38159,7 @@ export type MailboxesSendDraftData = {
   body?: never;
   headers?: {
     /**
-     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.
+     * Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.
      */
     "idempotency-key"?: string | undefined;
   };
@@ -37716,7 +38167,9 @@ export type MailboxesSendDraftData = {
     id: MailboxId;
     draftId: MailboxDraftId;
   };
-  query?: never;
+  query?: {
+    draftRevision?: number | null | undefined;
+  };
   url: "/v1/mailboxes/{id}/drafts/{draftId}/send";
 };
 
