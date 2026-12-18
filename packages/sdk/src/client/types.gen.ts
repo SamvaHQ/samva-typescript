@@ -5891,6 +5891,7 @@ export type AgentTestDecision = {
   tool?: string | null | undefined;
   outcome: "allow" | "hold" | "refuse";
   text?: string | null | undefined;
+  reason?: string | null | undefined;
 };
 
 export type AgentTestId = string;

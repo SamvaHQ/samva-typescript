@@ -1,3 +1,10 @@
+## @samva/webhooks@0.68.1
+
+### Say why a test handed off
+
+An agent test's hand-off decision now carries `reason`, the agent's own words for why it passed
+the conversation to your team. Comparisons against expected decisions still ignore it.
+
 ## @samva/webhooks@0.68.0
 
 ### Display contact names

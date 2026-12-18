@@ -1,8 +1,7 @@
 # samva
 
-Samva is email and WhatsApp for AI agents, and the API developers build on. An agent gets its own address and WhatsApp number, and the same platform covers transactional and campaign sending, inbound replies threaded into conversations, programmable mailboxes, and signed webhooks.
-
-TypeScript SDK for Samva's public customer API.
+Use the Samva TypeScript SDK to send email and WhatsApp messages, manage mailboxes and build
+agent workflows. Start with the [Promise client](#quick-start) or the [Effect client](#effect-quick-start).
 
 ## Author a hosted agent
 

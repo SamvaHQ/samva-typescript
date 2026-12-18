@@ -63,6 +63,7 @@ export type AgentTestDecision = {
   readonly tool?: string | null;
   readonly outcome: "allow" | "hold" | "refuse";
   readonly text?: string | null;
+  readonly reason?: string | null;
 };
 export const AgentTestDecision = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -98,6 +99,7 @@ export const AgentTestDecision = /* @__PURE__ */ (() =>
       Schema.Literal("refuse"),
     ]),
     text: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    reason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
   }).annotate({ identifier: "AgentTestDecision" }))();
 export type AgentModelPrice = {
   readonly inputPerMillionDollars: number;
