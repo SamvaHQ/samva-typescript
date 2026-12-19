@@ -656,13 +656,14 @@ const signature = (
   };
   const locations = ["header", "path", "query"] as const;
   const body = operation.body;
-  // Named channel variants stay flat; inline unions with other parameters keep their published
-  // nested body input. Root unions without other parameters are already flat.
+  // Signup shipped with flat fields before the Business app introduced a second finish event.
+  // Other inline unions with path or query parameters keep their published nested body input.
   if (
     body !== undefined &&
     body.schema.logicalOperator === "or" &&
     body.schema.items?.every((item) => objectBody(item) !== undefined) &&
-    (body.schema.items.every((item) => item.$ref !== undefined) ||
+    (operation.id === "whatsappCompleteSignupSession" ||
+      body.schema.items.every((item) => item.$ref !== undefined) ||
       locations.every((location) =>
         operation.parameters[location].every(
           (parameter) => parameter.name.toLowerCase() === "idempotency-key",

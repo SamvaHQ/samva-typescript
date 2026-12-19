@@ -1,3 +1,37 @@
+## samva@0.68.2
+
+### Phone numbers are available to every organization
+
+Searching, listing, reading and releasing phone numbers, and turning on voice for a number, no
+longer list `FlagDisabledError`. Permissions, plan entitlements, capacity and verification still
+apply. Buying a number for SMS can still return `403 FlagDisabledError` (`flag: "sms"`), because
+SMS is available only to selected organizations.
+
+### Complete WhatsApp Business app signup without a phone number ID
+
+When WhatsApp returns `FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING` without a phone number ID,
+pass the login `code`, `wabaId` and `event` to `completeSignupSession`. Samva continues only if
+it can verify exactly one number on the account. If the account has several numbers, supply
+the selected `phoneNumberId`. The regular `FINISH` event still requires it.
+
+### Conversation flows on agents
+
+An agent's definition and module manifest now accept a `flow` with `version: 1` for steps like
+checking availability, booking or taking a message. Samva rejects missing step references,
+duplicate step IDs and reused actions. Published email and WhatsApp conversations and dashboard
+tests follow the flow and use only its named actions. Agents without a flow keep every granted tool.
+
+### Calls no longer return a flag error
+
+AI calls are available to every organization. Call operations no longer list `FlagDisabledError`.
+Per-number call settings still require phone numbers to be enabled.
+
+### Two native speech voices for agents
+
+Set an agent's `voice` to `fola` or `marin`. Each name identifies a fixed voice and model that
+both hears and answers the caller. Both voices require `languageHints` of `["en"]`. Samva rejects
+drafts that specify another language.
+
 ## samva@0.68.1
 
 ### Say why a test handed off

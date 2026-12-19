@@ -1756,26 +1756,58 @@ export const WhatsappCompleteSignupSessionPathParams = /* @__PURE__ */ (() =>
       }),
     ),
   }))();
-export type WhatsappCompleteSignupSessionRequestJson = {
-  readonly code: __SamvaRuntimeNonEmptySensitiveString;
-  readonly wabaId: string;
-  readonly phoneNumberId: string;
-  readonly event: "FINISH" | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
-};
+export type WhatsappCompleteSignupSessionRequestJson =
+  | {
+      readonly prepareInbox?: true;
+      readonly code: __SamvaRuntimeNonEmptySensitiveString;
+      readonly wabaId: string;
+      readonly event: "FINISH";
+      readonly phoneNumberId: string;
+    }
+  | {
+      readonly prepareInbox?: true;
+      readonly code: __SamvaRuntimeNonEmptySensitiveString;
+      readonly wabaId: string;
+      readonly event: "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
+      readonly phoneNumberId?: string;
+    };
 export const WhatsappCompleteSignupSessionRequestJson = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    code: __SamvaRuntimeNonEmptySensitiveString,
-    wabaId: Schema.String.check(
-      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-    ),
-    phoneNumberId: Schema.String.check(
-      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-    ),
-    event: Schema.Union([
-      Schema.Literal("FINISH"),
-      Schema.Literal("FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"),
-    ]),
-  }))();
+  Schema.Union([
+    Schema.Struct({
+      prepareInbox: Schema.optionalKey(
+        Schema.Literal(true).annotate({
+          description:
+            "Prepare a shared mailbox when connecting from Today. Requires an organization-wide dashboard session with permission to manage mailboxes. Omit for API keys.",
+        }),
+      ),
+      code: __SamvaRuntimeNonEmptySensitiveString,
+      wabaId: Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      ),
+      event: Schema.Literal("FINISH"),
+      phoneNumberId: Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      ),
+    }),
+    Schema.Struct({
+      prepareInbox: Schema.optionalKey(
+        Schema.Literal(true).annotate({
+          description:
+            "Prepare a shared mailbox when connecting from Today. Requires an organization-wide dashboard session with permission to manage mailboxes. Omit for API keys.",
+        }),
+      ),
+      code: __SamvaRuntimeNonEmptySensitiveString,
+      wabaId: Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      ),
+      event: Schema.Literal("FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"),
+      phoneNumberId: Schema.optionalKey(
+        Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        ),
+      ),
+    }),
+  ]))();
 export type WhatsappCompleteSignupSession202 = { readonly sessionId: string };
 export const WhatsappCompleteSignupSession202 = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -2286,7 +2318,7 @@ export const WhatsappCompleteSignupSessionEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Complete a WhatsApp signup session")
     .annotate(
       OpenApi.Description,
-      "Starts provisioning the selected WhatsApp number. Check the session's signup status before using the number. A session completes once; a second completion answers 409.",
+      "Starts provisioning the selected WhatsApp number. Only Business app signup can omit phoneNumberId, and only when the account has exactly one number. Check the session status before using the number. A second completion returns 409.",
     ))();
 export const WhatsappGetStatsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("whatsappGetStats", "/v1/whatsapp/stats", {

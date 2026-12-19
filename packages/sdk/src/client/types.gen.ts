@@ -5588,6 +5588,7 @@ export type AgentModuleManifest = {
   eventTriggers?: Array<string> | undefined;
   followUpTemplate?: TemplateId | string | undefined;
   voice?: AgentVoiceSettings | undefined;
+  flow?: AgentFlow | undefined;
   tools: {
     [key: string]: AgentModuleTool;
   };
@@ -5610,6 +5611,7 @@ export type AgentModuleManifestWritable = {
   eventTriggers?: Array<string> | undefined;
   followUpTemplate?: TemplateId | string | undefined;
   voice?: AgentVoiceSettings | undefined;
+  flow?: AgentFlow | undefined;
   tools: {
     [key: string]: AgentModuleToolWritable | undefined;
   };
@@ -5634,7 +5636,130 @@ export type AgentModuleToolWritable = {
 
 export type VoiceLanguageHint = string;
 
-export type VoiceName = "kiran" | "sage" | "river" | "harbor" | "ember";
+export type VoiceName =
+  | "kiran"
+  | "sage"
+  | "river"
+  | "harbor"
+  | "ember"
+  | "fola"
+  | "achernar"
+  | "achird"
+  | "algenib"
+  | "algieba"
+  | "alnilam"
+  | "aoede"
+  | "arlo"
+  | "autonoe"
+  | "bodi"
+  | "brio"
+  | "callirrhoe"
+  | "charon"
+  | "cleo"
+  | "cruz"
+  | "daro"
+  | "despina"
+  | "elio"
+  | "enceladus"
+  | "enya"
+  | "enzo"
+  | "erinome"
+  | "fenrir"
+  | "finn"
+  | "gacrux"
+  | "gero"
+  | "hali"
+  | "iapetus"
+  | "jett"
+  | "jori"
+  | "kira"
+  | "knox"
+  | "koda"
+  | "kore"
+  | "laomedeia"
+  | "leda"
+  | "lora"
+  | "ludo"
+  | "lumi"
+  | "mako"
+  | "milo"
+  | "neno"
+  | "nika"
+  | "nyla"
+  | "olin"
+  | "orus"
+  | "puck"
+  | "pulcherrima"
+  | "rami"
+  | "rasalgethi"
+  | "riko"
+  | "rina"
+  | "sadachbia"
+  | "sadaltager"
+  | "sami"
+  | "schedar"
+  | "sola"
+  | "sulafat"
+  | "tari"
+  | "tavi"
+  | "tova"
+  | "umbriel"
+  | "varo"
+  | "veda"
+  | "vindemiatrix"
+  | "zali"
+  | "zeno"
+  | "zephyr"
+  | "zubenelgenubi"
+  | "zuri"
+  | "marin"
+  | "aabha"
+  | "alloy"
+  | "ash"
+  | "bailin"
+  | "ballad"
+  | "beacon"
+  | "bossa"
+  | "brise"
+  | "calandria"
+  | "cedar"
+  | "cinder"
+  | "compas"
+  | "coral"
+  | "delta"
+  | "destello"
+  | "echo"
+  | "flitz"
+  | "gleam"
+  | "halo"
+  | "harema"
+  | "hornero"
+  | "juni"
+  | "lino"
+  | "luciernaga"
+  | "meridian"
+  | "nader"
+  | "nira"
+  | "noeul"
+  | "nuri"
+  | "orkun"
+  | "pearl"
+  | "quartz"
+  | "ripple"
+  | "sage-live"
+  | "sandeul"
+  | "senda"
+  | "shida"
+  | "shimmer"
+  | "sillage"
+  | "stone"
+  | "tanyang"
+  | "tempo"
+  | "verse"
+  | "vesper"
+  | "willow"
+  | "yaz"
+  | "yomna";
 
 export type WorkingHours = {
   timeZone: TimeZone;
@@ -5720,6 +5845,24 @@ export type AgentModuleBundle = {
   manifest: AgentModuleManifestWritable;
 };
 
+export type AgentFlow = {
+  version: 1;
+  entry: string;
+  nodes: Array<{
+    id: string;
+    kind: "trigger" | "tool" | "conversation" | "booking" | "handoff" | "exit";
+    title: string;
+    summary: string;
+    instructions: string;
+    capability?: "availability" | "booking" | "callback" | "end_call" | null | undefined;
+  }>;
+  edges: Array<{
+    from: string;
+    to: string;
+    label?: string | null | undefined;
+  }>;
+};
+
 export type AgentVoiceSettings = {
   voice: VoiceName;
   languageHints: Array<VoiceLanguageHint>;
@@ -5788,6 +5931,7 @@ export type AgentDefinition = {
   eventTriggers?: Array<string> | undefined;
   followUpTemplate?: TemplateId | string | undefined;
   voice?: AgentVoiceSettings | undefined;
+  flow?: AgentFlow | undefined;
 };
 
 export type DeleteAgentResponse = {
@@ -11595,9 +11739,9 @@ export type PhoneNumbersSearchAvailableNumbersErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * ForbiddenError
    */
-  403: FlagDisabledError | ForbiddenError;
+  403: ForbiddenError;
   /**
    * ValidationError
    */
@@ -11678,9 +11822,9 @@ export type PhoneNumbersListPhoneNumbersErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * ForbiddenError
    */
-  403: FlagDisabledError | ForbiddenError;
+  403: ForbiddenError;
   /**
    * ValidationError
    */
@@ -11841,9 +11985,9 @@ export type PhoneNumbersReleasePhoneNumberErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * ForbiddenError
    */
-  403: FlagDisabledError | ForbiddenError;
+  403: ForbiddenError;
   /**
    * ResourceNotFoundError
    */
@@ -11900,9 +12044,9 @@ export type PhoneNumbersGetPhoneNumberErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * ForbiddenError
    */
-  403: FlagDisabledError | ForbiddenError;
+  403: ForbiddenError;
   /**
    * ResourceNotFoundError
    */
@@ -11981,9 +12125,9 @@ export type PhoneNumbersSetPhoneNumberVoiceErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * ForbiddenError
    */
-  403: FlagDisabledError | ForbiddenError;
+  403: ForbiddenError;
   /**
    * ResourceNotFoundError
    */
@@ -12070,9 +12214,9 @@ export type CallsListErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * ForbiddenError
    */
-  403: FlagDisabledError | ForbiddenError;
+  403: ForbiddenError;
   /**
    * ValidationError
    */
@@ -12141,9 +12285,13 @@ export type CallsPlaceErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * PaymentRequiredError
    */
-  403: FlagDisabledError | ForbiddenError;
+  402: PaymentRequiredError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
   /**
    * ResourceNotFoundError
    */
@@ -12196,9 +12344,9 @@ export type CallsGetErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * ForbiddenError
    */
-  403: FlagDisabledError | ForbiddenError;
+  403: ForbiddenError;
   /**
    * ResourceNotFoundError
    */
@@ -12247,9 +12395,9 @@ export type CallsGetRecordingErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * ForbiddenError
    */
-  403: FlagDisabledError | ForbiddenError;
+  403: ForbiddenError;
   /**
    * ResourceNotFoundError
    */
@@ -12299,9 +12447,9 @@ export type CallsCancelErrors = {
    */
   401: UnauthorizedError;
   /**
-   * FlagDisabledError | ForbiddenError
+   * ForbiddenError
    */
-  403: FlagDisabledError | ForbiddenError;
+  403: ForbiddenError;
   /**
    * ResourceNotFoundError
    */
@@ -42375,12 +42523,27 @@ export type WhatsappCreateSignupSessionResponse =
   WhatsappCreateSignupSessionResponses[keyof WhatsappCreateSignupSessionResponses];
 
 export type WhatsappCompleteSignupSessionData = {
-  body: {
-    code: string;
-    wabaId: string;
-    phoneNumberId: string;
-    event: "FINISH" | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
-  };
+  body:
+    | {
+        /**
+         * Prepare a shared mailbox when connecting from Today. Requires an organization-wide dashboard session with permission to manage mailboxes. Omit for API keys.
+         */
+        prepareInbox?: true | undefined;
+        code: string;
+        wabaId: string;
+        event: "FINISH";
+        phoneNumberId: string;
+      }
+    | {
+        /**
+         * Prepare a shared mailbox when connecting from Today. Requires an organization-wide dashboard session with permission to manage mailboxes. Omit for API keys.
+         */
+        prepareInbox?: true | undefined;
+        code: string;
+        wabaId: string;
+        event: "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
+        phoneNumberId?: string | undefined;
+      };
   path: {
     sessionId: string;
   };

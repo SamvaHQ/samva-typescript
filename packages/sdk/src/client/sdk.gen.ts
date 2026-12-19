@@ -2219,7 +2219,7 @@ export class Calls {
   /**
    * Place a call
    *
-   * Queue a phone call from one of your numbers, held by a published agent. The call rings inside its window, is redialled up to maxAttempts times when nobody answers, and ends with one outcome. Subscribe to call.completed or poll the call to read it.
+   * Queue a phone call from one of your numbers, held by a published agent. The call rings inside its window, is redialled up to maxAttempts times when nobody answers, and ends with one outcome. Subscribe to call.completed or poll the call to read it. Voice agents need a paid plan: on Free this answers 402 with resource `voice`.
    */
   public static place<ThrowOnError extends boolean = false>(
     parameters: {
@@ -22748,35 +22748,42 @@ export class Whatsapp {
   /**
    * Complete a WhatsApp signup session
    *
-   * Starts provisioning the selected WhatsApp number. Check the session's signup status before using the number. A session completes once; a second completion answers 409.
+   * Starts provisioning the selected WhatsApp number. Only Business app signup can omit phoneNumberId, and only when the account has exactly one number. Check the session status before using the number. A second completion returns 409.
    */
   public static completeSignupSession<ThrowOnError extends boolean = false>(
     parameters: {
       sessionId: string;
-      code: string;
-      wabaId: string;
-      phoneNumberId: string;
-      event: "FINISH" | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
-    },
+    } & (
+      | {
+          /**
+           * Prepare a shared mailbox when connecting from Today. Requires an organization-wide dashboard session with permission to manage mailboxes. Omit for API keys.
+           */
+          prepareInbox?: true | undefined;
+          code: string;
+          wabaId: string;
+          event: "FINISH";
+          phoneNumberId: string;
+        }
+      | {
+          /**
+           * Prepare a shared mailbox when connecting from Today. Requires an organization-wide dashboard session with permission to manage mailboxes. Omit for API keys.
+           */
+          prepareInbox?: true | undefined;
+          code: string;
+          wabaId: string;
+          event: "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
+          phoneNumberId?: string | undefined;
+        }
+    ),
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
     WhatsappCompleteSignupSessionResponses,
     WhatsappCompleteSignupSessionErrors,
     ThrowOnError
   > {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "path", key: "sessionId" },
-            { in: "body", key: "code" },
-            { in: "body", key: "wabaId" },
-            { in: "body", key: "phoneNumberId" },
-            { in: "body", key: "event" },
-          ],
-        },
-      ],
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "sessionId" }] }]);
+    params.body = Object.fromEntries(
+      Object.entries(parameters).filter(([key]) => !["sessionId"].includes(key)),
     );
     return requestWithPolicy(
       options?.client ?? client,
@@ -22792,7 +22799,6 @@ export class Whatsapp {
           url: "/v1/whatsapp/signup-sessions/{sessionId}/complete",
           ...options,
           ...params,
-          body: params.body ?? {},
           headers: { "Content-Type": "application/json", ...headers, ...params.headers },
           signal,
         }),

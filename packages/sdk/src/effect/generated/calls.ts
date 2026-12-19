@@ -11,13 +11,13 @@ import {
   CallOutcomeDefinition,
   ConflictError,
   ContactId,
-  FlagDisabledError,
   ForbiddenError,
   GatewayTimeoutError,
   InternalError,
   JsonObject,
   MalformedRequestError,
   NamespaceId,
+  PaymentRequiredError,
   ResourceNotFoundError,
   SmsPhoneNumberId,
   UnauthorizedError,
@@ -223,9 +223,8 @@ export type CallsList400 = MalformedRequestError;
 export const CallsList400 = MalformedRequestError;
 export type CallsList401 = UnauthorizedError;
 export const CallsList401 = UnauthorizedError;
-export type CallsList403 = FlagDisabledError | ForbiddenError;
-export const CallsList403 = /* @__PURE__ */ (() =>
-  Schema.Union([FlagDisabledError, ForbiddenError]))();
+export type CallsList403 = ForbiddenError;
+export const CallsList403 = ForbiddenError;
 export type CallsList422 = ValidationError;
 export const CallsList422 = ValidationError;
 export type CallsList500 = InternalError;
@@ -312,9 +311,10 @@ export type CallsPlace400 = MalformedRequestError;
 export const CallsPlace400 = MalformedRequestError;
 export type CallsPlace401 = UnauthorizedError;
 export const CallsPlace401 = UnauthorizedError;
-export type CallsPlace403 = FlagDisabledError | ForbiddenError;
-export const CallsPlace403 = /* @__PURE__ */ (() =>
-  Schema.Union([FlagDisabledError, ForbiddenError]))();
+export type CallsPlace402 = PaymentRequiredError;
+export const CallsPlace402 = PaymentRequiredError;
+export type CallsPlace403 = ForbiddenError;
+export const CallsPlace403 = ForbiddenError;
 export type CallsPlace404 = ResourceNotFoundError;
 export const CallsPlace404 = ResourceNotFoundError;
 export type CallsPlace409 = ConflictError;
@@ -333,9 +333,8 @@ export type CallsGet400 = MalformedRequestError;
 export const CallsGet400 = MalformedRequestError;
 export type CallsGet401 = UnauthorizedError;
 export const CallsGet401 = UnauthorizedError;
-export type CallsGet403 = FlagDisabledError | ForbiddenError;
-export const CallsGet403 = /* @__PURE__ */ (() =>
-  Schema.Union([FlagDisabledError, ForbiddenError]))();
+export type CallsGet403 = ForbiddenError;
+export const CallsGet403 = ForbiddenError;
 export type CallsGet404 = ResourceNotFoundError;
 export const CallsGet404 = ResourceNotFoundError;
 export type CallsGet422 = ValidationError;
@@ -352,9 +351,8 @@ export type CallsCancel400 = MalformedRequestError;
 export const CallsCancel400 = MalformedRequestError;
 export type CallsCancel401 = UnauthorizedError;
 export const CallsCancel401 = UnauthorizedError;
-export type CallsCancel403 = FlagDisabledError | ForbiddenError;
-export const CallsCancel403 = /* @__PURE__ */ (() =>
-  Schema.Union([FlagDisabledError, ForbiddenError]))();
+export type CallsCancel403 = ForbiddenError;
+export const CallsCancel403 = ForbiddenError;
 export type CallsCancel404 = ResourceNotFoundError;
 export const CallsCancel404 = ResourceNotFoundError;
 export type CallsCancel409 = ConflictError;
@@ -373,9 +371,8 @@ export type CallsGetRecording400 = MalformedRequestError;
 export const CallsGetRecording400 = MalformedRequestError;
 export type CallsGetRecording401 = UnauthorizedError;
 export const CallsGetRecording401 = UnauthorizedError;
-export type CallsGetRecording403 = FlagDisabledError | ForbiddenError;
-export const CallsGetRecording403 = /* @__PURE__ */ (() =>
-  Schema.Union([FlagDisabledError, ForbiddenError]))();
+export type CallsGetRecording403 = ForbiddenError;
+export const CallsGetRecording403 = ForbiddenError;
 export type CallsGetRecording404 = ResourceNotFoundError;
 export const CallsGetRecording404 = ResourceNotFoundError;
 export type CallsGetRecording422 = ValidationError;
@@ -413,6 +410,7 @@ export const CallsPlaceEndpoint = /* @__PURE__ */ (() =>
     error: [
       CallsPlace400.pipe(HttpApiSchema.status(400)),
       CallsPlace401.pipe(HttpApiSchema.status(401)),
+      CallsPlace402.pipe(HttpApiSchema.status(402)),
       CallsPlace403.pipe(HttpApiSchema.status(403)),
       CallsPlace404.pipe(HttpApiSchema.status(404)),
       CallsPlace409.pipe(HttpApiSchema.status(409)),
@@ -426,7 +424,7 @@ export const CallsPlaceEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Place a call")
     .annotate(
       OpenApi.Description,
-      "Queue a phone call from one of your numbers, held by a published agent. The call rings inside its window, is redialled up to maxAttempts times when nobody answers, and ends with one outcome. Subscribe to call.completed or poll the call to read it.",
+      "Queue a phone call from one of your numbers, held by a published agent. The call rings inside its window, is redialled up to maxAttempts times when nobody answers, and ends with one outcome. Subscribe to call.completed or poll the call to read it. Voice agents need a paid plan: on Free this answers 402 with resource `voice`.",
     ))();
 export const CallsGetEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("callsGet", "/v1/calls/:id", {

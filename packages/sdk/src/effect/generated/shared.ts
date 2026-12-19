@@ -350,7 +350,130 @@ export const TemplateId = /* @__PURE__ */ (() =>
       identifier: "TemplateId",
     }),
   ).pipe(Schema.brand("TemplateId")))();
-export type VoiceName = "kiran" | "sage" | "river" | "harbor" | "ember";
+export type VoiceName =
+  | "kiran"
+  | "sage"
+  | "river"
+  | "harbor"
+  | "ember"
+  | "fola"
+  | "achernar"
+  | "achird"
+  | "algenib"
+  | "algieba"
+  | "alnilam"
+  | "aoede"
+  | "arlo"
+  | "autonoe"
+  | "bodi"
+  | "brio"
+  | "callirrhoe"
+  | "charon"
+  | "cleo"
+  | "cruz"
+  | "daro"
+  | "despina"
+  | "elio"
+  | "enceladus"
+  | "enya"
+  | "enzo"
+  | "erinome"
+  | "fenrir"
+  | "finn"
+  | "gacrux"
+  | "gero"
+  | "hali"
+  | "iapetus"
+  | "jett"
+  | "jori"
+  | "kira"
+  | "knox"
+  | "koda"
+  | "kore"
+  | "laomedeia"
+  | "leda"
+  | "lora"
+  | "ludo"
+  | "lumi"
+  | "mako"
+  | "milo"
+  | "neno"
+  | "nika"
+  | "nyla"
+  | "olin"
+  | "orus"
+  | "puck"
+  | "pulcherrima"
+  | "rami"
+  | "rasalgethi"
+  | "riko"
+  | "rina"
+  | "sadachbia"
+  | "sadaltager"
+  | "sami"
+  | "schedar"
+  | "sola"
+  | "sulafat"
+  | "tari"
+  | "tavi"
+  | "tova"
+  | "umbriel"
+  | "varo"
+  | "veda"
+  | "vindemiatrix"
+  | "zali"
+  | "zeno"
+  | "zephyr"
+  | "zubenelgenubi"
+  | "zuri"
+  | "marin"
+  | "aabha"
+  | "alloy"
+  | "ash"
+  | "bailin"
+  | "ballad"
+  | "beacon"
+  | "bossa"
+  | "brise"
+  | "calandria"
+  | "cedar"
+  | "cinder"
+  | "compas"
+  | "coral"
+  | "delta"
+  | "destello"
+  | "echo"
+  | "flitz"
+  | "gleam"
+  | "halo"
+  | "harema"
+  | "hornero"
+  | "juni"
+  | "lino"
+  | "luciernaga"
+  | "meridian"
+  | "nader"
+  | "nira"
+  | "noeul"
+  | "nuri"
+  | "orkun"
+  | "pearl"
+  | "quartz"
+  | "ripple"
+  | "sage-live"
+  | "sandeul"
+  | "senda"
+  | "shida"
+  | "shimmer"
+  | "sillage"
+  | "stone"
+  | "tanyang"
+  | "tempo"
+  | "verse"
+  | "vesper"
+  | "willow"
+  | "yaz"
+  | "yomna";
 export const VoiceName = /* @__PURE__ */ (() =>
   Schema.Union([
     Schema.Literal("kiran"),
@@ -358,6 +481,124 @@ export const VoiceName = /* @__PURE__ */ (() =>
     Schema.Literal("river"),
     Schema.Literal("harbor"),
     Schema.Literal("ember"),
+    Schema.Literal("fola"),
+    Schema.Literal("achernar"),
+    Schema.Literal("achird"),
+    Schema.Literal("algenib"),
+    Schema.Literal("algieba"),
+    Schema.Literal("alnilam"),
+    Schema.Literal("aoede"),
+    Schema.Literal("arlo"),
+    Schema.Literal("autonoe"),
+    Schema.Literal("bodi"),
+    Schema.Literal("brio"),
+    Schema.Literal("callirrhoe"),
+    Schema.Literal("charon"),
+    Schema.Literal("cleo"),
+    Schema.Literal("cruz"),
+    Schema.Literal("daro"),
+    Schema.Literal("despina"),
+    Schema.Literal("elio"),
+    Schema.Literal("enceladus"),
+    Schema.Literal("enya"),
+    Schema.Literal("enzo"),
+    Schema.Literal("erinome"),
+    Schema.Literal("fenrir"),
+    Schema.Literal("finn"),
+    Schema.Literal("gacrux"),
+    Schema.Literal("gero"),
+    Schema.Literal("hali"),
+    Schema.Literal("iapetus"),
+    Schema.Literal("jett"),
+    Schema.Literal("jori"),
+    Schema.Literal("kira"),
+    Schema.Literal("knox"),
+    Schema.Literal("koda"),
+    Schema.Literal("kore"),
+    Schema.Literal("laomedeia"),
+    Schema.Literal("leda"),
+    Schema.Literal("lora"),
+    Schema.Literal("ludo"),
+    Schema.Literal("lumi"),
+    Schema.Literal("mako"),
+    Schema.Literal("milo"),
+    Schema.Literal("neno"),
+    Schema.Literal("nika"),
+    Schema.Literal("nyla"),
+    Schema.Literal("olin"),
+    Schema.Literal("orus"),
+    Schema.Literal("puck"),
+    Schema.Literal("pulcherrima"),
+    Schema.Literal("rami"),
+    Schema.Literal("rasalgethi"),
+    Schema.Literal("riko"),
+    Schema.Literal("rina"),
+    Schema.Literal("sadachbia"),
+    Schema.Literal("sadaltager"),
+    Schema.Literal("sami"),
+    Schema.Literal("schedar"),
+    Schema.Literal("sola"),
+    Schema.Literal("sulafat"),
+    Schema.Literal("tari"),
+    Schema.Literal("tavi"),
+    Schema.Literal("tova"),
+    Schema.Literal("umbriel"),
+    Schema.Literal("varo"),
+    Schema.Literal("veda"),
+    Schema.Literal("vindemiatrix"),
+    Schema.Literal("zali"),
+    Schema.Literal("zeno"),
+    Schema.Literal("zephyr"),
+    Schema.Literal("zubenelgenubi"),
+    Schema.Literal("zuri"),
+    Schema.Literal("marin"),
+    Schema.Literal("aabha"),
+    Schema.Literal("alloy"),
+    Schema.Literal("ash"),
+    Schema.Literal("bailin"),
+    Schema.Literal("ballad"),
+    Schema.Literal("beacon"),
+    Schema.Literal("bossa"),
+    Schema.Literal("brise"),
+    Schema.Literal("calandria"),
+    Schema.Literal("cedar"),
+    Schema.Literal("cinder"),
+    Schema.Literal("compas"),
+    Schema.Literal("coral"),
+    Schema.Literal("delta"),
+    Schema.Literal("destello"),
+    Schema.Literal("echo"),
+    Schema.Literal("flitz"),
+    Schema.Literal("gleam"),
+    Schema.Literal("halo"),
+    Schema.Literal("harema"),
+    Schema.Literal("hornero"),
+    Schema.Literal("juni"),
+    Schema.Literal("lino"),
+    Schema.Literal("luciernaga"),
+    Schema.Literal("meridian"),
+    Schema.Literal("nader"),
+    Schema.Literal("nira"),
+    Schema.Literal("noeul"),
+    Schema.Literal("nuri"),
+    Schema.Literal("orkun"),
+    Schema.Literal("pearl"),
+    Schema.Literal("quartz"),
+    Schema.Literal("ripple"),
+    Schema.Literal("sage-live"),
+    Schema.Literal("sandeul"),
+    Schema.Literal("senda"),
+    Schema.Literal("shida"),
+    Schema.Literal("shimmer"),
+    Schema.Literal("sillage"),
+    Schema.Literal("stone"),
+    Schema.Literal("tanyang"),
+    Schema.Literal("tempo"),
+    Schema.Literal("verse"),
+    Schema.Literal("vesper"),
+    Schema.Literal("willow"),
+    Schema.Literal("yaz"),
+    Schema.Literal("yomna"),
   ]).annotate({ identifier: "VoiceName" }))();
 export type VoiceLanguageHint = string;
 export const VoiceLanguageHint = /* @__PURE__ */ (() =>
@@ -367,6 +608,153 @@ export const VoiceLanguageHint = /* @__PURE__ */ (() =>
       identifier: "VoiceLanguageHint",
     }),
   ))();
+export type AgentFlow = {
+  readonly version: 1;
+  readonly entry: string;
+  readonly nodes: globalThis.ReadonlyArray<{
+    readonly id: string;
+    readonly kind: "trigger" | "tool" | "conversation" | "booking" | "handoff" | "exit";
+    readonly title: string;
+    readonly summary: string;
+    readonly instructions: string;
+    readonly capability?: "availability" | "booking" | "callback" | "end_call" | null;
+  }>;
+  readonly edges: globalThis.ReadonlyArray<{
+    readonly from: string;
+    readonly to: string;
+    readonly label?: string | null;
+  }>;
+};
+export const AgentFlow = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    version: Schema.Literal(1),
+    entry: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(40).annotate({ expected: "a string with at most 40 code points" }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^[a-z][a-z0-9_-]*$", "u")).annotate({
+          expected: "a string matching the RegExp ^[a-z][a-z0-9_-]*$",
+        }),
+      )
+      .check(Schema.isMaxLength(40).annotate({ expected: "a value with a length of at most 40" })),
+    nodes: Schema.Array(
+      Schema.Struct({
+        id: Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        )
+          .check(
+            Schema.isMaxCodePoints(40).annotate({
+              expected: "a string with at most 40 code points",
+            }),
+          )
+          .check(
+            Schema.isPattern(new globalThis.RegExp("^[a-z][a-z0-9_-]*$", "u")).annotate({
+              expected: "a string matching the RegExp ^[a-z][a-z0-9_-]*$",
+            }),
+          )
+          .check(
+            Schema.isMaxLength(40).annotate({ expected: "a value with a length of at most 40" }),
+          ),
+        kind: Schema.Union([
+          Schema.Literal("trigger"),
+          Schema.Literal("tool"),
+          Schema.Literal("conversation"),
+          Schema.Literal("booking"),
+          Schema.Literal("handoff"),
+          Schema.Literal("exit"),
+        ]),
+        title: Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        )
+          .check(
+            Schema.isMaxCodePoints(60).annotate({
+              expected: "a string with at most 60 code points",
+            }),
+          )
+          .check(
+            Schema.isMaxLength(60).annotate({ expected: "a value with a length of at most 60" }),
+          ),
+        summary: Schema.String.check(
+          Schema.isMaxCodePoints(120).annotate({
+            expected: "a string with at most 120 code points",
+          }),
+        ).check(
+          Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
+        ),
+        instructions: Schema.String.check(
+          Schema.isMaxCodePoints(1000).annotate({
+            expected: "a string with at most 1000 code points",
+          }),
+        ).check(
+          Schema.isMaxLength(1000).annotate({ expected: "a value with a length of at most 1000" }),
+        ),
+        capability: Schema.optionalKey(
+          Schema.Union([
+            Schema.Union([
+              Schema.Literal("availability"),
+              Schema.Literal("booking"),
+              Schema.Literal("callback"),
+              Schema.Literal("end_call"),
+            ]),
+            Schema.Null,
+          ]),
+        ),
+      }),
+    )
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(Schema.isMaxLength(24).annotate({ expected: "a value with a length of at most 24" })),
+    edges: Schema.Array(
+      Schema.Struct({
+        from: Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        )
+          .check(
+            Schema.isMaxCodePoints(40).annotate({
+              expected: "a string with at most 40 code points",
+            }),
+          )
+          .check(
+            Schema.isPattern(new globalThis.RegExp("^[a-z][a-z0-9_-]*$", "u")).annotate({
+              expected: "a string matching the RegExp ^[a-z][a-z0-9_-]*$",
+            }),
+          )
+          .check(
+            Schema.isMaxLength(40).annotate({ expected: "a value with a length of at most 40" }),
+          ),
+        to: Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        )
+          .check(
+            Schema.isMaxCodePoints(40).annotate({
+              expected: "a string with at most 40 code points",
+            }),
+          )
+          .check(
+            Schema.isPattern(new globalThis.RegExp("^[a-z][a-z0-9_-]*$", "u")).annotate({
+              expected: "a string matching the RegExp ^[a-z][a-z0-9_-]*$",
+            }),
+          )
+          .check(
+            Schema.isMaxLength(40).annotate({ expected: "a value with a length of at most 40" }),
+          ),
+        label: Schema.optionalKey(
+          Schema.Union([
+            Schema.String.check(
+              Schema.isMaxCodePoints(32).annotate({
+                expected: "a string with at most 32 code points",
+              }),
+            ).check(
+              Schema.isMaxLength(32).annotate({ expected: "a value with a length of at most 32" }),
+            ),
+            Schema.Null,
+          ]),
+        ),
+      }),
+    ).check(Schema.isMaxLength(48).annotate({ expected: "a value with a length of at most 48" })),
+  }).annotate({ identifier: "AgentFlow" }))();
 export class PaymentRequiredError
   extends /* @__PURE__ */ (() =>
     Schema.TaggedError<PaymentRequiredError>()(
@@ -687,12 +1075,6 @@ export const CallOutcomeName = /* @__PURE__ */ (() =>
       identifier: "CallOutcomeName",
     }),
   ))();
-export class FlagDisabledError
-  extends /* @__PURE__ */ (() =>
-    Schema.TaggedError<FlagDisabledError>()(
-      "FlagDisabledError",
-      Schema.Struct({ flag: Schema.String, message: Schema.String }),
-    ))() {}
 export type CampaignId = string & EffectBrand.Brand<"CampaignId">;
 export const CampaignId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -913,6 +1295,12 @@ export const CampaignFromInput = /* @__PURE__ */ (() =>
     }),
     Schema.Null,
   ]).annotate({ identifier: "CampaignFromInput" }))();
+export class FlagDisabledError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<FlagDisabledError>()(
+      "FlagDisabledError",
+      Schema.Struct({ flag: Schema.String, message: Schema.String }),
+    ))() {}
 export type EmailDomainId = string & EffectBrand.Brand<"EmailDomainId">;
 export const EmailDomainId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -10134,6 +10522,7 @@ export type AgentDefinition = {
   readonly eventTriggers?: globalThis.ReadonlyArray<string>;
   readonly followUpTemplate?: TemplateId | string;
   readonly voice?: AgentVoiceSettings;
+  readonly flow?: AgentFlow;
 };
 export const AgentDefinition = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -10208,6 +10597,7 @@ export const AgentDefinition = /* @__PURE__ */ (() =>
       ]),
     ),
     voice: Schema.optionalKey(AgentVoiceSettings),
+    flow: Schema.optionalKey(AgentFlow),
   }).annotate({ identifier: "AgentDefinition" }))();
 export type AgentModuleManifest = {
   readonly name: AgentName;
@@ -10223,6 +10613,7 @@ export type AgentModuleManifest = {
   readonly eventTriggers?: globalThis.ReadonlyArray<string>;
   readonly followUpTemplate?: TemplateId | string;
   readonly voice?: AgentVoiceSettings;
+  readonly flow?: AgentFlow;
   readonly tools: { readonly [x: string]: AgentModuleTool };
   readonly skills: globalThis.ReadonlyArray<string>;
   readonly events: globalThis.ReadonlyArray<string>;
@@ -10296,6 +10687,7 @@ export const AgentModuleManifest = /* @__PURE__ */ (() =>
       ]),
     ),
     voice: Schema.optionalKey(AgentVoiceSettings),
+    flow: Schema.optionalKey(AgentFlow),
     tools: Schema.Record(Schema.String, AgentModuleTool),
     skills: Schema.Array(
       Schema.String.check(

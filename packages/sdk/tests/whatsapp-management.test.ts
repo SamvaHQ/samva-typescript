@@ -132,47 +132,52 @@ describe("WhatsApp management transport parity", () => {
     );
   });
 
-  it("keeps signup codes redacted in Effect and encodes them on the wire", async () => {
-    const body = {
-      _tag: "ForbiddenError" as const,
-      message: "The API key lacks permission to connect an account",
-    };
-    const sessionId = "123e4567-e89b-42d3-a456-426614174000";
-    const input = {
-      code: "fixture-signup-code",
-      wabaId: "fixture-account",
-      phoneNumberId: "fixture-number",
-      event: "FINISH" as const,
-    };
-    const fake = fakeSamvaApi(SamvaApi)({
-      WhatsApp: {
-        whatsappCompleteSignupSession: ({ payload }) => {
-          expect(Redacted.value(payload.code)).toBe(input.code);
-          return Effect.fail(new ForbiddenError(body));
+  it.each([
+    { event: "FINISH", phoneNumberId: "fixture-number" },
+    { event: "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING" },
+  ] as const)(
+    "keeps $event flat on the wire and redacts the signup code in Effect",
+    async (finish) => {
+      const body = {
+        _tag: "ForbiddenError" as const,
+        message: "The API key lacks permission to connect an account",
+      };
+      const sessionId = "123e4567-e89b-42d3-a456-426614174000";
+      const input = {
+        code: "fixture-signup-code",
+        wabaId: "fixture-account",
+        ...finish,
+      };
+      const fake = fakeSamvaApi(SamvaApi)({
+        WhatsApp: {
+          whatsappCompleteSignupSession: ({ payload }) => {
+            expect(Redacted.value(payload.code)).toBe(input.code);
+            return Effect.fail(new ForbiddenError(body));
+          },
         },
-      },
-    });
-    await expect(
-      createClient({
-        apiKey: "samva_sk_test",
-        fetch: fake.fetch,
-      }).whatsapp.completeSignupSession({ sessionId, ...input }),
-    ).rejects.toMatchObject(body);
-    expect(
-      await Effect.runPromise(
-        provide(
-          WhatsApp.completeSignupSession({
-            sessionId,
-            ...input,
-            code: Redacted.make(input.code),
-          }).pipe(Effect.catchTag("ForbiddenError", Effect.succeed)),
-          fake.fetch,
+      });
+      await expect(
+        createClient({
+          apiKey: "samva_sk_test",
+          fetch: fake.fetch,
+        }).whatsapp.completeSignupSession({ sessionId, ...input }),
+      ).rejects.toMatchObject(body);
+      expect(
+        await Effect.runPromise(
+          provide(
+            WhatsApp.completeSignupSession({
+              sessionId,
+              ...input,
+              code: Redacted.make(input.code),
+            }).pipe(Effect.catchTag("ForbiddenError", Effect.succeed)),
+            fake.fetch,
+          ),
         ),
-      ),
-    ).toMatchObject(body);
-    fake.assertComplete();
-    expect(fake.requests.map((request) => request.body)).toEqual([input, input]);
-  });
+      ).toMatchObject(body);
+      fake.assertComplete();
+      expect(fake.requests.map((request) => request.body)).toEqual([input, input]);
+    },
+  );
 
   it("keeps private-media URLs plain on the wire and Redacted in Effect", async () => {
     const body = {

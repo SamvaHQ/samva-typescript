@@ -13,7 +13,8 @@ import { WhatsAppFlowEndpointSettings } from "../src/effect/generated/whats-app-
 import { CreatedWhatsAppSetupLink } from "../src/effect/generated/whats-app-setup-links";
 
 const secretFields = [
-  ["signup code", WhatsappCompleteSignupSessionRequestJson.fields.code],
+  ["Cloud API signup code", WhatsappCompleteSignupSessionRequestJson.members[0].fields.code],
+  ["Business app signup code", WhatsappCompleteSignupSessionRequestJson.members[1].fields.code],
   ["private media URL", WhatsappGetMediaDownloadUrl200.fields.url],
   ["setup-link URL", CreatedWhatsAppSetupLink.fields.url],
   ["flow signing secret", WhatsAppFlowEndpointSettings.fields.secret],
@@ -32,9 +33,8 @@ describe("public WhatsApp credential protection", () => {
   });
 
   it("keeps the signup code nonempty", () => {
-    expect(() =>
-      Schema.decodeSync(WhatsappCompleteSignupSessionRequestJson.fields.code)(""),
-    ).toThrow();
+    for (const variant of WhatsappCompleteSignupSessionRequestJson.members)
+      expect(() => Schema.decodeSync(variant.fields.code)("")).toThrow();
   });
 
   it("marks every credential occurrence in all WhatsApp management operations", () => {
@@ -103,6 +103,8 @@ describe("public WhatsApp credential protection", () => {
     }
     expect(operationCount).toBe(36);
     expect(observed.sort()).toEqual([
+      // Both finish events carry the single-use code.
+      "whatsapp.completeSignupSession.request.code",
       "whatsapp.completeSignupSession.request.code",
       "whatsapp.getMediaDownloadUrl.response.url",
       "whatsappFlows.rotateEndpointSecret.response.secret",

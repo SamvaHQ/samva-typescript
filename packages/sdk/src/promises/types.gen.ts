@@ -497,6 +497,7 @@ export type {
   AgentSpend,
   PublishAgentVersionPayload,
   AgentModuleBundle,
+  AgentFlow,
   AgentVoiceSettings,
   PolicyConfiguration,
   PolicyRule,
