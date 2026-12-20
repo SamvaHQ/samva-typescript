@@ -76,11 +76,11 @@ describe("namespace portal link facades", () => {
       Client.layer({ apiKey: "samva_sk_test" }),
       Layer.provide(FetchHttpClient.layer, Layer.succeed(FetchHttpClient.Fetch, fetch)),
     );
-    expect((await promise.namespaces.listPortalLinks({ id, limit: 5 })).items).toHaveLength(1);
+    expect((await promise.namespaces.listPortalLinks.page({ id, limit: 5 })).items).toHaveLength(1);
     expect(
       (
         await Effect.runPromise(
-          Namespaces.listPortalLinks({ id, limit: 5 }).pipe(Effect.provide(layer)),
+          Namespaces.listPortalLinks.page({ id, limit: 5 }).pipe(Effect.provide(layer)),
         )
       ).items,
     ).toHaveLength(1);

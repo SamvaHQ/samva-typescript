@@ -1,3 +1,27 @@
+## samva@0.69.0
+
+### Call `.page()` for one page of a cursor list
+
+**Breaking:** Cursor-paged lists are no longer callable in the Promise or Effect client.
+`samva.topics.list()` becomes `samva.topics.list.page()` and `Topics.list()` becomes
+`Topics.list.page()`, with the same arguments and response. Use `.items()` for every item and
+`.pages()` for every page. An old call now fails to compile, so a first page can't pass for the
+whole list. Unpaged lists, raw HTTP and the CLI are unchanged.
+
+### Effect errors name the fields a response failed to decode
+
+When a response does not match the SDK's schema, the Effect client's error now names the
+operation and up to five failing field paths, each as a missing key or with the type expected.
+The added text omits received values. An undecodable typed-error body still fails as a
+`StatusCodeError`, now with the parse issue as its `cause`. A success body still fails as a
+`SchemaError`.
+
+### Change a saved email draft's sender
+
+Switch a new email draft to another authorized sender with `mailboxes.changeDraftSender` or
+`samva mailboxes change-draft-sender`. The draft keeps its ID and content when it moves.
+Replies and forwards keep their original sender.
+
 ## samva@0.68.2
 
 ### Phone numbers are available to every organization
@@ -440,16 +464,6 @@ prepares only that operation's client. Imports and types are unchanged.
 
 Phone number inventory, search results, and WhatsApp and SMS mailbox endpoints include an internationally formatted number for display alongside the E.164 value. The CLI shows formatted numbers in WhatsApp status and mailbox endpoint summaries. JSON responses carry both forms.
 
-### Topic lists are paged
-
-**Breaking:** `client.topics.list` and `GET /v1/topics` return one page of topics (20 by default,
-up to 100 with `limit`) with a `nextCursor`, instead of every topic. Pass `nextCursor` back as
-`cursor` with the same `namespaceId` until it is `null`. In the CLI, `samva topics list` shows
-one page; use `samva topics list --all --jsonl` to stream every topic.
-
-Topic limits now apply per namespace: each namespace, and the organization level, can hold up to
-200 topics, within an organization-wide ceiling of 20,000.
-
 ### Contact names on runs and connections
 
 Journey runs, campaign recipients, and contact connections include a nullable `contact` summary alongside `contactId`. For a merged contact, the summary identifies the surviving contact. The CLI shows the contact name alongside the ID in journey run, campaign recipient, and contact connection output.
@@ -463,6 +477,20 @@ Use `samva whatsapp release` or the SDK's WhatsApp release operation to let anot
 Subscribe to `whatsapp.number.updated` to learn when Samva verifies a number or setup needs attention. Samva retries setup after signup and after Meta reinstates a suspended business account. A deleted template's historical registration now includes `targetReleasedAt` once its name and language are free to submit again.
 
 ## samva@0.55.0
+
+### Topic lists are paged
+
+**Breaking:** `client.topics.list`, `Topics.list` and `GET /v1/topics` return one page of topics
+(20 by default, up to 100 with `limit`) with a `nextCursor`, instead of every topic. The call
+signature is unchanged, so code that reads `.items` from the result still compiles and sees only
+the first page. To read every topic, iterate `client.topics.list.items({ namespaceId })` in the
+Promise client or collect the `Topics.list.items({ namespaceId })` stream in Effect. Both pass
+`nextCursor` back as `cursor` with the same filters until it is `null`. In the CLI,
+`samva topics list` shows one page; use `samva topics list --all --jsonl` to stream every topic.
+This change shipped in 0.55.0, though its note first appeared under 0.56.0.
+
+Topic limits now apply per namespace: each namespace, and the organization level, can hold up to
+200 topics, within an organization-wide ceiling of 20,000.
 
 ### Search and order phone numbers
 
@@ -627,8 +655,8 @@ Effect SDK users can stream message log events with `events` from `samva/effect/
 ### `FromAddressRequiredError` lists the addresses you can send from
 
 **Breaking for code that constructs the error.** `FromAddressRequiredError` (`422`) carries a
-required `addresses` field: the sender addresses the caller can pass as `from`, in the
-`{ email }` shape `email.send` takes. Pass one of them as `from` and retry.
+required `addresses` field of type `string[]`. Choose an address from the list and retry
+`email.send` with `from: { email: address }`.
 
 ### Responses no longer carry member emails
 
@@ -2271,6 +2299,11 @@ Lists take `limit` and `cursor` and return `{ items, nextCursor }`; pass `nextCu
 is `null`. `page`, `offset`, `total` and `pagination` are gone. In `samva/effect`, `list.items()`
 and `list.pages()` walk every page. Short lists (attachments, forwarding rules, custom fields,
 unsubscribe groups) return `{ items }` without paging.
+
+Three reads that returned every item now return one page: `messages.getEvents` and
+`templates.listInputContracts` (previously an array) and `contacts.getGroupMemberships`
+(previously `{ groups }`). Read every item with `.items()` in `samva/effect`, or follow
+`nextCursor` in the Promise client, which gained `.items()` in 0.30.0.
 
 ### Breaking: smaller read models
 

@@ -528,6 +528,8 @@ import type {
   MailboxesApproveActionResponses,
   MailboxesCancelActionErrors,
   MailboxesCancelActionResponses,
+  MailboxesChangeDraftSenderErrors,
+  MailboxesChangeDraftSenderResponses,
   MailboxesCompleteImportUploadErrors,
   MailboxesCompleteImportUploadResponses,
   MailboxesCopyMessageAttachmentErrors,
@@ -4055,9 +4057,9 @@ export class Email {
   }
 
   /**
-   * Detect a domain's registrar
+   * Identify a domain's DNS provider
    *
-   * Looks up the domain's nameservers to detect its DNS registrar and returns the provider, nameservers, and a link to its setup docs.
+   * Looks up nameservers for the domain or its parent zone and matches them to a DNS hosting provider. Returns the nameservers, a setup link and the provider or unknown. The domain registrar may be different.
    */
   public static detectRegistrar<ThrowOnError extends boolean = false>(
     parameters: {
@@ -19753,6 +19755,60 @@ export class Mailboxes {
   }
 
   /**
+   * Change a draft's sender
+   *
+   * Changes the sender of a saved new email. The same draft ID moves to the target mailbox and its revision advances. Requires draft write access in both mailboxes and permission to send from the target. Replies, forwards, and drafts locked by a send keep their sender. Cancel a queued or held Outbox item before changing its sender. The draft stays unsent.
+   */
+  public static changeDraftSender<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      draftId: MailboxDraftId;
+      targetMailboxId: MailboxId;
+      endpointId: MailboxEndpointId;
+      expectedRevision: number;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesChangeDraftSenderResponses,
+    MailboxesChangeDraftSenderErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "draftId" },
+            { in: "body", key: "targetMailboxId" },
+            { in: "body", key: "endpointId" },
+            { in: "body", key: "expectedRevision" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesChangeDraftSender",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesChangeDraftSenderResponses,
+          MailboxesChangeDraftSenderErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/drafts/{draftId}/sender",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Send a draft
    *
    * Sends one of the caller's drafts: a reply draft in its thread, any other draft as a new conversation. A draft needs recipients, a subject, and a body. A guarded follow-up requires separate send authorization, the reviewed `draftRevision` and an `Idempotency-Key`. Reuse that key and revision after a lost response.
@@ -24635,6 +24691,8 @@ Object.assign(Mailboxes.deleteDraft, { operation: "mailboxesDeleteDraft" });
 Object.assign(Mailboxes.getDraft, { operation: "mailboxesGetDraft" });
 
 Object.assign(Mailboxes.updateDraft, { operation: "mailboxesUpdateDraft" });
+
+Object.assign(Mailboxes.changeDraftSender, { operation: "mailboxesChangeDraftSender" });
 
 Object.assign(Mailboxes.sendDraft, { operation: "mailboxesSendDraft" });
 

@@ -38,8 +38,8 @@ describe("template response transport parity", () => {
     );
 
     const expectedPage = { items: responses.templateSummaries, nextCursor: null };
-    expect(await client.templates.list()).toEqual(expectedPage);
-    expect(await Effect.runPromise(Templates.list().pipe(Effect.provide(layer)))).toEqual(
+    expect(await client.templates.list.page()).toEqual(expectedPage);
+    expect(await Effect.runPromise(Templates.list.page().pipe(Effect.provide(layer)))).toEqual(
       expectedPage,
     );
     for (const template of responses.templates) {

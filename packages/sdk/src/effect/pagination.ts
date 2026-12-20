@@ -1,9 +1,9 @@
 /**
  * Stream pagination for the Effect SDK.
  *
- * Every list operation whose success value is a page envelope gains `.pages()`
- * and `.items()` companions on its domain operation. `.pages()` streams the raw
- * envelopes; `.items()` flattens them into a stream of items. Every list pages
+ * Every list operation whose success value is a page envelope is an object, not a
+ * call: `.page()` fetches one envelope, `.pages()` streams the raw envelopes, and
+ * `.items()` flattens them into a stream of items. Every list pages
  * by cursor, `{ items, nextCursor }`: each step passes the previous page's
  * `nextCursor` as `cursor`, and the walk stops at a null `nextCursor`.
  *

@@ -239,7 +239,7 @@ if (issues.projectId !== null || issues.revision !== null || issues.items.length
   throw new Error("Packed Promise newsletter issues proof failed");
 }
 
-await client.newsletters.domains.list({ id: "nl_1234567890abcdef", limit: 2 }).then(
+await client.newsletters.domains.list.page({ id: "nl_1234567890abcdef", limit: 2 }).then(
   () => { throw new Error("Packed Promise publication domains accepted a forbidden request"); },
   (error: unknown) => {
     if (!(error instanceof Error) || error.name !== "ForbiddenError") {
@@ -416,7 +416,7 @@ if (issues.projectId !== null || issues.revision !== null || issues.items.length
 }
 
 const publicationFetch: typeof globalThis.fetch = async () => Response.json({ _tag: "ForbiddenError", message: "Publication is unavailable" }, { status: 403 });
-const publicationFailure = await Effect.runPromise(NewsletterDomains.list({ id: "nl_1234567890abcdef", limit: 2 }).pipe(
+const publicationFailure = await Effect.runPromise(NewsletterDomains.list.page({ id: "nl_1234567890abcdef", limit: 2 }).pipe(
   Effect.catchTag("ForbiddenError", Effect.succeed),
   Effect.provide(Client.layer({ apiKey: "samva_sk_test" })),
   Effect.provide(Layer.provide(FetchHttpClient.layer, Layer.succeed(FetchHttpClient.Fetch, publicationFetch))),

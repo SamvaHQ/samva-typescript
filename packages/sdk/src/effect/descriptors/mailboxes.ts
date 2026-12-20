@@ -496,6 +496,13 @@ export const mailboxesDeleteDraft = {
   paginated: false,
   call: { kind: "path", paths: ["id", "draftId"] },
 } as const;
+export const mailboxesChangeDraftSender = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id", "draftId"] },
+} as const;
 export const mailboxesSendDraft = {
   group: "Mailboxes",
   method: "POST",

@@ -23,13 +23,13 @@ import {
 
 declare const promiseClient: SamvaClient;
 
-void promiseClient.topics.list().then((page) => {
+void promiseClient.topics.list.page().then((page) => {
   expectTypeOf(page.items[0]!.subscriptions.email.subscribed).toEqualTypeOf<number>();
   expectTypeOf(page.items[0]!.subscriptions.email.unsubscribed).toEqualTypeOf<number>();
   expectTypeOf(page.items[0]!.subscriptions.sms.subscribed).toEqualTypeOf<number>();
   expectTypeOf(page.items[0]!.subscriptions.whatsapp.unsubscribed).toEqualTypeOf<number>();
 });
-declare const listedTopics: Effect.Success<ReturnType<typeof Topics.list>>;
+declare const listedTopics: Effect.Success<ReturnType<typeof Topics.list.page>>;
 expectTypeOf(listedTopics.items[0]!.subscriptions.email.subscribed).toEqualTypeOf<number>();
 expectTypeOf(listedTopics.items[0]!.subscriptions.email.unsubscribed).toEqualTypeOf<number>();
 expectTypeOf(listedTopics.items[0]!.subscriptions.sms.subscribed).toEqualTypeOf<number>();
@@ -166,9 +166,9 @@ const payloadEffect = Contacts.findOrCreate({
   lookup: { type: "email", value: "ada@example.com" },
 });
 
-void promiseClient.contacts.list({ cursor: "next", limit: 10 });
-void promiseClient.contacts.list();
-void promiseClient.email.listDomains();
+void promiseClient.contacts.list.page({ cursor: "next", limit: 10 });
+void promiseClient.contacts.list.page();
+void promiseClient.email.listDomains.page();
 
 void promiseClient.contacts.get({ id: "contact_123" });
 
@@ -192,7 +192,11 @@ void promiseClient.contacts.startImport({
 
 void promiseClient.contacts.update({ id: "contact_123", name: "Ada" });
 
-void promiseClient.contacts.getActivityTimeline({ id: "contact_123", cursor: "next", limit: 10 });
+void promiseClient.contacts.getActivityTimeline.page({
+  id: "contact_123",
+  cursor: "next",
+  limit: 10,
+});
 
 void promiseClient.organizations.get();
 
@@ -239,7 +243,7 @@ void payloadPromise.then((contact) => {
   void contact.data;
 });
 
-void promiseClient.contacts.list({ cursor: "next" }, { headers: { "x-org-slug": "acme" } });
+void promiseClient.contacts.list.page({ cursor: "next" }, { headers: { "x-org-slug": "acme" } });
 // @ts-expect-error transport result switches are only available under `raw`
 void promiseClient.contacts.list({ cursor: "next" }, { throwOnError: true });
 // @ts-expect-error transport result switches are only available under `raw`
@@ -253,12 +257,12 @@ const directEffects = [
   Analytics.getTopContacts({ after: new Date("2026-10-01T00:00:00Z") }),
   Analytics.getHourlyDistribution({ before: new Date("2026-10-01T00:00:00Z") }),
   Analytics.getDeliveryMetrics({ after: new Date("2026-10-01T00:00:00Z") }),
-  Contacts.list({ cursor: "next", limit: 10 }),
-  Contacts.list(),
-  Email.listDomains(),
+  Contacts.list.page({ cursor: "next", limit: 10 }),
+  Contacts.list.page(),
+  Email.listDomains.page(),
   Contacts.get({ id: "contact_123" }),
   Contacts.update({ id: "contact_123", name: "Ada" }),
-  Contacts.getActivityTimeline({ id: "contact_123", cursor: "next", limit: 10 }),
+  Contacts.getActivityTimeline.page({ id: "contact_123", cursor: "next", limit: 10 }),
   Organizations.get(),
 ];
 
@@ -342,7 +346,7 @@ const eventEffect = Events.create({ contact: { email: "ada@example.com" }, name:
 void promiseClient.events.batch({
   events: [{ contact: { externalId: "42" }, name: "trial.started" }],
 });
-void promiseClient.contacts.listEvents({
+void promiseClient.contacts.listEvents.page({
   id: "contact_7q2xk9mvt4znw8rh",
   cursor: "next",
   limit: 25,
@@ -379,7 +383,7 @@ const journeyDefinition: JourneyDefinition = {
   nodes: { done: { type: "exit", config: {}, next: [] } },
 };
 void promiseClient.journeys.create({ name: "Welcome", definition: journeyDefinition });
-void promiseClient.journeys.list({ status: "active", limit: 25 });
+void promiseClient.journeys.list.page({ status: "active", limit: 25 });
 void promiseClient.journeys.replaceDraft({
   id: "jrny_7q2xk9mvt4znw8rh",
   revision: "rev",
@@ -387,7 +391,7 @@ void promiseClient.journeys.replaceDraft({
 });
 void promiseClient.journeys.publish({ id: "jrny_7q2xk9mvt4znw8rh", revision: "rev" });
 void promiseClient.journeys.pause({ id: "jrny_7q2xk9mvt4znw8rh" });
-void promiseClient.journeys.listRuns({ id: "jrny_7q2xk9mvt4znw8rh", status: "active" });
+void promiseClient.journeys.listRuns.page({ id: "jrny_7q2xk9mvt4znw8rh", status: "active" });
 const journeyPublishEffect = Journeys.publish({ id: "jrny_7q2xk9mvt4znw8rh", revision: "rev" });
 
 void journeyPublishEffect;

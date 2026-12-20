@@ -124,7 +124,7 @@ describe("Promise request timeouts", () => {
     vi.useFakeTimers();
     const transport = stalling();
     const samva = createClient({ apiKey: "test", maxRetries: 0, fetch: transport.fetch });
-    const call = samva.email.listDomains();
+    const call = samva.email.listDomains.page();
     const rejected = call.catch((error: unknown) => error);
     await vi.advanceTimersByTimeAsync(29_999);
     expect(transport.requests[0]!.signal.aborted).toBe(false);
@@ -146,11 +146,11 @@ describe("Promise request timeouts", () => {
       timeoutMs: 50,
       fetch: transport.fetch,
     });
-    const inherited = samva.email.listDomains({}, { timeoutMs: undefined }).catch((e) => e);
+    const inherited = samva.email.listDomains.page({}, { timeoutMs: undefined }).catch((e) => e);
     await vi.advanceTimersByTimeAsync(50);
     expect(await inherited).toMatchObject({ _tag: "SamvaTimeoutError", timeoutMs: 50 });
 
-    const overridden = samva.email.listDomains({}, { timeoutMs: 1_000 }).catch((e) => e);
+    const overridden = samva.email.listDomains.page({}, { timeoutMs: 1_000 }).catch((e) => e);
     await vi.advanceTimersByTimeAsync(999);
     expect(transport.requests[1]!.signal.aborted).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
@@ -163,9 +163,11 @@ describe("Promise request timeouts", () => {
     const controller = new AbortController();
     const unbounded = createClient({ apiKey: "test", timeoutMs: null, fetch: transport.fetch });
     const bounded = createClient({ apiKey: "test", timeoutMs: 50, fetch: transport.fetch });
-    const first = unbounded.email.listDomains({}, { signal: controller.signal }).catch((e) => e);
-    const second = bounded.email
-      .listDomains({}, { timeoutMs: null, signal: controller.signal })
+    const first = unbounded.email.listDomains
+      .page({}, { signal: controller.signal })
+      .catch((e) => e);
+    const second = bounded.email.listDomains
+      .page({}, { timeoutMs: null, signal: controller.signal })
       .catch((e) => e);
     await vi.advanceTimersByTimeAsync(10 * 60_000);
     expect(transport.requests.map((request) => request.signal.aborted)).toEqual([false, false]);
@@ -180,7 +182,7 @@ describe("Promise request timeouts", () => {
     const transport = stalling();
     const controller = new AbortController();
     const samva = createClient({ apiKey: "test", timeoutMs: 60_000, fetch: transport.fetch });
-    const call = samva.email.listDomains({}, { signal: controller.signal });
+    const call = samva.email.listDomains.page({}, { signal: controller.signal });
     await vi.waitFor(() => expect(transport.fetch).toHaveBeenCalledTimes(1));
     controller.abort();
     const error = await call.catch((e: unknown) => e);
@@ -237,7 +239,9 @@ describe("Promise request timeouts", () => {
       expect(() => createClient({ apiKey: "test", timeoutMs: value })).toThrow(RangeError);
       expect(() => createClient({ apiKey: "test", uploadTimeoutMs: value })).toThrow(RangeError);
       const samva = createClient({ apiKey: "test", fetch: stalling().fetch });
-      await expect(samva.email.listDomains({}, { timeoutMs: value })).rejects.toThrow(RangeError);
+      await expect(samva.email.listDomains.page({}, { timeoutMs: value })).rejects.toThrow(
+        RangeError,
+      );
     },
   );
 
@@ -436,7 +440,9 @@ describe("Effect request timeouts", () => {
     Effect.gen(function* () {
       const transport = stalling();
       const fiber = yield* Effect.forkChild(
-        Email.listDomains().pipe(Effect.provide(effectClient({ timeoutMs: 60_000 }, transport))),
+        Email.listDomains
+          .page()
+          .pipe(Effect.provide(effectClient({ timeoutMs: 60_000 }, transport))),
         { startImmediately: true },
       );
       yield* TestClock.adjust(Duration.millis(10));

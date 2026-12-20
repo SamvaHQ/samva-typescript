@@ -220,8 +220,18 @@ const effectModules = {
   whoami: Whoami,
 } satisfies Record<keyof typeof SDK_SERVICE_OPERATIONS, object>;
 
+/** A cursor list is an object of three functions; anything else must be a plain call. */
+const cursorListShape = (target: unknown): "paged" | "call" | "other" => {
+  if (typeof target === "function") {
+    const helpers = ["page", "pages", "items"].filter((name) => name in target);
+    return helpers.length === 0 ? "call" : "other";
+  }
+  const { page, pages, items } = (target ?? {}) as Readonly<Record<string, unknown>>;
+  return [page, pages, items].every((member) => typeof member === "function") ? "paged" : "other";
+};
+
 describe("facade pagination wiring", () => {
-  it.effect("every uniform-envelope list op exposes .pages()/.items(); non-list ops do not", () =>
+  it.effect("every cursor list is a non-callable { page, pages, items }; other ops are calls", () =>
     Effect.sync(() => {
       const metadata: Readonly<Record<string, { readonly paginated: boolean }>> = SamvaOperations;
       for (const [service, operations] of Object.entries(SDK_SERVICE_OPERATIONS)) {
@@ -230,12 +240,8 @@ describe("facade pagination wiring", () => {
           unknown
         >;
         for (const [method, id] of Object.entries(operations)) {
-          const target = domain[method] as Record<string, unknown>;
-          expect(typeof target.pages === "function", `${service}.${method}.pages`).toBe(
-            metadata[id]?.paginated,
-          );
-          expect(typeof target.items === "function", `${service}.${method}.items`).toBe(
-            metadata[id]?.paginated,
+          expect(cursorListShape(domain[method]), `${service}.${method}`).toBe(
+            metadata[id]?.paginated ? "paged" : "call",
           );
         }
       }
@@ -251,10 +257,6 @@ describe("facade pagination wiring", () => {
       newsletterIssues: client.newsletters.issues,
       newsletterDomains: client.newsletters.domains,
     };
-    const hasCursorHelper = (target: unknown, helper: "pages" | "items"): boolean =>
-      typeof target === "function" &&
-      typeof (target as { readonly pages?: unknown; readonly items?: unknown })[helper] ===
-        "function";
     const serviceNames = Object.keys(SDK_SERVICE_OPERATIONS) as ReadonlyArray<
       keyof typeof SDK_SERVICE_OPERATIONS
     >;
@@ -262,15 +264,14 @@ describe("facade pagination wiring", () => {
       const service = services[serviceName] as Readonly<Record<string, unknown>>;
       for (const [method, id] of Object.entries(SDK_SERVICE_OPERATIONS[serviceName])) {
         const target = service[method];
-        const paginated = SamvaOperations[id].paginated;
-        expect(hasCursorHelper(target, "pages"), `${serviceName}.${method}.pages`).toBe(paginated);
-        expect(hasCursorHelper(target, "items"), `${serviceName}.${method}.items`).toBe(paginated);
+        expect(cursorListShape(target), `${serviceName}.${method}`).toBe(
+          SamvaOperations[id].paginated ? "paged" : "call",
+        );
       }
     }
     // Contact events is the one wrapper a hand-written expression builds.
     const listEvents = (services.contacts as Readonly<Record<string, unknown>>).listEvents;
-    expect(hasCursorHelper(listEvents, "pages")).toBe(true);
-    expect(hasCursorHelper(listEvents, "items")).toBe(true);
+    expect(cursorListShape(listEvents)).toBe("paged");
   });
 
   it.effect(

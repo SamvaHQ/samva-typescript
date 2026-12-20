@@ -25,10 +25,15 @@ const equalInventory = (
   }
 };
 
+// A cursor list (`{ page, pages, items }`, `src/promises/client.ts`) is a method, not a service.
+type ServiceEntry = { readonly [key: PropertyKey]: unknown };
+const isCursorList = (value: ServiceEntry): boolean =>
+  ["page", "pages", "items"].every((name) => Predicate.isFunction(value[name]));
+
 const promiseServicePaths = (client: unknown, prefix = ""): string[] =>
   Object.entries(expectRecord(client, "Promise client")).flatMap(([name, value]) => {
     if (prefix === "" && (name === "raw" || name === "client")) return [];
-    if (!Predicate.isObject(value)) return [];
+    if (!Predicate.isObject(value) || isCursorList(value)) return [];
     const path = prefix ? `${prefix}.${name}` : name;
     return [path, ...promiseServicePaths(value, path)];
   });

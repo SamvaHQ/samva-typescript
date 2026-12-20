@@ -166,7 +166,7 @@ describe("hosted agent SDK RPC adapter", () => {
           replay: "safe",
           async execute(input, ctx) {
             ctx.log("inspect", ctx.capability.callId);
-            const mailboxes = await ctx.samva.mailboxes.list({});
+            const mailboxes = await ctx.samva.mailboxes.list.page({});
             const connection = await ctx.connections.call("integration", "lookup", {
               count: input.count,
             });

@@ -1,3 +1,27 @@
+## @samva/webhooks@0.69.0
+
+### Call `.page()` for one page of a cursor list
+
+**Breaking:** Cursor-paged lists are no longer callable in the Promise or Effect client.
+`samva.topics.list()` becomes `samva.topics.list.page()` and `Topics.list()` becomes
+`Topics.list.page()`, with the same arguments and response. Use `.items()` for every item and
+`.pages()` for every page. An old call now fails to compile, so a first page can't pass for the
+whole list. Unpaged lists, raw HTTP and the CLI are unchanged.
+
+### Effect errors name the fields a response failed to decode
+
+When a response does not match the SDK's schema, the Effect client's error now names the
+operation and up to five failing field paths, each as a missing key or with the type expected.
+The added text omits received values. An undecodable typed-error body still fails as a
+`StatusCodeError`, now with the parse issue as its `cause`. A success body still fails as a
+`SchemaError`.
+
+### Change a saved email draft's sender
+
+Switch a new email draft to another authorized sender with `mailboxes.changeDraftSender` or
+`samva mailboxes change-draft-sender`. The draft keeps its ID and content when it moves.
+Replies and forwards keep their original sender.
+
 ## @samva/webhooks@0.68.2
 
 ### Phone numbers are available to every organization

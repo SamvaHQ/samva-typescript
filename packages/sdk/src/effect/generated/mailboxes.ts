@@ -6148,6 +6148,51 @@ export type MailboxesSendDraft503 = SenderNotReadyError;
 export const MailboxesSendDraft503 = SenderNotReadyError;
 export type MailboxesSendDraft504 = GatewayTimeoutError;
 export const MailboxesSendDraft504 = GatewayTimeoutError;
+export type MailboxesChangeDraftSenderPathParams = {
+  readonly id: MailboxId;
+  readonly draftId: MailboxDraftId;
+};
+export const MailboxesChangeDraftSenderPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId, draftId: MailboxDraftId }))();
+export type MailboxesChangeDraftSenderRequestJson = {
+  readonly targetMailboxId: MailboxId;
+  readonly endpointId: MailboxEndpointId;
+  readonly expectedRevision: number;
+};
+export const MailboxesChangeDraftSenderRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    targetMailboxId: MailboxId,
+    endpointId: MailboxEndpointId,
+    expectedRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }))();
+export type MailboxesChangeDraftSender200 = MailboxEmailDraft;
+export const MailboxesChangeDraftSender200 = MailboxEmailDraft;
+export type MailboxesChangeDraftSender400 = MalformedRequestError;
+export const MailboxesChangeDraftSender400 = MalformedRequestError;
+export type MailboxesChangeDraftSender401 = UnauthorizedError;
+export const MailboxesChangeDraftSender401 = UnauthorizedError;
+export type MailboxesChangeDraftSender403 = ForbiddenError;
+export const MailboxesChangeDraftSender403 = ForbiddenError;
+export type MailboxesChangeDraftSender404 = ResourceNotFoundError;
+export const MailboxesChangeDraftSender404 = ResourceNotFoundError;
+export type MailboxesChangeDraftSender409 = ConflictError;
+export const MailboxesChangeDraftSender409 = ConflictError;
+export type MailboxesChangeDraftSender422 = ValidationError;
+export const MailboxesChangeDraftSender422 = ValidationError;
+export type MailboxesChangeDraftSender500 = InternalError;
+export const MailboxesChangeDraftSender500 = InternalError;
+export type MailboxesChangeDraftSender504 = GatewayTimeoutError;
+export const MailboxesChangeDraftSender504 = GatewayTimeoutError;
 export type MailboxesCreateEndpointPathParams = { readonly id: MailboxId };
 export const MailboxesCreateEndpointPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId }))();
@@ -10683,6 +10728,29 @@ export const MailboxesSendDraftEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Sends one of the caller's drafts: a reply draft in its thread, any other draft as a new conversation. A draft needs recipients, a subject, and a body. A guarded follow-up requires separate send authorization, the reviewed `draftRevision` and an `Idempotency-Key`. Reuse that key and revision after a lost response.",
+    ))();
+export const MailboxesChangeDraftSenderEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesChangeDraftSender", "/v1/mailboxes/:id/drafts/:draftId/sender", {
+    params: MailboxesChangeDraftSenderPathParams,
+    payload: MailboxesChangeDraftSenderRequestJson,
+    success: MailboxesChangeDraftSender200,
+    error: [
+      MailboxesChangeDraftSender400.pipe(HttpApiSchema.status(400)),
+      MailboxesChangeDraftSender401.pipe(HttpApiSchema.status(401)),
+      MailboxesChangeDraftSender403.pipe(HttpApiSchema.status(403)),
+      MailboxesChangeDraftSender404.pipe(HttpApiSchema.status(404)),
+      MailboxesChangeDraftSender409.pipe(HttpApiSchema.status(409)),
+      MailboxesChangeDraftSender422.pipe(HttpApiSchema.status(422)),
+      MailboxesChangeDraftSender500,
+      MailboxesChangeDraftSender504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.changeDraftSender")
+    .annotate(OpenApi.Summary, "Change a draft's sender")
+    .annotate(
+      OpenApi.Description,
+      "Changes the sender of a saved new email. The same draft ID moves to the target mailbox and its revision advances. Requires draft write access in both mailboxes and permission to send from the target. Replies, forwards, and drafts locked by a send keep their sender. Cancel a queued or held Outbox item before changing its sender. The draft stays unsent.",
     ))();
 export const MailboxesCreateEndpointEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesCreateEndpoint", "/v1/mailboxes/:id/endpoints", {

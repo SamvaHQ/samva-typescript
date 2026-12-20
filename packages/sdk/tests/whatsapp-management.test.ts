@@ -43,24 +43,26 @@ describe("WhatsApp management transport parity", () => {
       "Template registrations": { templateRegistrationsList: () => Effect.succeed(records) },
     });
     const client = createClient({ apiKey: "samva_sk_test", fetch: fake.fetch });
-    expect(await client.whatsapp.listAccounts({ limit: 2, cursor: "accounts-cursor" })).toEqual(
-      accounts,
-    );
-    expect(await client.whatsapp.listNumbers({ limit: 2 })).toEqual(numbers);
+    expect(
+      await client.whatsapp.listAccounts.page({ limit: 2, cursor: "accounts-cursor" }),
+    ).toEqual(accounts);
+    expect(await client.whatsapp.listNumbers.page({ limit: 2 })).toEqual(numbers);
     expect(await client.whatsappFlows.list()).toEqual(records);
-    expect(await client.whatsappSetupLinks.list({ limit: 2, cursor: "next" })).toEqual(links);
+    expect(await client.whatsappSetupLinks.list.page({ limit: 2, cursor: "next" })).toEqual(links);
     expect(await client.templateRegistrations.list({ id: templateId })).toEqual(records);
     expect(
       await Effect.runPromise(
-        provide(WhatsApp.listAccounts({ limit: 2, cursor: "accounts-cursor" }), fake.fetch),
+        provide(WhatsApp.listAccounts.page({ limit: 2, cursor: "accounts-cursor" }), fake.fetch),
       ),
     ).toEqual(accounts);
     expect(
-      await Effect.runPromise(provide(WhatsApp.listNumbers({ limit: 2 }), fake.fetch)),
+      await Effect.runPromise(provide(WhatsApp.listNumbers.page({ limit: 2 }), fake.fetch)),
     ).toEqual(numbers);
     expect(await Effect.runPromise(provide(Flows.list(), fake.fetch))).toEqual(records);
     expect(
-      await Effect.runPromise(provide(SetupLinks.list({ limit: 2, cursor: "next" }), fake.fetch)),
+      await Effect.runPromise(
+        provide(SetupLinks.list.page({ limit: 2, cursor: "next" }), fake.fetch),
+      ),
     ).toEqual(links);
     expect(
       await Effect.runPromise(provide(Registrations.list({ id: templateId }), fake.fetch)),

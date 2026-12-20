@@ -5531,6 +5531,27 @@ export const CampaignReplyMailbox = /* @__PURE__ */ (() =>
       "Omit to inherit the topic mailbox; null disables mailbox inheritance. An explicit email.replyTo overrides an inherited mailbox.",
     identifier: "CampaignReplyMailbox",
   }))();
+export type ChangeMailboxDraftSenderPayload = {
+  readonly targetMailboxId: MailboxId;
+  readonly endpointId: MailboxEndpointId;
+  readonly expectedRevision: number;
+};
+export const ChangeMailboxDraftSenderPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    targetMailboxId: MailboxId,
+    endpointId: MailboxEndpointId,
+    expectedRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "ChangeMailboxDraftSenderPayload" }))();
 export type CreateWebhookPayload = {
   readonly name: string;
   readonly url: string;

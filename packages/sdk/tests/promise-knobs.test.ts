@@ -226,7 +226,7 @@ describe("Promise request policy", () => {
     });
     const fetch = vi.fn(fake.fetch);
     const samva = createClient({ apiKey: "test", signal: controller.signal, fetch });
-    const call = samva.email.listDomains();
+    const call = samva.email.listDomains.page();
     const rejected = expect(call).rejects.toMatchObject({ cause: { name: "AbortError" } });
     await vi.advanceTimersByTimeAsync(0);
     controller.abort();
@@ -248,7 +248,7 @@ describe("Promise request policy", () => {
         return fake.fetch(input);
       },
     });
-    await samva.email.listDomains();
+    await samva.email.listDomains.page();
     expect(seen[0]!.headers.get("authorization")).toBe("Bearer token");
     expect(seen[0]!.headers.get("x-org-slug")).toBe("acme");
     fake.assertComplete();

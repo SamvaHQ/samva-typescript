@@ -243,18 +243,24 @@ type DirectArguments<Method extends RawMethod> = {
 type DirectCall<Method extends RawMethod> = (
   ...arguments_: DirectArguments<Method>
 ) => Promise<SuccessValue<Method>>;
-type DirectMethod<Method extends RawMethod> = DirectCall<Method> &
-  (SuccessValue<Method> extends {
+/**
+ * A cursor list is not callable: `page` fetches one envelope, while `pages` and `items` follow
+ * `nextCursor` to the end. Naming the single page keeps `list().items` from compiling, so a
+ * caller can't mistake the first page for the whole collection.
+ */
+type DirectMethod<Method extends RawMethod> =
+  SuccessValue<Method> extends {
     readonly items: ReadonlyArray<infer Item>;
     readonly nextCursor: string | null;
   }
     ? {
+        readonly page: DirectCall<Method>;
         readonly pages: (
           ...args: DirectArguments<Method>
         ) => AsyncIterableIterator<SuccessValue<Method>>;
         readonly items: (...args: DirectArguments<Method>) => AsyncIterableIterator<Item>;
       }
-    : unknown);
+    : DirectCall<Method>;
 type DirectService<Service extends object> = {
   readonly [Key in keyof Service]: Service[Key] extends RawMethod
     ? DirectMethod<Service[Key]>
@@ -548,14 +554,14 @@ function createDirectService<Service extends object>(service: Service): DirectSe
       direct[key] = createDirectService(value);
     } else if (typeof value === "function") {
       const method = (...args: unknown[]) => value(...args);
-      direct[key] =
+      const call =
         value.length >= 2
           ? (parameters: unknown = {}, options: unknown = {}) =>
               unwrap(method, [parameters, directOptions(options)])
           : (options: unknown = {}) => unwrap(method, [directOptions(options)]);
+      direct[key] = call;
       const operation = (value as { operation?: keyof typeof SamvaOperations }).operation;
       if (operation !== undefined && SamvaOperations[operation].paginated) {
-        const list = direct[key] as (params: unknown, options: unknown) => Promise<unknown>;
         const pages = async function* (
           params: Record<string, unknown> = {},
           options: unknown = {},
@@ -563,7 +569,7 @@ function createDirectService<Service extends object>(service: Service): DirectSe
           let cursor = params.cursor;
           // oxlint-disable no-await-in-loop -- Cursor requests depend on the preceding response.
           do {
-            const page = await list({ ...params, cursor }, options);
+            const page = await call({ ...params, cursor }, options);
             if (
               !isObject(page) ||
               !Array.isArray(page.items) ||
@@ -575,12 +581,13 @@ function createDirectService<Service extends object>(service: Service): DirectSe
           } while (cursor !== null);
           // oxlint-enable no-await-in-loop
         };
-        Object.assign(direct[key] as object, {
+        direct[key] = {
+          page: call,
           pages,
           items: async function* (params?: Record<string, unknown>, options?: unknown) {
             for await (const page of pages(params, options)) yield* page.items as Array<unknown>;
           },
-        });
+        };
       }
     } else if (isObject(value)) {
       direct[key] = createDirectService(value as object);

@@ -319,7 +319,7 @@ describe("facade idempotency keys and retry-safety", () => {
       );
 
       const fiber = yield* Effect.forkChild(
-        Effect.exit(Messages.list({}).pipe(Effect.provide(client))),
+        Effect.exit(Messages.list.page({}).pipe(Effect.provide(client))),
         {
           startImmediately: true,
         },

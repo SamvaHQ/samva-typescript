@@ -1,13 +1,15 @@
-import { Context, Effect, Layer, Predicate, Redacted } from "effect";
+import { Cause, Context, Effect, Layer, Predicate, Redacted, Schema } from "effect";
 import {
   HttpApi,
   HttpApiClient,
   type HttpApiEndpoint,
   type HttpApiGroup,
   HttpApiMiddleware,
+  OpenApi,
 } from "effect/http-api";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 import { CLIENT_ATTRIBUTION_HEADER, clientAttribution } from "../../client-attribution";
@@ -22,6 +24,12 @@ import {
 } from "../../request-policy";
 import type { SamvaApi } from "../generated/index";
 import { ApiKeySecurityMiddleware } from "../generated/shared";
+import {
+  describeIssue,
+  errorBodyDescription,
+  type OperationLabel,
+  successBodyMessage,
+} from "./decode-diagnostics";
 import { type SamvaTimeoutError, withTimeout } from "./timeout";
 
 const DEFAULT_BASE_URL = "https://api.samva.dev";
@@ -147,34 +155,124 @@ const AuthorizationClient = HttpApiMiddleware.layerClient(
   ({ next, request }) => next(request),
 );
 
-const ResponseRequestId = Context.Reference<{ value: string | undefined } | undefined>(
-  "samva/ResponseRequestId",
-  { defaultValue: () => undefined },
-);
+/** What the current attempt's response told us: its request id, and its status once it arrived. */
+interface AttemptResponse {
+  requestId: string | undefined;
+  status: number | undefined;
+}
 
-const withResponseRequestId = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
-  Effect.suspend(() => {
-    const requestId: { value: string | undefined } = { value: undefined };
-    return effect.pipe(
-      Effect.mapError((error) => {
-        if (
-          requestId.value === undefined ||
-          !Predicate.isObject(error) ||
-          typeof error.message !== "string"
-        )
-          return error;
-        Object.defineProperties(error, {
-          requestId: { value: requestId.value, enumerable: true, configurable: true },
-          message: {
-            value: withRequestIdMessage(error.message, requestId.value),
-            configurable: true,
-          },
-        });
-        return error;
+const CurrentAttempt = Context.Reference<AttemptResponse | undefined>("samva/CurrentAttempt", {
+  defaultValue: () => undefined,
+});
+
+const isStatusCodeError = (
+  error: unknown,
+): error is HttpClientError.HttpClientError & {
+  readonly reason: HttpClientError.StatusCodeError;
+} => HttpClientError.isHttpClientError(error) && error.reason._tag === "StatusCodeError";
+
+/**
+ * Rewrite one failure of a cause so a response body that did not decode names the operation and
+ * the failing fields.
+ *
+ * An error-status body that matches none of the endpoint's error schemas fails as the same
+ * `StatusCodeError` the client raises, now described by the decode failure and carrying it as
+ * `cause`. A success body that does not decode keeps failing as `Schema.SchemaError`, with a
+ * message that names the operation. A `SchemaError` before any response is a request encoding
+ * failure and passes unchanged. The text added here carries paths and expectations, never
+ * received values; the `StatusCodeError`'s own method and URL are unchanged.
+ */
+const describeDecodeFailure = (
+  failure: unknown,
+  bodyIssue: Schema.SchemaError | undefined,
+  operation: () => OperationLabel,
+  status: number,
+): unknown => {
+  if (bodyIssue !== undefined) {
+    // The client fails an undecodable error body with both a StatusCodeError and the SchemaError.
+    if (failure === bodyIssue) {
+      // Its default message prints record keys from the body.
+      setMessage(bodyIssue, describeIssue(bodyIssue.issue));
+      return failure;
+    }
+    if (!isStatusCodeError(failure)) return failure;
+    const { request, response } = failure.reason;
+    return new HttpClientError.HttpClientError({
+      reason: new HttpClientError.StatusCodeError({
+        request,
+        response,
+        cause: bodyIssue,
+        description: errorBodyDescription(operation(), response.status, bodyIssue),
       }),
-      Effect.provideService(ResponseRequestId, requestId),
+    });
+  }
+  if (Schema.isSchemaError(failure)) {
+    setMessage(failure, successBodyMessage(operation(), status, failure));
+  }
+  return failure;
+};
+
+const setMessage = (error: Schema.SchemaError, message: string): void => {
+  Object.defineProperty(error, "message", { value: message, configurable: true });
+};
+
+const withRequestId = (error: unknown, requestId: string | undefined): unknown => {
+  if (requestId === undefined || !Predicate.isObject(error) || typeof error.message !== "string") {
+    return error;
+  }
+  Object.defineProperties(error, {
+    requestId: { value: requestId, enumerable: true, configurable: true },
+    message: { value: withRequestIdMessage(error.message, requestId), configurable: true },
+  });
+  return error;
+};
+
+/**
+ * Describe each failure of one request attempt, keeping the cause's shape: every failure is
+ * rewritten in place, and defects and interruptions pass through as they arrived.
+ *
+ * @internal exported for tests.
+ */
+export const withResponseDiagnostics = <A, E, R>(
+  effect: Effect.Effect<A, E, R>,
+  operation: () => OperationLabel,
+): Effect.Effect<A, E, R> =>
+  Effect.suspend(() => {
+    const attempt: AttemptResponse = { requestId: undefined, status: undefined };
+    return effect.pipe(
+      Effect.catchCause((cause) => {
+        const failures = cause.reasons
+          .filter(Cause.isFailReason)
+          .map((reason): unknown => reason.error);
+        const status = attempt.status;
+        const bodyIssue = failures.some(isStatusCodeError)
+          ? failures.find(Schema.isSchemaError)
+          : undefined;
+        // The failures keep the types the endpoint declares; only their descriptions change.
+        return Effect.failCause(
+          Cause.map(cause, (failure) => {
+            const described =
+              status === undefined
+                ? failure
+                : describeDecodeFailure(failure, bodyIssue, operation, status);
+            return withRequestId(described, attempt.requestId) as E;
+          }),
+        );
+      }),
+      Effect.provideService(CurrentAttempt, attempt),
     );
   });
+
+const operationLabel = (group: HttpApiGroup.Constraint, name: string): OperationLabel => {
+  const endpoint = (group.endpoints as Readonly<Record<string, HttpApiEndpoint.Top | undefined>>)[
+    name
+  ];
+  return {
+    name: (endpoint && Context.getOrUndefined(endpoint.annotations, OpenApi.Identifier)) ?? name,
+    method: endpoint?.method ?? "",
+    path: endpoint?.path ?? "",
+  };
+};
 
 const make = (config: Config): Effect.Effect<Interface, never, HttpClient.HttpClient> =>
   Effect.gen(function* () {
@@ -190,9 +288,10 @@ const make = (config: Config): Effect.Effect<Interface, never, HttpClient.HttpCl
     const storage = yield* HttpClient.HttpClient;
     const httpClient = storage.pipe(
       HttpClient.tap((response) =>
-        Effect.map(ResponseRequestId, (requestId) => {
-          if (requestId !== undefined)
-            requestId.value = samvaRequestId(response.headers["x-samva-request-id"]);
+        Effect.map(CurrentAttempt, (attempt) => {
+          if (attempt === undefined) return;
+          attempt.requestId = samvaRequestId(response.headers["x-samva-request-id"]);
+          attempt.status = response.status;
         }),
       ),
       HttpClient.mapRequest((request) => {
@@ -221,7 +320,10 @@ const make = (config: Config): Effect.Effect<Interface, never, HttpClient.HttpCl
           // The deployed API refuses a body field its endpoint does not declare. Encoding with the
           // same option fails here, naming the field, instead of dropping it and reading the
           // server's success as an update that applied.
-          .annotate(HttpApi.PayloadParseOptions, { onExcessProperty: "error" }),
+          .annotate(HttpApi.PayloadParseOptions, { onExcessProperty: "error" })
+          // A response that does not decode collects every failing field, not only the first.
+          .annotate(HttpApi.SuccessParseOptions, { errors: "all" })
+          .annotate(HttpApi.ErrorParseOptions, { errors: "all" }),
         {
           group: group.identifier,
           httpClient,
@@ -287,9 +389,10 @@ const make = (config: Config): Effect.Effect<Interface, never, HttpClient.HttpCl
             ? Effect.die(new Error(`${name} is not an endpoint of ${group.identifier}`))
             : // The group client is a heterogeneous record keyed by endpoint name, so the
               // lookup erases the endpoint's own success and failure types.
-              Effect.succeed(((request) => withResponseRequestId(call(request))) as OperationCall<
-                typeof name
-              >);
+              Effect.succeed(((request) =>
+                withResponseDiagnostics(call(request), () =>
+                  operationLabel(group, name),
+                )) as OperationCall<typeof name>);
         }),
       connection: {
         baseUrl,

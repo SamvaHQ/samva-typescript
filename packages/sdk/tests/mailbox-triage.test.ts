@@ -5,7 +5,7 @@ import { FetchHttpClient } from "effect/http";
 import * as Client from "../src/effect/client";
 import { SamvaApi, MailboxDraftId } from "../src/effect/generated";
 import type { MailboxEmailDraft } from "../src/effect/generated/mailboxes";
-import { MailboxSendReceipt } from "../src/effect/generated/shared";
+import { MailboxEndpointId, MailboxSendReceipt } from "../src/effect/generated/shared";
 import * as Mailboxes from "../src/effect/mailboxes";
 import { createClient } from "../src/promises";
 import { fakeSamvaApi, type ApiRequest } from "./support/fake-samva-api";
@@ -40,16 +40,16 @@ describe("mailbox triage facade transport", () => {
     const { fetch, requests, assertComplete } = transport();
     const client = createClient({ apiKey: "samva_sk_test", fetch });
     expect(
-      await client.mailboxes.listOrganizationThreads({
+      await client.mailboxes.listOrganizationThreads.page({
         mailboxId: mailboxIds,
         includeReplyEvidence: true,
         state: "active",
         kind: "shared",
       }),
     ).toEqual({ items: [], nextCursor: null });
-    expect((await client.mailboxes.getNeedsYou({ cursor: "past-end", limit: 2 })).counts).toEqual(
-      counts,
-    );
+    expect(
+      (await client.mailboxes.getNeedsYou.page({ cursor: "past-end", limit: 2 })).counts,
+    ).toEqual(counts);
     assertRequests(requests);
     assertComplete();
   });
@@ -58,14 +58,14 @@ describe("mailbox triage facade transport", () => {
     const { fetch, requests, assertComplete } = transport();
     return Effect.gen(function* () {
       expect(
-        yield* Mailboxes.listOrganizationThreads({
+        yield* Mailboxes.listOrganizationThreads.page({
           mailboxId: mailboxIds,
           includeReplyEvidence: true,
           state: "active",
           kind: "shared",
         }),
       ).toEqual({ items: [], nextCursor: null });
-      expect((yield* Mailboxes.getNeedsYou({ cursor: "past-end", limit: 2 })).counts).toEqual(
+      expect((yield* Mailboxes.getNeedsYou.page({ cursor: "past-end", limit: 2 })).counts).toEqual(
         counts,
       );
       assertRequests(requests);
@@ -167,6 +167,41 @@ describe("reviewed follow-up transport", () => {
     return Effect.gen(function* () {
       expect((yield* Mailboxes.createDraft(followUpInput)).revision).toBe(reviewed.draftRevision);
       expect((yield* Mailboxes.sendDraft(reviewed, authorization)).state).toBe("approvalRequired");
+      fake.assertComplete();
+    }).pipe(
+      Effect.provide(
+        Layer.provide(
+          Client.layer({ apiKey: "samva_sk_test" }),
+          Layer.provide(FetchHttpClient.layer, Layer.succeed(FetchHttpClient.Fetch, fake.fetch)),
+        ),
+      ),
+    );
+  });
+});
+
+describe("mailbox draft sender", () => {
+  it.effect("keeps the draft identity and revision in both SDK facades", () => {
+    const payload = {
+      targetMailboxId: mailboxIds[1]!,
+      endpointId: Schema.decodeSync(MailboxEndpointId)("mbxep_7q2xk9mvt4znw8rh"),
+      expectedRevision: draft.revision,
+    };
+    const input = { id: mailboxIds[0]!, draftId: draft.id, ...payload };
+    const moved = { ...draft, endpointId: payload.endpointId, revision: draft.revision + 1 };
+    const fake = fakeSamvaApi(SamvaApi)({
+      Mailboxes: { mailboxesChangeDraftSender: () => Effect.succeed(moved) },
+    });
+    const client = createClient({ apiKey: "samva_sk_test", fetch: fake.fetch });
+    return Effect.gen(function* () {
+      expect(yield* Effect.promise(() => client.mailboxes.changeDraftSender(input))).toEqual(moved);
+      expect(yield* Mailboxes.changeDraftSender(input)).toEqual(moved);
+      expect(fake.requests).toHaveLength(2);
+      for (const request of fake.requests)
+        expect(request).toMatchObject({
+          method: "POST",
+          path: `/v1/mailboxes/${input.id}/drafts/${input.draftId}/sender`,
+          body: payload,
+        });
       fake.assertComplete();
     }).pipe(
       Effect.provide(

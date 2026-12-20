@@ -272,6 +272,7 @@ import {
   MailboxesUpdateDraftEndpoint,
   MailboxesScheduleDraftEndpoint,
   MailboxesSendDraftEndpoint,
+  MailboxesChangeDraftSenderEndpoint,
   MailboxesCreateEndpointEndpoint,
   MailboxesRemoveEndpointEndpoint,
   MailboxesUpdateEndpointEndpoint,
@@ -1304,6 +1305,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesUpdateDraftEndpoint
   | typeof MailboxesScheduleDraftEndpoint
   | typeof MailboxesSendDraftEndpoint
+  | typeof MailboxesChangeDraftSenderEndpoint
   | typeof MailboxesCreateEndpointEndpoint
   | typeof MailboxesRemoveEndpointEndpoint
   | typeof MailboxesUpdateEndpointEndpoint
@@ -1416,6 +1418,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesUpdateDraftEndpoint,
     MailboxesScheduleDraftEndpoint,
     MailboxesSendDraftEndpoint,
+    MailboxesChangeDraftSenderEndpoint,
     MailboxesCreateEndpointEndpoint,
     MailboxesRemoveEndpointEndpoint,
     MailboxesUpdateEndpointEndpoint,

@@ -3,6 +3,7 @@
   "include": [
     "call-shapes.types.ts",
     "categories.types.ts",
+    "list-paging.types.ts",
     "pagination.types.ts",
     "tracking.types.ts"
   ],

@@ -5283,10 +5283,10 @@ export const EmailDetectRegistrarEndpoint = /* @__PURE__ */ (() =>
   })
     .middleware(ApiKeySecurityMiddleware)
     .annotate(OpenApi.Identifier, "email.detectRegistrar")
-    .annotate(OpenApi.Summary, "Detect a domain's registrar")
+    .annotate(OpenApi.Summary, "Identify a domain's DNS provider")
     .annotate(
       OpenApi.Description,
-      "Looks up the domain's nameservers to detect its DNS registrar and returns the provider, nameservers, and a link to its setup docs.",
+      "Looks up nameservers for the domain or its parent zone and matches them to a DNS hosting provider. Returns the nameservers, a setup link and the provider or unknown. The domain registrar may be different.",
     ))();
 export const EmailRotateDomainDkimEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("emailRotateDomainDkim", "/v1/email/domains/:id/rotate-dkim", {

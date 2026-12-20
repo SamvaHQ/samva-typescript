@@ -71,6 +71,7 @@ import {
   mailboxesGetDraft,
   mailboxesUpdateDraft,
   mailboxesDeleteDraft,
+  mailboxesChangeDraftSender,
   mailboxesSendDraft,
   mailboxesListActions,
   mailboxesGetAction,
@@ -183,6 +184,7 @@ import {
   MailboxesGetDraftEndpoint,
   MailboxesUpdateDraftEndpoint,
   MailboxesDeleteDraftEndpoint,
+  MailboxesChangeDraftSenderEndpoint,
   MailboxesSendDraftEndpoint,
   MailboxesListActionsEndpoint,
   MailboxesGetActionEndpoint,
@@ -587,6 +589,11 @@ export const deleteDraft = /* @__PURE__ */ operation(
   "mailboxesDeleteDraft",
   MailboxesDeleteDraftEndpoint,
   mailboxesDeleteDraft,
+);
+export const changeDraftSender = /* @__PURE__ */ operation(
+  "mailboxesChangeDraftSender",
+  MailboxesChangeDraftSenderEndpoint,
+  mailboxesChangeDraftSender,
 );
 export const sendDraft = /* @__PURE__ */ operation(
   "mailboxesSendDraft",

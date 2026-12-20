@@ -99,7 +99,7 @@ type IsPaginated<A> = [A] extends [
   ? true
   : false;
 
-type PaginationCompanions<Parameters, A, E, R> = {} extends Parameters
+type PaginationTraversals<Parameters, A, E, R> = {} extends Parameters
   ? {
       readonly pages: (input?: Parameters) => Stream.Stream<A, E, R>;
       readonly items: (input?: Parameters) => Stream.Stream<EnvelopeItem<A>, E, R>;
@@ -109,11 +109,20 @@ type PaginationCompanions<Parameters, A, E, R> = {} extends Parameters
       readonly items: (input: Parameters) => Stream.Stream<EnvelopeItem<A>, E, R>;
     };
 
+/**
+ * A cursor list is not callable: `page` fetches one envelope, while `pages` and `items` follow
+ * `nextCursor` to the end. Naming the single page keeps `list().items` from compiling, so a
+ * caller can't mistake the first page for the whole collection.
+ */
+type PagedOperation<Method, Parameters, A, E, R> = {
+  readonly page: Method;
+} & PaginationTraversals<Parameters, A, E, R>;
+
 type WithPagination<Method> = Method extends (
   input: infer Parameters,
 ) => Effect.Effect<infer A, infer E, infer R>
   ? IsPaginated<A> extends true
-    ? Method & PaginationCompanions<Parameters, A, E, R>
+    ? PagedOperation<Method, Parameters, A, E, R>
     : Method
   : Method;
 
@@ -259,16 +268,15 @@ const make = <Name extends SdkOperation>(
   });
   const wrapper = call as OperationFunction<Name>;
 
-  if (descriptor.paginated) {
-    const list = (input: unknown): Effect.Effect<CursorPageEnvelope<unknown>, unknown, Service> =>
-      Effect.filterOrElse(call(input), isCursorPageEnvelope, () =>
-        Effect.die(new Error(`${operationName} did not return a cursor page envelope`)),
-      );
-    Object.assign(wrapper, {
-      pages: (input?: unknown) => streamCursorPages(list, input ?? {}),
-      items: (input?: unknown) => streamCursorItems(list, input ?? {}),
-    });
-  }
+  if (!descriptor.paginated) return wrapper as WithPagination<OperationFunction<Name>>;
 
-  return wrapper as WithPagination<OperationFunction<Name>>;
+  const list = (input: unknown): Effect.Effect<CursorPageEnvelope<unknown>, unknown, Service> =>
+    Effect.filterOrElse(call(input), isCursorPageEnvelope, () =>
+      Effect.die(new Error(`${operationName} did not return a cursor page envelope`)),
+    );
+  return {
+    page: wrapper,
+    pages: (input?: unknown) => streamCursorPages(list, input ?? {}),
+    items: (input?: unknown) => streamCursorItems(list, input ?? {}),
+  } as WithPagination<OperationFunction<Name>>;
 };

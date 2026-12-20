@@ -48,8 +48,8 @@ const cells = [
     query: { limit: "2", cursor: "bmV3cy5leGFtcGxlLmNvbQ" },
     response: { items: [snapshot], nextCursor: null },
     promise: (client) =>
-      client.newsletters.domains.list({ id, limit: 2, cursor: "bmV3cy5leGFtcGxlLmNvbQ" }),
-    effect: () => NewsletterDomains.list({ id, limit: 2, cursor: "bmV3cy5leGFtcGxlLmNvbQ" }),
+      client.newsletters.domains.list.page({ id, limit: 2, cursor: "bmV3cy5leGFtcGxlLmNvbQ" }),
+    effect: () => NewsletterDomains.list.page({ id, limit: 2, cursor: "bmV3cy5leGFtcGxlLmNvbQ" }),
   },
   {
     name: "add",

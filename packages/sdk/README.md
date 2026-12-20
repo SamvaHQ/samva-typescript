@@ -247,7 +247,7 @@ import * as Contacts from "samva/effect/contacts";
 export default {
   async fetch(request: Request, env: { SAMVA_API_KEY: string }): Promise<Response> {
     const page = await Effect.runPromise(
-      Contacts.list({}).pipe(Effect.provide(Client.layerFetch({ apiKey: env.SAMVA_API_KEY }))),
+      Contacts.list.page({}).pipe(Effect.provide(Client.layerFetch({ apiKey: env.SAMVA_API_KEY }))),
       { signal: request.signal },
     );
     return Response.json(page.items);
@@ -266,7 +266,7 @@ import * as Contacts from "samva/effect/contacts";
 const runtime = ManagedRuntime.make(Client.layerFetch({ apiKey: process.env.SAMVA_API_KEY! }));
 
 export const handler = async () => {
-  const page = await runtime.runPromise(Contacts.list({}));
+  const page = await runtime.runPromise(Contacts.list.page({}));
   return page.items;
 };
 ```
@@ -445,6 +445,8 @@ by `mediaId`; a failed upload throws `MediaUploadError` before the send request.
 
 Effect failures carry Samva's real tagged errors (`RateLimitedError`, `ValidationError`, `PaymentRequiredError`, …) directly in the error channel, so `Effect.catchTag("RateLimitedError", …)` works against any operation without enumerating status codes, and each error exposes its own fields (no wrapper `cause`). The SDK also exports category helpers such as `isRetryable`, `isTransient`, `catchAuthError`, and `catchTransient`. Success values decode to domain types: annotated absolute instants become `Date`, sensitive fields become `Redacted`, and unannotated wire timestamps remain strings.
 
+A response that does not match the SDK's schema fails with a message that names the operation and lists up to five failing fields by path, each as a missing key or with the type the schema expected. That added text never repeats received values, and record keys from the body appear as `[*]`; the rest of the message is unchanged, so a `StatusCodeError` still shows the method and URL. An error body that matches no declared error stays an `HttpClientError` with a `StatusCodeError` reason, carrying the parse issue as its `cause`; a success body fails as `Schema.SchemaError`. To keep test fixtures current, type success JSON against the response types `samva` exports (`satisfies TopicSubscriptionCheck`). The root error names are the Promise client's error classes, so type error bodies as `Schema.Codec.Encoded<typeof FromAddressRequiredError>` from `samva/effect/errors`, or build them with its constructors. A release that adds a required field then fails to compile.
+
 Import error constructors from `samva/effect/errors` when you need `instanceof`, schema decoding,
 or to construct a failure in a test:
 
@@ -495,7 +497,7 @@ import { createClient, SamvaTimeoutError } from "samva";
 const samva = createClient({ apiKey: process.env.SAMVA_API_KEY!, timeoutMs: 10_000 });
 
 try {
-  await samva.email.listDomains({}, { timeoutMs: 60_000 });
+  await samva.email.listDomains.page({}, { timeoutMs: 60_000 });
 } catch (error) {
   if (error instanceof SamvaTimeoutError) console.error(`No answer in ${error.timeoutMs} ms`);
   else throw error;
@@ -539,14 +541,22 @@ The Promise client accepts `maxRetries` in `createClient` and per-call options (
 
 ### Pagination
 
-Promise lists expose lazy async iterators: `samva.contacts.list.pages(params)` yields page envelopes and `.items(params)` yields individual items. Both preserve filters and fetch the next cursor only when consumed.
+A cursor-paginated list is not a function. It has three members, so a call always says whether it wants one page or all of them:
 
-Effect pagination uses Streams:
+- **`list.page(params?, options?)`**: one page, `{ items, nextCursor }`. Pass `nextCursor` back as `cursor` for the next page; it is null on the last one.
+- **`list.items(params?)`**: every item across all pages.
+- **`list.pages(params?)`**: every page envelope.
 
-Cursor-paginated lists answer `{ items, nextCursor }`: pass `nextCursor` back as `cursor` for the next page, and stop when it is null. Every list operation that pages carries two `Stream` companions, so you traverse pages without hand-rolling a cursor loop:
+In the Promise client, `.items()` and `.pages()` are lazy async iterators; in Effect they are Streams. Both preserve filters and fetch the next cursor only when consumed.
 
-- **`list.items(input?)`**: a `Stream` of individual items across all pages.
-- **`list.pages(input?)`**: a `Stream` of raw page envelopes.
+```typescript
+import { createClient } from "samva";
+
+const samva = createClient({ apiKey: process.env.SAMVA_API_KEY! });
+
+const first = await samva.contacts.list.page({ limit: 20 });
+for await (const contact of samva.contacts.list.items({ limit: 100 })) console.log(contact.id);
+```
 
 ```typescript
 import { Effect, Stream } from "effect";
@@ -564,7 +574,7 @@ const program = Contacts.list
 const contacts = await Effect.runPromise(program);
 ```
 
-The companions are attached uniformly to every paginated list, including `Messages.list`, `Contacts.list`, `Campaigns.list`, `Email.listDomains`, and `Webhooks.list`. Each page fetch reuses the ambient `Retry` policy. Reads retry per page; pagination does not nest retries. Pass `limit` as a number; both clients serialize it as a query string. A list bounded by design, such as `CustomFields.list`, answers `{ items }` in one response and carries no companions. Promise pagination uses async iterators; Effect pagination uses Streams.
+Every paginated list has this shape, including `Messages.list`, `Contacts.list`, `Campaigns.list`, `Email.listDomains`, and `Webhooks.list`. Each page fetch reuses the ambient `Retry` policy. Reads retry per page; pagination does not nest retries. Pass `limit` as a number; both clients serialize it as a query string. A list bounded by design, such as `CustomFields.list`, answers `{ items }` in one response and stays a plain call.
 
 ### Redacted secrets
 
@@ -658,7 +668,7 @@ import { createClient } from "samva";
 
 const samva = createClient({ apiKey: process.env.SAMVA_API_KEY! });
 
-const response = await samva.conversations.list({
+const response = await samva.conversations.list.page({
   limit: 20,
   status: "active",
 });
@@ -746,7 +756,7 @@ const run = await samva.campaigns.scheduleRun({
   scheduledFor: "2026-08-01T09:00:00Z",
 });
 
-const recipients = await samva.campaigns.listRecipients({
+const recipients = await samva.campaigns.listRecipients.page({
   id: campaign.id,
   runId: run.id,
 });

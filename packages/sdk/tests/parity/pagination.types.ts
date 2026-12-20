@@ -23,8 +23,8 @@ void (() => Messages.list.pages({ cursor: "next", limit: 50 }));
 
 // Path-parameterized lists REQUIRE their input on both companions: a bare call
 // must not typecheck.
-void (() => Campaigns.listRuns({ id: "cmp_x" }));
-void (() => Campaigns.listRecipients({ id: "cmp_x", runId: "run_x" }));
+void (() => Campaigns.listRuns.page({ id: "cmp_x" }));
+void (() => Campaigns.listRecipients.page({ id: "cmp_x", runId: "run_x" }));
 
 // @ts-expect-error listRuns requires its `id` path param.
 void (() => Campaigns.listRuns.items());

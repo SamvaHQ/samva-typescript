@@ -18,6 +18,13 @@ the same constructors the operations use. This entry avoids domain modules, thou
 still initialize shared schemas. Bundlers keep only the operations a program imports, with their
 endpoints and the schemas those reach; the rest of each domain is discarded.
 
+A response the SDK cannot decode fails with a message naming the operation and up to five field
+paths, each a missing key or the type expected; it omits received values. An undecodable error
+body stays a `StatusCodeError` whose `cause` is the parse issue. Type success fixtures against
+the response types `samva` exports. The root error names are Promise error classes; type error
+bodies as `Schema.Codec.Encoded<typeof FromAddressRequiredError>` from `samva/effect/errors`, or
+build them with its constructors, so a newly required field fails to compile.
+
 Treat exported request and response types as the API contract. Do not import package-internal files
 or generated implementation paths; use only the subpaths declared in `package.json`.
 
@@ -41,10 +48,10 @@ endpoint; it has no `from` or template fields. `mailboxes.create` takes a full a
 `whoami.get()`'s `organization.hostedMailDomain`; a slug is not an address.
 
 A thread id is not a message id: `mailboxes.getThread` returns no messages, so read a thread's
-`msg_` ids from `listThreadMessages({ id, threadId })` (or `getThreadContent`) and pass an item's
-`id` as `messageId` to `reply`, `replyAll`, and `forward`. A thread's folder is set when it is
+`msg_` ids from `listThreadMessages.page({ id, threadId })` (or `getThreadContent.page`) and pass
+an item's `id` as `messageId` to `reply`, `replyAll`, and `forward`. A thread's folder is set when it is
 created and does not move on later replies: a thread a send started stays in `sent`, so
-`listThreads({ folder: "inbox" })` omits it; omit `folder` and pass `unread: true` for replies.
+`listThreads.page({ folder: "inbox" })` omits it; omit `folder` and pass `unread: true` for replies.
 To confirm a send landed, poll `getAction` until `state` is `completed`, `notSent`, or `uncertain`
 within `executeUntil`, then read `action.send.messageId` and `action.send.threadId`.
 
@@ -102,7 +109,7 @@ for newsletters, custom archive domains, and Markdown issues. A newsletter's `to
 consent and campaign audience. After the first issue create, mutations carry `expectedRevision`;
 Save also carries `expectedHead`. Keep mutation idempotency keys stable on retries. Campaigns
 select saved content with `content.issue: { path, commit }` and `audience.topicId`. Web rendering
-produces a preview, not a published page. `client.newsletters.domains.list({ id, cursor, limit })`
+produces a preview, not a published page. `client.newsletters.domains.list.page({ id, cursor, limit })`
 returns a hostname-ordered page with `items` and `nextCursor` (pass the cursor back unchanged);
 use `domains.get` to recheck one domain's DNS and certificate status. See
 https://samva.dev/docs/channels/email/newsletters.
@@ -112,8 +119,13 @@ retries. Override only through the second options argument, `{ idempotencyKey }`
 retry reads and contract-marked idempotent mutations, after a timeout too. Promise clients accept
 `maxRetries` at client and call level. Storage puts of oversized inline attachments use
 `uploadTimeoutMs` (default 300 000 ms) instead of `timeoutMs`. `contacts.startImport` retries only `mode: "new"`; a resume uses
-a generation fence and must be followed by `getImportJob` after an ambiguous response. Promise cursor lists expose lazy `.pages(params)` and `.items(params)`
-async iterators. `orgSlug` selects an organization when paired with `authToken`.
+a generation fence and must be followed by `getImportJob` after an ambiguous response.
+A cursor list is not callable: `.page(params, options)` returns one envelope with `items` and
+`nextCursor` (`topics.list.page()` holds 20 topics by default), `.items(params)` reads every item,
+and `.pages(params)` yields every envelope; both are lazy async iterators in Promise clients and
+`Stream`s in Effect. Lists without `nextCursor` stay plain calls that answer in one response, up
+to any `limit` they take. `orgSlug` selects an organization when
+paired with `authToken`.
 
 Use `client.templateShareLinks` (Promise) or `TemplateShareLinks` from
 `samva/effect/template-share-links` to create, update, get, rename, or delete a share link

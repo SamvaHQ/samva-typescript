@@ -114,9 +114,9 @@ describe("successful facade response parity", () => {
     expect(await promise.journeys.pause({ id: journeyId })).toEqual(journey);
     expect(await promise.journeys.resume({ id: journeyId })).toEqual(journey);
     expect(await promise.journeys.archive({ id: journeyId })).toEqual(journey);
-    expect(await promise.journeys.listRuns({ id: journeyId, status: "active", limit: 25 })).toEqual(
-      runs,
-    );
+    expect(
+      await promise.journeys.listRuns.page({ id: journeyId, status: "active", limit: 25 }),
+    ).toEqual(runs);
     await Effect.runPromise(
       Effect.gen(function* () {
         expect(
@@ -128,9 +128,9 @@ describe("successful facade response parity", () => {
         expect(yield* Journeys.pause({ id: journeyId })).toEqual(journey);
         expect(yield* Journeys.resume({ id: journeyId })).toEqual(journey);
         expect(yield* Journeys.archive({ id: journeyId })).toEqual(journey);
-        expect(yield* Journeys.listRuns({ id: journeyId, status: "active", limit: 25 })).toEqual(
-          runs,
-        );
+        expect(
+          yield* Journeys.listRuns.page({ id: journeyId, status: "active", limit: 25 }),
+        ).toEqual(runs);
       }).pipe(
         Effect.provide(
           Layer.provide(
@@ -245,17 +245,22 @@ describe("successful facade response parity", () => {
     });
     const query = { id: "contact_7q2xk9mvt4znw8rh", limit: 25, cursor: "resume-here" };
     const promise = createClient({ apiKey: "samva_sk_test", fetch: api.fetch });
-    expect(await promise.contacts.listEvents(query)).toEqual(page);
+    expect(await promise.contacts.listEvents.page(query)).toEqual(page);
     expect(
       await Effect.runPromise(
-        Contacts.listEvents(query).pipe(
-          Effect.provide(
-            Layer.provide(
-              Client.layer({ apiKey: "samva_sk_test" }),
-              Layer.provide(FetchHttpClient.layer, Layer.succeed(FetchHttpClient.Fetch, api.fetch)),
+        Contacts.listEvents
+          .page(query)
+          .pipe(
+            Effect.provide(
+              Layer.provide(
+                Client.layer({ apiKey: "samva_sk_test" }),
+                Layer.provide(
+                  FetchHttpClient.layer,
+                  Layer.succeed(FetchHttpClient.Fetch, api.fetch),
+                ),
+              ),
             ),
           ),
-        ),
       ),
     ).toEqual(page);
     expect(

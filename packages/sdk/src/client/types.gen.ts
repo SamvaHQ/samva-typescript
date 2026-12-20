@@ -2049,25 +2049,6 @@ export type MailboxActionPage = {
   nextCursor: string | null;
 };
 
-export type MailboxDraft = MailboxEmailDraft | MailboxChatDraft;
-
-export type MailboxChatDraft = {
-  id: MailboxDraftId;
-  channel: "whatsapp" | "sms";
-  threadId: MailboxThreadId | null;
-  inReplyToMessageId: MessageId | null;
-  state: MailboxDraftState;
-  lockedByActionId: MailboxActionId | null;
-  to: Array<string>;
-  subject: string | null;
-  createdAt: string;
-  updatedAt: string;
-  revision: number;
-  text: string | null;
-};
-
-export type MailboxDraftState = "saved" | "locked" | "sent";
-
 export type MailboxEmailDraft = {
   id: MailboxDraftId;
   channel: "email";
@@ -2106,6 +2087,31 @@ export type MailboxDraftForward = {
   fromAddress: string;
   subject: string;
   occurredAt: string;
+};
+
+export type MailboxDraftState = "saved" | "locked" | "sent";
+
+export type ChangeMailboxDraftSenderPayload = {
+  targetMailboxId: MailboxId;
+  endpointId: MailboxEndpointId;
+  expectedRevision: number;
+};
+
+export type MailboxDraft = MailboxEmailDraft | MailboxChatDraft;
+
+export type MailboxChatDraft = {
+  id: MailboxDraftId;
+  channel: "whatsapp" | "sms";
+  threadId: MailboxThreadId | null;
+  inReplyToMessageId: MessageId | null;
+  state: MailboxDraftState;
+  lockedByActionId: MailboxActionId | null;
+  to: Array<string>;
+  subject: string | null;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+  text: string | null;
 };
 
 export type UpdateMailboxDraftPayload = {
@@ -38303,6 +38309,68 @@ export type MailboxesUpdateDraftResponses = {
 
 export type MailboxesUpdateDraftResponse =
   MailboxesUpdateDraftResponses[keyof MailboxesUpdateDraftResponses];
+
+export type MailboxesChangeDraftSenderData = {
+  body: {
+    targetMailboxId: MailboxId;
+    endpointId: MailboxEndpointId;
+    expectedRevision: number;
+  };
+  path: {
+    id: MailboxId;
+    draftId: MailboxDraftId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/drafts/{draftId}/sender";
+};
+
+export type MailboxesChangeDraftSenderErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesChangeDraftSenderError =
+  MailboxesChangeDraftSenderErrors[keyof MailboxesChangeDraftSenderErrors];
+
+export type MailboxesChangeDraftSenderResponses = {
+  /**
+   * MailboxEmailDraft
+   */
+  200: MailboxEmailDraft;
+};
+
+export type MailboxesChangeDraftSenderResponse =
+  MailboxesChangeDraftSenderResponses[keyof MailboxesChangeDraftSenderResponses];
 
 export type MailboxesSendDraftData = {
   body?: never;

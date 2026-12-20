@@ -121,8 +121,9 @@ const cells: ReadonlyArray<CallShapeCell> = [
   },
   {
     name: "journey runs filters",
-    promise: (client) => client.journeys.listRuns({ id: journeyId, status: "active", limit: 25 }),
-    effect: () => Journeys.listRuns({ id: journeyId, status: "active", limit: 25 }),
+    promise: (client) =>
+      client.journeys.listRuns.page({ id: journeyId, status: "active", limit: 25 }),
+    effect: () => Journeys.listRuns.page({ id: journeyId, status: "active", limit: 25 }),
     expected: {
       method: "GET",
       path: `/v1/journeys/${journeyId}/runs?status=active&limit=25`,
@@ -175,13 +176,17 @@ const cells: ReadonlyArray<CallShapeCell> = [
   {
     name: "contact timeline filters",
     promise: (client) =>
-      client.contacts.listEvents({
+      client.contacts.listEvents.page({
         id: "contact_7q2xk9mvt4znw8rh",
         limit: 25,
         cursor: "resume-here",
       }),
     effect: () =>
-      Contacts.listEvents({ id: "contact_7q2xk9mvt4znw8rh", limit: 25, cursor: "resume-here" }),
+      Contacts.listEvents.page({
+        id: "contact_7q2xk9mvt4znw8rh",
+        limit: 25,
+        cursor: "resume-here",
+      }),
     expected: {
       method: "GET",
       path: "/v1/contacts/contact_7q2xk9mvt4znw8rh/events?limit=25&cursor=resume-here",
@@ -240,13 +245,13 @@ const cells: ReadonlyArray<CallShapeCell> = [
   },
   {
     name: "boolean query filter",
-    promise: (client) => client.email.listDomains({ limit: 10, sendable: true }),
-    effect: () => Email.listDomains({ limit: 10, sendable: true }),
+    promise: (client) => client.email.listDomains.page({ limit: 10, sendable: true }),
+    effect: () => Email.listDomains.page({ limit: 10, sendable: true }),
   },
   {
     name: "false boolean query filter",
-    promise: (client) => client.email.listSenders({ isActive: false, isDefault: false }),
-    effect: () => Email.listSenders({ isActive: false, isDefault: false }),
+    promise: (client) => client.email.listSenders.page({ isActive: false, isDefault: false }),
+    effect: () => Email.listSenders.page({ isActive: false, isDefault: false }),
   },
   {
     name: "email download query options",
@@ -265,13 +270,13 @@ const cells: ReadonlyArray<CallShapeCell> = [
   },
   {
     name: "topics list without filters",
-    promise: (client) => client.topics.list(),
-    effect: () => Topics.list(),
+    promise: (client) => client.topics.list.page(),
+    effect: () => Topics.list.page(),
   },
   {
     name: "topics namespace filter",
-    promise: (client) => client.topics.list({ namespaceId: "ns_1234567890abcdef" }),
-    effect: () => Topics.list({ namespaceId: "ns_1234567890abcdef" }),
+    promise: (client) => client.topics.list.page({ namespaceId: "ns_1234567890abcdef" }),
+    effect: () => Topics.list.page({ namespaceId: "ns_1234567890abcdef" }),
   },
   {
     name: "topics get",
@@ -301,14 +306,14 @@ const cells: ReadonlyArray<CallShapeCell> = [
   {
     name: "topics subscription filters",
     promise: (client) =>
-      client.topics.listSubscriptions({
+      client.topics.listSubscriptions.page({
         id: "tpc_1234567890abcdef",
         limit: 10,
         channel: "email",
         status: "unsubscribed",
       }),
     effect: () =>
-      Topics.listSubscriptions({
+      Topics.listSubscriptions.page({
         id: "tpc_1234567890abcdef",
         limit: 10,
         channel: "email",
@@ -399,13 +404,13 @@ const cells: ReadonlyArray<CallShapeCell> = [
   },
   {
     name: "contacts list without filters",
-    promise: (client) => client.contacts.list(),
-    effect: () => Contacts.list(),
+    promise: (client) => client.contacts.list.page(),
+    effect: () => Contacts.list.page(),
   },
   {
     name: "params",
-    promise: (client) => client.contacts.list({ limit: 10, cursor: "next" }),
-    effect: () => Contacts.list({ limit: 10, cursor: "next" }),
+    promise: (client) => client.contacts.list.page({ limit: 10, cursor: "next" }),
+    effect: () => Contacts.list.page({ limit: 10, cursor: "next" }),
   },
   {
     name: "path",
@@ -420,13 +425,13 @@ const cells: ReadonlyArray<CallShapeCell> = [
   {
     name: "path plus params",
     promise: (client) =>
-      client.contacts.getActivityTimeline({
+      client.contacts.getActivityTimeline.page({
         id: "contact_7q2xk9mvt4znw8rh",
         limit: 10,
         cursor: "next",
       }),
     effect: () =>
-      Contacts.getActivityTimeline({
+      Contacts.getActivityTimeline.page({
         id: "contact_7q2xk9mvt4znw8rh",
         limit: 10,
         cursor: "next",

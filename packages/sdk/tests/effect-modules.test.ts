@@ -104,7 +104,7 @@ describe("module-first Effect SDK", () => {
       Email: { emailListDomains: () => Effect.succeed({ items: [], nextCursor: null }) },
     });
     return Effect.gen(function* () {
-      yield* Email.listDomains();
+      yield* Email.listDomains.page();
       expect(fake.requests[0]?.headers.get("authorization")).toBe("Bearer oauth-token");
       expect(fake.requests[0]?.headers.get("x-org-slug")).toBe("acme");
       fake.assertComplete();
