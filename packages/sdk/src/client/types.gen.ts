@@ -5640,6 +5640,15 @@ export type AgentModuleToolWritable = {
   replay: "safe" | "unsafe";
 };
 
+/**
+ * What a GPT-Live voice says, word for word, when it answers an inbound call: one line of plain text, up to 200 characters. Omit it, or leave it blank, for "Hello, thanks for calling. How can I help you today?" Other voices refuse a greeting.
+ */
+export type VoiceGreeting = string;
+
+export type VoiceActionEffort = "none" | "low" | "medium" | "high" | "xhigh" | "max";
+
+export type VoiceActionModelId = "gpt-6.3-astra" | "gpt-6.2-sol" | "gpt-6.1-terra" | "gpt-6-luna";
+
 export type VoiceLanguageHint = string;
 
 export type VoiceName =
@@ -5872,6 +5881,16 @@ export type AgentFlow = {
 export type AgentVoiceSettings = {
   voice: VoiceName;
   languageHints: Array<VoiceLanguageHint>;
+  actionModel?: VoiceActionModel | undefined;
+  greeting?: VoiceGreeting | undefined;
+};
+
+/**
+ * GPT-Live voices only: the model that runs the agent's actions during a call while the voice keeps talking, and how hard it reasons. Every model takes low, medium, high, xhigh and max; only gpt-6.1-terra and gpt-6-luna also take none, which turns reasoning off. Defaults to gpt-6.3-astra at low.
+ */
+export type VoiceActionModel = {
+  model: VoiceActionModelId;
+  effort: VoiceActionEffort;
 };
 
 export type PolicyConfiguration = {

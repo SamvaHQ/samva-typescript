@@ -1,3 +1,18 @@
+## samva@0.69.1
+
+### Choose a GPT-Live voice's action model and reasoning effort
+
+Set `voice.actionModel` to choose which model runs actions while the agent speaks.
+The default is `gpt-6.3-astra` at `low`. Only GPT-Live voices accept these settings.
+
+- `model` accepts `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra` or `gpt-6-luna`.
+- `effort` accepts `low`, `medium`, `high`, `xhigh` or `max`. Only `gpt-6.1-terra` and `gpt-6-luna` also accept `none`.
+
+### Set a voice agent's greeting
+
+Set `voice.greeting` to the exact words a GPT-Live voice such as `marin` says when answering a call.
+The default greeting omits the business name. Other voices reject this setting when you save the draft.
+
 ## samva@0.69.0
 
 ### Call `.page()` for one page of a cursor list

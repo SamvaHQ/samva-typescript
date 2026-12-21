@@ -608,6 +608,39 @@ export const VoiceLanguageHint = /* @__PURE__ */ (() =>
       identifier: "VoiceLanguageHint",
     }),
   ))();
+export type VoiceActionModelId = "gpt-6.3-astra" | "gpt-6.2-sol" | "gpt-6.1-terra" | "gpt-6-luna";
+export const VoiceActionModelId = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("gpt-6.3-astra"),
+    Schema.Literal("gpt-6.2-sol"),
+    Schema.Literal("gpt-6.1-terra"),
+    Schema.Literal("gpt-6-luna"),
+  ]).annotate({ identifier: "VoiceActionModelId" }))();
+export type VoiceActionEffort = "none" | "low" | "medium" | "high" | "xhigh" | "max";
+export const VoiceActionEffort = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("none"),
+    Schema.Literal("low"),
+    Schema.Literal("medium"),
+    Schema.Literal("high"),
+    Schema.Literal("xhigh"),
+    Schema.Literal("max"),
+  ]).annotate({ identifier: "VoiceActionEffort" }))();
+export type VoiceGreeting = string;
+export const VoiceGreeting = /* @__PURE__ */ (() =>
+  Schema.String.annotate({
+    description:
+      'What a GPT-Live voice says, word for word, when it answers an inbound call: one line of plain text, up to 200 characters. Omit it, or leave it blank, for "Hello, thanks for calling. How can I help you today?" Other voices refuse a greeting.',
+  })
+    .check(
+      Schema.isMaxCodePoints(200).annotate({
+        expected: "a string with at most 200 code points",
+        identifier: "VoiceGreeting",
+      }),
+    )
+    .check(
+      Schema.isMaxLength(200).annotate({ expected: "a value with a length of at most 200" }),
+    ))();
 export type AgentFlow = {
   readonly version: 1;
   readonly entry: string;
@@ -5460,17 +5493,16 @@ export const CreateTemplateFromBriefPayload = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "CreateTemplateFromBriefPayload" }))();
-export type AgentVoiceSettings = {
-  readonly voice: VoiceName;
-  readonly languageHints: globalThis.ReadonlyArray<VoiceLanguageHint>;
+export type VoiceActionModel = {
+  readonly model: VoiceActionModelId;
+  readonly effort: VoiceActionEffort;
 };
-export const AgentVoiceSettings = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    voice: VoiceName,
-    languageHints: Schema.Array(VoiceLanguageHint)
-      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
-      .check(Schema.isMaxLength(4).annotate({ expected: "a value with a length of at most 4" })),
-  }).annotate({ identifier: "AgentVoiceSettings" }))();
+export const VoiceActionModel = /* @__PURE__ */ (() =>
+  Schema.Struct({ model: VoiceActionModelId, effort: VoiceActionEffort }).annotate({
+    description:
+      "GPT-Live voices only: the model that runs the agent's actions during a call while the voice keeps talking, and how hard it reasons. Every model takes low, medium, high, xhigh and max; only gpt-6.1-terra and gpt-6-luna also take none, which turns reasoning off. Defaults to gpt-6.3-astra at low.",
+    identifier: "VoiceActionModel",
+  }))();
 export type UpdateAgentPayload = {
   readonly name?: AgentName | null;
   readonly monthlySpendCapDollars?: MonthlySpendCapDollars | null;
@@ -8652,6 +8684,21 @@ export const WorkingHours = /* @__PURE__ */ (() =>
       .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
       .check(Schema.isMaxLength(28).annotate({ expected: "a value with a length of at most 28" })),
   }).annotate({ identifier: "WorkingHours" }))();
+export type AgentVoiceSettings = {
+  readonly voice: VoiceName;
+  readonly languageHints: globalThis.ReadonlyArray<VoiceLanguageHint>;
+  readonly actionModel?: VoiceActionModel;
+  readonly greeting?: VoiceGreeting;
+};
+export const AgentVoiceSettings = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    voice: VoiceName,
+    languageHints: Schema.Array(VoiceLanguageHint)
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(Schema.isMaxLength(4).annotate({ expected: "a value with a length of at most 4" })),
+    actionModel: Schema.optionalKey(VoiceActionModel),
+    greeting: Schema.optionalKey(VoiceGreeting),
+  }).annotate({ identifier: "AgentVoiceSettings" }))();
 export type ApiKeyAccess =
   | { readonly mode: "full" }
   | {
