@@ -5,6 +5,7 @@ import type * as Wire from "../client/types.gen";
 import { samvaRequestId, withRequestIdMessage } from "../request-id";
 
 export type SamvaApiErrorTag =
+  | "AgentPublishBlocked"
   | "AnalyticsQueryError"
   | "BillingProviderError"
   | "BrandAddressRequiredError"
@@ -121,6 +122,25 @@ const messageOf = <Payload>(tag: SamvaApiErrorTag, payload: Payload): string => 
   const message = (payload as { readonly message?: unknown }).message;
   return typeof message === "string" ? message : tag;
 };
+
+type AgentPublishBlockedPayload = {
+  readonly _tag: "AgentPublishBlocked";
+  readonly blockers: Array<Wire.ReadinessReason>;
+  readonly message: string;
+};
+
+export class AgentPublishBlocked extends SamvaApiError<"AgentPublishBlocked"> {
+  readonly _tag = "AgentPublishBlocked" as const;
+  declare readonly "blockers": Array<Wire.ReadinessReason>;
+
+  constructor(
+    payload: Omit<AgentPublishBlockedPayload, "_tag">,
+    context: SamvaApiErrorContext = {},
+  ) {
+    super(messageOf("AgentPublishBlocked", payload), context);
+    Object.assign(this, payload, { message: this.message, requestId: this.requestId });
+  }
+}
 
 type AnalyticsQueryErrorPayload = {
   readonly _tag: "AnalyticsQueryError";
@@ -870,6 +890,7 @@ export class WhatsAppSetupLinkUnavailableError extends SamvaApiError<"WhatsAppSe
 }
 
 export type AnySamvaApiError =
+  | AgentPublishBlocked
   | AnalyticsQueryError
   | BillingProviderError
   | BrandAddressRequiredError
@@ -909,6 +930,7 @@ export type AnySamvaApiError =
 type ErrorConstructor = new (payload: never, context?: SamvaApiErrorContext) => AnySamvaApiError;
 
 const constructors = {
+  AgentPublishBlocked: AgentPublishBlocked,
   AnalyticsQueryError: AnalyticsQueryError,
   BillingProviderError: BillingProviderError,
   BrandAddressRequiredError: BrandAddressRequiredError,
@@ -958,6 +980,127 @@ type RuntimeSchema = {
 };
 
 const payloadSchemas = {
+  AgentPublishBlocked: {
+    type: "object",
+    properties: {
+      _tag: { type: "string", enum: ["AgentPublishBlocked"] },
+      message: { type: "string" },
+      blockers: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            code: {
+              type: "string",
+              enum: [
+                "endpoint_preview_only",
+                "endpoint_disabled",
+                "endpoint_pending_verification",
+                "endpoint_answered_by_other_agent",
+                "endpoint_unavailable",
+                "email_sender_pending",
+                "email_sender_failed",
+                "whatsapp_number_inactive",
+                "whatsapp_number_disconnected",
+                "whatsapp_window_required",
+                "whatsapp_follow_up_template_missing",
+                "voice_number_inactive",
+                "voice_plan_excluded",
+                "agent_paused",
+                "agent_not_published",
+                "no_endpoint",
+                "calendar_not_granted",
+                "calendar_not_connected",
+                "calendar_needs_reconnect",
+                "tool_scope_not_granted",
+                "integration_removed",
+                "channel_not_eligible",
+                "voice_procedures_unsupported",
+                "voice_callback_only",
+                "handoff_unavailable",
+                "procedure_disabled",
+                "procedure_problem",
+                "source_pending",
+                "source_failed",
+                "source_stale",
+                "source_access_lost",
+                "source_removed",
+                "source_unknown",
+                "test_missing",
+                "test_stale",
+                "test_failed",
+              ],
+            },
+            severity: { type: "string", enum: ["blocker", "warning", "info"] },
+            message: { type: "string" },
+            fix: {
+              type: "object",
+              properties: {
+                area: {
+                  type: "string",
+                  enum: [
+                    "overview",
+                    "instructions",
+                    "knowledge",
+                    "tools",
+                    "flows",
+                    "channels",
+                    "tests",
+                  ],
+                },
+                procedureId: { type: "string" },
+                stepId: { type: "string" },
+                outcome: { type: "string" },
+                fieldId: { type: "string" },
+                endpointId: {
+                  type: "string",
+                  pattern: "^mbxep_[0-9a-hjkmnp-tv-z]{16,24}$",
+                  "x-samva-brand": "MailboxEndpointId",
+                },
+                numberId: {
+                  type: "string",
+                  pattern: "^phone_[0-9a-hjkmnp-tv-z]{16,24}$",
+                  "x-samva-brand": "SmsPhoneNumberId",
+                },
+                sourceId: {
+                  type: "string",
+                  pattern: "^ksrc_[0-9a-hjkmnp-tv-z]{16,24}$",
+                  "x-samva-brand": "KnowledgeSourceId",
+                },
+                integrationId: {
+                  type: "string",
+                  pattern: "^intg_[0-9a-hjkmnp-tv-z]{16,24}$",
+                  "x-samva-brand": "IntegrationId",
+                },
+                testId: {
+                  type: "string",
+                  pattern: "^agttest_[0-9a-hjkmnp-tv-z]{16,24}$",
+                  "x-samva-brand": "AgentTestId",
+                },
+                settings: {
+                  type: "string",
+                  enum: [
+                    "domains",
+                    "senders",
+                    "whatsapp",
+                    "phone_numbers",
+                    "integrations",
+                    "billing",
+                  ],
+                },
+              },
+              required: ["area"],
+              additionalProperties: false,
+            },
+          },
+          required: ["code", "severity", "message", "fix"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["_tag", "message", "blockers"],
+    additionalProperties: false,
+  },
   AnalyticsQueryError: {
     type: "object",
     properties: {

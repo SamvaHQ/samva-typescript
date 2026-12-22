@@ -1,3 +1,19 @@
+## samva@0.69.2
+
+### Agent procedures and Google Drive files no longer return a flag error
+
+Agent procedure operations, publishing with enabled procedures and adding Google Drive files no
+longer list `FlagDisabledError`, and readiness no longer reports `procedures_unavailable`.
+
+Callers still need permissions and namespace scope. Readiness blockers still stop publishing, and
+procedures start only on supported channels. Drive files need an active administrator, an
+organization-owned Google Drive connection and knowledge-file room in the plan.
+
+### Find email and receipts across readable mailboxes
+
+Run `samva mailboxes all-threads --query 'receipt'` to search every mailbox you can read, including
+imported history.
+
 ## samva@0.69.1
 
 ### Choose a GPT-Live voice's action model and reasoning effort

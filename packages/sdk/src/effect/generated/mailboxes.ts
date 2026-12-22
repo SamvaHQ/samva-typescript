@@ -1017,6 +1017,35 @@ export const MailboxEmailEndpoint = /* @__PURE__ */ (() =>
         "Sending readiness. Pending means sending setup is incomplete. Send only when ready. If setup fails, contact support to recover the sending address.",
     }),
   }).annotate({ identifier: "MailboxEmailEndpoint" }))();
+export type MailboxSmsEndpoint = {
+  readonly id: MailboxEndpointId;
+  readonly address: string;
+  readonly displayName: string | null;
+  readonly default: boolean;
+  readonly channel: "sms";
+  readonly addressDisplay: string;
+  readonly phoneNumberId: SmsPhoneNumberId;
+};
+export const MailboxSmsEndpoint = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailboxEndpointId,
+    address: Schema.String,
+    displayName: Schema.Union([Schema.String, Schema.Null]),
+    default: Schema.Boolean,
+    channel: Schema.Literal("sms"),
+    addressDisplay: Schema.String.annotate({
+      description: "The phone number formatted for display in international form.",
+    }),
+    phoneNumberId: SmsPhoneNumberId,
+  }).annotate({ identifier: "MailboxSmsEndpoint" }))();
+export type MailboxSmsEndpointBinding = {
+  readonly channel: "sms";
+  readonly phoneNumberId: SmsPhoneNumberId;
+};
+export const MailboxSmsEndpointBinding = /* @__PURE__ */ (() =>
+  Schema.Struct({ channel: Schema.Literal("sms"), phoneNumberId: SmsPhoneNumberId }).annotate({
+    identifier: "MailboxSmsEndpointBinding",
+  }))();
 export type MailHistoryImportJob = {
   readonly id: string;
   readonly mailboxId: MailboxId;
@@ -1554,35 +1583,6 @@ export const MailboxReplyEvidence = /* @__PURE__ */ (() =>
     authoredByCaller: Schema.Union([Schema.Boolean, Schema.Null]),
     version: Schema.String,
   }).annotate({ identifier: "MailboxReplyEvidence" }))();
-export type MailboxSmsEndpoint = {
-  readonly id: MailboxEndpointId;
-  readonly address: string;
-  readonly displayName: string | null;
-  readonly default: boolean;
-  readonly channel: "sms";
-  readonly addressDisplay: string;
-  readonly phoneNumberId: SmsPhoneNumberId;
-};
-export const MailboxSmsEndpoint = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MailboxEndpointId,
-    address: Schema.String,
-    displayName: Schema.Union([Schema.String, Schema.Null]),
-    default: Schema.Boolean,
-    channel: Schema.Literal("sms"),
-    addressDisplay: Schema.String.annotate({
-      description: "The phone number formatted for display in international form.",
-    }),
-    phoneNumberId: SmsPhoneNumberId,
-  }).annotate({ identifier: "MailboxSmsEndpoint" }))();
-export type MailboxSmsEndpointBinding = {
-  readonly channel: "sms";
-  readonly phoneNumberId: SmsPhoneNumberId;
-};
-export const MailboxSmsEndpointBinding = /* @__PURE__ */ (() =>
-  Schema.Struct({ channel: Schema.Literal("sms"), phoneNumberId: SmsPhoneNumberId }).annotate({
-    identifier: "MailboxSmsEndpointBinding",
-  }))();
 export type MailboxCopiedAttachment = {
   readonly filename: string;
   readonly content?: string | null;
@@ -12755,5 +12755,5 @@ export const MailboxesListOrganizationThreadsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List threads across your mailboxes")
     .annotate(
       OpenApi.Description,
-      "Lists only threads in mailboxes the caller can read. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
+      "Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
     ))();

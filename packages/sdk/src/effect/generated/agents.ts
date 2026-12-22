@@ -6,25 +6,39 @@ import * as Schema from "effect/Schema";
 
 import {
   AgentDefinition,
+  AgentFix,
   AgentId,
   AgentModel,
   AgentModelChoice,
   AgentModuleBundle,
   AgentModuleManifest,
   AgentName,
+  AgentProcedure,
+  AgentPublishBlocked,
   AgentReasoning,
   AgentSetupJob,
+  AgentTestId,
   ApiKeySecurityMiddleware,
   CatalogModelId,
   ConflictError,
+  ContactConversationId,
   ForbiddenError,
   GatewayTimeoutError,
+  IntegrationId,
   InternalError,
+  KnowledgeSourceId,
+  MailboxEndpointId,
   MalformedRequestError,
   MonthlySpendCapDollars,
   NamespaceId,
   PaymentRequiredError,
+  ProcedureChoice,
+  ProcedureFieldId,
+  ProcedureId,
+  ProcedureStepId,
+  ReadinessReason,
   ResourceNotFoundError,
+  SmsPhoneNumberId,
   UnauthorizedError,
   ValidationError,
 } from "./shared";
@@ -49,14 +63,66 @@ export const ModelFallbackReason = /* @__PURE__ */ (() =>
     Schema.Literal("blocked"),
     Schema.Literal("missing"),
   ]).annotate({ identifier: "ModelFallbackReason" }))();
-export type AgentTestId = string & EffectBrand.Brand<"AgentTestId">;
-export const AgentTestId = /* @__PURE__ */ (() =>
+export type AgentProcedureRunId = string & EffectBrand.Brand<"AgentProcedureRunId">;
+export const AgentProcedureRunId = /* @__PURE__ */ (() =>
   Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^agttest_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^agttest_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "AgentTestId",
+    Schema.isPattern(new globalThis.RegExp("^aprun_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^aprun_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "AgentProcedureRunId",
     }),
-  ).pipe(Schema.brand("AgentTestId")))();
+  ).pipe(Schema.brand("AgentProcedureRunId")))();
+export type AgentVersionId = string & EffectBrand.Brand<"AgentVersionId">;
+export const AgentVersionId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^agtv_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^agtv_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "AgentVersionId",
+    }),
+  ).pipe(Schema.brand("AgentVersionId")))();
+export type AgentProcedureBooking = {
+  readonly eventId: string;
+  readonly start: string;
+  readonly end: string;
+};
+export const AgentProcedureBooking = /* @__PURE__ */ (() =>
+  Schema.Struct({ eventId: Schema.String, start: Schema.String, end: Schema.String }).annotate({
+    identifier: "AgentProcedureBooking",
+  }))();
+export type PublishTestEvidence = {
+  readonly runId: string | null;
+  readonly stale: boolean;
+  readonly passed: number;
+  readonly failed: number;
+  readonly untestedProcedures: globalThis.ReadonlyArray<string>;
+};
+export const PublishTestEvidence = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    runId: Schema.Union([Schema.String, Schema.Null]),
+    stale: Schema.Boolean,
+    passed: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    failed: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    untestedProcedures: Schema.Array(Schema.String),
+  }).annotate({ identifier: "PublishTestEvidence" }))();
 export type AgentTestDecision = {
   readonly actionIndex: number;
   readonly kind: "send" | "reply" | "toolCall" | "handoff" | "noteForTeam";
@@ -129,6 +195,25 @@ export const AgentModelAccess = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Literal("included"), Schema.Literal("upgrade")]).annotate({
     identifier: "AgentModelAccess",
   }))();
+export type ProcedureSlot = {
+  readonly id: string;
+  readonly start: string;
+  readonly end: string;
+  readonly timeZone: string;
+  readonly integrationId: IntegrationId;
+};
+export const ProcedureSlot = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: Schema.String.check(
+      Schema.isPattern(new globalThis.RegExp("^s\\d{1,2}$", "u")).annotate({
+        expected: "a string matching the RegExp ^s\\d{1,2}$",
+      }),
+    ),
+    start: Schema.String,
+    end: Schema.String,
+    timeZone: Schema.String,
+    integrationId: IntegrationId,
+  }).annotate({ identifier: "ProcedureSlot" }))();
 export type AgentListItem = {
   readonly id: AgentId;
   readonly name: string;
@@ -196,6 +281,36 @@ export const AgentModelReasoning = /* @__PURE__ */ (() =>
       Schema.isFinite().annotate({ expected: "a finite number" }),
     ),
   }).annotate({ identifier: "AgentModelReasoning" }))();
+export type AgentProcedureOutput = {
+  readonly id: ProcedureFieldId;
+  readonly label: string;
+  readonly type:
+    | "text"
+    | "choice"
+    | "date"
+    | "time"
+    | "number"
+    | "boolean"
+    | "email"
+    | "phone"
+    | "slot";
+};
+export const AgentProcedureOutput = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: ProcedureFieldId,
+    label: Schema.String,
+    type: Schema.Union([
+      Schema.Literal("text"),
+      Schema.Literal("choice"),
+      Schema.Literal("date"),
+      Schema.Literal("time"),
+      Schema.Literal("number"),
+      Schema.Literal("boolean"),
+      Schema.Literal("email"),
+      Schema.Literal("phone"),
+      Schema.Literal("slot"),
+    ]),
+  }).annotate({ identifier: "AgentProcedureOutput" }))();
 export type AgentModelFallback = {
   readonly from: CatalogModelId;
   readonly to: AgentModel;
@@ -237,6 +352,14 @@ export const AgentTestRerun = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "AgentTestRerun" }))();
+export type ProcedureValue = string | number | boolean | ProcedureSlot;
+export const ProcedureValue = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.String,
+    Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+    Schema.Boolean,
+    ProcedureSlot,
+  ]).annotate({ identifier: "ProcedureValue" }))();
 export type AgentPage = {
   readonly items: globalThis.ReadonlyArray<AgentListItem>;
   readonly nextCursor: string | null;
@@ -279,6 +402,98 @@ export const AgentModelOption = /* @__PURE__ */ (() =>
     reasoning: Schema.Array(AgentModelReasoning),
     access: AgentModelAccess,
   }).annotate({ identifier: "AgentModelOption" }))();
+export type AgentProcedureInput = {
+  readonly id: ProcedureFieldId;
+  readonly label: string;
+  readonly type:
+    | "text"
+    | "choice"
+    | "date"
+    | "time"
+    | "number"
+    | "boolean"
+    | "email"
+    | "phone"
+    | "slot";
+  readonly required: boolean;
+  readonly choices?: globalThis.ReadonlyArray<ProcedureChoice>;
+};
+export const AgentProcedureInput = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: ProcedureFieldId,
+    label: Schema.String,
+    type: Schema.Union([
+      Schema.Literal("text"),
+      Schema.Literal("choice"),
+      Schema.Literal("date"),
+      Schema.Literal("time"),
+      Schema.Literal("number"),
+      Schema.Literal("boolean"),
+      Schema.Literal("email"),
+      Schema.Literal("phone"),
+      Schema.Literal("slot"),
+    ]),
+    required: Schema.Boolean,
+    choices: Schema.optionalKey(Schema.Array(ProcedureChoice)),
+  }).annotate({ identifier: "AgentProcedureInput" }))();
+export type PublishChange = {
+  readonly area:
+    | "instructions"
+    | "procedures"
+    | "routes"
+    | "capabilities"
+    | "policy"
+    | "sources"
+    | "channels"
+    | "model"
+    | "voice"
+    | "hours"
+    | "triggers";
+  readonly change: "added" | "removed" | "changed";
+  readonly key: string;
+  readonly summary: string;
+  readonly fix: AgentFix;
+};
+export const PublishChange = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    area: Schema.Union([
+      Schema.Literal("instructions"),
+      Schema.Literal("procedures"),
+      Schema.Literal("routes"),
+      Schema.Literal("capabilities"),
+      Schema.Literal("policy"),
+      Schema.Literal("sources"),
+      Schema.Literal("channels"),
+      Schema.Literal("model"),
+      Schema.Literal("voice"),
+      Schema.Literal("hours"),
+      Schema.Literal("triggers"),
+    ]),
+    change: Schema.Union([
+      Schema.Literal("added"),
+      Schema.Literal("removed"),
+      Schema.Literal("changed"),
+    ]),
+    key: Schema.String,
+    summary: Schema.String,
+    fix: AgentFix,
+  }).annotate({ identifier: "PublishChange" }))();
+export type ProcedureResult = {
+  readonly status: "completed" | "handed_off" | "stopped" | "failed";
+  readonly reason?: string;
+  readonly outputs: { readonly [x: string]: ProcedureValue };
+};
+export const ProcedureResult = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    status: Schema.Union([
+      Schema.Literal("completed"),
+      Schema.Literal("handed_off"),
+      Schema.Literal("stopped"),
+      Schema.Literal("failed"),
+    ]),
+    reason: Schema.optionalKey(Schema.String),
+    outputs: Schema.Record(Schema.String, ProcedureValue),
+  }).annotate({ identifier: "ProcedureResult" }))();
 export type AgentModelCatalog = {
   readonly replyFeeDollars: number;
   readonly items: globalThis.ReadonlyArray<AgentModelOption>;
@@ -290,6 +505,330 @@ export const AgentModelCatalog = /* @__PURE__ */ (() =>
     ),
     items: Schema.Array(AgentModelOption),
   }).annotate({ identifier: "AgentModelCatalog" }))();
+export type AgentProcedureSummary = {
+  readonly id: ProcedureId;
+  readonly name: string;
+  readonly purpose: string;
+  readonly channels: globalThis.ReadonlyArray<"email" | "whatsapp" | "voice">;
+  readonly inputs: globalThis.ReadonlyArray<AgentProcedureInput>;
+  readonly outputs: globalThis.ReadonlyArray<AgentProcedureOutput>;
+  readonly versionId: AgentVersionId;
+  readonly version: number;
+};
+export const AgentProcedureSummary = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: ProcedureId,
+    name: Schema.String,
+    purpose: Schema.String,
+    channels: Schema.Array(
+      Schema.Union([Schema.Literal("email"), Schema.Literal("whatsapp"), Schema.Literal("voice")]),
+    ),
+    inputs: Schema.Array(AgentProcedureInput),
+    outputs: Schema.Array(AgentProcedureOutput),
+    versionId: AgentVersionId,
+    version: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "AgentProcedureSummary" }))();
+export type EndpointReadiness = {
+  readonly channel: "email" | "whatsapp" | "voice";
+  readonly endpointId: MailboxEndpointId | null;
+  readonly numberId: SmsPhoneNumberId | null;
+  readonly address: string;
+  readonly connection: "connected" | "preview_only";
+  readonly status: "ready" | "limited" | "blocked";
+  readonly capabilities: globalThis.ReadonlyArray<"answer" | "handoff" | "callback" | "procedures">;
+  readonly reasons: globalThis.ReadonlyArray<ReadinessReason>;
+};
+export const EndpointReadiness = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Union([
+      Schema.Literal("email"),
+      Schema.Literal("whatsapp"),
+      Schema.Literal("voice"),
+    ]),
+    endpointId: Schema.Union([MailboxEndpointId, Schema.Null]),
+    numberId: Schema.Union([SmsPhoneNumberId, Schema.Null]),
+    address: Schema.String,
+    connection: Schema.Union([Schema.Literal("connected"), Schema.Literal("preview_only")]),
+    status: Schema.Union([
+      Schema.Literal("ready"),
+      Schema.Literal("limited"),
+      Schema.Literal("blocked"),
+    ]),
+    capabilities: Schema.Array(
+      Schema.Union([
+        Schema.Literal("answer"),
+        Schema.Literal("handoff"),
+        Schema.Literal("callback"),
+        Schema.Literal("procedures"),
+      ]),
+    ),
+    reasons: Schema.Array(ReadinessReason),
+  }).annotate({ identifier: "EndpointReadiness" }))();
+export type StepReadiness = {
+  readonly stepId: string;
+  readonly type: string;
+  readonly channels: globalThis.ReadonlyArray<{
+    readonly channel: "email" | "whatsapp" | "voice";
+    readonly status: "runnable" | "blocked";
+    readonly reasons: globalThis.ReadonlyArray<ReadinessReason>;
+  }>;
+};
+export const StepReadiness = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    stepId: Schema.String,
+    type: Schema.String,
+    channels: Schema.Array(
+      Schema.Struct({
+        channel: Schema.Union([
+          Schema.Literal("email"),
+          Schema.Literal("whatsapp"),
+          Schema.Literal("voice"),
+        ]),
+        status: Schema.Union([Schema.Literal("runnable"), Schema.Literal("blocked")]),
+        reasons: Schema.Array(ReadinessReason),
+      }),
+    ),
+  }).annotate({ identifier: "StepReadiness" }))();
+export type KnowledgeReadiness = {
+  readonly sourceId: KnowledgeSourceId;
+  readonly status: "ready" | "limited" | "blocked";
+  readonly reasons: globalThis.ReadonlyArray<ReadinessReason>;
+};
+export const KnowledgeReadiness = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    sourceId: KnowledgeSourceId,
+    status: Schema.Union([
+      Schema.Literal("ready"),
+      Schema.Literal("limited"),
+      Schema.Literal("blocked"),
+    ]),
+    reasons: Schema.Array(ReadinessReason),
+  }).annotate({ identifier: "KnowledgeReadiness" }))();
+export type AgentPublishReview = {
+  readonly agentId: string;
+  readonly revision: string;
+  readonly publishedVersion: number | null;
+  readonly stale: boolean;
+  readonly changes: globalThis.ReadonlyArray<PublishChange>;
+  readonly coverage: globalThis.ReadonlyArray<{
+    readonly channel: "email" | "whatsapp" | "voice";
+    readonly procedureId: string;
+    readonly status: "runnable" | "blocked" | "not_eligible";
+  }>;
+  readonly tests: PublishTestEvidence;
+  readonly blockers: globalThis.ReadonlyArray<ReadinessReason>;
+  readonly warnings: globalThis.ReadonlyArray<ReadinessReason>;
+  readonly canPublish: boolean;
+};
+export const AgentPublishReview = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    agentId: Schema.String,
+    revision: Schema.String,
+    publishedVersion: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]),
+    stale: Schema.Boolean,
+    changes: Schema.Array(PublishChange),
+    coverage: Schema.Array(
+      Schema.Struct({
+        channel: Schema.Union([
+          Schema.Literal("email"),
+          Schema.Literal("whatsapp"),
+          Schema.Literal("voice"),
+        ]),
+        procedureId: Schema.String,
+        status: Schema.Union([
+          Schema.Literal("runnable"),
+          Schema.Literal("blocked"),
+          Schema.Literal("not_eligible"),
+        ]),
+      }),
+    ),
+    tests: PublishTestEvidence,
+    blockers: Schema.Array(ReadinessReason),
+    warnings: Schema.Array(ReadinessReason),
+    canPublish: Schema.Boolean,
+  }).annotate({ identifier: "AgentPublishReview" }))();
+export type AgentProcedureRun = {
+  readonly id: AgentProcedureRunId;
+  readonly agentId: AgentId;
+  readonly procedureId: ProcedureId;
+  readonly versionId: AgentVersionId | null;
+  readonly conversationId: ContactConversationId;
+  readonly status: "active" | "completed" | "handed_off" | "stopped" | "failed";
+  readonly step: ProcedureStepId | null;
+  readonly waitingFor: "answer" | "choice" | "slot" | "confirmation" | "effect" | "review" | null;
+  readonly result: ProcedureResult | null;
+  readonly booking: AgentProcedureBooking | null;
+  readonly notification: "pending" | "sent" | null;
+  readonly origin: "conversation" | "developer" | "test";
+  readonly startedAt: string;
+  readonly updatedAt: string;
+};
+export const AgentProcedureRun = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: AgentProcedureRunId,
+    agentId: AgentId,
+    procedureId: ProcedureId,
+    versionId: Schema.Union([AgentVersionId, Schema.Null]),
+    conversationId: ContactConversationId,
+    status: Schema.Union([
+      Schema.Literal("active"),
+      Schema.Literal("completed"),
+      Schema.Literal("handed_off"),
+      Schema.Literal("stopped"),
+      Schema.Literal("failed"),
+    ]),
+    step: Schema.Union([ProcedureStepId, Schema.Null]),
+    waitingFor: Schema.Union([
+      Schema.Union([
+        Schema.Literal("answer"),
+        Schema.Literal("choice"),
+        Schema.Literal("slot"),
+        Schema.Literal("confirmation"),
+        Schema.Literal("effect"),
+        Schema.Literal("review"),
+      ]),
+      Schema.Null,
+    ]),
+    result: Schema.Union([ProcedureResult, Schema.Null]),
+    booking: Schema.Union([AgentProcedureBooking, Schema.Null]),
+    notification: Schema.Union([
+      Schema.Union([Schema.Literal("pending"), Schema.Literal("sent")]),
+      Schema.Null,
+    ]),
+    origin: Schema.Union([
+      Schema.Literal("conversation"),
+      Schema.Literal("developer"),
+      Schema.Literal("test"),
+    ]),
+    startedAt: Schema.String,
+    updatedAt: Schema.String,
+  }).annotate({ identifier: "AgentProcedureRun" }))();
+export type AgentProcedureList = {
+  readonly items: globalThis.ReadonlyArray<AgentProcedureSummary>;
+};
+export const AgentProcedureList = /* @__PURE__ */ (() =>
+  Schema.Struct({ items: Schema.Array(AgentProcedureSummary) }).annotate({
+    identifier: "AgentProcedureList",
+  }))();
+export type ProcedureReadiness = {
+  readonly procedureId: string;
+  readonly enabled: boolean;
+  readonly channels: globalThis.ReadonlyArray<{
+    readonly channel: "email" | "whatsapp" | "voice";
+    readonly status: "runnable" | "blocked" | "not_eligible";
+    readonly reasons: globalThis.ReadonlyArray<ReadinessReason>;
+  }>;
+  readonly steps: globalThis.ReadonlyArray<StepReadiness>;
+};
+export const ProcedureReadiness = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    procedureId: Schema.String,
+    enabled: Schema.Boolean,
+    channels: Schema.Array(
+      Schema.Struct({
+        channel: Schema.Union([
+          Schema.Literal("email"),
+          Schema.Literal("whatsapp"),
+          Schema.Literal("voice"),
+        ]),
+        status: Schema.Union([
+          Schema.Literal("runnable"),
+          Schema.Literal("blocked"),
+          Schema.Literal("not_eligible"),
+        ]),
+        reasons: Schema.Array(ReadinessReason),
+      }),
+    ),
+    steps: Schema.Array(StepReadiness),
+  }).annotate({ identifier: "ProcedureReadiness" }))();
+export type StartAgentProcedureRunResponse = {
+  readonly started: boolean;
+  readonly run: AgentProcedureRun;
+};
+export const StartAgentProcedureRunResponse = /* @__PURE__ */ (() =>
+  Schema.Struct({ started: Schema.Boolean, run: AgentProcedureRun }).annotate({
+    identifier: "StartAgentProcedureRunResponse",
+  }))();
+export type AgentProcedureDetail = {
+  readonly procedure: AgentProcedure;
+  readonly versionId: AgentVersionId;
+  readonly version: number;
+};
+export const AgentProcedureDetail = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    procedure: AgentProcedure,
+    versionId: AgentVersionId,
+    version: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "AgentProcedureDetail" }))();
+export type AgentReadiness = {
+  readonly agentId: string;
+  readonly of: "draft" | "published";
+  readonly revision: string;
+  readonly version: number | null;
+  readonly evaluatedAt: string;
+  readonly endpoints: globalThis.ReadonlyArray<EndpointReadiness>;
+  readonly procedures: globalThis.ReadonlyArray<ProcedureReadiness>;
+  readonly knowledge: globalThis.ReadonlyArray<KnowledgeReadiness>;
+  readonly blockers: globalThis.ReadonlyArray<ReadinessReason>;
+};
+export const AgentReadiness = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    agentId: Schema.String,
+    of: Schema.Union([Schema.Literal("draft"), Schema.Literal("published")]),
+    revision: Schema.String,
+    version: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]),
+    evaluatedAt: Schema.String,
+    endpoints: Schema.Array(EndpointReadiness),
+    procedures: Schema.Array(ProcedureReadiness),
+    knowledge: Schema.Array(KnowledgeReadiness),
+    blockers: Schema.Array(ReadinessReason),
+  }).annotate({ identifier: "AgentReadiness" }))();
 export type Agent = {
   readonly id: AgentId;
   readonly name: string;
@@ -672,6 +1211,123 @@ export type AgentsReplaceDraft500 = InternalError;
 export const AgentsReplaceDraft500 = InternalError;
 export type AgentsReplaceDraft504 = GatewayTimeoutError;
 export const AgentsReplaceDraft504 = GatewayTimeoutError;
+export type AgentsGetProcedureRunPathParams = {
+  readonly id: AgentId;
+  readonly runId: AgentProcedureRunId;
+};
+export const AgentsGetProcedureRunPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: AgentId, runId: AgentProcedureRunId }))();
+export type AgentsGetProcedureRun200 = AgentProcedureRun;
+export const AgentsGetProcedureRun200 = AgentProcedureRun;
+export type AgentsGetProcedureRun400 = MalformedRequestError;
+export const AgentsGetProcedureRun400 = MalformedRequestError;
+export type AgentsGetProcedureRun401 = UnauthorizedError;
+export const AgentsGetProcedureRun401 = UnauthorizedError;
+export type AgentsGetProcedureRun403 = ForbiddenError;
+export const AgentsGetProcedureRun403 = ForbiddenError;
+export type AgentsGetProcedureRun404 = ResourceNotFoundError;
+export const AgentsGetProcedureRun404 = ResourceNotFoundError;
+export type AgentsGetProcedureRun422 = ValidationError;
+export const AgentsGetProcedureRun422 = ValidationError;
+export type AgentsGetProcedureRun500 = InternalError;
+export const AgentsGetProcedureRun500 = InternalError;
+export type AgentsGetProcedureRun504 = GatewayTimeoutError;
+export const AgentsGetProcedureRun504 = GatewayTimeoutError;
+export type AgentsListProceduresPathParams = { readonly id: AgentId };
+export const AgentsListProceduresPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: AgentId }))();
+export type AgentsListProcedures200 = AgentProcedureList;
+export const AgentsListProcedures200 = AgentProcedureList;
+export type AgentsListProcedures400 = MalformedRequestError;
+export const AgentsListProcedures400 = MalformedRequestError;
+export type AgentsListProcedures401 = UnauthorizedError;
+export const AgentsListProcedures401 = UnauthorizedError;
+export type AgentsListProcedures403 = ForbiddenError;
+export const AgentsListProcedures403 = ForbiddenError;
+export type AgentsListProcedures404 = ResourceNotFoundError;
+export const AgentsListProcedures404 = ResourceNotFoundError;
+export type AgentsListProcedures422 = ValidationError;
+export const AgentsListProcedures422 = ValidationError;
+export type AgentsListProcedures500 = InternalError;
+export const AgentsListProcedures500 = InternalError;
+export type AgentsListProcedures504 = GatewayTimeoutError;
+export const AgentsListProcedures504 = GatewayTimeoutError;
+export type AgentsGetProcedurePathParams = {
+  readonly id: AgentId;
+  readonly procedureId: ProcedureId;
+};
+export const AgentsGetProcedurePathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: AgentId, procedureId: ProcedureId }))();
+export type AgentsGetProcedure200 = AgentProcedureDetail;
+export const AgentsGetProcedure200 = AgentProcedureDetail;
+export type AgentsGetProcedure400 = MalformedRequestError;
+export const AgentsGetProcedure400 = MalformedRequestError;
+export type AgentsGetProcedure401 = UnauthorizedError;
+export const AgentsGetProcedure401 = UnauthorizedError;
+export type AgentsGetProcedure403 = ForbiddenError;
+export const AgentsGetProcedure403 = ForbiddenError;
+export type AgentsGetProcedure404 = ResourceNotFoundError;
+export const AgentsGetProcedure404 = ResourceNotFoundError;
+export type AgentsGetProcedure422 = ValidationError;
+export const AgentsGetProcedure422 = ValidationError;
+export type AgentsGetProcedure500 = InternalError;
+export const AgentsGetProcedure500 = InternalError;
+export type AgentsGetProcedure504 = GatewayTimeoutError;
+export const AgentsGetProcedure504 = GatewayTimeoutError;
+export type AgentsStartProcedureRunPathParams = {
+  readonly id: AgentId;
+  readonly procedureId: ProcedureId;
+};
+export const AgentsStartProcedureRunPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: AgentId, procedureId: ProcedureId }))();
+export type AgentsStartProcedureRunHeaders = { readonly "idempotency-key": string };
+export const AgentsStartProcedureRunHeaders = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    "idempotency-key": Schema.String.annotate({
+      description:
+        "Required key that makes the start idempotent within your organization and agent. Repeating the request with the same key and body returns the same run. Reusing the key with a different procedure, conversation or inputs returns 409.",
+    }).check(
+      Schema.isPattern(new globalThis.RegExp("^[\\s\\S]{1,255}$")).annotate({
+        expected: "a string matching the RegExp ^[\\s\\S]{1,255}$",
+      }),
+    ),
+  }))();
+export type AgentsStartProcedureRunRequestJson = {
+  readonly conversationId: ContactConversationId;
+  readonly inputs: { readonly [x: string]: string };
+};
+export const AgentsStartProcedureRunRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    conversationId: ContactConversationId,
+    inputs: Schema.Record(
+      Schema.String,
+      Schema.String.check(
+        Schema.isMaxCodePoints(1000).annotate({
+          expected: "a string with at most 1000 code points",
+        }),
+      ).check(
+        Schema.isMaxLength(1000).annotate({ expected: "a value with a length of at most 1000" }),
+      ),
+    ).check(Schema.isMaxProperties(20).annotate({ expected: "a value with at most 20 entries" })),
+  }))();
+export type AgentsStartProcedureRun200 = StartAgentProcedureRunResponse;
+export const AgentsStartProcedureRun200 = StartAgentProcedureRunResponse;
+export type AgentsStartProcedureRun400 = MalformedRequestError;
+export const AgentsStartProcedureRun400 = MalformedRequestError;
+export type AgentsStartProcedureRun401 = UnauthorizedError;
+export const AgentsStartProcedureRun401 = UnauthorizedError;
+export type AgentsStartProcedureRun403 = ForbiddenError;
+export const AgentsStartProcedureRun403 = ForbiddenError;
+export type AgentsStartProcedureRun404 = ResourceNotFoundError;
+export const AgentsStartProcedureRun404 = ResourceNotFoundError;
+export type AgentsStartProcedureRun409 = ConflictError;
+export const AgentsStartProcedureRun409 = ConflictError;
+export type AgentsStartProcedureRun422 = ValidationError;
+export const AgentsStartProcedureRun422 = ValidationError;
+export type AgentsStartProcedureRun500 = InternalError;
+export const AgentsStartProcedureRun500 = InternalError;
+export type AgentsStartProcedureRun504 = GatewayTimeoutError;
+export const AgentsStartProcedureRun504 = GatewayTimeoutError;
 export type AgentsPublishPathParams = { readonly id: AgentId };
 export const AgentsPublishPathParams = /* @__PURE__ */ (() => Schema.Struct({ id: AgentId }))();
 export type AgentsPublishRequestJson = { readonly revision: string };
@@ -695,12 +1351,58 @@ export type AgentsPublish404 = ResourceNotFoundError;
 export const AgentsPublish404 = ResourceNotFoundError;
 export type AgentsPublish409 = ConflictError;
 export const AgentsPublish409 = ConflictError;
-export type AgentsPublish422 = ValidationError;
-export const AgentsPublish422 = ValidationError;
+export type AgentsPublish422 = ValidationError | AgentPublishBlocked;
+export const AgentsPublish422 = /* @__PURE__ */ (() =>
+  Schema.Union([ValidationError, AgentPublishBlocked]))();
 export type AgentsPublish500 = InternalError;
 export const AgentsPublish500 = InternalError;
 export type AgentsPublish504 = GatewayTimeoutError;
 export const AgentsPublish504 = GatewayTimeoutError;
+export type AgentsPublishReviewPathParams = { readonly id: AgentId };
+export const AgentsPublishReviewPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: AgentId }))();
+export type AgentsPublishReviewQuery = { readonly revision: string };
+export const AgentsPublishReviewQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({ revision: Schema.String }))();
+export type AgentsPublishReview200 = AgentPublishReview;
+export const AgentsPublishReview200 = AgentPublishReview;
+export type AgentsPublishReview400 = MalformedRequestError;
+export const AgentsPublishReview400 = MalformedRequestError;
+export type AgentsPublishReview401 = UnauthorizedError;
+export const AgentsPublishReview401 = UnauthorizedError;
+export type AgentsPublishReview403 = ForbiddenError;
+export const AgentsPublishReview403 = ForbiddenError;
+export type AgentsPublishReview404 = ResourceNotFoundError;
+export const AgentsPublishReview404 = ResourceNotFoundError;
+export type AgentsPublishReview422 = ValidationError;
+export const AgentsPublishReview422 = ValidationError;
+export type AgentsPublishReview500 = InternalError;
+export const AgentsPublishReview500 = InternalError;
+export type AgentsPublishReview504 = GatewayTimeoutError;
+export const AgentsPublishReview504 = GatewayTimeoutError;
+export type AgentsReadinessPathParams = { readonly id: AgentId };
+export const AgentsReadinessPathParams = /* @__PURE__ */ (() => Schema.Struct({ id: AgentId }))();
+export type AgentsReadinessQuery = { readonly of?: "draft" | "published" };
+export const AgentsReadinessQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    of: Schema.optionalKey(Schema.Union([Schema.Literal("draft"), Schema.Literal("published")])),
+  }))();
+export type AgentsReadiness200 = AgentReadiness;
+export const AgentsReadiness200 = AgentReadiness;
+export type AgentsReadiness400 = MalformedRequestError;
+export const AgentsReadiness400 = MalformedRequestError;
+export type AgentsReadiness401 = UnauthorizedError;
+export const AgentsReadiness401 = UnauthorizedError;
+export type AgentsReadiness403 = ForbiddenError;
+export const AgentsReadiness403 = ForbiddenError;
+export type AgentsReadiness404 = ResourceNotFoundError;
+export const AgentsReadiness404 = ResourceNotFoundError;
+export type AgentsReadiness422 = ValidationError;
+export const AgentsReadiness422 = ValidationError;
+export type AgentsReadiness500 = InternalError;
+export const AgentsReadiness500 = InternalError;
+export type AgentsReadiness504 = GatewayTimeoutError;
+export const AgentsReadiness504 = GatewayTimeoutError;
 export type AgentsRerunTestsPathParams = { readonly id: AgentId };
 export const AgentsRerunTestsPathParams = /* @__PURE__ */ (() => Schema.Struct({ id: AgentId }))();
 export type AgentsRerunTestsRequestJson = {
@@ -790,8 +1492,9 @@ export type AgentsPublishVersion404 = ResourceNotFoundError;
 export const AgentsPublishVersion404 = ResourceNotFoundError;
 export type AgentsPublishVersion409 = ConflictError;
 export const AgentsPublishVersion409 = ConflictError;
-export type AgentsPublishVersion422 = ValidationError;
-export const AgentsPublishVersion422 = ValidationError;
+export type AgentsPublishVersion422 = ValidationError | AgentPublishBlocked;
+export const AgentsPublishVersion422 = /* @__PURE__ */ (() =>
+  Schema.Union([ValidationError, AgentPublishBlocked]))();
 export type AgentsPublishVersion500 = InternalError;
 export const AgentsPublishVersion500 = InternalError;
 export type AgentsPublishVersion504 = GatewayTimeoutError;
@@ -982,6 +1685,93 @@ export const AgentsReplaceDraftEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Replaces the whole draft and returns the agent with a new revision. The request names the revision it read; a stale revision returns 409. API keys need organization-wide reach to change the draft policy. Published versions, and the conversations answered on them, do not change. An endpoint answers for one agent at a time: a draft that names an endpoint another agent answers on returns 409. A draft that pins a catalog model returns 402 unless your plan is Growth or Scale, and 422 when the model is not available or does not support the reasoning level.",
     ))();
+export const AgentsGetProcedureRunEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("agentsGetProcedureRun", "/v1/agents/:id/procedure-runs/:runId", {
+    params: AgentsGetProcedureRunPathParams,
+    success: AgentsGetProcedureRun200,
+    error: [
+      AgentsGetProcedureRun400.pipe(HttpApiSchema.status(400)),
+      AgentsGetProcedureRun401.pipe(HttpApiSchema.status(401)),
+      AgentsGetProcedureRun403.pipe(HttpApiSchema.status(403)),
+      AgentsGetProcedureRun404.pipe(HttpApiSchema.status(404)),
+      AgentsGetProcedureRun422.pipe(HttpApiSchema.status(422)),
+      AgentsGetProcedureRun500,
+      AgentsGetProcedureRun504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.getProcedureRun")
+    .annotate(OpenApi.Summary, "Get an agent procedure run")
+    .annotate(
+      OpenApi.Description,
+      "Returns where a procedure run stands: its status, the step it is on, what it waits for, its result and outputs once it ends, and the calendar event it booked. A run on a conversation the caller cannot read returns 404.",
+    ))();
+export const AgentsListProceduresEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("agentsListProcedures", "/v1/agents/:id/procedures", {
+    params: AgentsListProceduresPathParams,
+    success: AgentsListProcedures200,
+    error: [
+      AgentsListProcedures400.pipe(HttpApiSchema.status(400)),
+      AgentsListProcedures401.pipe(HttpApiSchema.status(401)),
+      AgentsListProcedures403.pipe(HttpApiSchema.status(403)),
+      AgentsListProcedures404.pipe(HttpApiSchema.status(404)),
+      AgentsListProcedures422.pipe(HttpApiSchema.status(422)),
+      AgentsListProcedures500,
+      AgentsListProcedures504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.listProcedures")
+    .annotate(OpenApi.Summary, "List agent procedures")
+    .annotate(
+      OpenApi.Description,
+      "Returns the procedures the agent's live version publishes: each one's purpose, the channels it runs on, the inputs a start may supply and the outputs it returns. An unpublished agent has none. Drafts and disabled procedures are never listed.",
+    ))();
+export const AgentsGetProcedureEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("agentsGetProcedure", "/v1/agents/:id/procedures/:procedureId", {
+    params: AgentsGetProcedurePathParams,
+    success: AgentsGetProcedure200,
+    error: [
+      AgentsGetProcedure400.pipe(HttpApiSchema.status(400)),
+      AgentsGetProcedure401.pipe(HttpApiSchema.status(401)),
+      AgentsGetProcedure403.pipe(HttpApiSchema.status(403)),
+      AgentsGetProcedure404.pipe(HttpApiSchema.status(404)),
+      AgentsGetProcedure422.pipe(HttpApiSchema.status(422)),
+      AgentsGetProcedure500,
+      AgentsGetProcedure504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.getProcedure")
+    .annotate(OpenApi.Summary, "Get an agent procedure")
+    .annotate(
+      OpenApi.Description,
+      "Returns one procedure of the agent's live version, with its fields, steps and outcomes, and the version it belongs to.",
+    ))();
+export const AgentsStartProcedureRunEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("agentsStartProcedureRun", "/v1/agents/:id/procedures/:procedureId/runs", {
+    params: AgentsStartProcedureRunPathParams,
+    headers: AgentsStartProcedureRunHeaders,
+    payload: AgentsStartProcedureRunRequestJson,
+    success: AgentsStartProcedureRun200,
+    error: [
+      AgentsStartProcedureRun400.pipe(HttpApiSchema.status(400)),
+      AgentsStartProcedureRun401.pipe(HttpApiSchema.status(401)),
+      AgentsStartProcedureRun403.pipe(HttpApiSchema.status(403)),
+      AgentsStartProcedureRun404.pipe(HttpApiSchema.status(404)),
+      AgentsStartProcedureRun409.pipe(HttpApiSchema.status(409)),
+      AgentsStartProcedureRun422.pipe(HttpApiSchema.status(422)),
+      AgentsStartProcedureRun500,
+      AgentsStartProcedureRun504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.startProcedureRun")
+    .annotate(OpenApi.Summary, "Start an agent procedure")
+    .annotate(
+      OpenApi.Description,
+      "Starts a procedure of the agent's live version on an existing conversation, and the agent speaks to the customer next. The caller needs `agents:update` and write access to the conversation's mailbox; a conversation the caller cannot reach returns 404. The agent must be published, not paused, and answer the endpoint of the conversation's newest customer message, and the procedure must run on that channel. Inputs are checked against the procedure's fields and a failure returns 422 naming each input. One run is active per conversation: when another is in progress the response is `started: false` with that run. A conversation a person has taken over returns 409. The `idempotency-key` header is required: repeating a start with the same key and body returns the same run, and reusing the key with a different body returns 409. A start never supplies a customer's answer, confirmation or a person's approval; the customer still confirms every booking.",
+    ))();
 export const AgentsPublishEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("agentsPublish", "/v1/agents/:id/publish", {
     params: AgentsPublishPathParams,
@@ -1004,7 +1794,51 @@ export const AgentsPublishEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Publish an agent")
     .annotate(
       OpenApi.Description,
-      "Publishes the draft as the next immutable version. API keys need organization-wide reach to publish a policy change. Each conversation moves to it from its next agent reply; a reply already running finishes on the version it started on. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing and answers published false. An endpoint answers for one agent at a time: publishing a draft whose endpoint another agent answers on returns 409. The published policy governs review of each proposed action.",
+      "Publishes the draft as the next immutable version. A draft whose enabled procedures cannot run as drawn returns 422 with each blocker and where to fix it; `GET /v1/agents/{id}/publish-review` lists them first. API keys need organization-wide reach to publish a policy change. Each conversation moves to it from its next agent reply; a reply already running finishes on the version it started on. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing and answers published false. An endpoint answers for one agent at a time: publishing a draft whose endpoint another agent answers on returns 409. The published policy governs review of each proposed action.",
+    ))();
+export const AgentsPublishReviewEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("agentsPublishReview", "/v1/agents/:id/publish-review", {
+    params: AgentsPublishReviewPathParams,
+    query: AgentsPublishReviewQuery,
+    success: AgentsPublishReview200,
+    error: [
+      AgentsPublishReview400.pipe(HttpApiSchema.status(400)),
+      AgentsPublishReview401.pipe(HttpApiSchema.status(401)),
+      AgentsPublishReview403.pipe(HttpApiSchema.status(403)),
+      AgentsPublishReview404.pipe(HttpApiSchema.status(404)),
+      AgentsPublishReview422.pipe(HttpApiSchema.status(422)),
+      AgentsPublishReview500,
+      AgentsPublishReview504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.publishReview")
+    .annotate(OpenApi.Summary, "Review an agent draft before publishing")
+    .annotate(
+      OpenApi.Description,
+      "Compares the draft with the newest published version: procedures, routes, tools, policy, sources, channels, model and voice. Returns where each enabled procedure runs, the newest private test evidence, the blockers publishing refuses and the warnings it shows. `stale` is true when the draft moved past `revision`; review the new revision before publishing it. Nothing is changed.",
+    ))();
+export const AgentsReadinessEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("agentsReadiness", "/v1/agents/:id/readiness", {
+    params: AgentsReadinessPathParams,
+    query: AgentsReadinessQuery,
+    success: AgentsReadiness200,
+    error: [
+      AgentsReadiness400.pipe(HttpApiSchema.status(400)),
+      AgentsReadiness401.pipe(HttpApiSchema.status(401)),
+      AgentsReadiness403.pipe(HttpApiSchema.status(403)),
+      AgentsReadiness404.pipe(HttpApiSchema.status(404)),
+      AgentsReadiness422.pipe(HttpApiSchema.status(422)),
+      AgentsReadiness500,
+      AgentsReadiness504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "agents.readiness")
+    .annotate(OpenApi.Summary, "Check agent readiness")
+    .annotate(
+      OpenApi.Description,
+      "Explains what the agent can run and where: each email address, WhatsApp number and phone number it answers on, each procedure and step on each channel, and each knowledge source, with a reason and the place to fix it. `of` reads the draft (default) or the published version. Calls answer from knowledge and record callbacks; they never check or book a calendar. Readiness explains; every action still rechecks access when it runs. Nothing is changed.",
     ))();
 export const AgentsRerunTestsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("agentsRerunTests", "/v1/agents/:id/tests/rerun", {

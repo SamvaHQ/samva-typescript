@@ -15,6 +15,7 @@ import {
   SamvaTransportError,
   type SamvaClientConfig,
 } from "../src/promises";
+import type { StartAgentProcedureRunPayload } from "../src/promises/types.gen";
 import { fakeSamvaApi } from "./support/fake-samva-api";
 
 const json = (body: unknown, status: number): Response =>
@@ -44,6 +45,16 @@ const contactFixture: Contact = {
 };
 
 describe("Promise client", () => {
+  it("takes procedure start inputs as strings by field id", () => {
+    // The API answers an unknown or invalid key as a 422 naming `inputs.<field>`.
+    expectTypeOf<StartAgentProcedureRunPayload["inputs"]>().toEqualTypeOf<{
+      [key: string]: string;
+    }>();
+    expectTypeOf<
+      Parameters<ReturnType<typeof createClient>["agents"]["startProcedureRun"]>[0]["inputs"]
+    >().toEqualTypeOf<{ [key: string]: string | undefined }>();
+  });
+
   it("authenticates with a string key overriding custom authentication headers", async () => {
     expectTypeOf<
       Extract<SamvaClientConfig, { apiKey: string }>["apiKey"]

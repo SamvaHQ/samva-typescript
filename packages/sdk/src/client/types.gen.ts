@@ -5595,6 +5595,7 @@ export type AgentModuleManifest = {
   followUpTemplate?: TemplateId | string | undefined;
   voice?: AgentVoiceSettings | undefined;
   flow?: AgentFlow | undefined;
+  procedures?: PublishedProcedureSet | undefined;
   tools: {
     [key: string]: AgentModuleTool;
   };
@@ -5618,6 +5619,7 @@ export type AgentModuleManifestWritable = {
   followUpTemplate?: TemplateId | string | undefined;
   voice?: AgentVoiceSettings | undefined;
   flow?: AgentFlow | undefined;
+  procedures?: PublishedProcedureSetWritable | undefined;
   tools: {
     [key: string]: AgentModuleToolWritable | undefined;
   };
@@ -5639,6 +5641,28 @@ export type AgentModuleToolWritable = {
   approval?: PolicyRequirement | undefined;
   replay: "safe" | "unsafe";
 };
+
+export type PublishedProcedureSet = {
+  version: 1;
+  procedures: Array<AgentProcedure>;
+};
+
+export type PublishedProcedureSetWritable = {
+  version: 1;
+  procedures: Array<AgentProcedureWritable>;
+};
+
+export type ProcedureStepId = string;
+
+export type ProcedureLabel = string;
+
+export type ProcedureFieldId = string;
+
+export type KnowledgeSourceId = string;
+
+export type ProcedureBranchId = string;
+
+export type ProcedureId = string;
 
 /**
  * What a GPT-Live voice says, word for word, when it answers an inbound call: one line of plain text, up to 200 characters. Omit it, or leave it blank, for "Hello, thanks for calling. How can I help you today?" Other voices refuse a greeting.
@@ -5804,8 +5828,6 @@ export type AgentReasoning = "auto" | "low" | "medium" | "high";
 
 export type AgentModelChoice = AgentModel | CatalogModelId;
 
-export type KnowledgeSourceId = string;
-
 export type AgentName = string;
 
 export type AgentVersionPage = {
@@ -5819,6 +5841,100 @@ export type AgentVersionSummary = {
   bundle: AgentBundle;
   authoring: "builder" | "code";
   publishedAt: string;
+};
+
+export type AgentProcedureRun = {
+  id: AgentProcedureRunId;
+  agentId: AgentId;
+  procedureId: ProcedureId;
+  versionId: AgentVersionId | null;
+  conversationId: ContactConversationId;
+  status: "active" | "completed" | "handed_off" | "stopped" | "failed";
+  step: ProcedureStepId | null;
+  waitingFor: "answer" | "choice" | "slot" | "confirmation" | "effect" | "review" | null;
+  result: ProcedureResult | null;
+  booking: AgentProcedureBooking | null;
+  notification: "pending" | "sent" | null;
+  origin: "conversation" | "developer" | "test";
+  startedAt: string;
+  updatedAt: string;
+};
+
+export type AgentProcedureBooking = {
+  eventId: string;
+  start: string;
+  end: string;
+};
+
+export type ProcedureResult = {
+  status: "completed" | "handed_off" | "stopped" | "failed";
+  reason?: string | undefined;
+  outputs: {
+    [key: string]: ProcedureValue;
+  };
+};
+
+export type ProcedureValue = string | number | boolean | ProcedureSlot;
+
+export type ProcedureSlot = {
+  id: string;
+  start: string;
+  end: string;
+  timeZone: string;
+  integrationId: IntegrationId;
+};
+
+export type ContactConversationId = string;
+
+export type AgentVersionId = string;
+
+export type AgentProcedureRunId = string;
+
+export type StartAgentProcedureRunResponse = {
+  started: boolean;
+  run: AgentProcedureRun;
+};
+
+export type StartAgentProcedureRunPayload = {
+  conversationId: ContactConversationId;
+  inputs: {
+    [key: string]: string;
+  };
+};
+
+export type AgentProcedureDetail = {
+  procedure: AgentProcedure;
+  versionId: AgentVersionId;
+  version: number;
+};
+
+export type AgentProcedureList = {
+  items: Array<AgentProcedureSummary>;
+};
+
+export type AgentProcedureSummary = {
+  id: ProcedureId;
+  name: string;
+  purpose: string;
+  channels: Array<"email" | "whatsapp" | "voice">;
+  inputs: Array<AgentProcedureInput>;
+  outputs: Array<AgentProcedureOutput>;
+  versionId: AgentVersionId;
+  version: number;
+};
+
+export type AgentProcedureOutput = {
+  id: ProcedureFieldId;
+  label: string;
+  type: "text" | "choice" | "date" | "time" | "number" | "boolean" | "email" | "phone" | "slot";
+};
+
+export type AgentProcedureInput = {
+  id: ProcedureFieldId;
+  label: string;
+  type: "text" | "choice" | "date" | "time" | "number" | "boolean" | "email" | "phone" | "slot";
+  required: boolean;
+  choices?: Array<ProcedureChoice> | undefined;
 };
 
 export type PublishAgentResponse = {
@@ -5850,6 +5966,78 @@ export type AgentSpend = {
   capReachedAt: string | null;
 };
 
+export type AgentPublishBlocked = {
+  _tag: "AgentPublishBlocked";
+  message: string;
+  blockers: Array<ReadinessReason>;
+};
+
+export type ReadinessReason = {
+  code:
+    | "endpoint_preview_only"
+    | "endpoint_disabled"
+    | "endpoint_pending_verification"
+    | "endpoint_answered_by_other_agent"
+    | "endpoint_unavailable"
+    | "email_sender_pending"
+    | "email_sender_failed"
+    | "whatsapp_number_inactive"
+    | "whatsapp_number_disconnected"
+    | "whatsapp_window_required"
+    | "whatsapp_follow_up_template_missing"
+    | "voice_number_inactive"
+    | "voice_plan_excluded"
+    | "agent_paused"
+    | "agent_not_published"
+    | "no_endpoint"
+    | "calendar_not_granted"
+    | "calendar_not_connected"
+    | "calendar_needs_reconnect"
+    | "tool_scope_not_granted"
+    | "integration_removed"
+    | "channel_not_eligible"
+    | "voice_procedures_unsupported"
+    | "voice_callback_only"
+    | "handoff_unavailable"
+    | "procedure_disabled"
+    | "procedure_problem"
+    | "source_pending"
+    | "source_failed"
+    | "source_stale"
+    | "source_access_lost"
+    | "source_removed"
+    | "source_unknown"
+    | "test_missing"
+    | "test_stale"
+    | "test_failed";
+  severity: "blocker" | "warning" | "info";
+  message: string;
+  fix: AgentFix;
+};
+
+export type AgentFix = {
+  area: "overview" | "instructions" | "knowledge" | "tools" | "flows" | "channels" | "tests";
+  procedureId?: string | undefined;
+  stepId?: string | undefined;
+  outcome?: string | undefined;
+  fieldId?: string | undefined;
+  endpointId?: MailboxEndpointId | undefined;
+  numberId?: SmsPhoneNumberId | undefined;
+  sourceId?: KnowledgeSourceId | undefined;
+  integrationId?: IntegrationId | undefined;
+  testId?: AgentTestId | undefined;
+  settings?:
+    | "domains"
+    | "senders"
+    | "whatsapp"
+    | "phone_numbers"
+    | "integrations"
+    | "billing"
+    | undefined;
+};
+
+export type AgentTestId = string;
+
 export type PublishAgentVersionPayload = {
   revision: string;
   bundle: AgentModuleBundle;
@@ -5858,6 +6046,298 @@ export type PublishAgentVersionPayload = {
 export type AgentModuleBundle = {
   source: string;
   manifest: AgentModuleManifestWritable;
+};
+
+export type AgentProcedure = {
+  id: ProcedureId;
+  name: string;
+  purpose: string;
+  examples: Array<string>;
+  exclusions: Array<string>;
+  channels: Array<"email" | "whatsapp" | "voice">;
+  enabled: boolean;
+  fields: Array<ProcedureField>;
+  inputs: Array<{
+    field: ProcedureFieldId;
+    required: boolean;
+  }>;
+  outputs: Array<ProcedureFieldId>;
+  entry: ProcedureStepId | null;
+  steps: Array<ProcedureStep>;
+};
+
+export type AgentProcedureWritable = {
+  id: ProcedureId;
+  name: string;
+  purpose: string;
+  examples: Array<string>;
+  exclusions: Array<string>;
+  channels: Array<"email" | "whatsapp" | "voice">;
+  enabled: boolean;
+  fields: Array<ProcedureField>;
+  inputs: Array<{
+    field: ProcedureFieldId;
+    required: boolean;
+  }>;
+  outputs: Array<ProcedureFieldId>;
+  entry: ProcedureStepId | null;
+  steps: Array<ProcedureStepWritable>;
+};
+
+export type ProcedureStep =
+  | {
+      id: ProcedureStepId;
+      type: "message";
+      label: ProcedureLabel;
+      text: string;
+      next: {
+        [key: string]: ProcedureStepId;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "ask";
+      label: ProcedureLabel;
+      field: ProcedureFieldId;
+      prompt: string;
+      attempts: number;
+      next: {
+        [key: string]: ProcedureStepId;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "condition";
+      label: ProcedureLabel;
+      rules: Array<ProcedureRule>;
+      next: {
+        [key: string]: ProcedureStepId;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "intent";
+      label: ProcedureLabel;
+      prompt: string;
+      choices: Array<ProcedureIntentChoice>;
+      next: {
+        [key: string]: ProcedureStepId;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "knowledge";
+      label: ProcedureLabel;
+      query: string;
+      sources: Array<KnowledgeSourceId>;
+      next: {
+        [key: string]: ProcedureStepId;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "availability";
+      label: ProcedureLabel;
+      integrationId: IntegrationId;
+      durationMinutes: number;
+      dateField?: ProcedureFieldId | undefined;
+      horizonDays: number;
+      choices: number;
+      slotField: ProcedureFieldId;
+      next: {
+        [key: string]: ProcedureStepId;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "confirm";
+      label: ProcedureLabel;
+      prompt: string;
+      fields: Array<ProcedureFieldId>;
+      next: {
+        [key: string]: ProcedureStepId;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "book";
+      label: ProcedureLabel;
+      integrationId: IntegrationId;
+      slotField: ProcedureFieldId;
+      approval: "policy" | "staff";
+      title: string;
+      notes: Array<ProcedureFieldId>;
+      next: {
+        [key: string]: ProcedureStepId;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "handoff";
+      label: ProcedureLabel;
+      note: string;
+      fields: Array<ProcedureFieldId>;
+      next: {
+        [key: string]: ProcedureStepId;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "end";
+      label: ProcedureLabel;
+      text: string;
+      next: {
+        [key: string]: ProcedureStepId;
+      };
+    };
+
+export type ProcedureStepWritable =
+  | {
+      id: ProcedureStepId;
+      type: "message";
+      label: ProcedureLabel;
+      text: string;
+      next: {
+        [key: string]: ProcedureStepId | undefined;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "ask";
+      label: ProcedureLabel;
+      field: ProcedureFieldId;
+      prompt: string;
+      attempts: number;
+      next: {
+        [key: string]: ProcedureStepId | undefined;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "condition";
+      label: ProcedureLabel;
+      rules: Array<ProcedureRule>;
+      next: {
+        [key: string]: ProcedureStepId | undefined;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "intent";
+      label: ProcedureLabel;
+      prompt: string;
+      choices: Array<ProcedureIntentChoice>;
+      next: {
+        [key: string]: ProcedureStepId | undefined;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "knowledge";
+      label: ProcedureLabel;
+      query: string;
+      sources: Array<KnowledgeSourceId>;
+      next: {
+        [key: string]: ProcedureStepId | undefined;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "availability";
+      label: ProcedureLabel;
+      integrationId: IntegrationId;
+      durationMinutes: number;
+      dateField?: ProcedureFieldId | undefined;
+      horizonDays: number;
+      choices: number;
+      slotField: ProcedureFieldId;
+      next: {
+        [key: string]: ProcedureStepId | undefined;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "confirm";
+      label: ProcedureLabel;
+      prompt: string;
+      fields: Array<ProcedureFieldId>;
+      next: {
+        [key: string]: ProcedureStepId | undefined;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "book";
+      label: ProcedureLabel;
+      integrationId: IntegrationId;
+      slotField: ProcedureFieldId;
+      approval: "policy" | "staff";
+      title: string;
+      notes: Array<ProcedureFieldId>;
+      next: {
+        [key: string]: ProcedureStepId | undefined;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "handoff";
+      label: ProcedureLabel;
+      note: string;
+      fields: Array<ProcedureFieldId>;
+      next: {
+        [key: string]: ProcedureStepId | undefined;
+      };
+    }
+  | {
+      id: ProcedureStepId;
+      type: "end";
+      label: ProcedureLabel;
+      text: string;
+      next: {
+        [key: string]: ProcedureStepId | undefined;
+      };
+    };
+
+export type ProcedureIntentChoice = {
+  id: ProcedureBranchId;
+  label: ProcedureLabel;
+  description: string;
+  examples: Array<string>;
+};
+
+export type ProcedureRule = {
+  id: ProcedureBranchId;
+  label: ProcedureLabel;
+  match: "all" | "any";
+  comparisons: Array<ProcedureComparison>;
+};
+
+export type ProcedureComparison = {
+  field: ProcedureFieldId;
+  operator:
+    | "equals"
+    | "not_equals"
+    | "less_than"
+    | "at_most"
+    | "greater_than"
+    | "at_least"
+    | "one_of"
+    | "is_set"
+    | "is_not_set";
+  value?: string | number | boolean | Array<string> | undefined;
+};
+
+export type ProcedureField = {
+  id: ProcedureFieldId;
+  label: ProcedureLabel;
+  type: "text" | "choice" | "date" | "time" | "number" | "boolean" | "email" | "phone" | "slot";
+  description?: string | undefined;
+  choices?: Array<ProcedureChoice> | undefined;
+};
+
+export type ProcedureChoice = {
+  id: ProcedureBranchId;
+  label: ProcedureLabel;
 };
 
 export type AgentFlow = {
@@ -5937,6 +6417,100 @@ export type PublishAgentPayload = {
   revision: string;
 };
 
+export type AgentPublishReview = {
+  agentId: string;
+  revision: string;
+  publishedVersion: number | null;
+  stale: boolean;
+  changes: Array<PublishChange>;
+  coverage: Array<{
+    channel: "email" | "whatsapp" | "voice";
+    procedureId: string;
+    status: "runnable" | "blocked" | "not_eligible";
+  }>;
+  tests: PublishTestEvidence;
+  blockers: Array<ReadinessReason>;
+  warnings: Array<ReadinessReason>;
+  canPublish: boolean;
+};
+
+export type PublishTestEvidence = {
+  runId: string | null;
+  stale: boolean;
+  passed: number;
+  failed: number;
+  untestedProcedures: Array<string>;
+};
+
+export type PublishChange = {
+  area:
+    | "instructions"
+    | "procedures"
+    | "routes"
+    | "capabilities"
+    | "policy"
+    | "sources"
+    | "channels"
+    | "model"
+    | "voice"
+    | "hours"
+    | "triggers";
+  change: "added" | "removed" | "changed";
+  key: string;
+  summary: string;
+  fix: AgentFix;
+};
+
+export type AgentReadiness = {
+  agentId: string;
+  of: "draft" | "published";
+  revision: string;
+  version: number | null;
+  evaluatedAt: string;
+  endpoints: Array<EndpointReadiness>;
+  procedures: Array<ProcedureReadiness>;
+  knowledge: Array<KnowledgeReadiness>;
+  blockers: Array<ReadinessReason>;
+};
+
+export type KnowledgeReadiness = {
+  sourceId: KnowledgeSourceId;
+  status: "ready" | "limited" | "blocked";
+  reasons: Array<ReadinessReason>;
+};
+
+export type ProcedureReadiness = {
+  procedureId: string;
+  enabled: boolean;
+  channels: Array<{
+    channel: "email" | "whatsapp" | "voice";
+    status: "runnable" | "blocked" | "not_eligible";
+    reasons: Array<ReadinessReason>;
+  }>;
+  steps: Array<StepReadiness>;
+};
+
+export type StepReadiness = {
+  stepId: string;
+  type: string;
+  channels: Array<{
+    channel: "email" | "whatsapp" | "voice";
+    status: "runnable" | "blocked";
+    reasons: Array<ReadinessReason>;
+  }>;
+};
+
+export type EndpointReadiness = {
+  channel: "email" | "whatsapp" | "voice";
+  endpointId: MailboxEndpointId | null;
+  numberId: SmsPhoneNumberId | null;
+  address: string;
+  connection: "connected" | "preview_only";
+  status: "ready" | "limited" | "blocked";
+  capabilities: Array<"answer" | "handoff" | "callback" | "procedures">;
+  reasons: Array<ReadinessReason>;
+};
+
 export type ReplaceAgentDraftPayload = {
   revision: string;
   definition: AgentDefinition;
@@ -5957,6 +6531,35 @@ export type AgentDefinition = {
   followUpTemplate?: TemplateId | string | undefined;
   voice?: AgentVoiceSettings | undefined;
   flow?: AgentFlow | undefined;
+  procedures?: AgentProcedureSet | undefined;
+};
+
+export type AgentDefinitionWritable = {
+  instructions: string;
+  knowledge: string;
+  knowledgeSourceIds?: Array<KnowledgeSourceId> | undefined;
+  endpointIds: Array<MailboxEndpointId>;
+  integrations: Array<AgentIntegrationGrant>;
+  policy: PolicyConfiguration;
+  model: AgentModelChoice;
+  reasoning: AgentReasoning;
+  workingHours: WorkingHours | null;
+  takeoverTimeoutMinutes: number;
+  eventTriggers?: Array<string> | undefined;
+  followUpTemplate?: TemplateId | string | undefined;
+  voice?: AgentVoiceSettings | undefined;
+  flow?: AgentFlow | undefined;
+  procedures?: AgentProcedureSetWritable | undefined;
+};
+
+export type AgentProcedureSet = {
+  version: 1;
+  procedures: Array<AgentProcedure>;
+};
+
+export type AgentProcedureSetWritable = {
+  version: 1;
+  procedures: Array<AgentProcedureWritable>;
 };
 
 export type DeleteAgentResponse = {
@@ -6062,8 +6665,6 @@ export type AgentTestDecision = {
   text?: string | null | undefined;
   reason?: string | null | undefined;
 };
-
-export type AgentTestId = string;
 
 export type RunAgentTestPayload = {
   name: AgentName;
@@ -21623,7 +22224,7 @@ export type JourneysGetRunResponse = JourneysGetRunResponses[keyof JourneysGetRu
 export type AgentsRerunTestsData = {
   body: {
     name: AgentName;
-    definition: AgentDefinition;
+    definition: AgentDefinitionWritable;
   };
   path: {
     id: AgentId;
@@ -21737,7 +22338,7 @@ export type AgentsCreateData = {
     /**
      * The first draft. Defaults to an agent with no instructions, knowledge, or endpoints, the default action policy, and the standard model at auto reasoning.
      */
-    definition?: AgentDefinition | null | undefined;
+    definition?: AgentDefinitionWritable | null | undefined;
   };
   path?: never;
   query?: never;
@@ -21997,7 +22598,7 @@ export type AgentsUpdateResponse = AgentsUpdateResponses[keyof AgentsUpdateRespo
 export type AgentsReplaceDraftData = {
   body: {
     revision: string;
-    definition: AgentDefinition;
+    definition: AgentDefinitionWritable;
   };
   path: {
     id: AgentId;
@@ -22057,6 +22658,113 @@ export type AgentsReplaceDraftResponses = {
 export type AgentsReplaceDraftResponse =
   AgentsReplaceDraftResponses[keyof AgentsReplaceDraftResponses];
 
+export type AgentsReadinessData = {
+  body?: never;
+  path: {
+    id: AgentId;
+  };
+  query?: {
+    of?: "draft" | "published" | undefined;
+  };
+  url: "/v1/agents/{id}/readiness";
+};
+
+export type AgentsReadinessErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AgentsReadinessError = AgentsReadinessErrors[keyof AgentsReadinessErrors];
+
+export type AgentsReadinessResponses = {
+  /**
+   * AgentReadiness
+   */
+  200: AgentReadiness;
+};
+
+export type AgentsReadinessResponse = AgentsReadinessResponses[keyof AgentsReadinessResponses];
+
+export type AgentsPublishReviewData = {
+  body?: never;
+  path: {
+    id: AgentId;
+  };
+  query: {
+    revision: string;
+  };
+  url: "/v1/agents/{id}/publish-review";
+};
+
+export type AgentsPublishReviewErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AgentsPublishReviewError = AgentsPublishReviewErrors[keyof AgentsPublishReviewErrors];
+
+export type AgentsPublishReviewResponses = {
+  /**
+   * AgentPublishReview
+   */
+  200: AgentPublishReview;
+};
+
+export type AgentsPublishReviewResponse =
+  AgentsPublishReviewResponses[keyof AgentsPublishReviewResponses];
+
 export type AgentsPublishData = {
   body: {
     revision: string;
@@ -22094,9 +22802,9 @@ export type AgentsPublishErrors = {
    */
   409: ConflictError;
   /**
-   * ValidationError
+   * ValidationError | AgentPublishBlocked
    */
-  422: ValidationError;
+  422: ValidationError | AgentPublishBlocked;
   /**
    * InternalError
    */
@@ -22211,9 +22919,9 @@ export type AgentsPublishVersionErrors = {
    */
   409: ConflictError;
   /**
-   * ValidationError
+   * ValidationError | AgentPublishBlocked
    */
-  422: ValidationError;
+  422: ValidationError | AgentPublishBlocked;
   /**
    * InternalError
    */
@@ -22293,6 +23001,235 @@ export type AgentsContinueOnStandardResponses = {
 
 export type AgentsContinueOnStandardResponse =
   AgentsContinueOnStandardResponses[keyof AgentsContinueOnStandardResponses];
+
+export type AgentsListProceduresData = {
+  body?: never;
+  path: {
+    id: AgentId;
+  };
+  query?: never;
+  url: "/v1/agents/{id}/procedures";
+};
+
+export type AgentsListProceduresErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AgentsListProceduresError =
+  AgentsListProceduresErrors[keyof AgentsListProceduresErrors];
+
+export type AgentsListProceduresResponses = {
+  /**
+   * AgentProcedureList
+   */
+  200: AgentProcedureList;
+};
+
+export type AgentsListProceduresResponse =
+  AgentsListProceduresResponses[keyof AgentsListProceduresResponses];
+
+export type AgentsGetProcedureData = {
+  body?: never;
+  path: {
+    id: AgentId;
+    procedureId: ProcedureId;
+  };
+  query?: never;
+  url: "/v1/agents/{id}/procedures/{procedureId}";
+};
+
+export type AgentsGetProcedureErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AgentsGetProcedureError = AgentsGetProcedureErrors[keyof AgentsGetProcedureErrors];
+
+export type AgentsGetProcedureResponses = {
+  /**
+   * AgentProcedureDetail
+   */
+  200: AgentProcedureDetail;
+};
+
+export type AgentsGetProcedureResponse =
+  AgentsGetProcedureResponses[keyof AgentsGetProcedureResponses];
+
+export type AgentsStartProcedureRunData = {
+  body: {
+    conversationId: ContactConversationId;
+    inputs: {
+      [key: string]: string | undefined;
+    };
+  };
+  headers: {
+    /**
+     * Required key that makes the start idempotent within your organization and agent. Repeating the request with the same key and body returns the same run. Reusing the key with a different procedure, conversation or inputs returns 409.
+     */
+    "idempotency-key": string;
+  };
+  path: {
+    id: AgentId;
+    procedureId: ProcedureId;
+  };
+  query?: never;
+  url: "/v1/agents/{id}/procedures/{procedureId}/runs";
+};
+
+export type AgentsStartProcedureRunErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AgentsStartProcedureRunError =
+  AgentsStartProcedureRunErrors[keyof AgentsStartProcedureRunErrors];
+
+export type AgentsStartProcedureRunResponses = {
+  /**
+   * StartAgentProcedureRunResponse
+   */
+  200: StartAgentProcedureRunResponse;
+};
+
+export type AgentsStartProcedureRunResponse =
+  AgentsStartProcedureRunResponses[keyof AgentsStartProcedureRunResponses];
+
+export type AgentsGetProcedureRunData = {
+  body?: never;
+  path: {
+    id: AgentId;
+    runId: AgentProcedureRunId;
+  };
+  query?: never;
+  url: "/v1/agents/{id}/procedure-runs/{runId}";
+};
+
+export type AgentsGetProcedureRunErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AgentsGetProcedureRunError =
+  AgentsGetProcedureRunErrors[keyof AgentsGetProcedureRunErrors];
+
+export type AgentsGetProcedureRunResponses = {
+  /**
+   * AgentProcedureRun
+   */
+  200: AgentProcedureRun;
+};
+
+export type AgentsGetProcedureRunResponse =
+  AgentsGetProcedureRunResponses[keyof AgentsGetProcedureRunResponses];
 
 export type AgentsGetVersionData = {
   body?: never;

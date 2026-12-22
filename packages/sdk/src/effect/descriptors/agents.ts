@@ -55,6 +55,20 @@ export const agentsReplaceDraft = {
   paginated: false,
   call: { kind: "pathPayload", paths: ["id"] },
 } as const;
+export const agentsReadiness = {
+  group: "Agents",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathParams", paths: ["id"] },
+} as const;
+export const agentsPublishReview = {
+  group: "Agents",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathParams", paths: ["id"] },
+} as const;
 export const agentsPublish = {
   group: "Agents",
   method: "POST",
@@ -82,6 +96,34 @@ export const agentsContinueOnStandard = {
   idempotent: false,
   paginated: false,
   call: { kind: "path", paths: ["id"] },
+} as const;
+export const agentsListProcedures = {
+  group: "Agents",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id"] },
+} as const;
+export const agentsGetProcedure = {
+  group: "Agents",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "procedureId"] },
+} as const;
+export const agentsStartProcedureRun = {
+  group: "Agents",
+  method: "POST",
+  idempotent: true,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id", "procedureId"] },
+} as const;
+export const agentsGetProcedureRun = {
+  group: "Agents",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "runId"] },
 } as const;
 export const agentsGetVersion = {
   group: "Agents",

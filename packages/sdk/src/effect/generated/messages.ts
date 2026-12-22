@@ -1597,10 +1597,10 @@ export const MessagesListEndpoint = /* @__PURE__ */ (() =>
   })
     .middleware(ApiKeySecurityMiddleware)
     .annotate(OpenApi.Identifier, "messages.list")
-    .annotate(OpenApi.Summary, "List messages")
+    .annotate(OpenApi.Summary, "List organization-visible messages")
     .annotate(
       OpenApi.Description,
-      "Returns one summary per send, with ordered attempts grouped under their parent, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+      "The organization message log excludes personal mailbox messages and most imported history. An empty result does not rule out a match in a mailbox. Use `GET /v1/mailboxes/threads` with `q` to search readable mailboxes, including imported history. Returns one summary per send, with ordered attempts grouped under their parent, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
     ))();
 export const MessagesSendEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("messagesSend", "/v1/messages", {
@@ -1648,7 +1648,7 @@ export const MessagesGetEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Get a message")
     .annotate(
       OpenApi.Description,
-      "Returns a message by its ID: addresses, subject, status, and why it is waiting when it is. Per-recipient delivery state and the body are their own reads.",
+      "Returns a message by its ID: addresses, subject, status, and why it is waiting when it is. Per-recipient delivery state and the body are their own reads. For a mailbox message, use `GET /v1/mailboxes/{id}/messages/{messageId}`.",
     ))();
 export const MessagesRemoveEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.delete("messagesRemove", "/v1/messages/:id", {

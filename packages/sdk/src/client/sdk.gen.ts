@@ -25,35 +25,48 @@ import type {
   AccountsListResponses,
   AccountsRemoveErrors,
   AccountsRemoveResponses,
-  AgentDefinition,
+  AgentDefinitionWritable,
   AgentId,
   AgentModuleBundle,
   AgentName,
+  AgentProcedureRunId,
   AgentsContinueOnStandardErrors,
   AgentsContinueOnStandardResponses,
   AgentsCreateErrors,
   AgentsCreateResponses,
   AgentSetupJob,
   AgentsGetErrors,
+  AgentsGetProcedureErrors,
+  AgentsGetProcedureResponses,
+  AgentsGetProcedureRunErrors,
+  AgentsGetProcedureRunResponses,
   AgentsGetResponses,
   AgentsGetVersionErrors,
   AgentsGetVersionResponses,
   AgentsListErrors,
   AgentsListModelsErrors,
   AgentsListModelsResponses,
+  AgentsListProceduresErrors,
+  AgentsListProceduresResponses,
   AgentsListResponses,
   AgentsListVersionsErrors,
   AgentsListVersionsResponses,
   AgentsPublishErrors,
   AgentsPublishResponses,
+  AgentsPublishReviewErrors,
+  AgentsPublishReviewResponses,
   AgentsPublishVersionErrors,
   AgentsPublishVersionResponses,
+  AgentsReadinessErrors,
+  AgentsReadinessResponses,
   AgentsRemoveErrors,
   AgentsRemoveResponses,
   AgentsReplaceDraftErrors,
   AgentsReplaceDraftResponses,
   AgentsRerunTestsErrors,
   AgentsRerunTestsResponses,
+  AgentsStartProcedureRunErrors,
+  AgentsStartProcedureRunResponses,
   AgentsUpdateErrors,
   AgentsUpdateResponses,
   AnalyticsExportDataErrors,
@@ -174,6 +187,7 @@ import type {
   CampaignsSendTestResponses,
   CampaignsUpdateErrors,
   CampaignsUpdateResponses,
+  ContactConversationId,
   ContactEventReference,
   ContactEventsListEventsErrors,
   ContactEventsListEventsResponses,
@@ -914,6 +928,7 @@ import type {
   PolicyReviewRound,
   PolicyRule,
   PolicyVersion,
+  ProcedureId,
   RenderLocale,
   RenderTimeZone,
   ReplyMailboxChatPayload,
@@ -1446,9 +1461,9 @@ export class ApprovalRequests2 {
 
 export class Messages {
   /**
-   * List messages
+   * List organization-visible messages
    *
-   * Returns one summary per send, with ordered attempts grouped under their parent, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
+   * The organization message log excludes personal mailbox messages and most imported history. An empty result does not rule out a match in a mailbox. Use `GET /v1/mailboxes/threads` with `q` to search readable mailboxes, including imported history. Returns one summary per send, with ordered attempts grouped under their parent, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
    */
   public static list<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -1580,7 +1595,7 @@ export class Messages {
   /**
    * Get a message
    *
-   * Returns a message by its ID: addresses, subject, status, and why it is waiting when it is. Per-recipient delivery state and the body are their own reads.
+   * Returns a message by its ID: addresses, subject, status, and why it is waiting when it is. Per-recipient delivery state and the body are their own reads. For a mailbox message, use `GET /v1/mailboxes/{id}/messages/{messageId}`.
    */
   public static get<ThrowOnError extends boolean = false>(
     parameters: {
@@ -9066,7 +9081,7 @@ export class Agents {
     parameters: {
       id: AgentId;
       name: AgentName;
-      definition: AgentDefinition;
+      definition: AgentDefinitionWritable;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<AgentsRerunTestsResponses, AgentsRerunTestsErrors, ThrowOnError> {
@@ -9150,7 +9165,7 @@ export class Agents {
       name: AgentName;
       setupJob?: AgentSetupJob | null | undefined;
       namespaceId?: NamespaceId | null | undefined;
-      definition?: AgentDefinition | null | undefined;
+      definition?: AgentDefinitionWritable | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<AgentsCreateResponses, AgentsCreateErrors, ThrowOnError> {
@@ -9316,7 +9331,7 @@ export class Agents {
     parameters: {
       id: AgentId;
       revision: string;
-      definition: AgentDefinition;
+      definition: AgentDefinitionWritable;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<AgentsReplaceDraftResponses, AgentsReplaceDraftErrors, ThrowOnError> {
@@ -9354,9 +9369,95 @@ export class Agents {
   }
 
   /**
+   * Check agent readiness
+   *
+   * Explains what the agent can run and where: each email address, WhatsApp number and phone number it answers on, each procedure and step on each channel, and each knowledge source, with a reason and the place to fix it. `of` reads the draft (default) or the published version. Calls answer from knowledge and record callbacks; they never check or book a calendar. Readiness explains; every action still rechecks access when it runs. Nothing is changed.
+   */
+  public static readiness<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: AgentId;
+      of?: "draft" | "published" | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AgentsReadinessResponses, AgentsReadinessErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "of" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "agentsReadiness",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          AgentsReadinessResponses,
+          AgentsReadinessErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/agents/{id}/readiness",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Review an agent draft before publishing
+   *
+   * Compares the draft with the newest published version: procedures, routes, tools, policy, sources, channels, model and voice. Returns where each enabled procedure runs, the newest private test evidence, the blockers publishing refuses and the warnings it shows. `stale` is true when the draft moved past `revision`; review the new revision before publishing it. Nothing is changed.
+   */
+  public static publishReview<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: AgentId;
+      revision: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AgentsPublishReviewResponses, AgentsPublishReviewErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "revision" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "agentsPublishReview",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          AgentsPublishReviewResponses,
+          AgentsPublishReviewErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/agents/{id}/publish-review",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Publish an agent
    *
-   * Publishes the draft as the next immutable version. API keys need organization-wide reach to publish a policy change. Each conversation moves to it from its next agent reply; a reply already running finishes on the version it started on. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing and answers published false. An endpoint answers for one agent at a time: publishing a draft whose endpoint another agent answers on returns 409. The published policy governs review of each proposed action.
+   * Publishes the draft as the next immutable version. A draft whose enabled procedures cannot run as drawn returns 422 with each blocker and where to fix it; `GET /v1/agents/{id}/publish-review` lists them first. API keys need organization-wide reach to publish a policy change. Each conversation moves to it from its next agent reply; a reply already running finishes on the version it started on. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing and answers published false. An endpoint answers for one agent at a time: publishing a draft whose endpoint another agent answers on returns 409. The published policy governs review of each proposed action.
    */
   public static publish<ThrowOnError extends boolean = false>(
     parameters: {
@@ -9514,6 +9615,174 @@ export class Agents {
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
           url: "/v1/agents/{id}/continue-on-standard",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List agent procedures
+   *
+   * Returns the procedures the agent's live version publishes: each one's purpose, the channels it runs on, the inputs a start may supply and the outputs it returns. An unpublished agent has none. Drafts and disabled procedures are never listed.
+   */
+  public static listProcedures<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: AgentId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AgentsListProceduresResponses, AgentsListProceduresErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "agentsListProcedures",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          AgentsListProceduresResponses,
+          AgentsListProceduresErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/agents/{id}/procedures",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get an agent procedure
+   *
+   * Returns one procedure of the agent's live version, with its fields, steps and outcomes, and the version it belongs to.
+   */
+  public static getProcedure<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: AgentId;
+      procedureId: ProcedureId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AgentsGetProcedureResponses, AgentsGetProcedureErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "procedureId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "agentsGetProcedure",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          AgentsGetProcedureResponses,
+          AgentsGetProcedureErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/agents/{id}/procedures/{procedureId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Start an agent procedure
+   *
+   * Starts a procedure of the agent's live version on an existing conversation, and the agent speaks to the customer next. The caller needs `agents:update` and write access to the conversation's mailbox; a conversation the caller cannot reach returns 404. The agent must be published, not paused, and answer the endpoint of the conversation's newest customer message, and the procedure must run on that channel. Inputs are checked against the procedure's fields and a failure returns 422 naming each input. One run is active per conversation: when another is in progress the response is `started: false` with that run. A conversation a person has taken over returns 409. The `idempotency-key` header is required: repeating a start with the same key and body returns the same run, and reusing the key with a different body returns 409. A start never supplies a customer's answer, confirmation or a person's approval; the customer still confirms every booking.
+   */
+  public static startProcedureRun<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: AgentId;
+      procedureId: ProcedureId;
+      conversationId: ContactConversationId;
+      inputs: {
+        [key: string]: string | undefined;
+      };
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AgentsStartProcedureRunResponses, AgentsStartProcedureRunErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "procedureId" },
+            { in: "body", key: "conversationId" },
+            { in: "body", key: "inputs" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "agentsStartProcedureRun",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          AgentsStartProcedureRunResponses,
+          AgentsStartProcedureRunErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/agents/{id}/procedures/{procedureId}/runs",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get an agent procedure run
+   *
+   * Returns where a procedure run stands: its status, the step it is on, what it waits for, its result and outputs once it ends, and the calendar event it booked. A run on a conversation the caller cannot read returns 404.
+   */
+  public static getProcedureRun<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: AgentId;
+      runId: AgentProcedureRunId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AgentsGetProcedureRunResponses, AgentsGetProcedureRunErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "runId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "agentsGetProcedureRun",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          AgentsGetProcedureRunResponses,
+          AgentsGetProcedureRunErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/agents/{id}/procedure-runs/{runId}",
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
@@ -17730,7 +17999,7 @@ export class Mailboxes {
   /**
    * List threads across your mailboxes
    *
-   * Lists only threads in mailboxes the caller can read. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.
+   * Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.
    */
   public static listOrganizationThreads<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -24224,6 +24493,10 @@ Object.assign(Agents.update, { operation: "agentsUpdate" });
 
 Object.assign(Agents.replaceDraft, { operation: "agentsReplaceDraft" });
 
+Object.assign(Agents.readiness, { operation: "agentsReadiness" });
+
+Object.assign(Agents.publishReview, { operation: "agentsPublishReview" });
+
 Object.assign(Agents.publish, { operation: "agentsPublish" });
 
 Object.assign(Agents.listVersions, { operation: "agentsListVersions" });
@@ -24231,6 +24504,14 @@ Object.assign(Agents.listVersions, { operation: "agentsListVersions" });
 Object.assign(Agents.publishVersion, { operation: "agentsPublishVersion" });
 
 Object.assign(Agents.continueOnStandard, { operation: "agentsContinueOnStandard" });
+
+Object.assign(Agents.listProcedures, { operation: "agentsListProcedures" });
+
+Object.assign(Agents.getProcedure, { operation: "agentsGetProcedure" });
+
+Object.assign(Agents.startProcedureRun, { operation: "agentsStartProcedureRun" });
+
+Object.assign(Agents.getProcedureRun, { operation: "agentsGetProcedureRun" });
 
 Object.assign(Agents.getVersion, { operation: "agentsGetVersion" });
 

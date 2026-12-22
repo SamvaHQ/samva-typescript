@@ -8,10 +8,16 @@ import {
   agentsUpdate,
   agentsRemove,
   agentsReplaceDraft,
+  agentsReadiness,
+  agentsPublishReview,
   agentsPublish,
   agentsPublishVersion,
   agentsListVersions,
   agentsContinueOnStandard,
+  agentsListProcedures,
+  agentsGetProcedure,
+  agentsStartProcedureRun,
+  agentsGetProcedureRun,
   agentsGetVersion,
 } from "./descriptors/agents";
 import {
@@ -23,10 +29,16 @@ import {
   AgentsUpdateEndpoint,
   AgentsRemoveEndpoint,
   AgentsReplaceDraftEndpoint,
+  AgentsReadinessEndpoint,
+  AgentsPublishReviewEndpoint,
   AgentsPublishEndpoint,
   AgentsPublishVersionEndpoint,
   AgentsListVersionsEndpoint,
   AgentsContinueOnStandardEndpoint,
+  AgentsListProceduresEndpoint,
+  AgentsGetProcedureEndpoint,
+  AgentsStartProcedureRunEndpoint,
+  AgentsGetProcedureRunEndpoint,
   AgentsGetVersionEndpoint,
 } from "./generated/agents";
 import { operation } from "./internal/operation";
@@ -51,6 +63,16 @@ export const replaceDraft = /* @__PURE__ */ operation(
   AgentsReplaceDraftEndpoint,
   agentsReplaceDraft,
 );
+export const readiness = /* @__PURE__ */ operation(
+  "agentsReadiness",
+  AgentsReadinessEndpoint,
+  agentsReadiness,
+);
+export const publishReview = /* @__PURE__ */ operation(
+  "agentsPublishReview",
+  AgentsPublishReviewEndpoint,
+  agentsPublishReview,
+);
 export const publish = /* @__PURE__ */ operation(
   "agentsPublish",
   AgentsPublishEndpoint,
@@ -70,6 +92,26 @@ export const continueOnStandard = /* @__PURE__ */ operation(
   "agentsContinueOnStandard",
   AgentsContinueOnStandardEndpoint,
   agentsContinueOnStandard,
+);
+export const listProcedures = /* @__PURE__ */ operation(
+  "agentsListProcedures",
+  AgentsListProceduresEndpoint,
+  agentsListProcedures,
+);
+export const getProcedure = /* @__PURE__ */ operation(
+  "agentsGetProcedure",
+  AgentsGetProcedureEndpoint,
+  agentsGetProcedure,
+);
+export const startProcedureRun = /* @__PURE__ */ operation(
+  "agentsStartProcedureRun",
+  AgentsStartProcedureRunEndpoint,
+  agentsStartProcedureRun,
+);
+export const getProcedureRun = /* @__PURE__ */ operation(
+  "agentsGetProcedureRun",
+  AgentsGetProcedureRunEndpoint,
+  agentsGetProcedureRun,
 );
 export const getVersion = /* @__PURE__ */ operation(
   "agentsGetVersion",

@@ -18,7 +18,13 @@ import {
   AgentsUpdateEndpoint,
   AgentsContinueOnStandardEndpoint,
   AgentsReplaceDraftEndpoint,
+  AgentsGetProcedureRunEndpoint,
+  AgentsListProceduresEndpoint,
+  AgentsGetProcedureEndpoint,
+  AgentsStartProcedureRunEndpoint,
   AgentsPublishEndpoint,
+  AgentsPublishReviewEndpoint,
+  AgentsReadinessEndpoint,
   AgentsRerunTestsEndpoint,
   AgentsListVersionsEndpoint,
   AgentsPublishVersionEndpoint,
@@ -702,7 +708,13 @@ const AgentsGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof AgentsUpdateEndpoint
   | typeof AgentsContinueOnStandardEndpoint
   | typeof AgentsReplaceDraftEndpoint
+  | typeof AgentsGetProcedureRunEndpoint
+  | typeof AgentsListProceduresEndpoint
+  | typeof AgentsGetProcedureEndpoint
+  | typeof AgentsStartProcedureRunEndpoint
   | typeof AgentsPublishEndpoint
+  | typeof AgentsPublishReviewEndpoint
+  | typeof AgentsReadinessEndpoint
   | typeof AgentsRerunTestsEndpoint
   | typeof AgentsListVersionsEndpoint
   | typeof AgentsPublishVersionEndpoint
@@ -717,7 +729,13 @@ const AgentsGroupBase: HttpApiGroup.HttpApiGroup<
     AgentsUpdateEndpoint,
     AgentsContinueOnStandardEndpoint,
     AgentsReplaceDraftEndpoint,
+    AgentsGetProcedureRunEndpoint,
+    AgentsListProceduresEndpoint,
+    AgentsGetProcedureEndpoint,
+    AgentsStartProcedureRunEndpoint,
     AgentsPublishEndpoint,
+    AgentsPublishReviewEndpoint,
+    AgentsReadinessEndpoint,
     AgentsRerunTestsEndpoint,
     AgentsListVersionsEndpoint,
     AgentsPublishVersionEndpoint,
