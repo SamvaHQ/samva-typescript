@@ -873,9 +873,15 @@ try {
 }
 ```
 
-Every ergonomic method returns its decoded success value and throws a generated `SamvaApiError`
-subclass for failures declared by OpenAPI. Network and malformed-response failures throw
-`SamvaTransportError`; an attempt past its `timeoutMs` throws its subclass `SamvaTimeoutError`.
+Every ergonomic method throws a generated `SamvaApiError` subclass for failures declared by
+OpenAPI. Network failures and invalid JSON throw `SamvaTransportError`. An attempt past its
+`timeoutMs` throws its subclass `SamvaTimeoutError`.
+
+The Promise client parses successful JSON responses without checking the response type. Missing
+fields and values of the wrong type pass through, as do non-JSON bodies such as HTML. The Effect
+client (`samva/effect`) checks the response and reports the field paths that failed validation.
+To catch mistakes in test fixtures, use the response types exported by `samva`, for example
+`satisfies MessageReceipt`.
 
 ### Raw response access
 

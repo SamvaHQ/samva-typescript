@@ -47,7 +47,8 @@ export const compilePredicates = () => {
       if (definition === undefined) throw new Error(`Missing reference: ${ref}`);
       return compile(definition, definitions);
     }
-    const tests: string[] = [];
+    // A Set, because several keywords can require the same type guard.
+    const tests = new Set<string>();
     const name = `validate${functions.length}`;
     // Reserve before compiling children so each predicate has a distinct name.
     functions.push("");
@@ -57,23 +58,25 @@ export const compilePredicates = () => {
       }
       switch (schema.type) {
         case "object":
-          tests.push("isObject(value)");
+          tests.add("isObject(value)");
           break;
         case "array":
-          tests.push("Array.isArray(value)");
+          tests.add("Array.isArray(value)");
           break;
         case "null":
-          tests.push("value === null");
+          tests.add("value === null");
           break;
         case "string":
         case "boolean":
-          tests.push(`typeof value === ${JSON.stringify(schema.type)}`);
+          tests.add(`typeof value === ${JSON.stringify(schema.type)}`);
           break;
         case "integer":
-          tests.push('typeof value === "number" && Number.isInteger(value)');
+          tests.add('typeof value === "number"');
+          tests.add("Number.isInteger(value)");
           break;
         case "number":
-          tests.push('typeof value === "number" && Number.isFinite(value)');
+          tests.add('typeof value === "number"');
+          tests.add("Number.isFinite(value)");
           break;
         default:
           throw new Error(`Unsupported webhook schema type: ${schema.type}`);
@@ -85,69 +88,76 @@ export const compilePredicates = () => {
       ["exclusiveMinimum", ">"],
       ["exclusiveMaximum", "<"],
     ]) {
-      if (schema[key!] !== undefined)
-        tests.push(
-          `typeof value === "number" && value ${operator} ${Schema.decodeUnknownSync(Schema.Finite)(schema[key!])}`,
-        );
+      if (schema[key!] !== undefined) {
+        tests.add('typeof value === "number"');
+        tests.add(`value ${operator} ${Schema.decodeUnknownSync(Schema.Finite)(schema[key!])}`);
+      }
     }
     for (const [key, operator] of [
       ["minLength", ">="],
       ["maxLength", "<="],
     ]) {
-      if (schema[key!] !== undefined)
-        tests.push(
-          `typeof value === "string" && Array.from(value).length ${operator} ${Schema.decodeUnknownSync(Schema.Finite)(schema[key!])}`,
+      if (schema[key!] !== undefined) {
+        tests.add('typeof value === "string"');
+        tests.add(
+          `Array.from(value).length ${operator} ${Schema.decodeUnknownSync(Schema.Finite)(schema[key!])}`,
         );
+      }
     }
     for (const [key, operator] of [
       ["minItems", ">="],
       ["maxItems", "<="],
     ]) {
-      if (schema[key!] !== undefined)
-        tests.push(
-          `Array.isArray(value) && value.length ${operator} ${Schema.decodeUnknownSync(Schema.Finite)(schema[key!])}`,
+      if (schema[key!] !== undefined) {
+        tests.add("Array.isArray(value)");
+        tests.add(
+          `value.length ${operator} ${Schema.decodeUnknownSync(Schema.Finite)(schema[key!])}`,
         );
+      }
     }
     if (schema.enum !== undefined) {
       const values = Schema.decodeUnknownSync(
         Schema.Array(Schema.Union([Schema.String, Schema.Finite, Schema.Boolean, Schema.Null])),
       )(schema.enum);
-      tests.push(
+      tests.add(
         `(${values.map((value) => `value === ${JSON.stringify(value)}`).join(" || ") || "false"})`,
       );
     }
     if (schema.pattern !== undefined) {
       const pattern = Schema.decodeUnknownSync(Schema.String)(schema.pattern);
-      tests.push(
-        `typeof value === "string" && new RegExp(${JSON.stringify(pattern)}, "u").test(value)`,
-      );
+      tests.add('typeof value === "string"');
+      tests.add(`new RegExp(${JSON.stringify(pattern)}, "u").test(value)`);
     }
     if (schema.anyOf !== undefined) {
-      tests.push(
+      tests.add(
         `(${schemas(schema.anyOf)
           .map((member) => `${compile(member, definitions)}(value)`)
           .join(" || ")})`,
       );
     }
-    if (schema.items !== undefined)
-      tests.push(`Array.isArray(value) && value.every(${compile(schema.items, definitions)})`);
+    if (schema.items !== undefined) {
+      tests.add("Array.isArray(value)");
+      tests.add(`value.every(${compile(schema.items, definitions)})`);
+    }
     if (
       schema.properties !== undefined ||
       schema.required !== undefined ||
       schema.additionalProperties !== undefined
     ) {
-      tests.push("isObject(value)");
+      tests.add("isObject(value)");
       const properties = schema.properties === undefined ? {} : object(schema.properties);
-      const required = schema.required === undefined ? [] : strings(schema.required);
-      for (const key of required) tests.push(`Object.hasOwn(value, ${JSON.stringify(key)})`);
+      const required = new Set(schema.required === undefined ? [] : strings(schema.required));
+      for (const key of required) {
+        if (!Object.hasOwn(properties, key))
+          tests.add(`Object.hasOwn(value, ${JSON.stringify(key)})`);
+      }
       for (const [key, member] of Object.entries(properties)) {
-        const property = JSON.stringify(key);
-        tests.push(
-          `(!Object.hasOwn(value, ${property}) || ${compile(member, definitions)}(value[${property}]))`,
+        tests.add(
+          `${required.has(key) ? "required" : "optional"}(value, ${JSON.stringify(key)}, ${compile(member, definitions)})`,
         );
       }
       if (schema.additionalProperties === false) {
-        tests.push(
+        tests.add(
           Object.keys(properties).length === 0
             ? "Object.keys(value).length === 0"
             : `Object.keys(value).every((key) => ${JSON.stringify(Object.keys(properties))}.includes(key))`,
@@ -156,12 +166,12 @@ export const compilePredicates = () => {
         schema.additionalProperties !== undefined &&
         schema.additionalProperties !== true
       ) {
-        tests.push(
+        tests.add(
           `Object.entries(value).every(([key, item]) => ${Object.keys(properties).length === 0 ? "false" : `${JSON.stringify(Object.keys(properties))}.includes(key)`} || ${compile(schema.additionalProperties, definitions)}(item))`,
         );
       }
     }
-    const expression = tests.join(" && ") || "true";
+    const expression = [...tests].join(" && ") || "true";
     const existing = memo.get(expression);
     if (existing !== undefined) return existing;
     memo.set(expression, name);
@@ -172,7 +182,10 @@ export const compilePredicates = () => {
   return {
     compile,
     source: () =>
-      'const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);\n' +
-      functions.filter(Boolean).join("\n"),
+      `type Predicate = (value: unknown) => boolean;
+export const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const required = (value: Record<string, unknown>, key: string, valid: Predicate): boolean => Object.hasOwn(value, key) && valid(value[key]);
+const optional = (value: Record<string, unknown>, key: string, valid: Predicate): boolean => !Object.hasOwn(value, key) || valid(value[key]);
+` + functions.filter(Boolean).join("\n"),
   };
 };

@@ -7,8 +7,8 @@ const temporary = await mkdtemp(resolve(tmpdir(), "samva-webhook-bundle-"));
 try {
   await symlink(resolve(root, "node_modules"), resolve(temporary, "node_modules"));
   for (const [runtime, ceiling] of [
-    ["promise", 70_000],
-    ["effect", 110_000],
+    ["promise", 50_000],
+    ["effect", 95_000],
   ] as const) {
     const entrypoint = resolve(temporary, `${runtime}.ts`);
     const source = `import { verifyRequest } from ${JSON.stringify(resolve(root, `packages/webhooks/dist/${runtime}.js`))};\n`;

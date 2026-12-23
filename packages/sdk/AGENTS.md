@@ -18,10 +18,17 @@ the same constructors the operations use. This entry avoids domain modules, thou
 still initialize shared schemas. Bundlers keep only the operations a program imports, with their
 endpoints and the schemas those reach; the rest of each domain is discarded.
 
-A response the SDK cannot decode fails with a message naming the operation and up to five field
-paths, each a missing key or the type expected; it omits received values. An undecodable error
-body stays a `StatusCodeError` whose `cause` is the parse issue. Type success fixtures against
-the response types `samva` exports. The root error names are Promise error classes; type error
+The Promise client parses successful JSON responses without checking the response type. Missing
+fields and values of the wrong type pass through, as do non-JSON bodies such as HTML. Invalid
+JSON throws `SamvaTransportError`.
+
+The Effect client validates responses. If it cannot decode a response, the error names the
+operation and up to five field paths, each with a missing key or the expected type. It omits
+received values. An undecodable error body stays a `StatusCodeError` whose `cause` is the parse issue.
+
+Type success fixtures against the response types `samva` exports, for example
+`satisfies MessageReceipt`, so a bad fixture fails to compile.
+The root error names are Promise error classes; type error
 bodies as `Schema.Codec.Encoded<typeof FromAddressRequiredError>` from `samva/effect/errors`, or
 build them with its constructors, so a newly required field fails to compile.
 
@@ -49,9 +56,9 @@ endpoint; it has no `from` or template fields. `mailboxes.create` takes a full a
 
 A thread id is not a message id: `mailboxes.getThread` returns no messages, so read a thread's
 `msg_` ids from `listThreadMessages.page({ id, threadId })` (or `getThreadContent.page`) and pass
-an item's `id` as `messageId` to `reply`, `replyAll`, and `forward`. A thread's folder is set when it is
-created and does not move on later replies: a thread a send started stays in `sent`, so
-`listThreads.page({ folder: "inbox" })` omits it; omit `folder` and pass `unread: true` for replies.
+an item's `id` as `messageId` to `reply`, `replyAll`, and `forward`. A thread a send
+started is in `sent` until someone replies, which moves it to `inbox`, so
+`listThreads.page({ folder: "inbox", unread: true })` finds new replies.
 To confirm a send landed, poll `getAction` until `state` is `completed`, `notSent`, or `uncertain`
 within `executeUntil`, then read `action.send.messageId` and `action.send.threadId`.
 

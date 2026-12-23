@@ -1,4 +1,4 @@
-import { validateEvent } from "./decoder.gen.js";
+import { isObject, validateEvent } from "./decoder.gen.js";
 import type { WebhookEvent } from "./types.gen.js";
 export { isKnownEvent } from "./decoder.gen.js";
 
@@ -195,22 +195,24 @@ const signatureCandidates = (header: string): ReadonlyArray<Uint8Array> =>
       }
     });
 
-const parseEvent = (body: Uint8Array): WebhookEvent => {
+const parseJson = (body: Uint8Array): unknown => {
   try {
-    const parsed: unknown = JSON.parse(
-      new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(body),
-    );
-    if (!validateEvent(parsed)) {
-      throw new MalformedWebhookPayloadError({
-        detail: "Webhook event does not match its payload schema",
-      });
-    }
-    return parsed;
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(body));
   } catch {
-    throw new MalformedWebhookPayloadError({
-      detail: "Webhook body must be valid UTF-8 JSON matching a Samva event payload schema",
-    });
+    throw new MalformedWebhookPayloadError({ detail: "Webhook body must be valid UTF-8 JSON" });
   }
+};
+
+const parseEvent = (body: Uint8Array): WebhookEvent => {
+  const parsed = parseJson(body);
+  if (validateEvent(parsed)) return parsed;
+  const type = isObject(parsed) ? parsed.type : undefined;
+  throw new MalformedWebhookPayloadError({
+    detail:
+      typeof type === "string"
+        ? `Webhook event ${JSON.stringify(type)} does not match its event schema`
+        : "Webhook body must be a JSON object with a string `type`",
+  });
 };
 
 /**

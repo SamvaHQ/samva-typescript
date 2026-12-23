@@ -1,3 +1,24 @@
+## @samva/webhooks@0.70.1
+
+### See why a signed webhook was rejected
+
+`MalformedWebhookPayloadError.detail` now tells you whether the body contains invalid JSON, lacks an
+event type, or doesn't match the event's schema. For a schema mismatch, it also names the event type.
+
+### Verify webhooks with a smaller bundle
+
+If you import only `verifyRequest` from `@samva/webhooks`, your minified bundle drops from about
+86 KB to 41 KB (12 KB to 9 KB gzipped). Validation is unchanged, and you don't need to change
+your code.
+
+### Replies to threads you started arrive in the inbox
+
+When someone replies to a thread you started with a send, the thread now moves from `sent` to
+`inbox`, so listing `folder: "inbox"` with `unread: true` finds every new reply. The thread still
+lists under `folder: "sent"`. In a personal mailbox, a reply also returns a thread you archived,
+unless a filter archived it. Threads filed elsewhere stay put, and a thread answered before this
+change moves on its next reply.
+
 ## @samva/webhooks@0.70.0
 
 ### See whether your hosted mail domain can send

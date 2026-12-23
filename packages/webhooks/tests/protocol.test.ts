@@ -116,6 +116,34 @@ describe("Standard Webhooks v1", () => {
     expect(failure).toBeInstanceOf(WebhookVerificationError);
     expect(failure).toBeInstanceOf(MalformedWebhookPayloadError);
   });
+
+  it.each([
+    ["invalid JSON", "{", "Webhook body must be valid UTF-8 JSON"],
+    ["invalid UTF-8", Uint8Array.of(0xff), "Webhook body must be valid UTF-8 JSON"],
+    ["a non-object", "null", "Webhook body must be a JSON object with a string `type`"],
+    ["no type", "{}", "Webhook body must be a JSON object with a string `type`"],
+    [
+      "an incomplete envelope",
+      '{"type":"webhook.test","timestamp":"2026-01-01T00:00:00.000Z"}',
+      'Webhook event "webhook.test" does not match its event schema',
+    ],
+    [
+      "an invalid payload",
+      '{"type":"mailbox.message.received","timestamp":"2026-01-01T00:00:00.000Z","data":{}}',
+      'Webhook event "mailbox.message.received" does not match its event schema',
+    ],
+  ])("says why it rejected a signed body with %s", async (_case, body, detail) => {
+    const secret = generateWebhookSecret();
+    const signature = await signWebhook({ id: "evt_1", timestamp: 1_767_225_600, body, secret });
+    await expect(
+      verifyWebhookAt({
+        body,
+        headers: { id: "evt_1", timestamp: "1767225600", signature },
+        secret,
+        nowMilliseconds: 1_767_225_600_000,
+      }),
+    ).rejects.toMatchObject({ _tag: "MalformedWebhookPayloadError", detail });
+  });
 });
 
 describe("readWebhookHeaders", () => {

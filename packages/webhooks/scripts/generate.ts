@@ -76,27 +76,26 @@ const jsonSchemas =
 const predicates = compilePredicates();
 const cases = events.map(({ type, document }) => {
   const predicate = predicates.compile(document.schema, document.definitions);
-  return `case ${JSON.stringify(type)}: return ${predicate}(value);`;
+  return `case ${JSON.stringify(type)}: return ${predicate};`;
 });
 const decoder =
   header +
   'import type { SamvaWebhookEvent, WebhookEvent } from "./types.gen.js";\n' +
   predicates.source() +
   `
+/** The predicate for an event type this package knows, so both entry points share one table. */
+const predicateFor = (type: string): Predicate | undefined => {
+  switch (type) {
+    ${cases.join("\n")}
+    default: return undefined;
+  }
+};
 /** Narrow an event to a structurally valid payload known to this package. */
-export const isKnownEvent = (value: WebhookEvent): value is SamvaWebhookEvent => {
-  switch (value.type) {
-    ${cases.join("\n")}
-    default: return false;
-  }
-};
-export const validateEvent = (value: unknown): value is WebhookEvent => {
-  if (!isObject(value) || typeof value.type !== "string" || typeof value.timestamp !== "string" || !Object.hasOwn(value, "data")) return false;
-  switch (value.type) {
-    ${cases.join("\n")}
-    default: return true;
-  }
-};
+export const isKnownEvent = (value: WebhookEvent): value is SamvaWebhookEvent =>
+  predicateFor(value.type)?.(value) ?? false;
+export const validateEvent = (value: unknown): value is WebhookEvent =>
+  isObject(value) && typeof value.type === "string" && typeof value.timestamp === "string" && Object.hasOwn(value, "data") &&
+  (predicateFor(value.type)?.(value) ?? true);
 `;
 const outputs = new Map([
   ["src/types.gen.ts", types],
