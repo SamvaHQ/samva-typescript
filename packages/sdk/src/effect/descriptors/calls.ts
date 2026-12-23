@@ -27,6 +27,20 @@ export const callsGetRecording = {
   paginated: false,
   call: { kind: "path", paths: ["id"] },
 } as const;
+export const callsListHistory = {
+  group: "Calls",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+  call: { kind: "params" },
+} as const;
+export const callsGetHistory = {
+  group: "Calls",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id"] },
+} as const;
 export const callsCancel = {
   group: "Calls",
   method: "POST",

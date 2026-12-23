@@ -13,6 +13,7 @@ import {
   IntegrationCatalog,
   Agents,
   Analytics,
+  Answering,
   ApiKeys,
   ApprovalRequests,
   Attachments,
@@ -50,6 +51,7 @@ import {
 import * as accountsOperations from "../../src/effect/descriptors/accounts";
 import * as agentsOperations from "../../src/effect/descriptors/agents";
 import * as analyticsOperations from "../../src/effect/descriptors/analytics";
+import * as answeringOperations from "../../src/effect/descriptors/answering";
 import * as apiKeysOperations from "../../src/effect/descriptors/api-keys";
 import * as approvalRequestsOperations from "../../src/effect/descriptors/approval-requests";
 import * as attachmentsOperations from "../../src/effect/descriptors/attachments";
@@ -114,6 +116,7 @@ const effectModules = {
   templateRegistrations: TemplateRegistrations,
   templateShareLinks: TemplateShareLinks,
   analytics: Analytics,
+  answering: Answering,
   apiKeys: ApiKeys,
   approvalRequests: ApprovalRequests,
   attachments: Attachments,
@@ -161,6 +164,7 @@ const descriptorTables = {
   templateRegistrations: templateRegistrationsOperations,
   templateShareLinks: templateShareLinksOperations,
   analytics: analyticsOperations,
+  answering: answeringOperations,
   apiKeys: apiKeysOperations,
   approvalRequests: approvalRequestsOperations,
   attachments: attachmentsOperations,

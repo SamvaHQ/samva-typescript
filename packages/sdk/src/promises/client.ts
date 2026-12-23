@@ -45,6 +45,7 @@ import {
   TemplateRegistrations as templateRegistrations,
   TemplateShareLinks as templateShareLinks,
   Analytics as analytics,
+  Answering as answering,
   ApiKeys as apiKeys,
   ApprovalRequests as approvalRequests,
   Attachments as attachments,
@@ -637,6 +638,7 @@ export interface SamvaRawClient {
   readonly integrations: typeof integrations;
   readonly integrationCatalog: typeof integrationCatalog;
   readonly analytics: typeof analytics;
+  readonly answering: typeof answering;
   readonly feedback: typeof feedback;
   readonly whoami: typeof whoami;
   readonly journeys: typeof journeys;
@@ -694,6 +696,7 @@ export interface SamvaClient {
   readonly integrations: DirectService<typeof integrations>;
   readonly integrationCatalog: DirectService<typeof integrationCatalog>;
   readonly analytics: DirectService<typeof analytics>;
+  readonly answering: DirectService<typeof answering>;
   readonly feedback: DirectService<typeof feedback>;
   readonly whoami: DirectService<typeof whoami>;
   readonly journeys: DirectService<typeof journeys>;
@@ -791,6 +794,7 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     integrations: createBoundService(integrations, clientInstance),
     integrationCatalog: createBoundService(integrationCatalog, clientInstance),
     analytics: createBoundService(analytics, clientInstance),
+    answering: createBoundService(answering, clientInstance),
     feedback: createBoundService(feedback, clientInstance),
     whoami: createBoundService(whoami, clientInstance),
     journeys: createBoundService(journeys, clientInstance),
@@ -849,6 +853,7 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     integrations: createDirectService(raw.integrations),
     integrationCatalog: createDirectService(raw.integrationCatalog),
     analytics: createDirectService(raw.analytics),
+    answering: createDirectService(raw.answering),
     feedback: createDirectService(raw.feedback),
     whoami: createDirectService(raw.whoami),
     journeys: createDirectService(raw.journeys),

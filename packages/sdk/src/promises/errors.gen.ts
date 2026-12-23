@@ -214,7 +214,14 @@ export class CampaignFooterRequiredError extends SamvaApiError<"CampaignFooterRe
 
 type ConflictErrorPayload = {
   readonly _tag: "ConflictError";
-  readonly code?: "stale_revision" | "forward_not_editable" | "forward_withdrawn";
+  readonly code?:
+    | "stale_revision"
+    | "forward_not_editable"
+    | "forward_withdrawn"
+    | "transfer_unconfirmed"
+    | "publication_changed"
+    | "request_reused"
+    | "answering_rules";
   readonly id?: string | null;
   readonly message: string;
   readonly resource: string;
@@ -222,7 +229,14 @@ type ConflictErrorPayload = {
 
 export class ConflictError extends SamvaApiError<"ConflictError"> {
   readonly _tag = "ConflictError" as const;
-  declare readonly "code"?: "stale_revision" | "forward_not_editable" | "forward_withdrawn";
+  declare readonly "code"?:
+    | "stale_revision"
+    | "forward_not_editable"
+    | "forward_withdrawn"
+    | "transfer_unconfirmed"
+    | "publication_changed"
+    | "request_reused"
+    | "answering_rules";
   declare readonly "id"?: string | null;
   declare readonly "resource": string;
 
@@ -997,6 +1011,8 @@ const payloadSchemas = {
                 "endpoint_disabled",
                 "endpoint_pending_verification",
                 "endpoint_answered_by_other_agent",
+                "endpoint_reserved_by_rules",
+                "endpoint_follows_rules",
                 "endpoint_unavailable",
                 "email_sender_pending",
                 "email_sender_failed",
@@ -1149,7 +1165,15 @@ const payloadSchemas = {
       id: { anyOf: [{ type: "string" }, { type: "null" }] },
       code: {
         type: "string",
-        enum: ["stale_revision", "forward_not_editable", "forward_withdrawn"],
+        enum: [
+          "stale_revision",
+          "forward_not_editable",
+          "forward_withdrawn",
+          "transfer_unconfirmed",
+          "publication_changed",
+          "request_reused",
+          "answering_rules",
+        ],
       },
     },
     required: ["_tag", "message", "resource"],

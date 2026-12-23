@@ -390,6 +390,7 @@ The Promise client exposes:
 - `accounts`
 - `agents`
 - `analytics`
+- `answering`
 - `apiKeys`
 - `approvalRequests`
 - `attachments`

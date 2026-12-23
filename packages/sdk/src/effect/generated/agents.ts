@@ -18,6 +18,7 @@ import {
   AgentReasoning,
   AgentSetupJob,
   AgentTestId,
+  AgentVersionId,
   ApiKeySecurityMiddleware,
   CatalogModelId,
   ConflictError,
@@ -71,14 +72,6 @@ export const AgentProcedureRunId = /* @__PURE__ */ (() =>
       identifier: "AgentProcedureRunId",
     }),
   ).pipe(Schema.brand("AgentProcedureRunId")))();
-export type AgentVersionId = string & EffectBrand.Brand<"AgentVersionId">;
-export const AgentVersionId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^agtv_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^agtv_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "AgentVersionId",
-    }),
-  ).pipe(Schema.brand("AgentVersionId")))();
 export type AgentProcedureBooking = {
   readonly eventId: string;
   readonly start: string;

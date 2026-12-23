@@ -872,10 +872,22 @@ export class ConflictError
             Schema.Literal("stale_revision"),
             Schema.Literal("forward_not_editable"),
             Schema.Literal("forward_withdrawn"),
+            Schema.Literal("transfer_unconfirmed"),
+            Schema.Literal("publication_changed"),
+            Schema.Literal("request_reused"),
+            Schema.Literal("answering_rules"),
           ]),
         ),
       }),
     ))() {}
+export type AgentVersionId = string & EffectBrand.Brand<"AgentVersionId">;
+export const AgentVersionId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^agtv_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^agtv_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "AgentVersionId",
+    }),
+  ).pipe(Schema.brand("AgentVersionId")))();
 export type ContactConversationId = string & EffectBrand.Brand<"ContactConversationId">;
 export const ContactConversationId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -906,6 +918,37 @@ export class AnalyticsQueryError
       "AnalyticsQueryError",
       Schema.Struct({ message: Schema.String }),
     ))() {}
+export type AnsweringPeriod = "open" | "closed" | "allHours";
+export const AnsweringPeriod = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("open"),
+    Schema.Literal("closed"),
+    Schema.Literal("allHours"),
+  ]).annotate({ identifier: "AnsweringPeriod" }))();
+export type AnsweringBlocker =
+  | "not_assigned"
+  | "agent_missing"
+  | "agent_unpublished"
+  | "agent_unreachable"
+  | "agent_paused"
+  | "organization_paused"
+  | "spend_cap"
+  | "credits"
+  | "plan"
+  | "channel_unavailable";
+export const AnsweringBlocker = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("not_assigned"),
+    Schema.Literal("agent_missing"),
+    Schema.Literal("agent_unpublished"),
+    Schema.Literal("agent_unreachable"),
+    Schema.Literal("agent_paused"),
+    Schema.Literal("organization_paused"),
+    Schema.Literal("spend_cap"),
+    Schema.Literal("credits"),
+    Schema.Literal("plan"),
+    Schema.Literal("channel_unavailable"),
+  ]).annotate({ identifier: "AnsweringBlocker" }))();
 export type ApiKeyResourceAccess = {
   readonly messages?: "read" | "write" | null;
   readonly email?: "read" | "write" | null;
@@ -3644,6 +3687,19 @@ export class PhoneNumberProvisioningError
         ),
       }),
     ))() {}
+export type ReceiptState = "not_assigned" | "outgoing_only" | "waiting" | "verified" | "failing";
+export const ReceiptState = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("not_assigned"),
+    Schema.Literal("outgoing_only"),
+    Schema.Literal("waiting"),
+    Schema.Literal("verified"),
+    Schema.Literal("failing"),
+  ]).annotate({
+    description:
+      "`verified` once this responder has answered a real customer and the answer was confirmed, `waiting` until then, and `failing` when the latest attempt failed",
+    identifier: "ReceiptState",
+  }))();
 export type PolicyVersion = number;
 export const PolicyVersion = /* @__PURE__ */ (() =>
   Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
@@ -5385,6 +5441,18 @@ export const CreateTemplatePayload = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "CreateTemplatePayload" }))();
+export type AnsweringTarget =
+  | { readonly kind: "agent"; readonly agentId: AgentId }
+  | { readonly kind: "reception" }
+  | { readonly kind: "outgoingOnly" }
+  | { readonly kind: "takeMessage"; readonly agentId: AgentId };
+export const AnsweringTarget = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({ kind: Schema.Literal("agent"), agentId: AgentId }),
+    Schema.Struct({ kind: Schema.Literal("reception") }),
+    Schema.Struct({ kind: Schema.Literal("outgoingOnly") }),
+    Schema.Struct({ kind: Schema.Literal("takeMessage"), agentId: AgentId }),
+  ]).annotate({ identifier: "AnsweringTarget" }))();
 export type PhoneNumberVoicePayload = { readonly inboundAgentId: AgentId | null };
 export const PhoneNumberVoicePayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -5393,6 +5461,18 @@ export const PhoneNumberVoicePayload = /* @__PURE__ */ (() =>
         "The published agent that answers calls to this number, or null to place calls from it without answering any.",
     }),
   }).annotate({ identifier: "PhoneNumberVoicePayload" }))();
+export type ReturnAnsweringRoutePayload = {
+  readonly expectedRevision: string;
+  readonly agentId: AgentId | null;
+};
+export const ReturnAnsweringRoutePayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedRevision: Schema.String,
+    agentId: Schema.Union([AgentId, Schema.Null]).annotate({
+      description:
+        "The agent that answers from now on, or null for nobody. A WhatsApp number returns only to an agent already published on it.",
+    }),
+  }).annotate({ identifier: "ReturnAnsweringRoutePayload" }))();
 export type AgentIntegrationGrant = {
   readonly integrationId: IntegrationId;
   readonly subject?: "org" | "contact";
@@ -5458,6 +5538,11 @@ export type WorkingHoursRange = {
 export const WorkingHoursRange = /* @__PURE__ */ (() =>
   Schema.Struct({ day: Weekday, opens: ClockTime, closes: ClockTime }).annotate({
     identifier: "WorkingHoursRange",
+  }))();
+export type AnsweringClosingTime = ClockTime | "24:00";
+export const AnsweringClosingTime = /* @__PURE__ */ (() =>
+  Schema.Union([ClockTime, Schema.Literal("24:00")]).annotate({
+    identifier: "AnsweringClosingTime",
   }))();
 export type CreateTemplateFromBriefPayload = {
   readonly brief: string;
@@ -5680,6 +5765,14 @@ export const StartAgentProcedureRunPayload = /* @__PURE__ */ (() =>
       ),
     ).check(Schema.isMaxProperties(20).annotate({ expected: "a value with at most 20 entries" })),
   }).annotate({ identifier: "StartAgentProcedureRunPayload" }))();
+export type AnsweringDestination =
+  | { readonly channel: "voice"; readonly phoneNumberId: SmsPhoneNumberId }
+  | { readonly channel: "whatsapp"; readonly endpointId: MailboxEndpointId };
+export const AnsweringDestination = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({ channel: Schema.Literal("voice"), phoneNumberId: SmsPhoneNumberId }),
+    Schema.Struct({ channel: Schema.Literal("whatsapp"), endpointId: MailboxEndpointId }),
+  ]).annotate({ identifier: "AnsweringDestination" }))();
 export type AgentFix = {
   readonly area:
     | "overview"
@@ -8510,6 +8603,68 @@ export const OperationResourceLink = /* @__PURE__ */ (() =>
         Schema.isMaxLength(500).annotate({ expected: "a value with a length of at most 500" }),
       ),
   }).annotate({ identifier: "OperationResourceLink" }))();
+export type NumberAnswering = {
+  readonly observedAt: string;
+  readonly periods: globalThis.ReadonlyArray<{
+    readonly period: AnsweringPeriod;
+    readonly responder:
+      | {
+          readonly kind: "agent" | "takeMessage";
+          readonly agentId: AgentId;
+          readonly version: number | null;
+        }
+      | { readonly kind: "reception" | "outgoingOnly" }
+      | null;
+    readonly blocker: AnsweringBlocker | null;
+    readonly state: ReceiptState;
+    readonly verifiedAt: string | null;
+  }>;
+};
+export const NumberAnswering = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    observedAt: Schema.String,
+    periods: Schema.Array(
+      Schema.Struct({
+        period: AnsweringPeriod,
+        responder: Schema.Union([
+          Schema.Struct({
+            kind: Schema.Union([Schema.Literal("agent"), Schema.Literal("takeMessage")]),
+            agentId: AgentId,
+            version: Schema.Union([
+              Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+              Schema.Null,
+            ]).annotate({
+              description:
+                "The published agent version that answers now, or null when none is published",
+            }),
+          }),
+          Schema.Struct({
+            kind: Schema.Union([Schema.Literal("reception"), Schema.Literal("outgoingOnly")]),
+          }),
+          Schema.Null,
+        ]).annotate({ description: "Who answers now, or null when nobody is set up to" }),
+        blocker: Schema.Union([AnsweringBlocker, Schema.Null]).annotate({
+          description:
+            "Why the responder cannot answer the next customer, or null. Independent of `state`, which reports what already happened",
+        }),
+        state: ReceiptState,
+        verifiedAt: Schema.Union([Schema.String, Schema.Null]).annotate({
+          description:
+            "When this setup was first confirmed. It stays set while `state` is `failing`, and clears when the responder, its version, the connection or the schedule changes",
+        }),
+      }),
+    ),
+  }).annotate({ identifier: "NumberAnswering" }))();
 export type UpdateTemplatePayload = {
   readonly data: {
     readonly name?: string | null;
@@ -8804,6 +8959,18 @@ export const TopicContactRef = /* @__PURE__ */ (() =>
   Schema.Union([TopicContactById, TopicContactByEmail, TopicContactByPhone]).annotate({
     identifier: "TopicContactRef",
   }))();
+export type AnsweringPolicy =
+  | { readonly mode: "allHours"; readonly target: AnsweringTarget }
+  | { readonly mode: "schedule"; readonly open: AnsweringTarget; readonly closed: AnsweringTarget };
+export const AnsweringPolicy = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({ mode: Schema.Literal("allHours"), target: AnsweringTarget }),
+    Schema.Struct({
+      mode: Schema.Literal("schedule"),
+      open: AnsweringTarget,
+      closed: AnsweringTarget,
+    }),
+  ]).annotate({ identifier: "AnsweringPolicy" }))();
 export type PolicyRuleMatch = {
   readonly kind?: "send" | "reply" | "toolCall" | "handoff" | "noteForTeam" | "operation" | null;
   readonly effect?: PolicyEffect | null;
@@ -8904,6 +9071,15 @@ export const WorkingHours = /* @__PURE__ */ (() =>
       .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
       .check(Schema.isMaxLength(28).annotate({ expected: "a value with a length of at most 28" })),
   }).annotate({ identifier: "WorkingHours" }))();
+export type AnsweringRange = {
+  readonly weekday: Weekday;
+  readonly opens: ClockTime;
+  readonly closes: AnsweringClosingTime;
+};
+export const AnsweringRange = /* @__PURE__ */ (() =>
+  Schema.Struct({ weekday: Weekday, opens: ClockTime, closes: AnsweringClosingTime }).annotate({
+    identifier: "AnsweringRange",
+  }))();
 export type AgentVoiceSettings = {
   readonly voice: VoiceName;
   readonly languageHints: globalThis.ReadonlyArray<VoiceLanguageHint>;
@@ -8986,6 +9162,8 @@ export type ReadinessReason = {
     | "endpoint_disabled"
     | "endpoint_pending_verification"
     | "endpoint_answered_by_other_agent"
+    | "endpoint_reserved_by_rules"
+    | "endpoint_follows_rules"
     | "endpoint_unavailable"
     | "email_sender_pending"
     | "email_sender_failed"
@@ -9029,6 +9207,8 @@ export const ReadinessReason = /* @__PURE__ */ (() =>
       Schema.Literal("endpoint_disabled"),
       Schema.Literal("endpoint_pending_verification"),
       Schema.Literal("endpoint_answered_by_other_agent"),
+      Schema.Literal("endpoint_reserved_by_rules"),
+      Schema.Literal("endpoint_follows_rules"),
       Schema.Literal("endpoint_unavailable"),
       Schema.Literal("email_sender_pending"),
       Schema.Literal("email_sender_failed"),
@@ -10035,6 +10215,57 @@ export const TopicSetSubscriptionsPayload = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "TopicSetSubscriptionsPayload" }))();
+export type ReplaceAnsweringRoutePayload = {
+  readonly expectedRevision: string;
+  readonly policy: AnsweringPolicy;
+  readonly transferFrom?: AgentId;
+  readonly expectedScheduleRevision?: number | null;
+  readonly expectedVersions?: { readonly [x: string]: number };
+};
+export const ReplaceAnsweringRoutePayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedRevision: Schema.String,
+    policy: AnsweringPolicy,
+    transferFrom: Schema.optionalKey(AgentId),
+    expectedScheduleRevision: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        Schema.Null,
+      ]).annotate({
+        description:
+          "The revision of the weekly hours you saw. The change is refused when it uses open hours and after hours and the hours have changed since.",
+      }),
+    ),
+    expectedVersions: Schema.optionalKey(
+      Schema.Record(
+        Schema.String,
+        Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+      ).annotate({
+        description:
+          "The published version you saw for each agent you chose, by agent ID. The change is refused when one of them has published another since.",
+      }),
+    ),
+  }).annotate({ identifier: "ReplaceAnsweringRoutePayload" }))();
 export type PolicyRule =
   | {
       readonly match: PolicyRuleMatch;
@@ -10196,6 +10427,17 @@ export const PlaceCallPayload = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "PlaceCallPayload" }))();
+export type AnsweringHours = {
+  readonly timeZone: TimeZone;
+  readonly ranges: globalThis.ReadonlyArray<AnsweringRange>;
+};
+export const AnsweringHours = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    timeZone: TimeZone,
+    ranges: Schema.Array(AnsweringRange)
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(Schema.isMaxLength(28).annotate({ expected: "a value with a length of at most 28" })),
+  }).annotate({ identifier: "AnsweringHours" }))();
 export type ProcedureStep =
   | {
       readonly id: ProcedureStepId;
@@ -10900,6 +11142,54 @@ export const JourneyPlaceCallNode = /* @__PURE__ */ (() =>
       Schema.isMinLength(2).annotate({ expected: "a value with a length of at least 2" }),
     ),
   }).annotate({ identifier: "JourneyPlaceCallNode" }))();
+export type PreviewAnsweringPayload = {
+  readonly destination: AnsweringDestination;
+  readonly at: string;
+  readonly policy?: AnsweringPolicy;
+  readonly hours?: AnsweringHours;
+  readonly unavailable?: boolean;
+};
+export const PreviewAnsweringPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    destination: AnsweringDestination,
+    at: Schema.String,
+    policy: Schema.optionalKey(AnsweringPolicy),
+    hours: Schema.optionalKey(AnsweringHours),
+    unavailable: Schema.optionalKey(
+      Schema.Boolean.annotate({
+        description: "Preview what happens when the chosen agent cannot answer.",
+      }),
+    ),
+  }).annotate({ identifier: "PreviewAnsweringPayload" }))();
+export type ReplaceAnsweringHoursPayload = {
+  readonly expectedRevision: number | null;
+  readonly hours: AnsweringHours;
+  readonly expectedDestinations?: globalThis.ReadonlyArray<string>;
+};
+export const ReplaceAnsweringHoursPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedRevision: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]),
+    hours: AnsweringHours,
+    expectedDestinations: Schema.optionalKey(
+      Schema.Array(Schema.String).annotate({
+        description:
+          "The IDs of the numbers you saw following these hours, in any order. The change is refused when a different set follows them now.",
+      }),
+    ),
+  }).annotate({ identifier: "ReplaceAnsweringHoursPayload" }))();
 export type AgentProcedure = {
   readonly id: ProcedureId;
   readonly name: string;

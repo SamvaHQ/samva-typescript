@@ -1,3 +1,33 @@
+## @samva/webhooks@0.70.0
+
+### See whether your hosted mail domain can send
+
+`whoami.get()` returns `organization.hostedMailDomainSendable`. It is true once an address on
+`hostedMailDomain` finishes setup, so you can send before adding your own domain. It is always false
+for an API key confined to a namespace.
+
+### Choose who answers calls and WhatsApp messages by hour
+
+The new `answering` operations set weekly hours and pick who answers each number in open hours and
+after hours. An agent can take messages on calls after hours, and WhatsApp messages can wait for a
+person. `preview` returns who would answer at a given moment without calling or sending anything.
+Assigning an agent to a number that has answering rules now returns `409` with the code
+`answering_rules`.
+
+### Read call history, missed calls and what needs a follow-up
+
+List every call newest first with its contact, agent, summary and follow-up. Keep only calls that
+still need someone, or only missed calls, and search names, numbers, requests and summaries. A call
+where the caller asked to be called back, or left a message, shows what they asked for. Missed calls
+include the ones no agent could take, with the reason.
+
+### Check who answers a number
+
+`whatsapp.getNumberAnswering` and `phoneNumbers.getPhoneNumberAnswering` return who answers a number
+now, anything stopping them, and whether a real conversation or call has confirmed it. The CLI adds
+`samva whatsapp numbers answering` and `samva phone-numbers answering`. Reading
+either sends nothing and returns no customer details.
+
 ## @samva/webhooks@0.69.2
 
 ### Agent procedures and Google Drive files no longer return a flag error

@@ -76,6 +76,13 @@ export const whatsappDisconnectNumber = {
   paginated: false,
   call: { kind: "path", paths: ["numberId"] },
 } as const;
+export const whatsappGetNumberAnswering = {
+  group: "WhatsApp",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["numberId"] },
+} as const;
 export const whatsappCreateSignupSession = {
   group: "WhatsApp",
   method: "POST",

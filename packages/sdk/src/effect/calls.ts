@@ -4,6 +4,8 @@ import {
   callsList,
   callsGet,
   callsGetRecording,
+  callsListHistory,
+  callsGetHistory,
   callsCancel,
 } from "./descriptors/calls";
 import {
@@ -11,6 +13,8 @@ import {
   CallsListEndpoint,
   CallsGetEndpoint,
   CallsGetRecordingEndpoint,
+  CallsListHistoryEndpoint,
+  CallsGetHistoryEndpoint,
   CallsCancelEndpoint,
 } from "./generated/calls";
 import { operation } from "./internal/operation";
@@ -22,5 +26,15 @@ export const getRecording = /* @__PURE__ */ operation(
   "callsGetRecording",
   CallsGetRecordingEndpoint,
   callsGetRecording,
+);
+export const listHistory = /* @__PURE__ */ operation(
+  "callsListHistory",
+  CallsListHistoryEndpoint,
+  callsListHistory,
+);
+export const getHistory = /* @__PURE__ */ operation(
+  "callsGetHistory",
+  CallsGetHistoryEndpoint,
+  callsGetHistory,
 );
 export const cancel = /* @__PURE__ */ operation("callsCancel", CallsCancelEndpoint, callsCancel);

@@ -11,6 +11,7 @@ import {
   whatsappGetNumber,
   whatsappUpdateNumber,
   whatsappDisconnectNumber,
+  whatsappGetNumberAnswering,
   whatsappCreateSignupSession,
   whatsappCompleteSignupSession,
   whatsappGetSignupSessionStatus,
@@ -32,6 +33,7 @@ import {
   WhatsappGetNumberEndpoint,
   WhatsappUpdateNumberEndpoint,
   WhatsappDisconnectNumberEndpoint,
+  WhatsappGetNumberAnsweringEndpoint,
   WhatsappCreateSignupSessionEndpoint,
   WhatsappCompleteSignupSessionEndpoint,
   WhatsappGetSignupSessionStatusEndpoint,
@@ -97,6 +99,11 @@ export const disconnectNumber = /* @__PURE__ */ operation(
   "whatsappDisconnectNumber",
   WhatsappDisconnectNumberEndpoint,
   whatsappDisconnectNumber,
+);
+export const getNumberAnswering = /* @__PURE__ */ operation(
+  "whatsappGetNumberAnswering",
+  WhatsappGetNumberAnsweringEndpoint,
+  whatsappGetNumberAnswering,
 );
 export const createSignupSession = /* @__PURE__ */ operation(
   "whatsappCreateSignupSession",

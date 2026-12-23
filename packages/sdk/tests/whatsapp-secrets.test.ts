@@ -101,7 +101,7 @@ describe("public WhatsApp credential protection", () => {
         }
       }
     }
-    expect(operationCount).toBe(36);
+    expect(operationCount).toBe(37);
     expect(observed.sort()).toEqual([
       // Both finish events carry the single-use code.
       "whatsapp.completeSignupSession.request.code",

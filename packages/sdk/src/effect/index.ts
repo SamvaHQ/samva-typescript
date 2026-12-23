@@ -22,6 +22,7 @@ export * as IntegrationCatalog from "./integrations-catalog";
 export * as Integrations from "./integrations";
 export * as Agents from "./agents";
 export * as Analytics from "./analytics";
+export * as Answering from "./answering";
 export * as ApiKeys from "./api-keys";
 export * as ApprovalRequests from "./approval-requests";
 export * as Attachments from "./attachments";

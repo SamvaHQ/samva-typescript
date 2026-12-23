@@ -34,6 +34,13 @@ export const phoneNumbersReleasePhoneNumber = {
   paginated: false,
   call: { kind: "path", paths: ["id"] },
 } as const;
+export const phoneNumbersGetPhoneNumberAnswering = {
+  group: "Phone numbers",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id"] },
+} as const;
 export const phoneNumbersSetPhoneNumberVoice = {
   group: "Phone numbers",
   method: "PUT",

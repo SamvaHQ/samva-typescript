@@ -11,6 +11,7 @@ import {
   CallOutcomeDefinition,
   ConflictError,
   ContactId,
+  ContactReferenceSummary,
   ForbiddenError,
   GatewayTimeoutError,
   InternalError,
@@ -21,6 +22,7 @@ import {
   ResourceNotFoundError,
   SmsPhoneNumberId,
   UnauthorizedError,
+  UserId,
   ValidationError,
   WorkingHours,
 } from "./shared";
@@ -83,6 +85,153 @@ export const CallRecording = /* @__PURE__ */ (() =>
     }),
     expiresAt: Schema.String,
   }).annotate({ identifier: "CallRecording" }))();
+export type CallHistoryView = "all" | "follow_up" | "missed";
+export const CallHistoryView = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("all"),
+    Schema.Literal("follow_up"),
+    Schema.Literal("missed"),
+  ]).annotate({ identifier: "CallHistoryView" }))();
+export type MissedCallAttemptId = string & EffectBrand.Brand<"MissedCallAttemptId">;
+export const MissedCallAttemptId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^cmiss_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^cmiss_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "MissedCallAttemptId",
+    }),
+  ).pipe(Schema.brand("MissedCallAttemptId")))();
+export type MissedCallReason =
+  | "agent_missing"
+  | "agent_unavailable"
+  | "agent_paused"
+  | "usage_limit"
+  | "lines_busy";
+export const MissedCallReason = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("agent_missing"),
+    Schema.Literal("agent_unavailable"),
+    Schema.Literal("agent_paused"),
+    Schema.Literal("usage_limit"),
+    Schema.Literal("lines_busy"),
+  ]).annotate({ identifier: "MissedCallReason" }))();
+export type CallFollowUpId = string & EffectBrand.Brand<"CallFollowUpId">;
+export const CallFollowUpId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^cfup_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^cfup_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "CallFollowUpId",
+    }),
+  ).pipe(Schema.brand("CallFollowUpId")))();
+export type CallFollowUpReason = "callback_requested" | "message_taken" | "added";
+export const CallFollowUpReason = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("callback_requested"),
+    Schema.Literal("message_taken"),
+    Schema.Literal("added"),
+  ]).annotate({ identifier: "CallFollowUpReason" }))();
+export type CallFollowUpStatus = "open" | "claimed" | "handled";
+export const CallFollowUpStatus = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("open"),
+    Schema.Literal("claimed"),
+    Schema.Literal("handled"),
+  ]).annotate({ identifier: "CallFollowUpStatus" }))();
+export type CallHistoryCounts = {
+  readonly all: number;
+  readonly followUp: number;
+  readonly missed: number;
+};
+export const CallHistoryCounts = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    all: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    followUp: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    missed: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({
+    description: "How many calls each view holds under the same filters, counted up to 1000.",
+    identifier: "CallHistoryCounts",
+  }))();
+export type CallFollowUpMember = { readonly userId: UserId; readonly name: string };
+export const CallFollowUpMember = /* @__PURE__ */ (() =>
+  Schema.Struct({ userId: UserId, name: Schema.String }).annotate({
+    identifier: "CallFollowUpMember",
+  }))();
+export type CallHistoryId = CallId | MissedCallAttemptId;
+export const CallHistoryId = /* @__PURE__ */ (() =>
+  Schema.Union([CallId, MissedCallAttemptId]).annotate({ identifier: "CallHistoryId" }))();
+export type CallFollowUp = {
+  readonly id: CallFollowUpId;
+  readonly sourceId: CallHistoryId;
+  readonly reason: CallFollowUpReason;
+  readonly status: CallFollowUpStatus;
+  readonly revision: number;
+  readonly assignee: CallFollowUpMember | null;
+  readonly handledBy: CallFollowUpMember | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly handledAt: string | null;
+};
+export const CallFollowUp = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: CallFollowUpId,
+    sourceId: CallHistoryId,
+    reason: CallFollowUpReason,
+    status: CallFollowUpStatus,
+    revision: Schema.Finite.annotate({
+      description: "Changes with every transition. A change names the revision it was decided on.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    assignee: Schema.Union([CallFollowUpMember, Schema.Null]).annotate({
+      description:
+        "Who took the request. Only signed-in members see it; it is null for other callers.",
+    }),
+    handledBy: Schema.Union([CallFollowUpMember, Schema.Null]).annotate({
+      description:
+        "Who marked the request handled. Only signed-in members see it; it is null for other callers.",
+    }),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+    handledAt: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "CallFollowUp" }))();
 export type Call = {
   readonly id: CallId;
   readonly namespaceId: NamespaceId | null;
@@ -179,6 +328,86 @@ export const Call = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "Call" }))();
+export type CallHistoryItem = {
+  readonly id: CallHistoryId;
+  readonly kind: "call" | "missed_attempt";
+  readonly namespaceId: NamespaceId | null;
+  readonly direction: CallDirection;
+  readonly from: string;
+  readonly to: string;
+  readonly phoneNumberId: SmsPhoneNumberId;
+  readonly agentId: AgentId | null;
+  readonly agentName: string | null;
+  readonly contactId: ContactId | null;
+  readonly contact: ContactReferenceSummary | null;
+  readonly status: CallStatus;
+  readonly outcome: CallOutcome | null;
+  readonly missed: boolean;
+  readonly missedReason: MissedCallReason | null;
+  readonly summary: string | null;
+  readonly request: string | null;
+  readonly startedAt: string;
+  readonly answeredAt: string | null;
+  readonly endedAt: string | null;
+  readonly durationSeconds: number;
+  readonly recorded: boolean;
+  readonly followUp: CallFollowUp | null;
+};
+export const CallHistoryItem = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: CallHistoryId,
+    kind: Schema.Union([Schema.Literal("call"), Schema.Literal("missed_attempt")]).annotate({
+      description:
+        "`missed_attempt` is an inbound call no agent could take, so it has no call to read, cancel or play.",
+    }),
+    namespaceId: Schema.Union([NamespaceId, Schema.Null]),
+    direction: CallDirection,
+    from: Schema.String.check(
+      Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+        expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
+      }),
+    ),
+    to: Schema.String.check(
+      Schema.isPattern(new globalThis.RegExp("^\\+[1-9]\\d{1,14}$", "u")).annotate({
+        expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
+      }),
+    ),
+    phoneNumberId: SmsPhoneNumberId,
+    agentId: Schema.Union([AgentId, Schema.Null]),
+    agentName: Schema.Union([Schema.String, Schema.Null]),
+    contactId: Schema.Union([ContactId, Schema.Null]),
+    contact: Schema.Union([ContactReferenceSummary, Schema.Null]),
+    status: CallStatus,
+    outcome: Schema.Union([CallOutcome, Schema.Null]),
+    missed: Schema.Boolean.annotate({
+      description: "An inbound call that ended before anyone answered.",
+    }),
+    missedReason: Schema.Union([MissedCallReason, Schema.Null]).annotate({
+      description:
+        "Why no agent answered, when Samva declined the call. Null when the caller hung up.",
+    }),
+    summary: Schema.Union([Schema.String, Schema.Null]),
+    request: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description:
+        "What the caller asked the team to act on, as the agent wrote it down. Null when the call recorded no request.",
+    }),
+    startedAt: Schema.String,
+    answeredAt: Schema.Union([Schema.String, Schema.Null]),
+    endedAt: Schema.Union([Schema.String, Schema.Null]),
+    durationSeconds: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    recorded: Schema.Boolean,
+    followUp: Schema.Union([CallFollowUp, Schema.Null]),
+  }).annotate({ identifier: "CallHistoryItem" }))();
 export type CallList = {
   readonly items: globalThis.ReadonlyArray<Call>;
   readonly nextCursor: string | null;
@@ -188,6 +417,19 @@ export const CallList = /* @__PURE__ */ (() =>
     items: Schema.Array(Call),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "CallList" }))();
+export type CallHistoryPage = {
+  readonly items: globalThis.ReadonlyArray<CallHistoryItem>;
+  readonly nextCursor: string | null;
+  readonly counts: CallHistoryCounts | null;
+};
+export const CallHistoryPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(CallHistoryItem),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+    counts: Schema.Union([CallHistoryCounts, Schema.Null]).annotate({
+      description: "How many calls each view holds. Only the first page carries it.",
+    }),
+  }).annotate({ identifier: "CallHistoryPage" }))();
 export type CallsListQuery = {
   readonly limit?: number | null;
   readonly cursor?: string;
@@ -381,6 +623,98 @@ export type CallsGetRecording500 = InternalError;
 export const CallsGetRecording500 = InternalError;
 export type CallsGetRecording504 = GatewayTimeoutError;
 export const CallsGetRecording504 = GatewayTimeoutError;
+export type CallsListHistoryQuery = {
+  readonly limit?: number | null;
+  readonly cursor?: string;
+  readonly after?: string;
+  readonly before?: string;
+  readonly view?: CallHistoryView;
+  readonly q?: string;
+  readonly direction?: CallDirection;
+  readonly status?: CallStatus;
+  readonly agentId?: AgentId;
+  readonly phoneNumberId?: SmsPhoneNumberId;
+  readonly contactId?: ContactId;
+  readonly namespaceId?: NamespaceId;
+};
+export const CallsListHistoryQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    limit: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isLessThanOrEqualTo(100).annotate({
+              expected: "a value less than or equal to 100",
+            }),
+          )
+          .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        Schema.Null,
+      ]),
+    ),
+    cursor: Schema.optionalKey(Schema.String),
+    after: Schema.optionalKey(Schema.String),
+    before: Schema.optionalKey(Schema.String),
+    view: Schema.optionalKey(
+      Schema.Union([CallHistoryView]).annotate({
+        description:
+          "`follow_up` keeps calls with a follow-up nobody has marked handled. `missed` keeps inbound calls that ended before anyone answered. Defaults to `all`.",
+      }),
+    ),
+    q: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMaxCodePoints(100).annotate({
+            expected: "a string with at most 100 code points",
+          }),
+        ).check(
+          Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
+        ),
+      ]).annotate({
+        description:
+          "Text from the contact's name, either phone number, your number's name, what the caller asked for, or the call's summary.",
+      }),
+    ),
+    direction: Schema.optionalKey(CallDirection),
+    status: Schema.optionalKey(CallStatus),
+    agentId: Schema.optionalKey(AgentId),
+    phoneNumberId: Schema.optionalKey(SmsPhoneNumberId),
+    contactId: Schema.optionalKey(ContactId),
+    namespaceId: Schema.optionalKey(NamespaceId),
+  }))();
+export type CallsListHistory200 = CallHistoryPage;
+export const CallsListHistory200 = CallHistoryPage;
+export type CallsListHistory400 = MalformedRequestError;
+export const CallsListHistory400 = MalformedRequestError;
+export type CallsListHistory401 = UnauthorizedError;
+export const CallsListHistory401 = UnauthorizedError;
+export type CallsListHistory403 = ForbiddenError;
+export const CallsListHistory403 = ForbiddenError;
+export type CallsListHistory422 = ValidationError;
+export const CallsListHistory422 = ValidationError;
+export type CallsListHistory500 = InternalError;
+export const CallsListHistory500 = InternalError;
+export type CallsListHistory504 = GatewayTimeoutError;
+export const CallsListHistory504 = GatewayTimeoutError;
+export type CallsGetHistoryPathParams = { readonly id: CallHistoryId };
+export const CallsGetHistoryPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: CallHistoryId }))();
+export type CallsGetHistory200 = CallHistoryItem;
+export const CallsGetHistory200 = CallHistoryItem;
+export type CallsGetHistory400 = MalformedRequestError;
+export const CallsGetHistory400 = MalformedRequestError;
+export type CallsGetHistory401 = UnauthorizedError;
+export const CallsGetHistory401 = UnauthorizedError;
+export type CallsGetHistory403 = ForbiddenError;
+export const CallsGetHistory403 = ForbiddenError;
+export type CallsGetHistory404 = ResourceNotFoundError;
+export const CallsGetHistory404 = ResourceNotFoundError;
+export type CallsGetHistory422 = ValidationError;
+export const CallsGetHistory422 = ValidationError;
+export type CallsGetHistory500 = InternalError;
+export const CallsGetHistory500 = InternalError;
+export type CallsGetHistory504 = GatewayTimeoutError;
+export const CallsGetHistory504 = GatewayTimeoutError;
 
 export const CallsListEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("callsList", "/v1/calls", {
@@ -486,4 +820,45 @@ export const CallsGetRecordingEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Get a short-lived link to a call's recording. A call that was never answered has no recording, and one that just ended may not have it yet.",
+    ))();
+export const CallsListHistoryEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("callsListHistory", "/v1/calls/history", {
+    query: CallsListHistoryQuery,
+    success: CallsListHistory200,
+    error: [
+      CallsListHistory400.pipe(HttpApiSchema.status(400)),
+      CallsListHistory401.pipe(HttpApiSchema.status(401)),
+      CallsListHistory403.pipe(HttpApiSchema.status(403)),
+      CallsListHistory422.pipe(HttpApiSchema.status(422)),
+      CallsListHistory500,
+      CallsListHistory504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "calls.listHistory")
+    .annotate(OpenApi.Summary, "List call history")
+    .annotate(
+      OpenApi.Description,
+      "List calls newest first without their transcripts, with who called, how each ended, and any follow-up it left. Includes inbound calls no agent could take, which have no call to read. Filters combine, and nextCursor continues with the same filters.",
+    ))();
+export const CallsGetHistoryEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("callsGetHistory", "/v1/calls/history/:id", {
+    params: CallsGetHistoryPathParams,
+    success: CallsGetHistory200,
+    error: [
+      CallsGetHistory400.pipe(HttpApiSchema.status(400)),
+      CallsGetHistory401.pipe(HttpApiSchema.status(401)),
+      CallsGetHistory403.pipe(HttpApiSchema.status(403)),
+      CallsGetHistory404.pipe(HttpApiSchema.status(404)),
+      CallsGetHistory422.pipe(HttpApiSchema.status(422)),
+      CallsGetHistory500,
+      CallsGetHistory504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "calls.getHistory")
+    .annotate(OpenApi.Summary, "Get a call history entry")
+    .annotate(
+      OpenApi.Description,
+      "Read one entry of the call history by its call or missed attempt id. Read the call itself for its transcript.",
     ))();

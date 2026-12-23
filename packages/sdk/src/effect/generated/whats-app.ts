@@ -18,6 +18,7 @@ import {
   MessageDeliveryId,
   MoneyAmount,
   NamespaceId,
+  NumberAnswering,
   OrganizationId,
   PaymentRequiredError,
   ResourceNotFoundError,
@@ -1132,6 +1133,25 @@ export type WhatsappUpdateNumber500 = InternalError;
 export const WhatsappUpdateNumber500 = InternalError;
 export type WhatsappUpdateNumber504 = GatewayTimeoutError;
 export const WhatsappUpdateNumber504 = GatewayTimeoutError;
+export type WhatsappGetNumberAnsweringPathParams = { readonly numberId: WhatsAppNumberId };
+export const WhatsappGetNumberAnsweringPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ numberId: WhatsAppNumberId }))();
+export type WhatsappGetNumberAnswering200 = NumberAnswering;
+export const WhatsappGetNumberAnswering200 = NumberAnswering;
+export type WhatsappGetNumberAnswering400 = MalformedRequestError;
+export const WhatsappGetNumberAnswering400 = MalformedRequestError;
+export type WhatsappGetNumberAnswering401 = UnauthorizedError;
+export const WhatsappGetNumberAnswering401 = UnauthorizedError;
+export type WhatsappGetNumberAnswering403 = ForbiddenError;
+export const WhatsappGetNumberAnswering403 = ForbiddenError;
+export type WhatsappGetNumberAnswering404 = ResourceNotFoundError;
+export const WhatsappGetNumberAnswering404 = ResourceNotFoundError;
+export type WhatsappGetNumberAnswering422 = ValidationError;
+export const WhatsappGetNumberAnswering422 = ValidationError;
+export type WhatsappGetNumberAnswering500 = InternalError;
+export const WhatsappGetNumberAnswering500 = InternalError;
+export type WhatsappGetNumberAnswering504 = GatewayTimeoutError;
+export const WhatsappGetNumberAnswering504 = GatewayTimeoutError;
 export type WhatsappReleaseNumberPathParams = { readonly numberId: WhatsAppNumberId };
 export const WhatsappReleaseNumberPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ numberId: WhatsAppNumberId }))();
@@ -2140,6 +2160,27 @@ export const WhatsappUpdateNumberEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Updates the display name or webhook settings of a connected WhatsApp number.",
+    ))();
+export const WhatsappGetNumberAnsweringEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("whatsappGetNumberAnswering", "/v1/whatsapp/numbers/:numberId/answering", {
+    params: WhatsappGetNumberAnsweringPathParams,
+    success: WhatsappGetNumberAnswering200,
+    error: [
+      WhatsappGetNumberAnswering400.pipe(HttpApiSchema.status(400)),
+      WhatsappGetNumberAnswering401.pipe(HttpApiSchema.status(401)),
+      WhatsappGetNumberAnswering403.pipe(HttpApiSchema.status(403)),
+      WhatsappGetNumberAnswering404.pipe(HttpApiSchema.status(404)),
+      WhatsappGetNumberAnswering422.pipe(HttpApiSchema.status(422)),
+      WhatsappGetNumberAnswering500,
+      WhatsappGetNumberAnswering504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "whatsapp.getNumberAnswering")
+    .annotate(OpenApi.Summary, "Check who answers a WhatsApp number")
+    .annotate(
+      OpenApi.Description,
+      "Returns who replies to customers on this number, anything stopping them, and whether a real conversation has confirmed it. It sends nothing and includes no message or customer details.",
     ))();
 export const WhatsappReleaseNumberEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("whatsappReleaseNumber", "/v1/whatsapp/numbers/:numberId/release", {

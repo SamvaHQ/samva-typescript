@@ -15,6 +15,7 @@ import {
   InternalError,
   MalformedRequestError,
   NamespaceId,
+  NumberAnswering,
   PaymentRequiredError,
   PhoneNumberProvisioningError,
   ResourceNotFoundError,
@@ -297,6 +298,25 @@ export const PhoneNumbersReleasePhoneNumber502 = /* @__PURE__ */ (() =>
   Schema.Union([PhoneNumberProvisioningError, BillingProviderError]))();
 export type PhoneNumbersReleasePhoneNumber504 = GatewayTimeoutError;
 export const PhoneNumbersReleasePhoneNumber504 = GatewayTimeoutError;
+export type PhoneNumbersGetPhoneNumberAnsweringPathParams = { readonly id: SmsPhoneNumberId };
+export const PhoneNumbersGetPhoneNumberAnsweringPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: SmsPhoneNumberId }))();
+export type PhoneNumbersGetPhoneNumberAnswering200 = NumberAnswering;
+export const PhoneNumbersGetPhoneNumberAnswering200 = NumberAnswering;
+export type PhoneNumbersGetPhoneNumberAnswering400 = MalformedRequestError;
+export const PhoneNumbersGetPhoneNumberAnswering400 = MalformedRequestError;
+export type PhoneNumbersGetPhoneNumberAnswering401 = UnauthorizedError;
+export const PhoneNumbersGetPhoneNumberAnswering401 = UnauthorizedError;
+export type PhoneNumbersGetPhoneNumberAnswering403 = ForbiddenError;
+export const PhoneNumbersGetPhoneNumberAnswering403 = ForbiddenError;
+export type PhoneNumbersGetPhoneNumberAnswering404 = ResourceNotFoundError;
+export const PhoneNumbersGetPhoneNumberAnswering404 = ResourceNotFoundError;
+export type PhoneNumbersGetPhoneNumberAnswering422 = ValidationError;
+export const PhoneNumbersGetPhoneNumberAnswering422 = ValidationError;
+export type PhoneNumbersGetPhoneNumberAnswering500 = InternalError;
+export const PhoneNumbersGetPhoneNumberAnswering500 = InternalError;
+export type PhoneNumbersGetPhoneNumberAnswering504 = GatewayTimeoutError;
+export const PhoneNumbersGetPhoneNumberAnswering504 = GatewayTimeoutError;
 export type PhoneNumbersSetPhoneNumberVoicePathParams = { readonly id: SmsPhoneNumberId };
 export const PhoneNumbersSetPhoneNumberVoicePathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: SmsPhoneNumberId }))();
@@ -676,6 +696,27 @@ export const PhoneNumbersReleasePhoneNumberEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Return a number to the provider. Pending orders must settle before the number can be released.",
+    ))();
+export const PhoneNumbersGetPhoneNumberAnsweringEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("phoneNumbersGetPhoneNumberAnswering", "/v1/phone-numbers/:id/answering", {
+    params: PhoneNumbersGetPhoneNumberAnsweringPathParams,
+    success: PhoneNumbersGetPhoneNumberAnswering200,
+    error: [
+      PhoneNumbersGetPhoneNumberAnswering400.pipe(HttpApiSchema.status(400)),
+      PhoneNumbersGetPhoneNumberAnswering401.pipe(HttpApiSchema.status(401)),
+      PhoneNumbersGetPhoneNumberAnswering403.pipe(HttpApiSchema.status(403)),
+      PhoneNumbersGetPhoneNumberAnswering404.pipe(HttpApiSchema.status(404)),
+      PhoneNumbersGetPhoneNumberAnswering422.pipe(HttpApiSchema.status(422)),
+      PhoneNumbersGetPhoneNumberAnswering500,
+      PhoneNumbersGetPhoneNumberAnswering504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "phoneNumbers.getPhoneNumberAnswering")
+    .annotate(OpenApi.Summary, "Check who answers a phone number")
+    .annotate(
+      OpenApi.Description,
+      "Returns who answers calls to this number, anything stopping them, and whether a real call has confirmed it. It places no call and includes no caller details.",
     ))();
 export const PhoneNumbersSetPhoneNumberVoiceEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.put("phoneNumbersSetPhoneNumberVoice", "/v1/phone-numbers/:id/voice", {

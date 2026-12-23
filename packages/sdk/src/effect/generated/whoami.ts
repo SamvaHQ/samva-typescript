@@ -25,6 +25,7 @@ export type WhoamiOrganization = {
   readonly slug: string;
   readonly name: string;
   readonly hostedMailDomain: string;
+  readonly hostedMailDomainSendable: boolean;
 };
 export const WhoamiOrganization = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -34,6 +35,10 @@ export const WhoamiOrganization = /* @__PURE__ */ (() =>
     hostedMailDomain: Schema.String.annotate({
       description:
         "The organization’s hosted mail domain. Create mailbox addresses on this domain without adding or verifying a custom domain. It may differ from the organization slug.",
+    }),
+    hostedMailDomainSendable: Schema.Boolean.annotate({
+      description:
+        "Whether the hosted mail domain is ready to send from. It becomes true once the first mailbox address created on the domain finishes setup. Always false for an API key confined to a namespace, which cannot send from this domain.",
     }),
   }).annotate({ identifier: "WhoamiOrganization" }))();
 export type WhoamiUserCredential = {

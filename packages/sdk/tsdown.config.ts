@@ -22,6 +22,7 @@ export default defineConfig({
     "src/effect/template-registrations.ts",
 
     "src/effect/analytics.ts",
+    "src/effect/answering.ts",
     "src/effect/api-keys.ts",
     "src/effect/approval-requests.ts",
     "src/effect/attachments.ts",

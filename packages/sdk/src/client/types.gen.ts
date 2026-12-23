@@ -147,7 +147,15 @@ export type ConflictError = {
   message: string;
   resource: string;
   id?: string | null | undefined;
-  code?: "stale_revision" | "forward_not_editable" | "forward_withdrawn" | undefined;
+  code?:
+    | "stale_revision"
+    | "forward_not_editable"
+    | "forward_withdrawn"
+    | "transfer_unconfirmed"
+    | "publication_changed"
+    | "request_reused"
+    | "answering_rules"
+    | undefined;
 };
 
 /**
@@ -496,6 +504,59 @@ export type WhatsAppMarketingSkipCount = {
  */
 export type WhatsAppMarketingLimitMode = "off" | "preview" | "enforce";
 
+export type NumberAnswering = {
+  observedAt: string;
+  periods: Array<{
+    period: AnsweringPeriod;
+    /**
+     * Who answers now, or null when nobody is set up to
+     */
+    responder:
+      | {
+          kind: "agent" | "takeMessage";
+          agentId: AgentId;
+          /**
+           * The published agent version that answers now, or null when none is published
+           */
+          version: number | null;
+        }
+      | {
+          kind: "reception" | "outgoingOnly";
+        }
+      | null;
+    /**
+     * Why the responder cannot answer the next customer, or null. Independent of `state`, which reports what already happened
+     */
+    blocker: AnsweringBlocker | null;
+    state: ReceiptState;
+    /**
+     * When this setup was first confirmed. It stays set while `state` is `failing`, and clears when the responder, its version, the connection or the schedule changes
+     */
+    verifiedAt: string | null;
+  }>;
+};
+
+/**
+ * `verified` once this responder has answered a real customer and the answer was confirmed, `waiting` until then, and `failing` when the latest attempt failed
+ */
+export type ReceiptState = "not_assigned" | "outgoing_only" | "waiting" | "verified" | "failing";
+
+export type AnsweringBlocker =
+  | "not_assigned"
+  | "agent_missing"
+  | "agent_unpublished"
+  | "agent_unreachable"
+  | "agent_paused"
+  | "organization_paused"
+  | "spend_cap"
+  | "credits"
+  | "plan"
+  | "channel_unavailable";
+
+export type AgentId = string;
+
+export type AnsweringPeriod = "open" | "closed" | "allHours";
+
 export type MessageDeliveryId = string;
 
 export type MoneyAmount = {
@@ -746,8 +807,6 @@ export type PolicySubject =
 export type ExtensionInstallationId = string;
 
 export type ApiKeyId = string;
-
-export type AgentId = string;
 
 export type PolicyEffect = "read" | "write" | "final";
 
@@ -3621,6 +3680,10 @@ export type WhoamiOrganization = {
    * The organization’s hosted mail domain. Create mailbox addresses on this domain without adding or verifying a custom domain. It may differ from the organization slug.
    */
   hostedMailDomain: string;
+  /**
+   * Whether the hosted mail domain is ready to send from. It becomes true once the first mailbox address created on the domain finishes setup. Always false for an API key confined to a namespace, which cannot send from this domain.
+   */
+  hostedMailDomainSendable: boolean;
 };
 
 export type FeedbackReceipt = {
@@ -5978,6 +6041,8 @@ export type ReadinessReason = {
     | "endpoint_disabled"
     | "endpoint_pending_verification"
     | "endpoint_answered_by_other_agent"
+    | "endpoint_reserved_by_rules"
+    | "endpoint_follows_rules"
     | "endpoint_unavailable"
     | "email_sender_pending"
     | "email_sender_failed"
@@ -10555,6 +10620,108 @@ export type CallDirection = "outbound" | "inbound";
 
 export type CallId = string;
 
+export type CallHistoryItem = {
+  id: CallHistoryId;
+  /**
+   * `missed_attempt` is an inbound call no agent could take, so it has no call to read, cancel or play.
+   */
+  kind: "call" | "missed_attempt";
+  namespaceId: NamespaceId | null;
+  direction: CallDirection;
+  from: string;
+  to: string;
+  phoneNumberId: SmsPhoneNumberId;
+  agentId: AgentId | null;
+  agentName: string | null;
+  contactId: ContactId | null;
+  contact: ContactReferenceSummary | null;
+  status: CallStatus;
+  outcome: CallOutcome | null;
+  /**
+   * An inbound call that ended before anyone answered.
+   */
+  missed: boolean;
+  /**
+   * Why no agent answered, when Samva declined the call. Null when the caller hung up.
+   */
+  missedReason: MissedCallReason | null;
+  summary: string | null;
+  /**
+   * What the caller asked the team to act on, as the agent wrote it down. Null when the call recorded no request.
+   */
+  request: string | null;
+  startedAt: string;
+  answeredAt: string | null;
+  endedAt: string | null;
+  durationSeconds: number;
+  recorded: boolean;
+  followUp: CallFollowUp | null;
+};
+
+export type CallFollowUp = {
+  id: CallFollowUpId;
+  sourceId: CallHistoryId;
+  reason: CallFollowUpReason;
+  status: CallFollowUpStatus;
+  /**
+   * Changes with every transition. A change names the revision it was decided on.
+   */
+  revision: number;
+  /**
+   * Who took the request. Only signed-in members see it; it is null for other callers.
+   */
+  assignee: CallFollowUpMember | null;
+  /**
+   * Who marked the request handled. Only signed-in members see it; it is null for other callers.
+   */
+  handledBy: CallFollowUpMember | null;
+  createdAt: string;
+  updatedAt: string;
+  handledAt: string | null;
+};
+
+export type CallFollowUpMember = {
+  userId: UserId;
+  name: string;
+};
+
+export type CallFollowUpStatus = "open" | "claimed" | "handled";
+
+export type CallFollowUpReason = "callback_requested" | "message_taken" | "added";
+
+export type CallHistoryId = CallId | MissedCallAttemptId;
+
+export type MissedCallAttemptId = string;
+
+export type CallFollowUpId = string;
+
+export type MissedCallReason =
+  | "agent_missing"
+  | "agent_unavailable"
+  | "agent_paused"
+  | "usage_limit"
+  | "lines_busy";
+
+export type CallHistoryPage = {
+  items: Array<CallHistoryItem>;
+  nextCursor: string | null;
+  /**
+   * How many calls each view holds. Only the first page carries it.
+   */
+  counts: CallHistoryCounts | null;
+};
+
+/**
+ * How many calls each view holds under the same filters, counted up to 1000.
+ */
+export type CallHistoryCounts = {
+  all: number;
+  followUp: number;
+  missed: number;
+};
+
+export type CallHistoryView = "all" | "follow_up" | "missed";
+
 export type CallList = {
   items: Array<Call>;
   nextCursor: string | null;
@@ -10591,6 +10758,249 @@ export type PlaceCallPayload = {
    * How many times to dial when nobody answers, the line is busy, or voicemail picks up. Defaults to 1.
    */
   maxAttempts?: number | null | undefined;
+};
+
+export type AnsweringPreview = {
+  /**
+   * Nothing was called, sent or recorded, and the live number was not checked.
+   */
+  simulation: true;
+  destination: AnsweringDestination;
+  period: AnsweringPeriod;
+  target: AnsweringTarget | null;
+  agent: AnsweringAgent | null;
+  reason: AnsweringReason;
+  blocker: AnsweringBlocker | null;
+  /**
+   * When the hours next change who answers. Null when they never do.
+   */
+  until: string | null;
+};
+
+export type AnsweringReason =
+  | "scheduled"
+  | "all_hours"
+  | "single_responder"
+  | "outgoing_only"
+  | "reception"
+  | "not_assigned"
+  | "agent_missing"
+  | "agent_unpublished"
+  | "agent_unreachable"
+  | "channel_unavailable";
+
+export type AnsweringAgent = {
+  id: AgentId;
+  name: string;
+  versionId: AgentVersionId | null;
+  /**
+   * The published version that would answer, or null when none is published.
+   */
+  version: number | null;
+};
+
+export type AnsweringTarget =
+  | {
+      kind: "agent";
+      agentId: AgentId;
+    }
+  | {
+      kind: "reception";
+    }
+  | {
+      kind: "outgoingOnly";
+    }
+  | {
+      kind: "takeMessage";
+      agentId: AgentId;
+    };
+
+export type AnsweringDestination =
+  | {
+      channel: "voice";
+      phoneNumberId: SmsPhoneNumberId;
+    }
+  | {
+      channel: "whatsapp";
+      endpointId: MailboxEndpointId;
+    };
+
+export type PreviewAnsweringPayload = {
+  destination: AnsweringDestination;
+  at: string;
+  policy?: AnsweringPolicy | undefined;
+  hours?: AnsweringHours | undefined;
+  /**
+   * Preview what happens when the chosen agent cannot answer.
+   */
+  unavailable?: boolean | undefined;
+};
+
+export type AnsweringHours = {
+  timeZone: TimeZone;
+  ranges: Array<AnsweringRange>;
+};
+
+export type AnsweringRange = {
+  weekday: Weekday;
+  opens: ClockTime;
+  closes: AnsweringClosingTime;
+};
+
+export type AnsweringClosingTime = ClockTime | "24:00";
+
+export type AnsweringPolicy =
+  | {
+      mode: "allHours";
+      target: AnsweringTarget;
+    }
+  | {
+      mode: "schedule";
+      open: AnsweringTarget;
+      closed: AnsweringTarget;
+    };
+
+export type AnsweringRouteChange = {
+  changeId: AnsweringChangeId;
+  changedAt: string;
+  /**
+   * Whether this key had already made the change. The change was not made again.
+   */
+  replayed: boolean;
+  route: AnsweringRoute;
+};
+
+export type AnsweringRoute = {
+  destination: AnsweringDestination;
+  /**
+   * The number customers call or message.
+   */
+  address: string;
+  label: string | null;
+  /**
+   * The number's namespace, or null outside one. An agent in a namespace can answer only that namespace's numbers.
+   */
+  namespaceId: NamespaceId | null;
+  connection: "connected" | "disconnected";
+  /**
+   * Changes when the number is connected again. Compare it for equality only; it carries no other meaning.
+   */
+  connectionGeneration: string;
+  /**
+   * Whether answering rules decide who answers. False when the number keeps the one agent assigned to it.
+   */
+  managed: boolean;
+  /**
+   * The state you read. Send it back as `expectedRevision` when you change the rules.
+   */
+  revision: string;
+  /**
+   * The revision of the weekly hours these rules follow. It changes only when the hours do. Null when the choice applies at every hour.
+   */
+  scheduleRevision: number | null;
+  /**
+   * The choices in effect. Null when nobody is assigned.
+   */
+  policy: AnsweringPolicy | null;
+  current: AnsweringCurrent;
+  slots: Array<AnsweringSlot>;
+};
+
+export type AnsweringSlot = {
+  period: AnsweringPeriod;
+  target: AnsweringTarget | null;
+  /**
+   * The agent `target` names. Null when no agent answers, when the agent was deleted, or when your credential cannot read it.
+   */
+  agent: AnsweringAgent | null;
+  /**
+   * Why this choice cannot answer right now. No other agent answers in its place: the call shows as missed, or the message waits in the mailbox.
+   */
+  blocker: AnsweringBlocker | null;
+  /**
+   * Since when this choice has been in effect. Null when it was made before Samva recorded it.
+   */
+  effectiveAt: string | null;
+};
+
+export type AnsweringCurrent = {
+  period: AnsweringPeriod;
+  target: AnsweringTarget | null;
+  agent: AnsweringAgent | null;
+  reason: AnsweringReason;
+  blocker: AnsweringBlocker | null;
+  /**
+   * When the hours next change who answers. Null when they never do.
+   */
+  until: string | null;
+};
+
+export type AnsweringChangeId = string;
+
+export type AnsweringChannel = "voice" | "whatsapp";
+
+export type ReturnAnsweringRoutePayload = {
+  expectedRevision: string;
+  /**
+   * The agent that answers from now on, or null for nobody. A WhatsApp number returns only to an agent already published on it.
+   */
+  agentId: AgentId | null;
+};
+
+export type ReplaceAnsweringRoutePayload = {
+  expectedRevision: string;
+  policy: AnsweringPolicy;
+  transferFrom?: AgentId | undefined;
+  /**
+   * The revision of the weekly hours you saw. The change is refused when it uses open hours and after hours and the hours have changed since.
+   */
+  expectedScheduleRevision?: number | null | undefined;
+  /**
+   * The published version you saw for each agent you chose, by agent ID. The change is refused when one of them has published another since.
+   */
+  expectedVersions?:
+    | {
+        [key: string]: number;
+      }
+    | undefined;
+};
+
+export type AnsweringHoursChange = {
+  changeId: AnsweringChangeId;
+  changedAt: string;
+  /**
+   * Whether this key had already made the change. The change was not made again.
+   */
+  replayed: boolean;
+  schedule: AnsweringSchedule;
+};
+
+export type AnsweringSchedule = {
+  /**
+   * Send it back as `expectedRevision`. Null until hours are saved.
+   */
+  revision: number | null;
+  hours: AnsweringHours | null;
+  updatedAt: string | null;
+  /**
+   * The numbers whose rules follow these hours, among those you can read.
+   */
+  destinations: Array<AnsweringAffectedDestination>;
+};
+
+export type AnsweringAffectedDestination = {
+  destination: AnsweringDestination;
+  address: string;
+  label: string | null;
+};
+
+export type ReplaceAnsweringHoursPayload = {
+  expectedRevision: number | null;
+  hours: AnsweringHours;
+  /**
+   * The IDs of the numbers you saw following these hours, in any order. The change is refused when a different set follows them now.
+   */
+  expectedDestinations?: Array<string> | undefined;
 };
 
 export type PhoneNumberProvisioningError = {
@@ -12727,6 +13137,59 @@ export type PhoneNumbersGetPhoneNumberResponses = {
 export type PhoneNumbersGetPhoneNumberResponse =
   PhoneNumbersGetPhoneNumberResponses[keyof PhoneNumbersGetPhoneNumberResponses];
 
+export type PhoneNumbersGetPhoneNumberAnsweringData = {
+  body?: never;
+  path: {
+    id: SmsPhoneNumberId;
+  };
+  query?: never;
+  url: "/v1/phone-numbers/{id}/answering";
+};
+
+export type PhoneNumbersGetPhoneNumberAnsweringErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type PhoneNumbersGetPhoneNumberAnsweringError =
+  PhoneNumbersGetPhoneNumberAnsweringErrors[keyof PhoneNumbersGetPhoneNumberAnsweringErrors];
+
+export type PhoneNumbersGetPhoneNumberAnsweringResponses = {
+  /**
+   * NumberAnswering
+   */
+  200: NumberAnswering;
+};
+
+export type PhoneNumbersGetPhoneNumberAnsweringResponse =
+  PhoneNumbersGetPhoneNumberAnsweringResponses[keyof PhoneNumbersGetPhoneNumberAnsweringResponses];
+
 export type PhoneNumbersSetPhoneNumberVoiceData = {
   body: {
     /**
@@ -12815,6 +13278,432 @@ export type PhoneNumbersSetPhoneNumberVoiceResponses = {
 
 export type PhoneNumbersSetPhoneNumberVoiceResponse =
   PhoneNumbersSetPhoneNumberVoiceResponses[keyof PhoneNumbersSetPhoneNumberVoiceResponses];
+
+export type AnsweringGetHoursData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/answering/hours";
+};
+
+export type AnsweringGetHoursErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AnsweringGetHoursError = AnsweringGetHoursErrors[keyof AnsweringGetHoursErrors];
+
+export type AnsweringGetHoursResponses = {
+  /**
+   * AnsweringSchedule
+   */
+  200: AnsweringSchedule;
+};
+
+export type AnsweringGetHoursResponse =
+  AnsweringGetHoursResponses[keyof AnsweringGetHoursResponses];
+
+export type AnsweringReplaceHoursData = {
+  body: {
+    expectedRevision: number | null;
+    hours: AnsweringHours;
+    /**
+     * The IDs of the numbers you saw following these hours, in any order. The change is refused when a different set follows them now.
+     */
+    expectedDestinations?: Array<string> | undefined;
+  };
+  headers: {
+    /**
+     * Required key that makes the change once. Repeating the request with the same key and body returns the change already made. Reusing the key with another body returns 409.
+     */
+    "idempotency-key": string;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/answering/hours";
+};
+
+export type AnsweringReplaceHoursErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AnsweringReplaceHoursError =
+  AnsweringReplaceHoursErrors[keyof AnsweringReplaceHoursErrors];
+
+export type AnsweringReplaceHoursResponses = {
+  /**
+   * AnsweringHoursChange
+   */
+  200: AnsweringHoursChange;
+};
+
+export type AnsweringReplaceHoursResponse =
+  AnsweringReplaceHoursResponses[keyof AnsweringReplaceHoursResponses];
+
+export type AnsweringListRoutesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/answering/routes";
+};
+
+export type AnsweringListRoutesErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AnsweringListRoutesError = AnsweringListRoutesErrors[keyof AnsweringListRoutesErrors];
+
+export type AnsweringListRoutesResponses = {
+  /**
+   * Success
+   */
+  200: Array<AnsweringRoute>;
+};
+
+export type AnsweringListRoutesResponse =
+  AnsweringListRoutesResponses[keyof AnsweringListRoutesResponses];
+
+export type AnsweringGetRouteData = {
+  body?: never;
+  path: {
+    channel: AnsweringChannel;
+    /**
+     * The phone number's ID for `voice`, or the mailbox endpoint's ID for `whatsapp`.
+     */
+    destinationId: string;
+  };
+  query?: never;
+  url: "/v1/answering/routes/{channel}/{destinationId}";
+};
+
+export type AnsweringGetRouteErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AnsweringGetRouteError = AnsweringGetRouteErrors[keyof AnsweringGetRouteErrors];
+
+export type AnsweringGetRouteResponses = {
+  /**
+   * AnsweringRoute
+   */
+  200: AnsweringRoute;
+};
+
+export type AnsweringGetRouteResponse =
+  AnsweringGetRouteResponses[keyof AnsweringGetRouteResponses];
+
+export type AnsweringReplaceRouteData = {
+  body: {
+    expectedRevision: string;
+    policy: AnsweringPolicy;
+    transferFrom?: AgentId | undefined;
+    /**
+     * The revision of the weekly hours you saw. The change is refused when it uses open hours and after hours and the hours have changed since.
+     */
+    expectedScheduleRevision?: number | null | undefined;
+    /**
+     * The published version you saw for each agent you chose, by agent ID. The change is refused when one of them has published another since.
+     */
+    expectedVersions?:
+      | {
+          [key: string]: number | undefined;
+        }
+      | undefined;
+  };
+  headers: {
+    /**
+     * Required key that makes the change once. Repeating the request with the same key and body returns the change already made. Reusing the key with another body returns 409.
+     */
+    "idempotency-key": string;
+  };
+  path: {
+    channel: AnsweringChannel;
+    /**
+     * The phone number's ID for `voice`, or the mailbox endpoint's ID for `whatsapp`.
+     */
+    destinationId: string;
+  };
+  query?: never;
+  url: "/v1/answering/routes/{channel}/{destinationId}";
+};
+
+export type AnsweringReplaceRouteErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AnsweringReplaceRouteError =
+  AnsweringReplaceRouteErrors[keyof AnsweringReplaceRouteErrors];
+
+export type AnsweringReplaceRouteResponses = {
+  /**
+   * AnsweringRouteChange
+   */
+  200: AnsweringRouteChange;
+};
+
+export type AnsweringReplaceRouteResponse =
+  AnsweringReplaceRouteResponses[keyof AnsweringReplaceRouteResponses];
+
+export type AnsweringReturnToSingleData = {
+  body: {
+    expectedRevision: string;
+    /**
+     * The agent that answers from now on, or null for nobody. A WhatsApp number returns only to an agent already published on it.
+     */
+    agentId: AgentId | null;
+  };
+  headers: {
+    /**
+     * Required key that makes the change once. Repeating the request with the same key and body returns the change already made. Reusing the key with another body returns 409.
+     */
+    "idempotency-key": string;
+  };
+  path: {
+    channel: AnsweringChannel;
+    /**
+     * The phone number's ID for `voice`, or the mailbox endpoint's ID for `whatsapp`.
+     */
+    destinationId: string;
+  };
+  query?: never;
+  url: "/v1/answering/routes/{channel}/{destinationId}/single";
+};
+
+export type AnsweringReturnToSingleErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AnsweringReturnToSingleError =
+  AnsweringReturnToSingleErrors[keyof AnsweringReturnToSingleErrors];
+
+export type AnsweringReturnToSingleResponses = {
+  /**
+   * AnsweringRouteChange
+   */
+  200: AnsweringRouteChange;
+};
+
+export type AnsweringReturnToSingleResponse =
+  AnsweringReturnToSingleResponses[keyof AnsweringReturnToSingleResponses];
+
+export type AnsweringPreviewData = {
+  body: {
+    destination: AnsweringDestination;
+    at: string;
+    policy?: AnsweringPolicy | undefined;
+    hours?: AnsweringHours | undefined;
+    /**
+     * Preview what happens when the chosen agent cannot answer.
+     */
+    unavailable?: boolean | undefined;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/answering/preview";
+};
+
+export type AnsweringPreviewErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type AnsweringPreviewError = AnsweringPreviewErrors[keyof AnsweringPreviewErrors];
+
+export type AnsweringPreviewResponses = {
+  /**
+   * AnsweringPreview
+   */
+  200: AnsweringPreview;
+};
+
+export type AnsweringPreviewResponse = AnsweringPreviewResponses[keyof AnsweringPreviewResponses];
 
 export type CallsListData = {
   body?: never;
@@ -13053,6 +13942,121 @@ export type CallsGetRecordingResponses = {
 
 export type CallsGetRecordingResponse =
   CallsGetRecordingResponses[keyof CallsGetRecordingResponses];
+
+export type CallsListHistoryData = {
+  body?: never;
+  path?: never;
+  query?: {
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+    after?: string | undefined;
+    before?: string | undefined;
+    /**
+     * `follow_up` keeps calls with a follow-up nobody has marked handled. `missed` keeps inbound calls that ended before anyone answered. Defaults to `all`.
+     */
+    view?: CallHistoryView | undefined;
+    /**
+     * Text from the contact's name, either phone number, your number's name, what the caller asked for, or the call's summary.
+     */
+    q?: string | undefined;
+    direction?: CallDirection | undefined;
+    status?: CallStatus | undefined;
+    agentId?: AgentId | undefined;
+    phoneNumberId?: SmsPhoneNumberId | undefined;
+    contactId?: ContactId | undefined;
+    namespaceId?: NamespaceId | undefined;
+  };
+  url: "/v1/calls/history";
+};
+
+export type CallsListHistoryErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CallsListHistoryError = CallsListHistoryErrors[keyof CallsListHistoryErrors];
+
+export type CallsListHistoryResponses = {
+  /**
+   * CallHistoryPage
+   */
+  200: CallHistoryPage;
+};
+
+export type CallsListHistoryResponse = CallsListHistoryResponses[keyof CallsListHistoryResponses];
+
+export type CallsGetHistoryData = {
+  body?: never;
+  path: {
+    id: CallHistoryId;
+  };
+  query?: never;
+  url: "/v1/calls/history/{id}";
+};
+
+export type CallsGetHistoryErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CallsGetHistoryError = CallsGetHistoryErrors[keyof CallsGetHistoryErrors];
+
+export type CallsGetHistoryResponses = {
+  /**
+   * CallHistoryItem
+   */
+  200: CallHistoryItem;
+};
+
+export type CallsGetHistoryResponse = CallsGetHistoryResponses[keyof CallsGetHistoryResponses];
 
 export type CallsCancelData = {
   body?: never;
@@ -43487,6 +44491,59 @@ export type WhatsappUpdateNumberResponses = {
 
 export type WhatsappUpdateNumberResponse =
   WhatsappUpdateNumberResponses[keyof WhatsappUpdateNumberResponses];
+
+export type WhatsappGetNumberAnsweringData = {
+  body?: never;
+  path: {
+    numberId: WhatsAppNumberId;
+  };
+  query?: never;
+  url: "/v1/whatsapp/numbers/{numberId}/answering";
+};
+
+export type WhatsappGetNumberAnsweringErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type WhatsappGetNumberAnsweringError =
+  WhatsappGetNumberAnsweringErrors[keyof WhatsappGetNumberAnsweringErrors];
+
+export type WhatsappGetNumberAnsweringResponses = {
+  /**
+   * NumberAnswering
+   */
+  200: NumberAnswering;
+};
+
+export type WhatsappGetNumberAnsweringResponse =
+  WhatsappGetNumberAnsweringResponses[keyof WhatsappGetNumberAnsweringResponses];
 
 export type WhatsappCreateSignupSessionData = {
   body: {

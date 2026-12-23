@@ -81,6 +81,24 @@ import type {
   AnalyticsGetStatsResponses,
   AnalyticsGetTopContactsErrors,
   AnalyticsGetTopContactsResponses,
+  AnsweringChannel,
+  AnsweringDestination,
+  AnsweringGetHoursErrors,
+  AnsweringGetHoursResponses,
+  AnsweringGetRouteErrors,
+  AnsweringGetRouteResponses,
+  AnsweringHours,
+  AnsweringListRoutesErrors,
+  AnsweringListRoutesResponses,
+  AnsweringPolicy,
+  AnsweringPreviewErrors,
+  AnsweringPreviewResponses,
+  AnsweringReplaceHoursErrors,
+  AnsweringReplaceHoursResponses,
+  AnsweringReplaceRouteErrors,
+  AnsweringReplaceRouteResponses,
+  AnsweringReturnToSingleErrors,
+  AnsweringReturnToSingleResponses,
   AnswerWithoutApproval,
   ApiKeyAccess,
   ApiKeyId,
@@ -139,15 +157,21 @@ import type {
   BrandsUpdateErrors,
   BrandsUpdateResponses,
   CallDirection,
+  CallHistoryId,
+  CallHistoryView,
   CallId,
   CallOutcomeDefinition,
   CallsCancelErrors,
   CallsCancelResponses,
   CallsGetErrors,
+  CallsGetHistoryErrors,
+  CallsGetHistoryResponses,
   CallsGetRecordingErrors,
   CallsGetRecordingResponses,
   CallsGetResponses,
   CallsListErrors,
+  CallsListHistoryErrors,
+  CallsListHistoryResponses,
   CallsListResponses,
   CallsPlaceErrors,
   CallsPlaceResponses,
@@ -905,6 +929,8 @@ import type {
   OrganizationsListPersonalMailboxAssignmentsResponses,
   OrganizationsUpdateErrors,
   OrganizationsUpdateResponses,
+  PhoneNumbersGetPhoneNumberAnsweringErrors,
+  PhoneNumbersGetPhoneNumberAnsweringResponses,
   PhoneNumbersGetPhoneNumberErrors,
   PhoneNumbersGetPhoneNumberResponses,
   PhoneNumbersListPhoneNumbersErrors,
@@ -1143,6 +1169,8 @@ import type {
   WhatsappGetMarketingLimitResponses,
   WhatsappGetMediaDownloadUrlErrors,
   WhatsappGetMediaDownloadUrlResponses,
+  WhatsappGetNumberAnsweringErrors,
+  WhatsappGetNumberAnsweringResponses,
   WhatsappGetNumberErrors,
   WhatsappGetNumberResponses,
   WhatsappGetServiceWindowBillingErrors,
@@ -2137,6 +2165,42 @@ export class PhoneNumbers {
   }
 
   /**
+   * Check who answers a phone number
+   *
+   * Returns who answers calls to this number, anything stopping them, and whether a real call has confirmed it. It places no call and includes no caller details.
+   */
+  public static getPhoneNumberAnswering<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: SmsPhoneNumberId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    PhoneNumbersGetPhoneNumberAnsweringResponses,
+    PhoneNumbersGetPhoneNumberAnsweringErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "phoneNumbersGetPhoneNumberAnswering",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          PhoneNumbersGetPhoneNumberAnsweringResponses,
+          PhoneNumbersGetPhoneNumberAnsweringErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/phone-numbers/{id}/answering",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Turn on voice for a phone number
    *
    * Let agents place calls from this number, and choose the agent that answers calls to it. Calling again changes the answering agent.
@@ -2187,6 +2251,311 @@ export class PhoneNumbers {
 
 export class PhoneNumbers2 {
   static phoneNumbers = PhoneNumbers;
+}
+
+export class Answering {
+  /**
+   * Get answering hours
+   *
+   * Returns the weekly hours that decide who answers calls and WhatsApp messages, and the numbers that follow them. These hours never change when an agent may offer appointments.
+   */
+  public static getHours<ThrowOnError extends boolean = false>(
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AnsweringGetHoursResponses, AnsweringGetHoursErrors, ThrowOnError> {
+    return requestWithPolicy(
+      options?.client ?? client,
+      "answeringGetHours",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          AnsweringGetHoursResponses,
+          AnsweringGetHoursErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/answering/hours",
+          ...options,
+          headers: { ...headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Replace answering hours
+   *
+   * Replaces the weekly hours for every number whose rules follow them. The opening minute counts as open and the closing minute as closed. Split overnight hours at midnight with a closing time of `24:00`. Calls and messages that already arrived keep the choice made for them.
+   */
+  public static replaceHours<ThrowOnError extends boolean = false>(
+    parameters: {
+      expectedRevision: number | null;
+      hours: AnsweringHours;
+      expectedDestinations?: Array<string> | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AnsweringReplaceHoursResponses, AnsweringReplaceHoursErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "hours" },
+            { in: "body", key: "expectedDestinations" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "answeringReplaceHours",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).put<
+          AnsweringReplaceHoursResponses,
+          AnsweringReplaceHoursErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/answering/hours",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List who answers each number
+   *
+   * Returns every phone number with calling turned on and every WhatsApp number in a mailbox, with who answers it now and in each part of the week.
+   */
+  public static listRoutes<ThrowOnError extends boolean = false>(
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AnsweringListRoutesResponses, AnsweringListRoutesErrors, ThrowOnError> {
+    return requestWithPolicy(
+      options?.client ?? client,
+      "answeringListRoutes",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          AnsweringListRoutesResponses,
+          AnsweringListRoutesErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/answering/routes",
+          ...options,
+          headers: { ...headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get who answers a number
+   *
+   * Returns who answers one number now, the choice for each part of the week, and why a choice cannot answer.
+   */
+  public static getRoute<ThrowOnError extends boolean = false>(
+    parameters: {
+      channel: AnsweringChannel;
+      destinationId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AnsweringGetRouteResponses, AnsweringGetRouteErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "channel" },
+            { in: "path", key: "destinationId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "answeringGetRoute",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          AnsweringGetRouteResponses,
+          AnsweringGetRouteErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/answering/routes/{channel}/{destinationId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Replace who answers a number
+   *
+   * Sets who answers one number at every hour, or in open hours and after hours. Agents must be published. Rules take the number from the agent assigned to it, so name that agent in `transferFrom` when it no longer answers. When a chosen agent cannot answer, no other agent takes its place.
+   */
+  public static replaceRoute<ThrowOnError extends boolean = false>(
+    parameters: {
+      channel: AnsweringChannel;
+      destinationId: string;
+      expectedRevision: string;
+      policy: AnsweringPolicy;
+      transferFrom?: AgentId | undefined;
+      expectedScheduleRevision?: number | null | undefined;
+      expectedVersions?:
+        | {
+            [key: string]: number | undefined;
+          }
+        | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AnsweringReplaceRouteResponses, AnsweringReplaceRouteErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "channel" },
+            { in: "path", key: "destinationId" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "policy" },
+            { in: "body", key: "transferFrom" },
+            { in: "body", key: "expectedScheduleRevision" },
+            { in: "body", key: "expectedVersions" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "answeringReplaceRoute",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).put<
+          AnsweringReplaceRouteResponses,
+          AnsweringReplaceRouteErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/answering/routes/{channel}/{destinationId}",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Remove a number's answering rules
+   *
+   * Removes the rules and gives the number to one agent, or to nobody. The weekly hours stay.
+   */
+  public static returnToSingle<ThrowOnError extends boolean = false>(
+    parameters: {
+      channel: AnsweringChannel;
+      destinationId: string;
+      expectedRevision: string;
+      agentId: AgentId | null;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AnsweringReturnToSingleResponses, AnsweringReturnToSingleErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "channel" },
+            { in: "path", key: "destinationId" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "agentId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "answeringReturnToSingle",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          AnsweringReturnToSingleResponses,
+          AnsweringReturnToSingleErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/answering/routes/{channel}/{destinationId}/single",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Preview who would answer
+   *
+   * Returns who would answer at the moment in `at`. Send `policy` or `hours` to try choices you have not saved, or omit them to use the saved ones. Nothing is called, sent or recorded.
+   */
+  public static preview<ThrowOnError extends boolean = false>(
+    parameters: {
+      destination: AnsweringDestination;
+      at: string;
+      policy?: AnsweringPolicy | undefined;
+      hours?: AnsweringHours | undefined;
+      unavailable?: boolean | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<AnsweringPreviewResponses, AnsweringPreviewErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "destination" },
+            { in: "body", key: "at" },
+            { in: "body", key: "policy" },
+            { in: "body", key: "hours" },
+            { in: "body", key: "unavailable" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "answeringPreview",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          AnsweringPreviewResponses,
+          AnsweringPreviewErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/answering/preview",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+}
+
+export class Answering2 {
+  static answering = Answering;
 }
 
 export class Calls {
@@ -2327,6 +2696,101 @@ export class Calls {
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
           url: "/v1/calls/{id}/recording",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List call history
+   *
+   * List calls newest first without their transcripts, with who called, how each ended, and any follow-up it left. Includes inbound calls no agent could take, which have no call to read. Filters combine, and nextCursor continues with the same filters.
+   */
+  public static listHistory<ThrowOnError extends boolean = false>(
+    parameters?: {
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+      after?: string | undefined;
+      before?: string | undefined;
+      view?: CallHistoryView | undefined;
+      q?: string | undefined;
+      direction?: CallDirection | undefined;
+      status?: CallStatus | undefined;
+      agentId?: AgentId | undefined;
+      phoneNumberId?: SmsPhoneNumberId | undefined;
+      contactId?: ContactId | undefined;
+      namespaceId?: NamespaceId | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CallsListHistoryResponses, CallsListHistoryErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+            { in: "query", key: "after" },
+            { in: "query", key: "before" },
+            { in: "query", key: "view" },
+            { in: "query", key: "q" },
+            { in: "query", key: "direction" },
+            { in: "query", key: "status" },
+            { in: "query", key: "agentId" },
+            { in: "query", key: "phoneNumberId" },
+            { in: "query", key: "contactId" },
+            { in: "query", key: "namespaceId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "callsListHistory",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          CallsListHistoryResponses,
+          CallsListHistoryErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/calls/history",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get a call history entry
+   *
+   * Read one entry of the call history by its call or missed attempt id. Read the call itself for its transcript.
+   */
+  public static getHistory<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: CallHistoryId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CallsGetHistoryResponses, CallsGetHistoryErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "callsGetHistory",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          CallsGetHistoryResponses,
+          CallsGetHistoryErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/calls/history/{id}",
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
@@ -23023,6 +23487,42 @@ export class Whatsapp {
   }
 
   /**
+   * Check who answers a WhatsApp number
+   *
+   * Returns who replies to customers on this number, anything stopping them, and whether a real conversation has confirmed it. It sends nothing and includes no message or customer details.
+   */
+  public static getNumberAnswering<ThrowOnError extends boolean = false>(
+    parameters: {
+      numberId: WhatsAppNumberId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    WhatsappGetNumberAnsweringResponses,
+    WhatsappGetNumberAnsweringErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "numberId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "whatsappGetNumberAnswering",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          WhatsappGetNumberAnsweringResponses,
+          WhatsappGetNumberAnsweringErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/whatsapp/numbers/{numberId}/answering",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Start a WhatsApp signup session
    *
    * Starts a session to connect a WhatsApp number in the selected scope. Use the returned session details to open signup.
@@ -24149,7 +24649,25 @@ Object.assign(PhoneNumbers.releasePhoneNumber, { operation: "phoneNumbersRelease
 
 Object.assign(PhoneNumbers.getPhoneNumber, { operation: "phoneNumbersGetPhoneNumber" });
 
+Object.assign(PhoneNumbers.getPhoneNumberAnswering, {
+  operation: "phoneNumbersGetPhoneNumberAnswering",
+});
+
 Object.assign(PhoneNumbers.setPhoneNumberVoice, { operation: "phoneNumbersSetPhoneNumberVoice" });
+
+Object.assign(Answering.getHours, { operation: "answeringGetHours" });
+
+Object.assign(Answering.replaceHours, { operation: "answeringReplaceHours" });
+
+Object.assign(Answering.listRoutes, { operation: "answeringListRoutes" });
+
+Object.assign(Answering.getRoute, { operation: "answeringGetRoute" });
+
+Object.assign(Answering.replaceRoute, { operation: "answeringReplaceRoute" });
+
+Object.assign(Answering.returnToSingle, { operation: "answeringReturnToSingle" });
+
+Object.assign(Answering.preview, { operation: "answeringPreview" });
 
 Object.assign(Calls.list, { operation: "callsList" });
 
@@ -24158,6 +24676,10 @@ Object.assign(Calls.place, { operation: "callsPlace" });
 Object.assign(Calls.get, { operation: "callsGet" });
 
 Object.assign(Calls.getRecording, { operation: "callsGetRecording" });
+
+Object.assign(Calls.listHistory, { operation: "callsListHistory" });
+
+Object.assign(Calls.getHistory, { operation: "callsGetHistory" });
 
 Object.assign(Calls.cancel, { operation: "callsCancel" });
 
@@ -25108,6 +25630,8 @@ Object.assign(Whatsapp.disconnectNumber, { operation: "whatsappDisconnectNumber"
 Object.assign(Whatsapp.getNumber, { operation: "whatsappGetNumber" });
 
 Object.assign(Whatsapp.updateNumber, { operation: "whatsappUpdateNumber" });
+
+Object.assign(Whatsapp.getNumberAnswering, { operation: "whatsappGetNumberAnswering" });
 
 Object.assign(Whatsapp.createSignupSession, { operation: "whatsappCreateSignupSession" });
 

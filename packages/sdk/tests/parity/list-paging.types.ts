@@ -11,6 +11,7 @@ import {
   Accounts,
   Agents,
   Analytics,
+  Answering,
   ApiKeys,
   ApprovalRequests,
   Attachments,
@@ -64,6 +65,7 @@ type EffectModules = {
   readonly accounts: typeof Accounts;
   readonly agents: typeof Agents;
   readonly analytics: typeof Analytics;
+  readonly answering: typeof Answering;
   readonly apiKeys: typeof ApiKeys;
   readonly approvalRequests: typeof ApprovalRequests;
   readonly attachments: typeof Attachments;

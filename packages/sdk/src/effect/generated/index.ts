@@ -40,6 +40,15 @@ import {
   AnalyticsGetTopContactsEndpoint,
 } from "./analytics";
 import {
+  AnsweringGetHoursEndpoint,
+  AnsweringReplaceHoursEndpoint,
+  AnsweringPreviewEndpoint,
+  AnsweringListRoutesEndpoint,
+  AnsweringGetRouteEndpoint,
+  AnsweringReplaceRouteEndpoint,
+  AnsweringReturnToSingleEndpoint,
+} from "./answering";
+import {
   ApiKeysListEndpoint,
   ApiKeysCreateEndpoint,
   ApiKeysGetEndpoint,
@@ -77,6 +86,8 @@ import {
   CallsGetEndpoint,
   CallsCancelEndpoint,
   CallsGetRecordingEndpoint,
+  CallsListHistoryEndpoint,
+  CallsGetHistoryEndpoint,
 } from "./calls";
 import {
   CampaignsListEndpoint,
@@ -450,6 +461,7 @@ import {
   PhoneNumbersPurchaseNumberEndpoint,
   PhoneNumbersGetPhoneNumberEndpoint,
   PhoneNumbersReleasePhoneNumberEndpoint,
+  PhoneNumbersGetPhoneNumberAnsweringEndpoint,
   PhoneNumbersSetPhoneNumberVoiceEndpoint,
   PhoneNumbersSearchAvailableNumbersEndpoint,
 } from "./phone-numbers";
@@ -558,6 +570,7 @@ import {
   WhatsappGetNumberEndpoint,
   WhatsappDisconnectNumberEndpoint,
   WhatsappUpdateNumberEndpoint,
+  WhatsappGetNumberAnsweringEndpoint,
   WhatsappReleaseNumberEndpoint,
   WhatsappSetDefaultNumberEndpoint,
   WhatsappSyncNumberStatusEndpoint,
@@ -596,6 +609,8 @@ export * from "./accounts";
 export * from "./agents";
 
 export * from "./analytics";
+
+export * from "./answering";
 
 export * from "./api-keys";
 
@@ -771,6 +786,28 @@ const AnalyticsGroupBase: HttpApiGroup.HttpApiGroup<
   );
 export class AnalyticsGroup extends AnalyticsGroupBase {}
 
+const AnsweringGroupBase: HttpApiGroup.HttpApiGroup<
+  "Answering",
+  | typeof AnsweringGetHoursEndpoint
+  | typeof AnsweringReplaceHoursEndpoint
+  | typeof AnsweringPreviewEndpoint
+  | typeof AnsweringListRoutesEndpoint
+  | typeof AnsweringGetRouteEndpoint
+  | typeof AnsweringReplaceRouteEndpoint
+  | typeof AnsweringReturnToSingleEndpoint
+> = HttpApiGroup.make("Answering")
+  .add(
+    AnsweringGetHoursEndpoint,
+    AnsweringReplaceHoursEndpoint,
+    AnsweringPreviewEndpoint,
+    AnsweringListRoutesEndpoint,
+    AnsweringGetRouteEndpoint,
+    AnsweringReplaceRouteEndpoint,
+    AnsweringReturnToSingleEndpoint,
+  )
+  .annotate(OpenApi.Description, "Choose who answers calls and WhatsApp messages, and when.");
+export class AnsweringGroup extends AnsweringGroupBase {}
+
 const APIKeysGroupBase: HttpApiGroup.HttpApiGroup<
   "API Keys",
   | typeof ApiKeysListEndpoint
@@ -864,6 +901,8 @@ const CallsGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof CallsGetEndpoint
   | typeof CallsCancelEndpoint
   | typeof CallsGetRecordingEndpoint
+  | typeof CallsListHistoryEndpoint
+  | typeof CallsGetHistoryEndpoint
 > = HttpApiGroup.make("Calls")
   .add(
     CallsListEndpoint,
@@ -871,6 +910,8 @@ const CallsGroupBase: HttpApiGroup.HttpApiGroup<
     CallsGetEndpoint,
     CallsCancelEndpoint,
     CallsGetRecordingEndpoint,
+    CallsListHistoryEndpoint,
+    CallsGetHistoryEndpoint,
   )
   .annotate(OpenApi.Description, "Place phone calls held by your agents, and read how they ended.");
 export class CallsGroup extends CallsGroupBase {}
@@ -1745,6 +1786,7 @@ const PhoneNumbersGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof PhoneNumbersPurchaseNumberEndpoint
   | typeof PhoneNumbersGetPhoneNumberEndpoint
   | typeof PhoneNumbersReleasePhoneNumberEndpoint
+  | typeof PhoneNumbersGetPhoneNumberAnsweringEndpoint
   | typeof PhoneNumbersSetPhoneNumberVoiceEndpoint
   | typeof PhoneNumbersSearchAvailableNumbersEndpoint
 > = HttpApiGroup.make("Phone numbers")
@@ -1753,6 +1795,7 @@ const PhoneNumbersGroupBase: HttpApiGroup.HttpApiGroup<
     PhoneNumbersPurchaseNumberEndpoint,
     PhoneNumbersGetPhoneNumberEndpoint,
     PhoneNumbersReleasePhoneNumberEndpoint,
+    PhoneNumbersGetPhoneNumberAnsweringEndpoint,
     PhoneNumbersSetPhoneNumberVoiceEndpoint,
     PhoneNumbersSearchAvailableNumbersEndpoint,
   )
@@ -1982,6 +2025,7 @@ const WhatsAppGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof WhatsappGetNumberEndpoint
   | typeof WhatsappDisconnectNumberEndpoint
   | typeof WhatsappUpdateNumberEndpoint
+  | typeof WhatsappGetNumberAnsweringEndpoint
   | typeof WhatsappReleaseNumberEndpoint
   | typeof WhatsappSetDefaultNumberEndpoint
   | typeof WhatsappSyncNumberStatusEndpoint
@@ -2003,6 +2047,7 @@ const WhatsAppGroupBase: HttpApiGroup.HttpApiGroup<
     WhatsappGetNumberEndpoint,
     WhatsappDisconnectNumberEndpoint,
     WhatsappUpdateNumberEndpoint,
+    WhatsappGetNumberAnsweringEndpoint,
     WhatsappReleaseNumberEndpoint,
     WhatsappSetDefaultNumberEndpoint,
     WhatsappSyncNumberStatusEndpoint,
@@ -2085,6 +2130,7 @@ export class SamvaApi extends HttpApi.make("SamvaApi")
     AccountsGroup,
     AgentsGroup,
     AnalyticsGroup,
+    AnsweringGroup,
     APIKeysGroup,
     ApprovalRequestsGroup,
     AttachmentsGroup,
