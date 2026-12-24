@@ -132,6 +132,8 @@ import type {
   ApprovalRequestsProposeResponses,
   ApprovalRequestsRejectErrors,
   ApprovalRequestsRejectResponses,
+  ApprovalRequestsReviewErrors,
+  ApprovalRequestsReviewResponses,
   AttachmentId,
   AttachmentsDownloadUrlErrors,
   AttachmentsDownloadUrlResponses,
@@ -1368,17 +1370,60 @@ export class ApprovalRequests {
   }
 
   /**
-   * Approve and execute an OAuth tool intent
+   * Read what an approval request would send
    *
-   * Only an eligible approver in a signed-in session may approve. Claims a pending request once and rechecks the original OAuth grant and membership before executing the exact calls. If the context changed, the outcome is unavailable and nothing ran. Repeating a decision returns the existing receipt. Check any partial failure with a safe read before retrying.
+   * Shows a pending request's campaign sends as they stand now: sender, subject, body, start time and audience. Items cover only the calls that have a review. Resolved for the original OAuth caller, so it fails for the same reasons the send would. Audience estimates are counted now and can differ when the campaign runs. Pass digest as reviewDigest when approving. Returns 409 once the request is no longer pending.
    */
-  public static approve<ThrowOnError extends boolean = false>(
+  public static review<ThrowOnError extends boolean = false>(
     parameters: {
       id: ApprovalRequestId;
     },
     options?: Options<never, ThrowOnError>,
-  ): RequestResult<ApprovalRequestsApproveResponses, ApprovalRequestsApproveErrors, ThrowOnError> {
+  ): RequestResult<ApprovalRequestsReviewResponses, ApprovalRequestsReviewErrors, ThrowOnError> {
     const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "approvalRequestsReview",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          ApprovalRequestsReviewResponses,
+          ApprovalRequestsReviewErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/approval-requests/{id}/review",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Approve and execute an OAuth tool intent
+   *
+   * Only an eligible approver in a signed-in session may approve. Claims a pending request once and rechecks the original OAuth grant and membership before executing the exact calls. If the context changed, the outcome is unavailable and nothing ran. A request whose review has items needs reviewDigest. When what it would send is no longer what that digest covers, or the digest is missing, this returns 409 with code review_changed, nothing runs and the request stays pending: read the review again. Repeating a decision returns the existing receipt. Check any partial failure with a safe read before retrying.
+   */
+  public static approve<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: ApprovalRequestId;
+      reviewDigest?: string | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<ApprovalRequestsApproveResponses, ApprovalRequestsApproveErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "reviewDigest" },
+          ],
+        },
+      ],
+    );
     return requestWithPolicy(
       options?.client ?? client,
       "approvalRequestsApprove",
@@ -1393,7 +1438,7 @@ export class ApprovalRequests {
           url: "/v1/approval-requests/{id}/approve",
           ...options,
           ...params,
-          headers: { ...headers, ...params.headers },
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
           signal,
         }),
     );
@@ -1402,7 +1447,7 @@ export class ApprovalRequests {
   /**
    * Approve pending requests from one OAuth connection
    *
-   * Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending. An intent answered in another session during the operation returns unavailable with reason answered.
+   * Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending, as do requests with a review to read, such as a campaign: open each to approve it. An intent answered in another session during the operation returns unavailable with reason answered.
    */
   public static approveAll<ThrowOnError extends boolean = false>(
     parameters: {
@@ -9835,7 +9880,7 @@ export class Agents {
   /**
    * Check agent readiness
    *
-   * Explains what the agent can run and where: each email address, WhatsApp number and phone number it answers on, each procedure and step on each channel, and each knowledge source, with a reason and the place to fix it. `of` reads the draft (default) or the published version. Calls answer from knowledge and record callbacks; they never check or book a calendar. Readiness explains; every action still rechecks access when it runs. Nothing is changed.
+   * Explains what the agent can run and where: each email address, WhatsApp number and phone number it answers on, each procedure and step on each channel, and each knowledge source, with a reason and the place to fix it. `of` reads the draft (default) or the published version. Calls answer from knowledge, check available times on a connected calendar when permitted, and record callbacks; they never book an appointment or run a procedure. Readiness explains; every action still rechecks access when it runs. Nothing is changed.
    */
   public static readiness<ThrowOnError extends boolean = false>(
     parameters: {
@@ -18463,7 +18508,7 @@ export class Mailboxes {
   /**
    * List threads across your mailboxes
    *
-   * Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.
+   * Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` to see whose turn each email and WhatsApp thread is, who wrote the last outbound message and, in `pendingReply`, whether a reply is already waiting for approval, being sent or unconfirmed. A thread needs your reply when `replyEvidence.waitingOn` is `us` and `pendingReply` is absent. Review ambiguous and automatic mail before acting. For email, the evidence includes the version a guarded follow-up needs. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.
    */
   public static listOrganizationThreads<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -24610,6 +24655,8 @@ Object.assign(ApprovalRequests.create, { operation: "approvalRequestsCreate" });
 Object.assign(ApprovalRequests.propose, { operation: "approvalRequestsPropose" });
 
 Object.assign(ApprovalRequests.get, { operation: "approvalRequestsGet" });
+
+Object.assign(ApprovalRequests.review, { operation: "approvalRequestsReview" });
 
 Object.assign(ApprovalRequests.approve, { operation: "approvalRequestsApprove" });
 

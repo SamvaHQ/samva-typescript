@@ -6,17 +6,31 @@ import * as Schema from "effect/Schema";
 
 import {
   ApiKeySecurityMiddleware,
+  BillingProviderError,
+  BrandAddressRequiredError,
+  CampaignFooterRequiredError,
+  CampaignId,
   ConflictError,
+  ContactGroupId,
+  ExternalServiceError,
+  FlagDisabledError,
   ForbiddenError,
+  FromAddressRequiredError,
   GatewayTimeoutError,
   InternalError,
   JsonObject,
   MalformedRequestError,
   NamespaceId,
   OrganizationId,
+  PaymentRequiredError,
   PolicyDecisionId,
   PolicyEffect,
   ResourceNotFoundError,
+  SenderNotReadyError,
+  ServiceUnavailableError,
+  TemplateId,
+  TemplateSourceError,
+  TopicId,
   UnauthorizedError,
   UserId,
   ValidationError,
@@ -40,6 +54,20 @@ export const PolicyConnectionId = /* @__PURE__ */ (() =>
       identifier: "PolicyConnectionId",
     }),
   ))();
+export type ApprovalReviewPlaceholders = globalThis.ReadonlyArray<string>;
+export const ApprovalReviewPlaceholders = /* @__PURE__ */ (() =>
+  Schema.Array(Schema.String).annotate({
+    description:
+      "Contact fields the message needs and nothing in the request supplies. Each appears in the message as its name in square brackets and is filled in for every recipient.",
+    identifier: "ApprovalReviewPlaceholders",
+  }))();
+export type ApprovalReviewProblem = string | null;
+export const ApprovalReviewProblem = /* @__PURE__ */ (() =>
+  Schema.Union([Schema.String, Schema.Null]).annotate({
+    description:
+      "Why the body can't be shown without a recipient, when it can't. The rest of the review still holds.",
+    identifier: "ApprovalReviewProblem",
+  }))();
 export type ApprovalCall = { readonly toolName: string; readonly arguments: JsonObject };
 export const ApprovalCall = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -85,6 +113,11 @@ export const ApprovalRequestCall = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "ApprovalRequestCall" }))();
+export type ApprovalReviewTemplate = { readonly id: TemplateId; readonly name: string };
+export const ApprovalReviewTemplate = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateId, name: Schema.String }).annotate({
+    identifier: "ApprovalReviewTemplate",
+  }))();
 export type ApprovalOutcome =
   | { readonly kind: "completed"; readonly recovery: string }
   | {
@@ -132,6 +165,172 @@ export const ApprovalOutcome = /* @__PURE__ */ (() =>
       recovery: Schema.String,
     }),
   ]).annotate({ identifier: "ApprovalOutcome" }))();
+export type ApprovalReviewAudience = {
+  readonly topic: { readonly id: TopicId; readonly name: string };
+  readonly everyone: boolean;
+  readonly groups: globalThis.ReadonlyArray<{
+    readonly id: ContactGroupId;
+    readonly name: string | null;
+  }>;
+  readonly includeTags: globalThis.ReadonlyArray<string>;
+  readonly excludeTags: globalThis.ReadonlyArray<string>;
+  readonly contacts: number;
+  readonly estimate: {
+    readonly total: number;
+    readonly eligible: number;
+    readonly excluded: globalThis.ReadonlyArray<{
+      readonly reason:
+        | "unsubscribed"
+        | "not_added"
+        | "blocked"
+        | "suppressed"
+        | "opted_out"
+        | "consent_required"
+        | "unreachable"
+        | "no_identity"
+        | "inactive"
+        | "run_cancelled"
+        | "run_failed"
+        | "missing_merge_field";
+      readonly count: number;
+    }>;
+  } | null;
+};
+export const ApprovalReviewAudience = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    topic: Schema.Struct({ id: TopicId, name: Schema.String }),
+    everyone: Schema.Boolean,
+    groups: Schema.Array(
+      Schema.Struct({ id: ContactGroupId, name: Schema.Union([Schema.String, Schema.Null]) }),
+    ),
+    includeTags: Schema.Array(Schema.String),
+    excludeTags: Schema.Array(Schema.String),
+    contacts: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    estimate: Schema.Union([
+      Schema.Struct({
+        total: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(0).annotate({
+              expected: "a value greater than or equal to 0",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        eligible: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(0).annotate({
+              expected: "a value greater than or equal to 0",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+        excluded: Schema.Array(
+          Schema.Struct({
+            reason: Schema.Union([
+              Schema.Literal("unsubscribed"),
+              Schema.Literal("not_added"),
+              Schema.Literal("blocked"),
+              Schema.Literal("suppressed"),
+              Schema.Literal("opted_out"),
+              Schema.Literal("consent_required"),
+              Schema.Literal("unreachable"),
+              Schema.Literal("no_identity"),
+              Schema.Literal("inactive"),
+              Schema.Literal("run_cancelled"),
+              Schema.Literal("run_failed"),
+              Schema.Literal("missing_merge_field"),
+            ]),
+            count: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+              .check(
+                Schema.isGreaterThanOrEqualTo(1).annotate({
+                  expected: "a value greater than or equal to 1",
+                }),
+              )
+              .check(
+                Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                  expected: "a value less than or equal to 9007199254740991",
+                }),
+              ),
+          }),
+        ),
+      }),
+      Schema.Null,
+    ]),
+  }).annotate({ identifier: "ApprovalReviewAudience" }))();
+export type ApprovalReviewEmail = {
+  readonly channel: "email";
+  readonly from: { readonly email: string; readonly name: string | null };
+  readonly replyTo: globalThis.ReadonlyArray<string>;
+  readonly subject: string | null;
+  readonly preheader: string | null;
+  readonly html: string | null;
+  readonly text: string | null;
+  readonly attachments: globalThis.ReadonlyArray<string>;
+  readonly template: ApprovalReviewTemplate | null;
+  readonly issue: string | null;
+  readonly placeholders: ApprovalReviewPlaceholders;
+  readonly contactOverrides: globalThis.ReadonlyArray<string>;
+  readonly problem: ApprovalReviewProblem;
+};
+export const ApprovalReviewEmail = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Literal("email"),
+    from: Schema.Struct({ email: Schema.String, name: Schema.Union([Schema.String, Schema.Null]) }),
+    replyTo: Schema.Array(Schema.String),
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    preheader: Schema.Union([Schema.String, Schema.Null]),
+    html: Schema.Union([Schema.String, Schema.Null]),
+    text: Schema.Union([Schema.String, Schema.Null]),
+    attachments: Schema.Array(Schema.String).annotate({ description: "Attachment file names." }),
+    template: Schema.Union([ApprovalReviewTemplate, Schema.Null]),
+    issue: Schema.Union([Schema.String, Schema.Null]),
+    placeholders: ApprovalReviewPlaceholders,
+    contactOverrides: Schema.Array(Schema.String).annotate({
+      description:
+        "Contact fields that change the message for the contacts that have them. The message shows what every other contact gets.",
+    }),
+    problem: ApprovalReviewProblem,
+  }).annotate({ identifier: "ApprovalReviewEmail" }))();
+export type ApprovalReviewText = {
+  readonly channel: "whatsapp" | "sms";
+  readonly from: string | null;
+  readonly text: string | null;
+  readonly buttons: globalThis.ReadonlyArray<{
+    readonly text: string;
+    readonly value: string | null;
+  }>;
+  readonly template: ApprovalReviewTemplate | null;
+  readonly placeholders: ApprovalReviewPlaceholders;
+  readonly problem: ApprovalReviewProblem;
+};
+export const ApprovalReviewText = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("sms")]),
+    from: Schema.Union([Schema.String, Schema.Null]),
+    text: Schema.Union([Schema.String, Schema.Null]),
+    buttons: Schema.Array(
+      Schema.Struct({ text: Schema.String, value: Schema.Union([Schema.String, Schema.Null]) }),
+    ),
+    template: Schema.Union([ApprovalReviewTemplate, Schema.Null]),
+    placeholders: ApprovalReviewPlaceholders,
+    problem: ApprovalReviewProblem,
+  }).annotate({ identifier: "ApprovalReviewText" }))();
 export type ApprovalRequest = {
   readonly id: ApprovalRequestId;
   readonly organizationId: OrganizationId;
@@ -210,6 +409,33 @@ export const ApprovalConnectionResult = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "ApprovalConnectionResult" }))();
+export type ApprovalReviewItem = {
+  readonly kind: "campaign";
+  readonly callIndex: number;
+  readonly campaign: { readonly id: CampaignId; readonly name: string };
+  readonly startsAt: string | null;
+  readonly message: ApprovalReviewEmail | ApprovalReviewText;
+  readonly audience: ApprovalReviewAudience;
+};
+export const ApprovalReviewItem = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("campaign"),
+    callIndex: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    campaign: Schema.Struct({ id: CampaignId, name: Schema.String }),
+    startsAt: Schema.Union([Schema.String, Schema.Null]),
+    message: Schema.Union([ApprovalReviewEmail, ApprovalReviewText]),
+    audience: ApprovalReviewAudience,
+  }).annotate({ identifier: "ApprovalReviewItem" }))();
 export type ApprovalProposal =
   | { readonly kind: "allow"; readonly decisionIds: globalThis.ReadonlyArray<PolicyDecisionId> }
   | { readonly kind: "hold"; readonly request: ApprovalRequest }
@@ -234,6 +460,18 @@ export const ApprovalProposal = /* @__PURE__ */ (() =>
       }),
     }),
   ]).annotate({ identifier: "ApprovalProposal" }))();
+export type ApprovalReview = {
+  readonly digest: string;
+  readonly items: globalThis.ReadonlyArray<ApprovalReviewItem>;
+};
+export const ApprovalReview = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    digest: Schema.String.annotate({
+      description:
+        "Identifies this version of what would be sent. Pass it as reviewDigest to approve exactly this version.",
+    }),
+    items: Schema.Array(ApprovalReviewItem),
+  }).annotate({ identifier: "ApprovalReview" }))();
 export type ApprovalRequestsCreateRequestJson = {
   readonly intent: string;
   readonly calls: globalThis.ReadonlyArray<ApprovalCall>;
@@ -301,6 +539,25 @@ export const ApprovalRequestsGet504 = GatewayTimeoutError;
 export type ApprovalRequestsApprovePathParams = { readonly id: ApprovalRequestId };
 export const ApprovalRequestsApprovePathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ApprovalRequestId }))();
+export type ApprovalRequestsApproveRequestJson = { readonly reviewDigest?: string | null };
+export const ApprovalRequestsApproveRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    reviewDigest: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMaxCodePoints(128).annotate({
+            expected: "a string with at most 128 code points",
+          }),
+        ).check(
+          Schema.isMaxLength(128).annotate({ expected: "a value with a length of at most 128" }),
+        ),
+        Schema.Null,
+      ]).annotate({
+        description:
+          "The digest of the review the approver read. Required when the review has items.",
+      }),
+    ),
+  }))();
 export type ApprovalRequestsApprove200 = ApprovalRequest;
 export const ApprovalRequestsApprove200 = ApprovalRequest;
 export type ApprovalRequestsApprove400 = MalformedRequestError;
@@ -311,6 +568,8 @@ export type ApprovalRequestsApprove403 = ForbiddenError;
 export const ApprovalRequestsApprove403 = ForbiddenError;
 export type ApprovalRequestsApprove404 = ResourceNotFoundError;
 export const ApprovalRequestsApprove404 = ResourceNotFoundError;
+export type ApprovalRequestsApprove409 = ConflictError;
+export const ApprovalRequestsApprove409 = ConflictError;
 export type ApprovalRequestsApprove422 = ValidationError;
 export const ApprovalRequestsApprove422 = ValidationError;
 export type ApprovalRequestsApprove500 = InternalError;
@@ -352,6 +611,48 @@ export type ApprovalRequestsReject500 = InternalError;
 export const ApprovalRequestsReject500 = InternalError;
 export type ApprovalRequestsReject504 = GatewayTimeoutError;
 export const ApprovalRequestsReject504 = GatewayTimeoutError;
+export type ApprovalRequestsReviewPathParams = { readonly id: ApprovalRequestId };
+export const ApprovalRequestsReviewPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: ApprovalRequestId }))();
+export type ApprovalRequestsReview200 = ApprovalReview;
+export const ApprovalRequestsReview200 = ApprovalReview;
+export type ApprovalRequestsReview400 = MalformedRequestError;
+export const ApprovalRequestsReview400 = MalformedRequestError;
+export type ApprovalRequestsReview401 = UnauthorizedError;
+export const ApprovalRequestsReview401 = UnauthorizedError;
+export type ApprovalRequestsReview402 = PaymentRequiredError;
+export const ApprovalRequestsReview402 = PaymentRequiredError;
+export type ApprovalRequestsReview403 = ForbiddenError | FlagDisabledError;
+export const ApprovalRequestsReview403 = /* @__PURE__ */ (() =>
+  Schema.Union([ForbiddenError, FlagDisabledError]))();
+export type ApprovalRequestsReview404 = ResourceNotFoundError;
+export const ApprovalRequestsReview404 = ResourceNotFoundError;
+export type ApprovalRequestsReview409 = ConflictError;
+export const ApprovalRequestsReview409 = ConflictError;
+export type ApprovalRequestsReview422 =
+  | ValidationError
+  | TemplateSourceError
+  | FromAddressRequiredError
+  | BrandAddressRequiredError
+  | CampaignFooterRequiredError;
+export const ApprovalRequestsReview422 = /* @__PURE__ */ (() =>
+  Schema.Union([
+    ValidationError,
+    TemplateSourceError,
+    FromAddressRequiredError,
+    BrandAddressRequiredError,
+    CampaignFooterRequiredError,
+  ]))();
+export type ApprovalRequestsReview500 = InternalError;
+export const ApprovalRequestsReview500 = InternalError;
+export type ApprovalRequestsReview502 = ExternalServiceError | BillingProviderError;
+export const ApprovalRequestsReview502 = /* @__PURE__ */ (() =>
+  Schema.Union([ExternalServiceError, BillingProviderError]))();
+export type ApprovalRequestsReview503 = SenderNotReadyError | ServiceUnavailableError;
+export const ApprovalRequestsReview503 = /* @__PURE__ */ (() =>
+  Schema.Union([SenderNotReadyError, ServiceUnavailableError]))();
+export type ApprovalRequestsReview504 = GatewayTimeoutError;
+export const ApprovalRequestsReview504 = GatewayTimeoutError;
 export type ApprovalRequestsApproveAllPathParams = { readonly connectionId: PolicyConnectionId };
 export const ApprovalRequestsApproveAllPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ connectionId: PolicyConnectionId }))();
@@ -476,12 +777,14 @@ export const ApprovalRequestsGetEndpoint = /* @__PURE__ */ (() =>
 export const ApprovalRequestsApproveEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("approvalRequestsApprove", "/v1/approval-requests/:id/approve", {
     params: ApprovalRequestsApprovePathParams,
+    payload: [HttpApiSchema.NoContent, ApprovalRequestsApproveRequestJson],
     success: ApprovalRequestsApprove200,
     error: [
       ApprovalRequestsApprove400.pipe(HttpApiSchema.status(400)),
       ApprovalRequestsApprove401.pipe(HttpApiSchema.status(401)),
       ApprovalRequestsApprove403.pipe(HttpApiSchema.status(403)),
       ApprovalRequestsApprove404.pipe(HttpApiSchema.status(404)),
+      ApprovalRequestsApprove409.pipe(HttpApiSchema.status(409)),
       ApprovalRequestsApprove422.pipe(HttpApiSchema.status(422)),
       ApprovalRequestsApprove500,
       ApprovalRequestsApprove504.pipe(HttpApiSchema.status(504)),
@@ -492,7 +795,7 @@ export const ApprovalRequestsApproveEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Approve and execute an OAuth tool intent")
     .annotate(
       OpenApi.Description,
-      "Only an eligible approver in a signed-in session may approve. Claims a pending request once and rechecks the original OAuth grant and membership before executing the exact calls. If the context changed, the outcome is unavailable and nothing ran. Repeating a decision returns the existing receipt. Check any partial failure with a safe read before retrying.",
+      "Only an eligible approver in a signed-in session may approve. Claims a pending request once and rechecks the original OAuth grant and membership before executing the exact calls. If the context changed, the outcome is unavailable and nothing ran. A request whose review has items needs reviewDigest. When what it would send is no longer what that digest covers, or the digest is missing, this returns 409 with code review_changed, nothing runs and the request stays pending: read the review again. Repeating a decision returns the existing receipt. Check any partial failure with a safe read before retrying.",
     ))();
 export const ApprovalRequestsRejectEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("approvalRequestsReject", "/v1/approval-requests/:id/reject", {
@@ -516,6 +819,31 @@ export const ApprovalRequestsRejectEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Only an eligible approver in a signed-in session may reject a pending request. Records the optional reason and returns an unavailable outcome with reason answered. Repeated decisions return the existing receipt.",
     ))();
+export const ApprovalRequestsReviewEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("approvalRequestsReview", "/v1/approval-requests/:id/review", {
+    params: ApprovalRequestsReviewPathParams,
+    success: ApprovalRequestsReview200,
+    error: [
+      ApprovalRequestsReview400.pipe(HttpApiSchema.status(400)),
+      ApprovalRequestsReview401.pipe(HttpApiSchema.status(401)),
+      ApprovalRequestsReview402.pipe(HttpApiSchema.status(402)),
+      ApprovalRequestsReview403.pipe(HttpApiSchema.status(403)),
+      ApprovalRequestsReview404.pipe(HttpApiSchema.status(404)),
+      ApprovalRequestsReview409.pipe(HttpApiSchema.status(409)),
+      ApprovalRequestsReview422.pipe(HttpApiSchema.status(422)),
+      ApprovalRequestsReview500,
+      ApprovalRequestsReview502.pipe(HttpApiSchema.status(502)),
+      ApprovalRequestsReview503.pipe(HttpApiSchema.status(503)),
+      ApprovalRequestsReview504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "approvalRequests.review")
+    .annotate(OpenApi.Summary, "Read what an approval request would send")
+    .annotate(
+      OpenApi.Description,
+      "Shows a pending request's campaign sends as they stand now: sender, subject, body, start time and audience. Items cover only the calls that have a review. Resolved for the original OAuth caller, so it fails for the same reasons the send would. Audience estimates are counted now and can differ when the campaign runs. Pass digest as reviewDigest when approving. Returns 409 once the request is no longer pending.",
+    ))();
 export const ApprovalRequestsApproveAllEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post(
     "approvalRequestsApproveAll",
@@ -538,7 +866,7 @@ export const ApprovalRequestsApproveAllEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Approve pending requests from one OAuth connection")
     .annotate(
       OpenApi.Description,
-      "Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending. An intent answered in another session during the operation returns unavailable with reason answered.",
+      "Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending, as do requests with a review to read, such as a campaign: open each to approve it. An intent answered in another session during the operation returns unavailable with reason answered.",
     ))();
 export const ApprovalRequestsProposeEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("approvalRequestsPropose", "/v1/approval-requests/propose", {

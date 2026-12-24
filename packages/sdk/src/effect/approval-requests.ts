@@ -3,6 +3,7 @@ import {
   approvalRequestsCreate,
   approvalRequestsPropose,
   approvalRequestsGet,
+  approvalRequestsReview,
   approvalRequestsApprove,
   approvalRequestsApproveAll,
   approvalRequestsReject,
@@ -11,6 +12,7 @@ import {
   ApprovalRequestsCreateEndpoint,
   ApprovalRequestsProposeEndpoint,
   ApprovalRequestsGetEndpoint,
+  ApprovalRequestsReviewEndpoint,
   ApprovalRequestsApproveEndpoint,
   ApprovalRequestsApproveAllEndpoint,
   ApprovalRequestsRejectEndpoint,
@@ -31,6 +33,11 @@ export const get = /* @__PURE__ */ operation(
   "approvalRequestsGet",
   ApprovalRequestsGetEndpoint,
   approvalRequestsGet,
+);
+export const review = /* @__PURE__ */ operation(
+  "approvalRequestsReview",
+  ApprovalRequestsReviewEndpoint,
+  approvalRequestsReview,
 );
 export const approve = /* @__PURE__ */ operation(
   "approvalRequestsApprove",

@@ -1474,6 +1474,7 @@ export const SamvaOperations = {
   approvalRequestsGet: operationMetadata21,
   approvalRequestsApprove: operationMetadata20,
   approvalRequestsReject: operationMetadata20,
+  approvalRequestsReview: operationMetadata21,
   approvalRequestsApproveAll: operationMetadata20,
   approvalRequestsPropose: operationMetadata20,
   attachmentsList: operationMetadata22,

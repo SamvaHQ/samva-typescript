@@ -155,6 +155,7 @@ export type ConflictError = {
     | "publication_changed"
     | "request_reused"
     | "answering_rules"
+    | "review_changed"
     | undefined;
 };
 
@@ -3044,6 +3045,7 @@ export type OrganizationMailboxThreadPage = {
 
 export type OrganizationMailboxThreadSummary = {
   replyEvidence?: MailboxReplyEvidence | undefined;
+  pendingReply?: MailboxPendingReply | undefined;
   id: MailboxThreadId;
   channel: MailboxChannel;
   endpointId: MailboxEndpointId | null;
@@ -3089,6 +3091,13 @@ export type MailboxThreadMailbox = {
   id: MailboxId;
   address: string | null;
   kind: "personal" | "shared";
+};
+
+export type MailboxPendingReply = {
+  /**
+   * approvalRequired: a person must approve it. queued: Samva is sending it. uncertain: Samva can't confirm whether it was sent.
+   */
+  state: "approvalRequired" | "queued" | "uncertain";
 };
 
 export type MailboxReplyEvidence = {
@@ -10647,7 +10656,7 @@ export type CallHistoryItem = {
   missedReason: MissedCallReason | null;
   summary: string | null;
   /**
-   * What the caller asked the team to act on, as the agent wrote it down. Null when the call recorded no request.
+   * What the team is asked to act on: the caller's request, as the agent wrote it down, and anything Samva asks for after the call. Null when there is neither.
    */
   request: string | null;
   startedAt: string;
@@ -11584,6 +11593,114 @@ export type ApprovalConnectionResult = {
   }>;
 };
 
+export type ApprovalReview = {
+  /**
+   * Identifies this version of what would be sent. Pass it as reviewDigest to approve exactly this version.
+   */
+  digest: string;
+  items: Array<ApprovalReviewItem>;
+};
+
+export type ApprovalReviewItem = {
+  kind: "campaign";
+  callIndex: number;
+  campaign: {
+    id: CampaignId;
+    name: string;
+  };
+  startsAt: string | null;
+  message: ApprovalReviewEmail | ApprovalReviewText;
+  audience: ApprovalReviewAudience;
+};
+
+export type ApprovalReviewAudience = {
+  topic: {
+    id: TopicId;
+    name: string;
+  };
+  everyone: boolean;
+  groups: Array<{
+    id: ContactGroupId;
+    name: string | null;
+  }>;
+  includeTags: Array<string>;
+  excludeTags: Array<string>;
+  contacts: number;
+  estimate: {
+    total: number;
+    eligible: number;
+    excluded: Array<{
+      reason:
+        | "unsubscribed"
+        | "not_added"
+        | "blocked"
+        | "suppressed"
+        | "opted_out"
+        | "consent_required"
+        | "unreachable"
+        | "no_identity"
+        | "inactive"
+        | "run_cancelled"
+        | "run_failed"
+        | "missing_merge_field";
+      count: number;
+    }>;
+  } | null;
+};
+
+export type ApprovalReviewText = {
+  channel: "whatsapp" | "sms";
+  from: string | null;
+  text: string | null;
+  buttons: Array<{
+    text: string;
+    value: string | null;
+  }>;
+  template: ApprovalReviewTemplate | null;
+  placeholders: ApprovalReviewPlaceholders;
+  problem: ApprovalReviewProblem;
+};
+
+/**
+ * Why the body can't be shown without a recipient, when it can't. The rest of the review still holds.
+ */
+export type ApprovalReviewProblem = string | null;
+
+/**
+ * Contact fields the message needs and nothing in the request supplies. Each appears in the message as its name in square brackets and is filled in for every recipient.
+ */
+export type ApprovalReviewPlaceholders = Array<string>;
+
+export type ApprovalReviewTemplate = {
+  id: TemplateId;
+  name: string;
+};
+
+export type ApprovalReviewEmail = {
+  channel: "email";
+  from: {
+    email: string;
+    name: string | null;
+  };
+  replyTo: Array<string>;
+  subject: string | null;
+  preheader: string | null;
+  html: string | null;
+  text: string | null;
+  /**
+   * Attachment file names.
+   */
+  attachments: Array<string>;
+  template: ApprovalReviewTemplate | null;
+  issue: string | null;
+  placeholders: ApprovalReviewPlaceholders;
+  /**
+   * Contact fields that change the message for the contacts that have them. The message shows what every other contact gets.
+   */
+  contactOverrides: Array<string>;
+  problem: ApprovalReviewProblem;
+};
+
 export type ApprovalProposal =
   | {
       kind: "allow";
@@ -11795,8 +11912,87 @@ export type ApprovalRequestsGetResponses = {
 export type ApprovalRequestsGetResponse =
   ApprovalRequestsGetResponses[keyof ApprovalRequestsGetResponses];
 
-export type ApprovalRequestsApproveData = {
+export type ApprovalRequestsReviewData = {
   body?: never;
+  path: {
+    id: ApprovalRequestId;
+  };
+  query?: never;
+  url: "/v1/approval-requests/{id}/review";
+};
+
+export type ApprovalRequestsReviewErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * PaymentRequiredError
+   */
+  402: PaymentRequiredError;
+  /**
+   * ForbiddenError | FlagDisabledError
+   */
+  403: ForbiddenError | FlagDisabledError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError | TemplateSourceError | FromAddressRequiredError | BrandAddressRequiredError | CampaignFooterRequiredError
+   */
+  422:
+    | ValidationError
+    | TemplateSourceError
+    | FromAddressRequiredError
+    | BrandAddressRequiredError
+    | CampaignFooterRequiredError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ExternalServiceError | BillingProviderError
+   */
+  502: ExternalServiceError | BillingProviderError;
+  /**
+   * SenderNotReadyError | ServiceUnavailableError
+   */
+  503: SenderNotReadyError | ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type ApprovalRequestsReviewError =
+  ApprovalRequestsReviewErrors[keyof ApprovalRequestsReviewErrors];
+
+export type ApprovalRequestsReviewResponses = {
+  /**
+   * ApprovalReview
+   */
+  200: ApprovalReview;
+};
+
+export type ApprovalRequestsReviewResponse =
+  ApprovalRequestsReviewResponses[keyof ApprovalRequestsReviewResponses];
+
+export type ApprovalRequestsApproveData = {
+  body?: {
+    /**
+     * The digest of the review the approver read. Required when the review has items.
+     */
+    reviewDigest?: string | null | undefined;
+  };
   path: {
     id: ApprovalRequestId;
   };
@@ -11821,6 +12017,10 @@ export type ApprovalRequestsApproveErrors = {
    * ResourceNotFoundError
    */
   404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
   /**
    * ValidationError
    */

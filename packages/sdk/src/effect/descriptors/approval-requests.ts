@@ -20,12 +20,19 @@ export const approvalRequestsGet = {
   paginated: false,
   call: { kind: "path", paths: ["id"] },
 } as const;
+export const approvalRequestsReview = {
+  group: "Approval requests",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id"] },
+} as const;
 export const approvalRequestsApprove = {
   group: "Approval requests",
   method: "POST",
   idempotent: false,
   paginated: false,
-  call: { kind: "path", paths: ["id"] },
+  call: { kind: "pathPayload", paths: ["id"] },
 } as const;
 export const approvalRequestsApproveAll = {
   group: "Approval requests",

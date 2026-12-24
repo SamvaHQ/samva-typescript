@@ -63,6 +63,7 @@ import {
   ApprovalRequestsGetEndpoint,
   ApprovalRequestsApproveEndpoint,
   ApprovalRequestsRejectEndpoint,
+  ApprovalRequestsReviewEndpoint,
   ApprovalRequestsApproveAllEndpoint,
   ApprovalRequestsProposeEndpoint,
 } from "./approval-requests";
@@ -838,6 +839,7 @@ const ApprovalRequestsGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof ApprovalRequestsGetEndpoint
   | typeof ApprovalRequestsApproveEndpoint
   | typeof ApprovalRequestsRejectEndpoint
+  | typeof ApprovalRequestsReviewEndpoint
   | typeof ApprovalRequestsApproveAllEndpoint
   | typeof ApprovalRequestsProposeEndpoint
 > = HttpApiGroup.make("Approval requests")
@@ -846,6 +848,7 @@ const ApprovalRequestsGroupBase: HttpApiGroup.HttpApiGroup<
     ApprovalRequestsGetEndpoint,
     ApprovalRequestsApproveEndpoint,
     ApprovalRequestsRejectEndpoint,
+    ApprovalRequestsReviewEndpoint,
     ApprovalRequestsApproveAllEndpoint,
     ApprovalRequestsProposeEndpoint,
   )

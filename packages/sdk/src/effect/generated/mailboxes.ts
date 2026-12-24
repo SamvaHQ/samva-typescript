@@ -989,6 +989,18 @@ export const MailFilterSuggestionProposer = /* @__PURE__ */ (() =>
     ]),
     name: Schema.String,
   }).annotate({ identifier: "MailFilterSuggestionProposer" }))();
+export type MailboxPendingReply = { readonly state: "approvalRequired" | "queued" | "uncertain" };
+export const MailboxPendingReply = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    state: Schema.Union([
+      Schema.Literal("approvalRequired"),
+      Schema.Literal("queued"),
+      Schema.Literal("uncertain"),
+    ]).annotate({
+      description:
+        "approvalRequired: a person must approve it. queued: Samva is sending it. uncertain: Samva can't confirm whether it was sent.",
+    }),
+  }).annotate({ identifier: "MailboxPendingReply" }))();
 export type MailboxEmailEndpoint = {
   readonly id: MailboxEndpointId;
   readonly address: string;
@@ -3425,6 +3437,7 @@ export const PolicyDecision = /* @__PURE__ */ (() =>
   }).annotate({ identifier: "PolicyDecision" }))();
 export type OrganizationMailboxThreadSummary = {
   readonly replyEvidence?: MailboxReplyEvidence;
+  readonly pendingReply?: MailboxPendingReply;
   readonly id: MailboxThreadId;
   readonly channel: MailboxChannel;
   readonly endpointId: MailboxEndpointId | null;
@@ -3459,6 +3472,7 @@ export type OrganizationMailboxThreadSummary = {
 export const OrganizationMailboxThreadSummary = /* @__PURE__ */ (() =>
   Schema.Struct({
     replyEvidence: Schema.optionalKey(MailboxReplyEvidence),
+    pendingReply: Schema.optionalKey(MailboxPendingReply),
     id: MailboxThreadId,
     channel: MailboxChannel,
     endpointId: Schema.Union([MailboxEndpointId, Schema.Null]),
@@ -12755,5 +12769,5 @@ export const MailboxesListOrganizationThreadsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List threads across your mailboxes")
     .annotate(
       OpenApi.Description,
-      "Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
+      "Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` to see whose turn each email and WhatsApp thread is, who wrote the last outbound message and, in `pendingReply`, whether a reply is already waiting for approval, being sent or unconfirmed. A thread needs your reply when `replyEvidence.waitingOn` is `us` and `pendingReply` is absent. Review ambiguous and automatic mail before acting. For email, the evidence includes the version a guarded follow-up needs. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
     ))();

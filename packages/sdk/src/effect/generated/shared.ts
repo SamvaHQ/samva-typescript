@@ -876,6 +876,7 @@ export class ConflictError
             Schema.Literal("publication_changed"),
             Schema.Literal("request_reused"),
             Schema.Literal("answering_rules"),
+            Schema.Literal("review_changed"),
           ]),
         ),
       }),
@@ -1050,6 +1051,195 @@ export class BillingProviderError
 export type SuccessResponse = { readonly success: boolean };
 export const SuccessResponse = /* @__PURE__ */ (() =>
   Schema.Struct({ success: Schema.Boolean }).annotate({ identifier: "SuccessResponse" }))();
+export type CampaignId = string & EffectBrand.Brand<"CampaignId">;
+export const CampaignId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^camp_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^camp_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "CampaignId",
+    }),
+  ).pipe(Schema.brand("CampaignId")))();
+export type TopicId = string & EffectBrand.Brand<"TopicId">;
+export const TopicId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^tpc_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^tpc_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "TopicId",
+    }),
+  ).pipe(Schema.brand("TopicId")))();
+export type ContactGroupId = string & EffectBrand.Brand<"ContactGroupId">;
+export const ContactGroupId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^cgrp_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^cgrp_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "ContactGroupId",
+    }),
+  ).pipe(Schema.brand("ContactGroupId")))();
+export class FlagDisabledError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<FlagDisabledError>()(
+      "FlagDisabledError",
+      Schema.Struct({ flag: Schema.String, message: Schema.String }),
+    ))() {}
+export class TemplateSourceError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<TemplateSourceError>()(
+      "TemplateSourceError",
+      Schema.Struct({
+        message: Schema.String,
+        diagnostics: Schema.Array(
+          Schema.Struct({
+            code: Schema.String,
+            severity: Schema.Union([
+              Schema.Literal("error"),
+              Schema.Literal("warning"),
+              Schema.Literal("info"),
+            ]),
+            message: Schema.String,
+            origins: Schema.Array(
+              Schema.Struct({
+                fileName: Schema.String,
+                lineNumber: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                  .check(
+                    Schema.isGreaterThanOrEqualTo(1).annotate({
+                      expected: "a value greater than or equal to 1",
+                    }),
+                  )
+                  .check(
+                    Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                      expected: "a value less than or equal to 9007199254740991",
+                    }),
+                  ),
+                columnNumber: Schema.Finite.check(
+                  Schema.isInt().annotate({ expected: "an integer" }),
+                )
+                  .check(
+                    Schema.isGreaterThanOrEqualTo(1).annotate({
+                      expected: "a value greater than or equal to 1",
+                    }),
+                  )
+                  .check(
+                    Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                      expected: "a value less than or equal to 9007199254740991",
+                    }),
+                  ),
+              }),
+            ),
+            clients: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+            notes: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+            provenance: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+            fixtures: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+            occurrences: Schema.optionalKey(
+              Schema.Union([
+                Schema.Array(
+                  Schema.Array(
+                    Schema.Struct({
+                      fileName: Schema.String,
+                      lineNumber: Schema.Finite.check(
+                        Schema.isInt().annotate({ expected: "an integer" }),
+                      )
+                        .check(
+                          Schema.isGreaterThanOrEqualTo(1).annotate({
+                            expected: "a value greater than or equal to 1",
+                          }),
+                        )
+                        .check(
+                          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                            expected: "a value less than or equal to 9007199254740991",
+                          }),
+                        ),
+                      columnNumber: Schema.Finite.check(
+                        Schema.isInt().annotate({ expected: "an integer" }),
+                      )
+                        .check(
+                          Schema.isGreaterThanOrEqualTo(1).annotate({
+                            expected: "a value greater than or equal to 1",
+                          }),
+                        )
+                        .check(
+                          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                            expected: "a value less than or equal to 9007199254740991",
+                          }),
+                        ),
+                    }),
+                  ),
+                ),
+                Schema.Null,
+              ]),
+            ),
+            compatibility: Schema.optionalKey(
+              Schema.Union([
+                Schema.Struct({
+                  assessment: Schema.Union([
+                    Schema.Literal("risk"),
+                    Schema.Literal("degradation"),
+                    Schema.Literal("unverified"),
+                    Schema.Literal("not-applicable"),
+                  ]),
+                  title: Schema.String,
+                }),
+                Schema.Null,
+              ]),
+            ),
+          }),
+        ),
+        revision: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      }),
+    ))() {}
+export class FromAddressRequiredError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<FromAddressRequiredError>()(
+      "FromAddressRequiredError",
+      Schema.Struct({
+        message: Schema.String,
+        verifiedDomains: Schema.Array(Schema.String),
+        addresses: Schema.Array(Schema.String),
+      }),
+    ))() {}
+export class BrandAddressRequiredError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<BrandAddressRequiredError>()(
+      "BrandAddressRequiredError",
+      Schema.Struct({ message: Schema.String, brand: Schema.Union([Schema.String, Schema.Null]) }),
+    ))() {}
+export class CampaignFooterRequiredError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<CampaignFooterRequiredError>()(
+      "CampaignFooterRequiredError",
+      Schema.Struct({ message: Schema.String }),
+    ))() {}
+export class ExternalServiceError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<ExternalServiceError>()(
+      "ExternalServiceError",
+      Schema.Struct({ message: Schema.String }),
+    ))() {}
+export class SenderNotReadyError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<SenderNotReadyError>()(
+      "SenderNotReadyError",
+      Schema.Struct({
+        message: Schema.String,
+        sender: Schema.String,
+        retryAfterSeconds: Schema.optionalKey(
+          Schema.Union([
+            Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+            Schema.Null,
+          ]),
+        ),
+      }),
+    ))() {}
+export class ServiceUnavailableError
+  extends /* @__PURE__ */ (() =>
+    Schema.TaggedError<ServiceUnavailableError>()(
+      "ServiceUnavailableError",
+      Schema.Struct({
+        message: Schema.String,
+        retryAfterSeconds: Schema.Finite.check(
+          Schema.isFinite().annotate({ expected: "a finite number" }),
+        ),
+      }),
+    ))() {}
 export type PolicyDecisionId = string & EffectBrand.Brand<"PolicyDecisionId">;
 export const PolicyDecisionId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1211,14 +1401,6 @@ export const CallOutcomeName = /* @__PURE__ */ (() =>
       identifier: "CallOutcomeName",
     }),
   ))();
-export type CampaignId = string & EffectBrand.Brand<"CampaignId">;
-export const CampaignId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^camp_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^camp_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "CampaignId",
-    }),
-  ).pipe(Schema.brand("CampaignId")))();
 export type MediaId = string & EffectBrand.Brand<"MediaId">;
 export const MediaId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1264,14 +1446,6 @@ export const StoredReplyToAddresses = /* @__PURE__ */ (() =>
   Schema.Union([Schema.Array(Schema.String), Schema.Null]).annotate({
     identifier: "StoredReplyToAddresses",
   }))();
-export type TopicId = string & EffectBrand.Brand<"TopicId">;
-export const TopicId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^tpc_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^tpc_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "TopicId",
-    }),
-  ).pipe(Schema.brand("TopicId")))();
 export type EmailTrackingOverrideV1 = { readonly opens?: boolean; readonly clicks?: boolean };
 export const EmailTrackingOverrideV1 = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1371,14 +1545,6 @@ export const WhatsAppNumberId = /* @__PURE__ */ (() =>
       identifier: "WhatsAppNumberId",
     }),
   ).pipe(Schema.brand("WhatsAppNumberId")))();
-export type ContactGroupId = string & EffectBrand.Brand<"ContactGroupId">;
-export const ContactGroupId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^cgrp_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^cgrp_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "ContactGroupId",
-    }),
-  ).pipe(Schema.brand("ContactGroupId")))();
 export type CampaignRunId = string & EffectBrand.Brand<"CampaignRunId">;
 export const CampaignRunId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1431,12 +1597,6 @@ export const CampaignFromInput = /* @__PURE__ */ (() =>
     }),
     Schema.Null,
   ]).annotate({ identifier: "CampaignFromInput" }))();
-export class FlagDisabledError
-  extends /* @__PURE__ */ (() =>
-    Schema.TaggedError<FlagDisabledError>()(
-      "FlagDisabledError",
-      Schema.Struct({ flag: Schema.String, message: Schema.String }),
-    ))() {}
 export type EmailDomainId = string & EffectBrand.Brand<"EmailDomainId">;
 export const EmailDomainId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1445,165 +1605,6 @@ export const EmailDomainId = /* @__PURE__ */ (() =>
       identifier: "EmailDomainId",
     }),
   ).pipe(Schema.brand("EmailDomainId")))();
-export class TemplateSourceError
-  extends /* @__PURE__ */ (() =>
-    Schema.TaggedError<TemplateSourceError>()(
-      "TemplateSourceError",
-      Schema.Struct({
-        message: Schema.String,
-        diagnostics: Schema.Array(
-          Schema.Struct({
-            code: Schema.String,
-            severity: Schema.Union([
-              Schema.Literal("error"),
-              Schema.Literal("warning"),
-              Schema.Literal("info"),
-            ]),
-            message: Schema.String,
-            origins: Schema.Array(
-              Schema.Struct({
-                fileName: Schema.String,
-                lineNumber: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-                  .check(
-                    Schema.isGreaterThanOrEqualTo(1).annotate({
-                      expected: "a value greater than or equal to 1",
-                    }),
-                  )
-                  .check(
-                    Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-                      expected: "a value less than or equal to 9007199254740991",
-                    }),
-                  ),
-                columnNumber: Schema.Finite.check(
-                  Schema.isInt().annotate({ expected: "an integer" }),
-                )
-                  .check(
-                    Schema.isGreaterThanOrEqualTo(1).annotate({
-                      expected: "a value greater than or equal to 1",
-                    }),
-                  )
-                  .check(
-                    Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-                      expected: "a value less than or equal to 9007199254740991",
-                    }),
-                  ),
-              }),
-            ),
-            clients: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
-            notes: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-            provenance: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-            fixtures: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
-            occurrences: Schema.optionalKey(
-              Schema.Union([
-                Schema.Array(
-                  Schema.Array(
-                    Schema.Struct({
-                      fileName: Schema.String,
-                      lineNumber: Schema.Finite.check(
-                        Schema.isInt().annotate({ expected: "an integer" }),
-                      )
-                        .check(
-                          Schema.isGreaterThanOrEqualTo(1).annotate({
-                            expected: "a value greater than or equal to 1",
-                          }),
-                        )
-                        .check(
-                          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-                            expected: "a value less than or equal to 9007199254740991",
-                          }),
-                        ),
-                      columnNumber: Schema.Finite.check(
-                        Schema.isInt().annotate({ expected: "an integer" }),
-                      )
-                        .check(
-                          Schema.isGreaterThanOrEqualTo(1).annotate({
-                            expected: "a value greater than or equal to 1",
-                          }),
-                        )
-                        .check(
-                          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-                            expected: "a value less than or equal to 9007199254740991",
-                          }),
-                        ),
-                    }),
-                  ),
-                ),
-                Schema.Null,
-              ]),
-            ),
-            compatibility: Schema.optionalKey(
-              Schema.Union([
-                Schema.Struct({
-                  assessment: Schema.Union([
-                    Schema.Literal("risk"),
-                    Schema.Literal("degradation"),
-                    Schema.Literal("unverified"),
-                    Schema.Literal("not-applicable"),
-                  ]),
-                  title: Schema.String,
-                }),
-                Schema.Null,
-              ]),
-            ),
-          }),
-        ),
-        revision: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-      }),
-    ))() {}
-export class FromAddressRequiredError
-  extends /* @__PURE__ */ (() =>
-    Schema.TaggedError<FromAddressRequiredError>()(
-      "FromAddressRequiredError",
-      Schema.Struct({
-        message: Schema.String,
-        verifiedDomains: Schema.Array(Schema.String),
-        addresses: Schema.Array(Schema.String),
-      }),
-    ))() {}
-export class BrandAddressRequiredError
-  extends /* @__PURE__ */ (() =>
-    Schema.TaggedError<BrandAddressRequiredError>()(
-      "BrandAddressRequiredError",
-      Schema.Struct({ message: Schema.String, brand: Schema.Union([Schema.String, Schema.Null]) }),
-    ))() {}
-export class CampaignFooterRequiredError
-  extends /* @__PURE__ */ (() =>
-    Schema.TaggedError<CampaignFooterRequiredError>()(
-      "CampaignFooterRequiredError",
-      Schema.Struct({ message: Schema.String }),
-    ))() {}
-export class ExternalServiceError
-  extends /* @__PURE__ */ (() =>
-    Schema.TaggedError<ExternalServiceError>()(
-      "ExternalServiceError",
-      Schema.Struct({ message: Schema.String }),
-    ))() {}
-export class SenderNotReadyError
-  extends /* @__PURE__ */ (() =>
-    Schema.TaggedError<SenderNotReadyError>()(
-      "SenderNotReadyError",
-      Schema.Struct({
-        message: Schema.String,
-        sender: Schema.String,
-        retryAfterSeconds: Schema.optionalKey(
-          Schema.Union([
-            Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
-            Schema.Null,
-          ]),
-        ),
-      }),
-    ))() {}
-export class ServiceUnavailableError
-  extends /* @__PURE__ */ (() =>
-    Schema.TaggedError<ServiceUnavailableError>()(
-      "ServiceUnavailableError",
-      Schema.Struct({
-        message: Schema.String,
-        retryAfterSeconds: Schema.Finite.check(
-          Schema.isFinite().annotate({ expected: "a finite number" }),
-        ),
-      }),
-    ))() {}
 export class OnboardingReviewRequiredError
   extends /* @__PURE__ */ (() =>
     Schema.TaggedError<OnboardingReviewRequiredError>()(
@@ -6252,6 +6253,179 @@ export const UpdateWebhookPayload = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "UpdateWebhookPayload" }))();
+export type SkippedRecipient = {
+  readonly address: string;
+  readonly reason: "bounce" | "complaint" | "unsubscribe" | "manual" | "topic-unsubscribe";
+  readonly topicId?: TopicId | null;
+};
+export const SkippedRecipient = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    address: Schema.String,
+    reason: Schema.Union([
+      Schema.Literal("bounce"),
+      Schema.Literal("complaint"),
+      Schema.Literal("unsubscribe"),
+      Schema.Literal("manual"),
+      Schema.Literal("topic-unsubscribe"),
+    ]),
+    topicId: Schema.optionalKey(Schema.Union([TopicId, Schema.Null])),
+  }).annotate({ identifier: "SkippedRecipient" }))();
+export type NewsletterCreatePayload = {
+  readonly topicId?: TopicId | null;
+  readonly name?: string | null;
+  readonly description?: string | null;
+  readonly namespaceId?: NamespaceId | null;
+  readonly archiveEnabled?: boolean | null;
+  readonly publicationSlug?: string | null;
+};
+export const NewsletterCreatePayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    topicId: Schema.optionalKey(Schema.Union([TopicId, Schema.Null])),
+    name: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+        )
+          .check(
+            Schema.isMaxCodePoints(120).annotate({
+              expected: "a string with at most 120 code points",
+            }),
+          )
+          .check(
+            Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
+          ),
+        Schema.Null,
+      ]),
+    ),
+    description: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
+    archiveEnabled: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+    publicationSlug: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+          }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+  }).annotate({ identifier: "NewsletterCreatePayload" }))();
+export type SubscribePayload = {
+  readonly email: string;
+  readonly topicId: TopicId;
+  readonly from: { readonly email: string; readonly name?: string | null };
+  readonly templateSlug?: string | null;
+  readonly consentIp?: string | null;
+  readonly consentSource?: string | null;
+};
+export const SubscribePayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    email: Schema.String,
+    topicId: TopicId,
+    from: Schema.Struct({
+      email: Schema.String,
+      name: Schema.optionalKey(
+        Schema.Union([
+          Schema.String.check(
+            Schema.isMaxCodePoints(120).annotate({
+              expected: "a string with at most 120 code points",
+            }),
+          ).check(
+            Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
+          ),
+          Schema.Null,
+        ]),
+      ),
+    }).annotate({
+      description:
+        "Your verified email sender. The ordinary send pipeline selects its domain and customer brand.",
+    }),
+    templateSlug: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+    consentIp: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.annotate({
+          description: "The recipient IP recorded by your server when they requested subscription.",
+        })
+          .check(
+            Schema.isMaxCodePoints(128).annotate({
+              expected: "a string with at most 128 code points",
+            }),
+          )
+          .check(
+            Schema.isMaxLength(128).annotate({ expected: "a value with a length of at most 128" }),
+          ),
+        Schema.Null,
+      ]),
+    ),
+    consentSource: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.annotate({
+          description:
+            "The signup page or source recorded by your server when consent was requested.",
+        })
+          .check(
+            Schema.isMaxCodePoints(512).annotate({
+              expected: "a string with at most 512 code points",
+            }),
+          )
+          .check(
+            Schema.isMaxLength(512).annotate({ expected: "a value with a length of at most 512" }),
+          ),
+        Schema.Null,
+      ]),
+    ),
+  }).annotate({ identifier: "SubscribePayload" }))();
+export type CampaignAudience = {
+  readonly topicId: TopicId;
+  readonly includeTags?: globalThis.ReadonlyArray<string> | null;
+  readonly excludeTags?: globalThis.ReadonlyArray<string> | null;
+  readonly contactIds?: globalThis.ReadonlyArray<ContactId> | null;
+  readonly groupIds?: globalThis.ReadonlyArray<ContactGroupId> | null;
+};
+export const CampaignAudience = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    topicId: TopicId,
+    includeTags: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+    excludeTags: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+    contactIds: Schema.optionalKey(
+      Schema.Union([
+        Schema.Array(ContactId).check(
+          Schema.isMaxLength(25000).annotate({
+            expected: "a value with a length of at most 25000",
+          }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+    groupIds: Schema.optionalKey(
+      Schema.Union([
+        Schema.Array(ContactGroupId).check(
+          Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+  }).annotate({ identifier: "CampaignAudience" }))();
+export type JourneyGroupJoinedTrigger = {
+  readonly type: "contact.joined_group";
+  readonly groupId: ContactGroupId;
+};
+export const JourneyGroupJoinedTrigger = /* @__PURE__ */ (() =>
+  Schema.Struct({ type: Schema.Literal("contact.joined_group"), groupId: ContactGroupId }).annotate(
+    { identifier: "JourneyGroupJoinedTrigger" },
+  ))();
 export type WhatsAppStoredReaction = {
   readonly messageId: MessageId | null;
   readonly providerMessageId: string;
@@ -6631,140 +6805,6 @@ export const RenderTemplatePublicationPayload = /* @__PURE__ */ (() =>
     locale: Schema.optionalKey(RenderLocale),
     timeZone: Schema.optionalKey(RenderTimeZone),
   }).annotate({ identifier: "RenderTemplatePublicationPayload" }))();
-export type SkippedRecipient = {
-  readonly address: string;
-  readonly reason: "bounce" | "complaint" | "unsubscribe" | "manual" | "topic-unsubscribe";
-  readonly topicId?: TopicId | null;
-};
-export const SkippedRecipient = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    address: Schema.String,
-    reason: Schema.Union([
-      Schema.Literal("bounce"),
-      Schema.Literal("complaint"),
-      Schema.Literal("unsubscribe"),
-      Schema.Literal("manual"),
-      Schema.Literal("topic-unsubscribe"),
-    ]),
-    topicId: Schema.optionalKey(Schema.Union([TopicId, Schema.Null])),
-  }).annotate({ identifier: "SkippedRecipient" }))();
-export type NewsletterCreatePayload = {
-  readonly topicId?: TopicId | null;
-  readonly name?: string | null;
-  readonly description?: string | null;
-  readonly namespaceId?: NamespaceId | null;
-  readonly archiveEnabled?: boolean | null;
-  readonly publicationSlug?: string | null;
-};
-export const NewsletterCreatePayload = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    topicId: Schema.optionalKey(Schema.Union([TopicId, Schema.Null])),
-    name: Schema.optionalKey(
-      Schema.Union([
-        Schema.String.check(
-          Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
-        )
-          .check(
-            Schema.isMaxCodePoints(120).annotate({
-              expected: "a string with at most 120 code points",
-            }),
-          )
-          .check(
-            Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
-          ),
-        Schema.Null,
-      ]),
-    ),
-    description: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-    namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
-    archiveEnabled: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
-    publicationSlug: Schema.optionalKey(
-      Schema.Union([
-        Schema.String.check(
-          Schema.isPattern(
-            new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$", "u"),
-          ).annotate({
-            expected: "a string matching the RegExp ^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
-          }),
-        ),
-        Schema.Null,
-      ]),
-    ),
-  }).annotate({ identifier: "NewsletterCreatePayload" }))();
-export type SubscribePayload = {
-  readonly email: string;
-  readonly topicId: TopicId;
-  readonly from: { readonly email: string; readonly name?: string | null };
-  readonly templateSlug?: string | null;
-  readonly consentIp?: string | null;
-  readonly consentSource?: string | null;
-};
-export const SubscribePayload = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    email: Schema.String,
-    topicId: TopicId,
-    from: Schema.Struct({
-      email: Schema.String,
-      name: Schema.optionalKey(
-        Schema.Union([
-          Schema.String.check(
-            Schema.isMaxCodePoints(120).annotate({
-              expected: "a string with at most 120 code points",
-            }),
-          ).check(
-            Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
-          ),
-          Schema.Null,
-        ]),
-      ),
-    }).annotate({
-      description:
-        "Your verified email sender. The ordinary send pipeline selects its domain and customer brand.",
-    }),
-    templateSlug: Schema.optionalKey(
-      Schema.Union([
-        Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u")).annotate({
-            expected: "a string matching the RegExp ^[a-z0-9]+(?:-[a-z0-9]+)*$",
-          }),
-        ),
-        Schema.Null,
-      ]),
-    ),
-    consentIp: Schema.optionalKey(
-      Schema.Union([
-        Schema.String.annotate({
-          description: "The recipient IP recorded by your server when they requested subscription.",
-        })
-          .check(
-            Schema.isMaxCodePoints(128).annotate({
-              expected: "a string with at most 128 code points",
-            }),
-          )
-          .check(
-            Schema.isMaxLength(128).annotate({ expected: "a value with a length of at most 128" }),
-          ),
-        Schema.Null,
-      ]),
-    ),
-    consentSource: Schema.optionalKey(
-      Schema.Union([
-        Schema.String.annotate({
-          description:
-            "The signup page or source recorded by your server when consent was requested.",
-        })
-          .check(
-            Schema.isMaxCodePoints(512).annotate({
-              expected: "a string with at most 512 code points",
-            }),
-          )
-          .check(
-            Schema.isMaxLength(512).annotate({ expected: "a value with a length of at most 512" }),
-          ),
-        Schema.Null,
-      ]),
-    ),
-  }).annotate({ identifier: "SubscribePayload" }))();
 export type CampaignConversationRef = ConversationId | null;
 export const CampaignConversationRef = /* @__PURE__ */ (() =>
   Schema.Union([ConversationId, Schema.Null]).annotate({
@@ -6787,45 +6827,6 @@ export const RotateWhatsAppFlowEncryptionKeyPayload = /* @__PURE__ */ (() =>
   Schema.Struct({ numberId: Schema.optionalKey(WhatsAppNumberId) }).annotate({
     identifier: "RotateWhatsAppFlowEncryptionKeyPayload",
   }))();
-export type CampaignAudience = {
-  readonly topicId: TopicId;
-  readonly includeTags?: globalThis.ReadonlyArray<string> | null;
-  readonly excludeTags?: globalThis.ReadonlyArray<string> | null;
-  readonly contactIds?: globalThis.ReadonlyArray<ContactId> | null;
-  readonly groupIds?: globalThis.ReadonlyArray<ContactGroupId> | null;
-};
-export const CampaignAudience = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    topicId: TopicId,
-    includeTags: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
-    excludeTags: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
-    contactIds: Schema.optionalKey(
-      Schema.Union([
-        Schema.Array(ContactId).check(
-          Schema.isMaxLength(25000).annotate({
-            expected: "a value with a length of at most 25000",
-          }),
-        ),
-        Schema.Null,
-      ]),
-    ),
-    groupIds: Schema.optionalKey(
-      Schema.Union([
-        Schema.Array(ContactGroupId).check(
-          Schema.isMaxLength(100).annotate({ expected: "a value with a length of at most 100" }),
-        ),
-        Schema.Null,
-      ]),
-    ),
-  }).annotate({ identifier: "CampaignAudience" }))();
-export type JourneyGroupJoinedTrigger = {
-  readonly type: "contact.joined_group";
-  readonly groupId: ContactGroupId;
-};
-export const JourneyGroupJoinedTrigger = /* @__PURE__ */ (() =>
-  Schema.Struct({ type: Schema.Literal("contact.joined_group"), groupId: ContactGroupId }).annotate(
-    { identifier: "JourneyGroupJoinedTrigger" },
-  ))();
 export type CampaignLatestRun = {
   readonly id: CampaignRunId;
   readonly status:

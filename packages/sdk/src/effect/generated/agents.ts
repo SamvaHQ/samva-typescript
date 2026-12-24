@@ -1831,7 +1831,7 @@ export const AgentsReadinessEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Check agent readiness")
     .annotate(
       OpenApi.Description,
-      "Explains what the agent can run and where: each email address, WhatsApp number and phone number it answers on, each procedure and step on each channel, and each knowledge source, with a reason and the place to fix it. `of` reads the draft (default) or the published version. Calls answer from knowledge and record callbacks; they never check or book a calendar. Readiness explains; every action still rechecks access when it runs. Nothing is changed.",
+      "Explains what the agent can run and where: each email address, WhatsApp number and phone number it answers on, each procedure and step on each channel, and each knowledge source, with a reason and the place to fix it. `of` reads the draft (default) or the published version. Calls answer from knowledge, check available times on a connected calendar when permitted, and record callbacks; they never book an appointment or run a procedure. Readiness explains; every action still rechecks access when it runs. Nothing is changed.",
     ))();
 export const AgentsRerunTestsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("agentsRerunTests", "/v1/agents/:id/tests/rerun", {

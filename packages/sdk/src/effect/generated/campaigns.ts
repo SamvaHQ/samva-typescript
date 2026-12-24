@@ -255,9 +255,6 @@ export const CampaignPreview = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "CampaignPreview" }))();
-export type CampaignTestSend = { readonly id: MessageId };
-export const CampaignTestSend = /* @__PURE__ */ (() =>
-  Schema.Struct({ id: MessageId }).annotate({ identifier: "CampaignTestSend" }))();
 export type CampaignRunReportTopicUnsubscribes = {
   readonly topicId: TopicId;
   readonly count: number;
@@ -277,6 +274,9 @@ export const CampaignRunReportTopicUnsubscribes = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "CampaignRunReportTopicUnsubscribes" }))();
+export type CampaignTestSend = { readonly id: MessageId };
+export const CampaignTestSend = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MessageId }).annotate({ identifier: "CampaignTestSend" }))();
 export type CampaignRecipientPage = {
   readonly items: globalThis.ReadonlyArray<{
     readonly id: CampaignRecipientId;

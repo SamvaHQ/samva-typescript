@@ -1,6 +1,6 @@
 {
   "name": "@samva/webhooks",
-  "version": "0.70.1",
+  "version": "0.71.0",
   "description": "Runtime-neutral verification for Samva webhook deliveries",
   "keywords": [
     "samva",
@@ -57,13 +57,13 @@
     "access": "public"
   },
   "scripts": {
-    "build": "slot --all 'tsdown && tsc --project tsconfig.build.json \"$@\"'",
+    "build": "stagger run -- tsdown && stagger run -- tsc --project tsconfig.build.json",
     "prepack": "bun run build",
-    "test": "slot --all 'bun run test:generation && vitest run --root ../.. --project packages packages/webhooks/tests \"$@\"'",
-    "typecheck": "slot effect-tsgo tsrs --noEmit",
+    "test": "bun run test:generation && stagger run -- vitest run --root ../.. --project packages packages/webhooks/tests",
+    "typecheck": "stagger run -- effect-tsgo tsrs --noEmit",
     "generate": "bun run --filter @samva/openapi build && bun run scripts/generate.ts",
-    "test:generation": "slot --all 'bun run --filter @samva/openapi build && bun run scripts/generate.ts --check \"$@\"'",
-    "test:bundle": "slot --all 'bun run build && bun run scripts/check-bundle.ts \"$@\"'"
+    "test:generation": "bun run --filter @samva/openapi build && stagger run -- bun run scripts/generate.ts --check",
+    "test:bundle": "bun run build && stagger run -- bun run scripts/check-bundle.ts"
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",

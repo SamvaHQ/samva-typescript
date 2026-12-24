@@ -1,3 +1,23 @@
+## samva@0.71.0
+
+### See which conversations already have a reply waiting
+
+Ask for reply evidence when you list threads across your mailboxes, and each one now carries
+`pendingReply` when a reply is already waiting for approval, being sent or unconfirmed. A
+conversation needs your reply when `replyEvidence.waitingOn` is `us` and `pendingReply` is absent.
+Reply evidence now covers WhatsApp conversations as well as email.
+
+`samva mailboxes all-threads --include-reply-evidence` prints the waiting reply under each
+conversation.
+
+### Read a campaign before approving its send
+
+`approvalRequests.review` returns what a pending request's campaign sends would do now: sender,
+message, start time and audience. Pass its `digest` as `reviewDigest` to `approvalRequests.approve`.
+Approving a campaign send without the current digest now returns `409` with the code
+`review_changed`, and the request stays pending. `approvalRequests.approveAll` leaves campaign sends
+pending until each is reviewed.
+
 ## samva@0.70.1
 
 ### See why a signed webhook was rejected

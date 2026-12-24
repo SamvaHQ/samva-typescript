@@ -389,7 +389,7 @@ export const CallHistoryItem = /* @__PURE__ */ (() =>
     summary: Schema.Union([Schema.String, Schema.Null]),
     request: Schema.Union([Schema.String, Schema.Null]).annotate({
       description:
-        "What the caller asked the team to act on, as the agent wrote it down. Null when the call recorded no request.",
+        "What the team is asked to act on: the caller's request, as the agent wrote it down, and anything Samva asks for after the call. Null when there is neither.",
     }),
     startedAt: Schema.String,
     answeredAt: Schema.Union([Schema.String, Schema.Null]),

@@ -166,35 +166,6 @@ export const ContactLookup = /* @__PURE__ */ (() =>
       ),
     }),
   ]).annotate({ identifier: "ContactLookup" }))();
-export type ContactActivityPage = {
-  readonly items: globalThis.ReadonlyArray<{
-    readonly id: MessageId;
-    readonly channel: string;
-    readonly direction: string;
-    readonly status: string;
-    readonly subject: string | null;
-    readonly snippet: string | null;
-    readonly createdAt: string;
-    readonly conversationId: ConversationId | null;
-  }>;
-  readonly nextCursor: string | null;
-};
-export const ContactActivityPage = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    items: Schema.Array(
-      Schema.Struct({
-        id: MessageId,
-        channel: Schema.String,
-        direction: Schema.String,
-        status: Schema.String,
-        subject: Schema.Union([Schema.String, Schema.Null]),
-        snippet: Schema.Union([Schema.String, Schema.Null]),
-        createdAt: Schema.String,
-        conversationId: Schema.Union([ConversationId, Schema.Null]),
-      }),
-    ),
-    nextCursor: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "ContactActivityPage" }))();
 export type ContactListMembership = {
   readonly id: ContactGroupId;
   readonly name: string;
@@ -251,6 +222,35 @@ export const ContactGroupMembershipPage = /* @__PURE__ */ (() =>
     ),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "ContactGroupMembershipPage" }))();
+export type ContactActivityPage = {
+  readonly items: globalThis.ReadonlyArray<{
+    readonly id: MessageId;
+    readonly channel: string;
+    readonly direction: string;
+    readonly status: string;
+    readonly subject: string | null;
+    readonly snippet: string | null;
+    readonly createdAt: string;
+    readonly conversationId: ConversationId | null;
+  }>;
+  readonly nextCursor: string | null;
+};
+export const ContactActivityPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(
+      Schema.Struct({
+        id: MessageId,
+        channel: Schema.String,
+        direction: Schema.String,
+        status: Schema.String,
+        subject: Schema.Union([Schema.String, Schema.Null]),
+        snippet: Schema.Union([Schema.String, Schema.Null]),
+        createdAt: Schema.String,
+        conversationId: Schema.Union([ConversationId, Schema.Null]),
+      }),
+    ),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "ContactActivityPage" }))();
 export type ContactProfile = {
   readonly firstName?: string | null;
   readonly lastName?: string | null;

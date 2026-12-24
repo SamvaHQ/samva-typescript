@@ -1,6 +1,6 @@
 {
   "name": "samva",
-  "version": "0.70.1",
+  "version": "0.71.0",
   "description": "TypeScript SDK for the Samva email and WhatsApp API",
   "keywords": [
     "api-client",
@@ -266,22 +266,22 @@
     "access": "public"
   },
   "scripts": {
-    "build": "slot --all 'NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=8192\" tsdown && tsc --project tsconfig.build.json \"$@\" && bun run scripts/rewrite-declaration-specifiers.ts'",
+    "build": "NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=8192\" stagger run -- tsdown && stagger run -- tsc --project tsconfig.build.json && bun run scripts/rewrite-declaration-specifiers.ts",
     "prepack": "bun run build",
     "generate:openapi": "bun run scripts/openapi.ts",
     "generate:promises": "bun run codegen/generate-promises.ts && bun run scripts/generate-promise-errors.ts && oxfmt --config=../../oxfmt.config.ts src/client src/promises/errors.gen.ts src/promises/types.gen.ts",
     "generate:effect": "bun run codegen/generate-effect.ts && bun run codegen/generate-registry.ts && bun run codegen/normalize-effect.ts",
     "generate": "bun run --filter @samva/openapi build && bun run generate:openapi && bun run generate:promises && bun run generate:effect",
-    "test": "slot vitest run --root ../.. --project packages packages/sdk/tests",
-    "test:generation": "slot --all bun run scripts/check-generation.ts",
-    "test:packed": "slot --all 'bun run build && bun run scripts/test-packed-consumers.ts \"$@\"'",
-    "test:tarball": "slot --all 'bun run build && bun run scripts/check-tarball.ts \"$@\"'",
-    "test:startup": "slot --all 'bun run build && bun run scripts/check-startup.ts \"$@\"'",
-    "test:tree-shaking": "slot --all 'bun run build && bun run scripts/check-tree-shaking.ts \"$@\"'",
-    "typecheck": "slot 'effect-tsgo tsrs --noEmit && effect-tsgo tsrs --noEmit -p codegen/tsconfig.json && effect-tsgo tsrs --noEmit -p tests/tsconfig.json && effect-tsgo tsrs --noEmit --project tests/parity/tsconfig.json \"$@\"'"
+    "test": "stagger run -- vitest run --root ../.. --project packages packages/sdk/tests",
+    "test:generation": "stagger run -- bun run scripts/check-generation.ts",
+    "test:packed": "bun run build && stagger run -- bun run scripts/test-packed-consumers.ts",
+    "test:tarball": "bun run build && stagger run -- bun run scripts/check-tarball.ts",
+    "test:startup": "bun run build && stagger run -- bun run scripts/check-startup.ts",
+    "test:tree-shaking": "bun run build && stagger run -- bun run scripts/check-tree-shaking.ts",
+    "typecheck": "stagger run -- effect-tsgo tsrs --noEmit && stagger run -- effect-tsgo tsrs --noEmit -p codegen/tsconfig.json && stagger run -- effect-tsgo tsrs --noEmit -p tests/tsconfig.json && stagger run -- effect-tsgo tsrs --noEmit --project tests/parity/tsconfig.json"
   },
   "dependencies": {
-    "@samva/webhooks": "workspace:0.70.1"
+    "@samva/webhooks": "workspace:0.71.0"
   },
   "devDependencies": {
     "@effect/openapi-generator": "catalog:effect",
