@@ -73,8 +73,16 @@ function normalizeMessageRecipient<Recipient extends object>(
     [addressKey]: address,
     name,
     displayName,
+    id,
+    externalId,
+    profile,
+    metadata,
   } = recipient as {
     readonly contactId?: string;
+    readonly id?: string;
+    readonly externalId?: string;
+    readonly profile?: object;
+    readonly metadata?: object;
     readonly email?: string;
     readonly phone?: string;
     readonly name?: string;
@@ -86,6 +94,11 @@ function normalizeMessageRecipient<Recipient extends object>(
       [addressKey]: address,
       ...(name === undefined ? {} : { name }),
       ...(displayName === undefined ? {} : { displayName }),
+      // Details to save on the contact, which a listed one (it has an `id`) already holds. Sending
+      // its own back would ask a send-only key for contact write access.
+      ...(id !== undefined || externalId === undefined ? {} : { externalId }),
+      ...(id !== undefined || profile === undefined ? {} : { profile }),
+      ...(id !== undefined || metadata === undefined ? {} : { metadata }),
     } as Recipient;
   }
 

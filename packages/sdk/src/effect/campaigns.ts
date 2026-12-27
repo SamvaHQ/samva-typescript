@@ -2,6 +2,7 @@
 import {
   campaignsPreview,
   campaignsSendTest,
+  campaignsEstimateAudience,
   campaignsCreate,
   campaignsList,
   campaignsGet,
@@ -9,6 +10,7 @@ import {
   campaignsArchive,
   campaignsScheduleRun,
   campaignsListRuns,
+  campaignsExcludeRecipients,
   campaignsGetRun,
   campaignsGetRunReport,
   campaignsPauseRun,
@@ -19,6 +21,7 @@ import {
 import {
   CampaignsPreviewEndpoint,
   CampaignsSendTestEndpoint,
+  CampaignsEstimateAudienceEndpoint,
   CampaignsCreateEndpoint,
   CampaignsListEndpoint,
   CampaignsGetEndpoint,
@@ -26,6 +29,7 @@ import {
   CampaignsArchiveEndpoint,
   CampaignsScheduleRunEndpoint,
   CampaignsListRunsEndpoint,
+  CampaignsExcludeRecipientsEndpoint,
   CampaignsGetRunEndpoint,
   CampaignsGetRunReportEndpoint,
   CampaignsPauseRunEndpoint,
@@ -44,6 +48,11 @@ export const sendTest = /* @__PURE__ */ operation(
   "campaignsSendTest",
   CampaignsSendTestEndpoint,
   campaignsSendTest,
+);
+export const estimateAudience = /* @__PURE__ */ operation(
+  "campaignsEstimateAudience",
+  CampaignsEstimateAudienceEndpoint,
+  campaignsEstimateAudience,
 );
 export const create = /* @__PURE__ */ operation(
   "campaignsCreate",
@@ -75,6 +84,11 @@ export const listRuns = /* @__PURE__ */ operation(
   "campaignsListRuns",
   CampaignsListRunsEndpoint,
   campaignsListRuns,
+);
+export const excludeRecipients = /* @__PURE__ */ operation(
+  "campaignsExcludeRecipients",
+  CampaignsExcludeRecipientsEndpoint,
+  campaignsExcludeRecipients,
 );
 export const getRun = /* @__PURE__ */ operation(
   "campaignsGetRun",

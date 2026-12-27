@@ -6,7 +6,7 @@ import type { TopicSubscriptionCheck } from "../src";
 import * as Client from "../src/effect/client";
 import * as Email from "../src/effect/email";
 import { FromAddressRequiredError } from "../src/effect/errors";
-import { ContactCustomFields } from "../src/effect/generated/contacts";
+import { ContactCustomFields } from "../src/effect/generated/shared";
 import { TopicsGetEndpoint } from "../src/effect/generated/topics";
 import { withResponseDiagnostics } from "../src/effect/internal/client";
 import { describeIssue } from "../src/effect/internal/decode-diagnostics";

@@ -3765,7 +3765,7 @@ export type ApiKeyAccess =
       resources: ApiKeyResourceAccess;
       mailboxes?: ApiKeyMailboxAccess | null | undefined;
       /**
-       * Confines the key to one namespace: it reaches only that namespace's domains, senders, numbers, mailboxes, contacts, templates, and messages, never organization-level ones, and only endpoints that confine to a namespace (others answer 403). It holds grants only on `mailboxes`, `messages`, `email`, `domains`, `contacts`, and `templates`. A key scoped to listed mailboxes holds mailbox access only.
+       * Confines the key to one namespace: it reaches only that namespace's domains, senders, numbers, mailboxes, contacts, templates, and messages, never organization-level ones, and only endpoints that confine to a namespace (others answer 403). It holds grants only on `mailboxes`, `messages`, `announcements`, `email`, `domains`, `contacts`, and `templates`. A key scoped to listed mailboxes holds mailbox access only.
        */
       namespaceId?: NamespaceId | null | undefined;
     };
@@ -3786,6 +3786,7 @@ export type ApiKeyMailboxAccess = {
 
 export type ApiKeyResourceAccess = {
   messages?: "read" | "write" | null | undefined;
+  announcements?: "read" | "write" | null | undefined;
   email?: "read" | "write" | null | undefined;
   sms?: "read" | "write" | null | undefined;
   whatsapp?: "read" | "write" | null | undefined;
@@ -5116,6 +5117,7 @@ export type CampaignLatestRun = {
   skippedCount: number;
   pendingCount: number;
   estimatedCompletionAt: string | null;
+  holdReason: string | null;
 };
 
 export type Newsletter = {
@@ -8984,7 +8986,8 @@ export type CampaignRecipientPage = {
   items: Array<{
     id: CampaignRecipientId;
     runId: CampaignRunId;
-    contactId: ContactId;
+    contactId: ContactId | null;
+    reference: string | null;
     contact: ContactReferenceSummary | null;
     status: "pending" | "dispatching" | "dispatched" | "failed" | "skipped";
     messageId: string | null;
@@ -9002,11 +9005,37 @@ export type CampaignRecipientPage = {
       | "run_cancelled"
       | "run_failed"
       | "missing_merge_field"
+      | "duplicate"
+      | "invalid_address"
+      | "excluded"
       | null;
+    duplicateOf: string | null;
+    delivery: CampaignRecipientDelivery | null;
+    contactDetails: CampaignRecipientContactDetails;
     createdAt: string;
     updatedAt: string;
   }>;
   nextCursor: string | null;
+};
+
+export type CampaignRecipientContactDetails = "applied" | "conflict" | "forbidden" | null;
+
+export type CampaignRecipientDelivery = {
+  /**
+   * `pending`: not handed to the mail provider yet. `unknown`: handed over, with no report yet. `delivered`, `soft_bounce`, `hard_bounce` and `complaint` are what the provider reported; a bounce or complaint can arrive after a delivery and replaces it. `failed`: it could not be delivered for another reason.
+   */
+  outcome:
+    | "pending"
+    | "unknown"
+    | "delivered"
+    | "soft_bounce"
+    | "hard_bounce"
+    | "complaint"
+    | "failed";
+  /**
+   * When the reported outcome happened; null while pending or unknown.
+   */
+  at: string | null;
 };
 
 export type CampaignRecipientId = string;
@@ -9045,6 +9074,7 @@ export type CampaignRun = {
   holdReason: string | null;
   holdDomainId: EmailDomainId | null;
   holdUntil: string | null;
+  pilotContinuedAt: string | null;
   capacityWarning: string | null;
   lastContactId: string | null;
   /**
@@ -9068,15 +9098,55 @@ export type CampaignRunSkippedReason = {
     | "inactive"
     | "run_cancelled"
     | "run_failed"
-    | "missing_merge_field";
+    | "missing_merge_field"
+    | "duplicate"
+    | "invalid_address"
+    | "excluded";
   count: number;
 };
 
 export type CampaignPolicy = {
+  /**
+   * How many recipients the run loads at a time. It does not pause the run.
+   */
   pageSize?: number | null | undefined;
+  /**
+   * Service announcements only. The run emails at most this many recipients, waits for them to be sent, then pauses until someone resumes it with continuePilot. An audience no larger than this finishes without pausing.
+   */
+  pilotSize?: number | null | undefined;
 };
 
-export type CampaignAudience = {
+export type CampaignAudience = CampaignTopicAudience | CampaignServiceAudience;
+
+export type CampaignServiceAudience = {
+  kind: "service";
+  revision: CampaignServiceRevision;
+  namespaceId: NamespaceId | null;
+  /**
+   * Recipients you submitted.
+   */
+  inputs: number;
+  /**
+   * Distinct valid addresses among them, each sent to at most once.
+   */
+  destinations: number;
+  /**
+   * Recipients whose address repeats an earlier one.
+   */
+  duplicates: number;
+  /**
+   * Recipients whose address is not valid.
+   */
+  invalid: number;
+};
+
+/**
+ * Your name for this exact announcement. The same revision and inputs return the original campaign; any changed input conflicts, so a correction needs a new revision.
+ */
+export type CampaignServiceRevision = string;
+
+export type CampaignTopicAudience = {
+  kind?: "topic" | null | undefined;
   topicId: TopicId;
   includeTags?: Array<string> | null | undefined;
   excludeTags?: Array<string> | null | undefined;
@@ -9225,7 +9295,7 @@ export type CampaignEmailContent = {
   inReplyToMessageId?: MessageId | null | undefined;
   replyTo?: StoredReplyToAddresses | undefined;
   /**
-   * The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic.
+   * The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one.
    */
   topicId?: TopicId | null | undefined;
   tracking?: EmailTrackingOverrideV1 | undefined;
@@ -9304,7 +9374,10 @@ export type CampaignRunReportSkippedReason = {
     | "inactive"
     | "run_cancelled"
     | "run_failed"
-    | "missing_merge_field";
+    | "missing_merge_field"
+    | "duplicate"
+    | "invalid_address"
+    | "excluded";
   count: number;
 };
 
@@ -9329,6 +9402,31 @@ export type CampaignRunPage = {
   items: Array<CampaignRun>;
   nextCursor: string | null;
 };
+
+export type CampaignExclusionResult = {
+  /**
+   * Addresses this campaign will now never send to.
+   */
+  excluded: number;
+  /**
+   * Addresses whose message Samva had already accepted, or whose outcome was already final.
+   */
+  alreadySettled: number;
+  /**
+   * Entries that name no recipient of this campaign.
+   */
+  unknown: number;
+};
+
+export type ExcludeCampaignRecipients = {
+  references?: Array<CampaignServiceRecipientReference> | null | undefined;
+  emails?: Array<string> | null | undefined;
+};
+
+/**
+ * Your opaque id for this recipient, unique in the campaign. Results use it, so never put personal information in it.
+ */
+export type CampaignServiceRecipientReference = string;
 
 export type Campaign = {
   id: CampaignId;
@@ -9420,7 +9518,7 @@ export type CampaignEmailInput = {
   inReplyToMessageId?: MessageId | null | undefined;
   replyTo?: ReplyToAddresses | undefined;
   /**
-   * The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic.
+   * The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one.
    */
   topicId?: TopicId | null | undefined;
   tracking?: EmailTrackingOverrideV1 | undefined;
@@ -9456,14 +9554,90 @@ export type CampaignListItem = {
   series: SendsSeries;
 };
 
+export type CampaignAudienceInput = CampaignTopicAudience | CampaignServiceAudienceInput;
+
+export type CampaignServiceAudienceInput = {
+  kind: "service";
+  revision: CampaignServiceRevision;
+  namespaceId?: NamespaceId | null | undefined;
+  recipients: Array<CampaignServiceRecipient>;
+};
+
+export type CampaignServiceRecipient = {
+  reference: CampaignServiceRecipientReference;
+  email: string;
+  name?: string | null | undefined;
+  externalId?: RecipientExternalId | null | undefined;
+  profile?: RecipientContactProfile | null | undefined;
+  metadata?: JsonObjectWritable | null | undefined;
+};
+
+export type RecipientContactProfile = {
+  firstName?: string | null | undefined;
+  lastName?: string | null | undefined;
+  company?: string | null | undefined;
+  jobTitle?: string | null | undefined;
+  location?: ContactLocation | null | undefined;
+  customFields?: ContactCustomFieldsWritable | null | undefined;
+};
+
+export type RecipientExternalId = string;
+
+export type CampaignAudienceEstimate = {
+  total: number;
+  eligible: number;
+  excluded: Array<CampaignAudienceExclusion>;
+};
+
+export type CampaignAudienceExclusion = {
+  reason:
+    | "unsubscribed"
+    | "not_added"
+    | "blocked"
+    | "suppressed"
+    | "opted_out"
+    | "consent_required"
+    | "unreachable"
+    | "no_identity"
+    | "inactive"
+    | "run_cancelled"
+    | "run_failed"
+    | "missing_merge_field"
+    | "duplicate"
+    | "invalid_address"
+    | "excluded";
+  count: number;
+};
+
+export type CampaignEstimateAudience = CampaignTopicAudience | CampaignServiceEstimate;
+
+export type CampaignServiceEstimate = {
+  kind: "service";
+  campaignId: CampaignId;
+};
+
 export type CampaignTestSend = {
   id: MessageId;
 };
 
+export type CampaignCompositionInput = CampaignComposition | SavedCampaignComposition;
+
+export type SavedCampaignComposition = {
+  campaignId: CampaignId;
+  contactId?: ContactId | null | undefined;
+};
+
 export type CampaignComposition = {
   content: CampaignContentInput;
-  audience: CampaignAudience;
+  audience: CampaignCompositionAudience;
   contactId?: ContactId | null | undefined;
+};
+
+export type CampaignCompositionAudience = CampaignTopicAudience | CampaignServiceComposition;
+
+export type CampaignServiceComposition = {
+  kind: "service";
+  namespaceId?: NamespaceId | null | undefined;
 };
 
 export type CampaignPreview = {
@@ -9855,7 +10029,7 @@ export type StoredEmailContent = {
   inReplyToMessageId?: MessageId | null | undefined;
   replyTo?: StoredReplyToAddresses | undefined;
   /**
-   * The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic.
+   * The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one.
    */
   topicId?: TopicId | null | undefined;
   tracking?: EmailTrackingOverrideV1 | undefined;
@@ -9962,7 +10136,7 @@ export type EmailDispatchContent = {
   inReplyToMessageId?: MessageId | null | undefined;
   replyTo?: ReplyToAddresses | undefined;
   /**
-   * The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic.
+   * The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one.
    */
   topicId?: TopicId | null | undefined;
   tracking?: EmailTrackingOverrideV1 | undefined;
@@ -11222,9 +11396,9 @@ export type EmailSendMessagePayload = {
   conversationId?: ConversationId | null | undefined;
   metadata?: MessageMetadataWritable | undefined;
   channel: "email";
-  to: EmailRecipients;
-  cc?: EmailCcRecipients | undefined;
-  bcc?: EmailBccRecipients | undefined;
+  to: EmailSendRecipients;
+  cc?: EmailSendCcRecipients | undefined;
+  bcc?: EmailSendBccRecipients | undefined;
   from?: EmailSender | undefined;
   email: EmailContent;
   /**
@@ -11248,13 +11422,35 @@ export type EmailContent = {
   inReplyToMessageId?: MessageId | null | undefined;
   replyTo?: ReplyToAddresses | undefined;
   /**
-   * The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic.
+   * The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one.
    */
   topicId?: TopicId | null | undefined;
   tracking?: EmailTrackingOverrideV1 | undefined;
   footer?: EmailFooterOverride | undefined;
   headers?: EmailCustomHeadersWritable | null | undefined;
 };
+
+export type EmailSendBccRecipients = Array<EmailSendRecipient> | null;
+
+/**
+ * An existing contact, or an address. Samva reuses the contact with that address in the sending namespace, or creates one named by `name`. `externalId`, `profile` and `metadata` fill what is blank on that contact once the email is recorded. They need contacts:create and contacts:update.
+ */
+export type EmailSendRecipient =
+  | {
+      contactId: ContactId;
+    }
+  | {
+      email: string;
+      name?: string | null | undefined;
+      displayName?: string | null | undefined;
+      externalId?: RecipientExternalId | null | undefined;
+      profile?: RecipientContactProfile | null | undefined;
+      metadata?: JsonObjectWritable | null | undefined;
+    };
+
+export type EmailSendCcRecipients = Array<EmailSendRecipient> | null;
+
+export type EmailSendRecipients = Array<EmailSendRecipient>;
 
 export type UnifiedMessageReceipt = OrderedMessageReceipt | MessageReceipt;
 
@@ -11794,7 +11990,22 @@ export type ApprovalReviewCampaign = {
   audience: ApprovalReviewAudience;
 };
 
-export type ApprovalReviewAudience = {
+export type ApprovalReviewAudience = ApprovalReviewTopicAudience | ApprovalReviewServiceAudience;
+
+export type ApprovalReviewServiceAudience = {
+  kind: "service";
+  revision: string;
+  inputs: number;
+  destinations: number;
+  duplicates: number;
+  invalid: number;
+  pilotSize: number | null;
+  writesContacts: boolean;
+  estimate: CampaignAudienceEstimate | null;
+};
+
+export type ApprovalReviewTopicAudience = {
+  kind: "topic";
   topic: {
     id: TopicId;
     name: string;
@@ -11807,26 +12018,7 @@ export type ApprovalReviewAudience = {
   includeTags: Array<string>;
   excludeTags: Array<string>;
   contacts: number;
-  estimate: {
-    total: number;
-    eligible: number;
-    excluded: Array<{
-      reason:
-        | "unsubscribed"
-        | "not_added"
-        | "blocked"
-        | "suppressed"
-        | "opted_out"
-        | "consent_required"
-        | "unreachable"
-        | "no_identity"
-        | "inactive"
-        | "run_cancelled"
-        | "run_failed"
-        | "missing_merge_field";
-      count: number;
-    }>;
-  } | null;
+  estimate: CampaignAudienceEstimate | null;
 };
 
 export type ApprovalReviewText = {
@@ -12903,9 +13095,9 @@ export type MessagesValidateEmailData = {
     conversationId?: ConversationId | null | undefined;
     metadata?: MessageMetadataWritable | undefined;
     channel: "email";
-    to: EmailRecipients;
-    cc?: EmailCcRecipients | undefined;
-    bcc?: EmailBccRecipients | undefined;
+    to: EmailSendRecipients;
+    cc?: EmailSendCcRecipients | undefined;
+    bcc?: EmailSendBccRecipients | undefined;
     from?: EmailSender | undefined;
     email: EmailContent;
     /**
@@ -15081,11 +15273,7 @@ export type ScheduledMessagesResumeResponse =
   ScheduledMessagesResumeResponses[keyof ScheduledMessagesResumeResponses];
 
 export type CampaignsPreviewData = {
-  body: {
-    content: CampaignContentInput;
-    audience: CampaignAudience;
-    contactId?: ContactId | null | undefined;
-  };
+  body: CampaignComposition | SavedCampaignComposition;
   path?: never;
   query?: never;
   url: "/v1/campaigns/preview";
@@ -15113,17 +15301,26 @@ export type CampaignsPreviewErrors = {
    */
   409: ConflictError;
   /**
-   * TemplateSourceError | ValidationError
+   * TemplateSourceError | ValidationError | FromAddressRequiredError | BrandAddressRequiredError | CampaignFooterRequiredError
    */
-  422: TemplateSourceError | ValidationError;
+  422:
+    | TemplateSourceError
+    | ValidationError
+    | FromAddressRequiredError
+    | BrandAddressRequiredError
+    | CampaignFooterRequiredError;
   /**
    * InternalError
    */
   500: InternalError;
   /**
-   * ServiceUnavailableError
+   * ExternalServiceError
    */
-  503: ServiceUnavailableError;
+  502: ExternalServiceError;
+  /**
+   * ServiceUnavailableError | SenderNotReadyError
+   */
+  503: ServiceUnavailableError | SenderNotReadyError;
   /**
    * GatewayTimeoutError
    */
@@ -15142,11 +15339,7 @@ export type CampaignsPreviewResponses = {
 export type CampaignsPreviewResponse = CampaignsPreviewResponses[keyof CampaignsPreviewResponses];
 
 export type CampaignsSendTestData = {
-  body: {
-    content: CampaignContentInput;
-    audience: CampaignAudience;
-    contactId?: ContactId | null | undefined;
-  };
+  body: CampaignComposition | SavedCampaignComposition;
   path?: never;
   query?: never;
   url: "/v1/campaigns/test-send";
@@ -15220,11 +15413,73 @@ export type CampaignsSendTestResponses = {
 export type CampaignsSendTestResponse =
   CampaignsSendTestResponses[keyof CampaignsSendTestResponses];
 
+export type CampaignsEstimateAudienceData = {
+  body: {
+    audience: CampaignEstimateAudience;
+    channel: "email";
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/campaigns/estimate-audience";
+};
+
+export type CampaignsEstimateAudienceErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CampaignsEstimateAudienceError =
+  CampaignsEstimateAudienceErrors[keyof CampaignsEstimateAudienceErrors];
+
+export type CampaignsEstimateAudienceResponses = {
+  /**
+   * CampaignAudienceEstimate
+   */
+  200: CampaignAudienceEstimate;
+};
+
+export type CampaignsEstimateAudienceResponse =
+  CampaignsEstimateAudienceResponses[keyof CampaignsEstimateAudienceResponses];
+
 export type CampaignsListData = {
   body?: never;
   path?: never;
   query?: {
     status?: "draft" | "archived" | undefined;
+    /**
+     * Only the service announcement created with this revision. A revision is unique in its namespace, so name the namespace too when several use the same one.
+     */
+    revision?: CampaignServiceRevision | undefined;
+    /**
+     * Only service announcements in this namespace.
+     */
+    namespaceId?: NamespaceId | undefined;
     limit?: number | null | undefined;
     cursor?: string | undefined;
   };
@@ -15274,7 +15529,7 @@ export type CampaignsCreateData = {
     name: string;
     channel: "sms" | "whatsapp" | "email";
     content: CampaignContentInput;
-    audience: CampaignAudience;
+    audience: CampaignAudienceInput;
     policy?: CampaignPolicy | null | undefined;
   };
   path?: never;
@@ -15304,9 +15559,13 @@ export type CampaignsCreateErrors = {
    */
   404: ResourceNotFoundError;
   /**
-   * ValidationError
+   * ConflictError
    */
-  422: ValidationError;
+  409: ConflictError;
+  /**
+   * ValidationError | FromAddressRequiredError | TemplateSourceError
+   */
+  422: ValidationError | FromAddressRequiredError | TemplateSourceError;
   /**
    * InternalError
    */
@@ -15315,6 +15574,10 @@ export type CampaignsCreateErrors = {
    * BillingProviderError
    */
   502: BillingProviderError;
+  /**
+   * SenderNotReadyError | ServiceUnavailableError
+   */
+  503: SenderNotReadyError | ServiceUnavailableError;
   /**
    * GatewayTimeoutError
    */
@@ -15387,7 +15650,7 @@ export type CampaignsUpdateData = {
   body: {
     name?: string | null | undefined;
     content?: CampaignContentInput | null | undefined;
-    audience?: CampaignAudience | null | undefined;
+    audience?: CampaignTopicAudience | null | undefined;
     policy?: CampaignPolicy | null | undefined;
   };
   path: {
@@ -15641,6 +15904,62 @@ export type CampaignsScheduleRunResponses = {
 export type CampaignsScheduleRunResponse =
   CampaignsScheduleRunResponses[keyof CampaignsScheduleRunResponses];
 
+export type CampaignsExcludeRecipientsData = {
+  body: {
+    references?: Array<CampaignServiceRecipientReference> | null | undefined;
+    emails?: Array<string> | null | undefined;
+  };
+  path: {
+    id: CampaignId;
+  };
+  query?: never;
+  url: "/v1/campaigns/{id}/exclusions";
+};
+
+export type CampaignsExcludeRecipientsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CampaignsExcludeRecipientsError =
+  CampaignsExcludeRecipientsErrors[keyof CampaignsExcludeRecipientsErrors];
+
+export type CampaignsExcludeRecipientsResponses = {
+  /**
+   * CampaignExclusionResult
+   */
+  200: CampaignExclusionResult;
+};
+
+export type CampaignsExcludeRecipientsResponse =
+  CampaignsExcludeRecipientsResponses[keyof CampaignsExcludeRecipientsResponses];
+
 export type CampaignsGetRunData = {
   body?: never;
   path: {
@@ -15814,7 +16133,12 @@ export type CampaignsResumeRunData = {
     id: CampaignId;
     runId: CampaignRunId;
   };
-  query?: never;
+  query?: {
+    /**
+     * Set to true to send the rest of a service announcement whose pilot is waiting for review. Refused for any other pause.
+     */
+    continuePilot?: boolean | null | undefined;
+  };
   url: "/v1/campaigns/{id}/runs/{runId}/resume";
 };
 

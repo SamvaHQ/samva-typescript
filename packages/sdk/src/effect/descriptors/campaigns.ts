@@ -13,6 +13,13 @@ export const campaignsSendTest = {
   paginated: false,
   call: { kind: "payload" },
 } as const;
+export const campaignsEstimateAudience = {
+  group: "Campaigns",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "payload" },
+} as const;
 export const campaignsCreate = {
   group: "Campaigns",
   method: "POST",
@@ -62,6 +69,13 @@ export const campaignsListRuns = {
   paginated: true,
   call: { kind: "pathParams", paths: ["id"] },
 } as const;
+export const campaignsExcludeRecipients = {
+  group: "Campaigns",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
+} as const;
 export const campaignsGetRun = {
   group: "Campaigns",
   method: "GET",
@@ -88,7 +102,7 @@ export const campaignsResumeRun = {
   method: "POST",
   idempotent: false,
   paginated: false,
-  call: { kind: "path", paths: ["id", "runId"] },
+  call: { kind: "pathParams", paths: ["id", "runId"] },
 } as const;
 export const campaignsCancelRun = {
   group: "Campaigns",

@@ -8,10 +8,12 @@ import {
   ApiKeySecurityMiddleware,
   BillingProviderError,
   ConflictError,
+  ContactCustomFields,
   ContactGroupId,
   ContactId,
   ContactIdentity,
   ContactIdentityId,
+  ContactLocation,
   ConversationId,
   ForbiddenError,
   GatewayTimeoutError,
@@ -28,17 +30,6 @@ import {
   ValidationError,
 } from "./shared";
 
-export type ContactCustomFields = { readonly [x: string]: string | number | boolean | null };
-export const ContactCustomFields = /* @__PURE__ */ (() =>
-  Schema.Record(
-    Schema.String,
-    Schema.Union([
-      Schema.String,
-      Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
-      Schema.Boolean,
-      Schema.Null,
-    ]),
-  ).annotate({ identifier: "ContactCustomFields" }))();
 export type ContactIdentityInput = {
   readonly type: "email" | "phone";
   readonly identifier: string;
@@ -50,19 +41,6 @@ export const ContactIdentityInput = /* @__PURE__ */ (() =>
     identifier: Schema.String,
     verified: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
   }).annotate({ identifier: "ContactIdentityInput" }))();
-export type ContactLocation = {
-  readonly country: string;
-  readonly state: string;
-  readonly city: string;
-  readonly timezone: string;
-};
-export const ContactLocation = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    country: Schema.String,
-    state: Schema.String,
-    city: Schema.String,
-    timezone: Schema.String,
-  }).annotate({ identifier: "ContactLocation" }))();
 export type ContactPreferences = {
   readonly preferredChannels?: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email"> | null;
   readonly language?: string | null;

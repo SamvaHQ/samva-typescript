@@ -96,6 +96,7 @@ import {
   CampaignsGetEndpoint,
   CampaignsUpdateEndpoint,
   CampaignsArchiveEndpoint,
+  CampaignsExcludeRecipientsEndpoint,
   CampaignsListRunsEndpoint,
   CampaignsScheduleRunEndpoint,
   CampaignsGetRunEndpoint,
@@ -104,6 +105,7 @@ import {
   CampaignsListRecipientsEndpoint,
   CampaignsGetRunReportEndpoint,
   CampaignsResumeRunEndpoint,
+  CampaignsEstimateAudienceEndpoint,
   CampaignsPreviewEndpoint,
   CampaignsSendTestEndpoint,
 } from "./campaigns";
@@ -932,6 +934,7 @@ const CampaignsGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof CampaignsGetEndpoint
   | typeof CampaignsUpdateEndpoint
   | typeof CampaignsArchiveEndpoint
+  | typeof CampaignsExcludeRecipientsEndpoint
   | typeof CampaignsListRunsEndpoint
   | typeof CampaignsScheduleRunEndpoint
   | typeof CampaignsGetRunEndpoint
@@ -940,6 +943,7 @@ const CampaignsGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof CampaignsListRecipientsEndpoint
   | typeof CampaignsGetRunReportEndpoint
   | typeof CampaignsResumeRunEndpoint
+  | typeof CampaignsEstimateAudienceEndpoint
   | typeof CampaignsPreviewEndpoint
   | typeof CampaignsSendTestEndpoint
 > = HttpApiGroup.make("Campaigns")
@@ -949,6 +953,7 @@ const CampaignsGroupBase: HttpApiGroup.HttpApiGroup<
     CampaignsGetEndpoint,
     CampaignsUpdateEndpoint,
     CampaignsArchiveEndpoint,
+    CampaignsExcludeRecipientsEndpoint,
     CampaignsListRunsEndpoint,
     CampaignsScheduleRunEndpoint,
     CampaignsGetRunEndpoint,
@@ -957,6 +962,7 @@ const CampaignsGroupBase: HttpApiGroup.HttpApiGroup<
     CampaignsListRecipientsEndpoint,
     CampaignsGetRunReportEndpoint,
     CampaignsResumeRunEndpoint,
+    CampaignsEstimateAudienceEndpoint,
     CampaignsPreviewEndpoint,
     CampaignsSendTestEndpoint,
   )

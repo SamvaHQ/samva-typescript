@@ -949,6 +949,7 @@ export const AnsweringBlocker = /* @__PURE__ */ (() =>
   ]).annotate({ identifier: "AnsweringBlocker" }))();
 export type ApiKeyResourceAccess = {
   readonly messages?: "read" | "write" | null;
+  readonly announcements?: "read" | "write" | null;
   readonly email?: "read" | "write" | null;
   readonly sms?: "read" | "write" | null;
   readonly whatsapp?: "read" | "write" | null;
@@ -969,6 +970,9 @@ export type ApiKeyResourceAccess = {
 export const ApiKeyResourceAccess = /* @__PURE__ */ (() =>
   Schema.Struct({
     messages: Schema.optionalKey(
+      Schema.Union([Schema.Union([Schema.Literal("read"), Schema.Literal("write")]), Schema.Null]),
+    ),
+    announcements: Schema.optionalKey(
       Schema.Union([Schema.Union([Schema.Literal("read"), Schema.Literal("write")]), Schema.Null]),
     ),
     email: Schema.optionalKey(
@@ -1072,6 +1076,56 @@ export const ContactGroupId = /* @__PURE__ */ (() =>
       identifier: "ContactGroupId",
     }),
   ).pipe(Schema.brand("ContactGroupId")))();
+export type CampaignAudienceExclusion = {
+  readonly reason:
+    | "unsubscribed"
+    | "not_added"
+    | "blocked"
+    | "suppressed"
+    | "opted_out"
+    | "consent_required"
+    | "unreachable"
+    | "no_identity"
+    | "inactive"
+    | "run_cancelled"
+    | "run_failed"
+    | "missing_merge_field"
+    | "duplicate"
+    | "invalid_address"
+    | "excluded";
+  readonly count: number;
+};
+export const CampaignAudienceExclusion = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    reason: Schema.Union([
+      Schema.Literal("unsubscribed"),
+      Schema.Literal("not_added"),
+      Schema.Literal("blocked"),
+      Schema.Literal("suppressed"),
+      Schema.Literal("opted_out"),
+      Schema.Literal("consent_required"),
+      Schema.Literal("unreachable"),
+      Schema.Literal("no_identity"),
+      Schema.Literal("inactive"),
+      Schema.Literal("run_cancelled"),
+      Schema.Literal("run_failed"),
+      Schema.Literal("missing_merge_field"),
+      Schema.Literal("duplicate"),
+      Schema.Literal("invalid_address"),
+      Schema.Literal("excluded"),
+    ]),
+    count: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "CampaignAudienceExclusion" }))();
 export class FlagDisabledError
   extends /* @__PURE__ */ (() =>
     Schema.TaggedError<FlagDisabledError>()(
@@ -1603,6 +1657,44 @@ export const CampaignFromInput = /* @__PURE__ */ (() =>
     }),
     Schema.Null,
   ]).annotate({ identifier: "CampaignFromInput" }))();
+export type CampaignServiceRecipientReference = string;
+export const CampaignServiceRecipientReference = /* @__PURE__ */ (() =>
+  Schema.String.annotate({
+    description:
+      "Your opaque id for this recipient, unique in the campaign. Results use it, so never put personal information in it.",
+  }).check(
+    Schema.isPattern(new globalThis.RegExp("^[A-Za-z0-9._:-]{1,128}$", "u")).annotate({
+      expected: "a string matching the RegExp ^[A-Za-z0-9._:-]{1,128}$",
+      identifier: "CampaignServiceRecipientReference",
+    }),
+  ))();
+export type RecipientExternalId = string;
+export const RecipientExternalId = /* @__PURE__ */ (() =>
+  Schema.String.annotate({ identifier: "RecipientExternalId" }))();
+export type ContactLocation = {
+  readonly country: string;
+  readonly state: string;
+  readonly city: string;
+  readonly timezone: string;
+};
+export const ContactLocation = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    country: Schema.String,
+    state: Schema.String,
+    city: Schema.String,
+    timezone: Schema.String,
+  }).annotate({ identifier: "ContactLocation" }))();
+export type ContactCustomFields = { readonly [x: string]: string | number | boolean | null };
+export const ContactCustomFields = /* @__PURE__ */ (() =>
+  Schema.Record(
+    Schema.String,
+    Schema.Union([
+      Schema.String,
+      Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+      Schema.Boolean,
+      Schema.Null,
+    ]),
+  ).annotate({ identifier: "ContactCustomFields" }))();
 export type EmailDomainId = string & EffectBrand.Brand<"EmailDomainId">;
 export const EmailDomainId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -5125,40 +5217,6 @@ export const ContactEventReference = /* @__PURE__ */ (() =>
       email: Schema.optionalKey(Schema.Never),
     }),
   ]).annotate({ identifier: "ContactEventReference" }))();
-export type EmailRecipient =
-  | { readonly contactId: ContactId }
-  | { readonly email: string; readonly name?: string | null; readonly displayName?: string | null };
-export const EmailRecipient = /* @__PURE__ */ (() =>
-  Schema.Union([
-    Schema.Struct({ contactId: ContactId }),
-    Schema.Struct({
-      email: Schema.String,
-      name: Schema.optionalKey(
-        Schema.Union([
-          Schema.String.check(
-            Schema.isMaxCodePoints(120).annotate({
-              expected: "a string with at most 120 code points",
-            }),
-          ).check(
-            Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
-          ),
-          Schema.Null,
-        ]),
-      ),
-      displayName: Schema.optionalKey(
-        Schema.Union([
-          Schema.String.check(
-            Schema.isMaxCodePoints(120).annotate({
-              expected: "a string with at most 120 code points",
-            }),
-          ).check(
-            Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
-          ),
-          Schema.Null,
-        ]),
-      ),
-    }),
-  ]).annotate({ identifier: "EmailRecipient" }))();
 export type SmsRecipient =
   | { readonly contactId: ContactId }
   | { readonly phone: string; readonly name?: string | null; readonly displayName?: string | null };
@@ -5257,6 +5315,15 @@ export const ContactReferenceSummary = /* @__PURE__ */ (() =>
     label: Schema.Union([Schema.String, Schema.Null]),
     address: Schema.optionalKey(ContactReferenceAddress),
   }).annotate({ identifier: "ContactReferenceSummary" }))();
+export type CampaignServiceComposition = {
+  readonly kind: "service";
+  readonly namespaceId?: NamespaceId | null;
+};
+export const CampaignServiceComposition = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("service"),
+    namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
+  }).annotate({ identifier: "CampaignServiceComposition" }))();
 export type CreateTemplateFamilyPayload = {
   readonly name: string;
   readonly namespaceId?: NamespaceId | null;
@@ -6262,6 +6329,15 @@ export const UpdateWebhookPayload = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "UpdateWebhookPayload" }))();
+export type SavedCampaignComposition = {
+  readonly campaignId: CampaignId;
+  readonly contactId?: ContactId | null;
+};
+export const SavedCampaignComposition = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    campaignId: CampaignId,
+    contactId: Schema.optionalKey(Schema.Union([ContactId, Schema.Null])),
+  }).annotate({ identifier: "SavedCampaignComposition" }))();
 export type SkippedRecipient = {
   readonly address: string;
   readonly reason: "bounce" | "complaint" | "unsubscribe" | "manual" | "topic-unsubscribe";
@@ -6396,15 +6472,17 @@ export const SubscribePayload = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "SubscribePayload" }))();
-export type CampaignAudience = {
+export type CampaignTopicAudience = {
+  readonly kind?: "topic" | null;
   readonly topicId: TopicId;
   readonly includeTags?: globalThis.ReadonlyArray<string> | null;
   readonly excludeTags?: globalThis.ReadonlyArray<string> | null;
   readonly contactIds?: globalThis.ReadonlyArray<ContactId> | null;
   readonly groupIds?: globalThis.ReadonlyArray<ContactGroupId> | null;
 };
-export const CampaignAudience = /* @__PURE__ */ (() =>
+export const CampaignTopicAudience = /* @__PURE__ */ (() =>
   Schema.Struct({
+    kind: Schema.optionalKey(Schema.Union([Schema.Literal("topic"), Schema.Null])),
     topicId: TopicId,
     includeTags: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
     excludeTags: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
@@ -6426,7 +6504,7 @@ export const CampaignAudience = /* @__PURE__ */ (() =>
         Schema.Null,
       ]),
     ),
-  }).annotate({ identifier: "CampaignAudience" }))();
+  }).annotate({ identifier: "CampaignTopicAudience" }))();
 export type JourneyGroupJoinedTrigger = {
   readonly type: "contact.joined_group";
   readonly groupId: ContactGroupId;
@@ -6435,6 +6513,37 @@ export const JourneyGroupJoinedTrigger = /* @__PURE__ */ (() =>
   Schema.Struct({ type: Schema.Literal("contact.joined_group"), groupId: ContactGroupId }).annotate(
     { identifier: "JourneyGroupJoinedTrigger" },
   ))();
+export type CampaignAudienceEstimate = {
+  readonly total: number;
+  readonly eligible: number;
+  readonly excluded: globalThis.ReadonlyArray<CampaignAudienceExclusion>;
+};
+export const CampaignAudienceEstimate = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    total: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    eligible: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    excluded: Schema.Array(CampaignAudienceExclusion),
+  }).annotate({ identifier: "CampaignAudienceEstimate" }))();
 export type WhatsAppStoredReaction = {
   readonly messageId: MessageId | null;
   readonly providerMessageId: string;
@@ -6854,6 +6963,7 @@ export type CampaignLatestRun = {
   readonly skippedCount: number;
   readonly pendingCount: number;
   readonly estimatedCompletionAt: string | null;
+  readonly holdReason: string | null;
 };
 export const CampaignLatestRun = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -6879,6 +6989,7 @@ export const CampaignLatestRun = /* @__PURE__ */ (() =>
     skippedCount: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
     pendingCount: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
     estimatedCompletionAt: Schema.Union([Schema.String, Schema.Null]),
+    holdReason: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "CampaignLatestRun" }))();
 export type MessageSummary = {
   readonly id: MessageId;
@@ -6959,6 +7070,54 @@ export const MessageSummary = /* @__PURE__ */ (() =>
     ]),
     createdAt: Schema.String,
   }).annotate({ identifier: "MessageSummary" }))();
+export type ExcludeCampaignRecipients = {
+  readonly references?: globalThis.ReadonlyArray<CampaignServiceRecipientReference> | null;
+  readonly emails?: globalThis.ReadonlyArray<string> | null;
+};
+export const ExcludeCampaignRecipients = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    references: Schema.optionalKey(
+      Schema.Union([
+        Schema.Array(CampaignServiceRecipientReference).check(
+          Schema.isMaxLength(1000).annotate({ expected: "a value with a length of at most 1000" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+    emails: Schema.optionalKey(
+      Schema.Union([
+        Schema.Array(
+          Schema.String.check(
+            Schema.isMaxCodePoints(320).annotate({
+              expected: "a string with at most 320 code points",
+            }),
+          ).check(
+            Schema.isMaxLength(320).annotate({ expected: "a value with a length of at most 320" }),
+          ),
+        ).check(
+          Schema.isMaxLength(1000).annotate({ expected: "a value with a length of at most 1000" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+  }).annotate({ identifier: "ExcludeCampaignRecipients" }))();
+export type RecipientContactProfile = {
+  readonly firstName?: string | null;
+  readonly lastName?: string | null;
+  readonly company?: string | null;
+  readonly jobTitle?: string | null;
+  readonly location?: ContactLocation | null;
+  readonly customFields?: ContactCustomFields | null;
+};
+export const RecipientContactProfile = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    firstName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    lastName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    company: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    jobTitle: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    location: Schema.optionalKey(Schema.Union([ContactLocation, Schema.Null])),
+    customFields: Schema.optionalKey(Schema.Union([ContactCustomFields, Schema.Null])),
+  }).annotate({ identifier: "RecipientContactProfile" }))();
 export type ContactEvent = {
   readonly id: string;
   readonly contactId: ContactId;
@@ -8983,24 +9142,6 @@ export const CreateEventPayload = /* @__PURE__ */ (() =>
     occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
     correlationRef: Schema.optionalKey(Schema.Union([CorrelationRef, Schema.Null])),
   }).annotate({ identifier: "CreateEventPayload" }))();
-export type EmailRecipients = globalThis.ReadonlyArray<EmailRecipient>;
-export const EmailRecipients = /* @__PURE__ */ (() =>
-  Schema.Array(EmailRecipient).check(
-    Schema.isMinLength(1).annotate({
-      expected: "a value with a length of at least 1",
-      identifier: "EmailRecipients",
-    }),
-  ))();
-export type EmailCcRecipients = globalThis.ReadonlyArray<EmailRecipient> | null;
-export const EmailCcRecipients = /* @__PURE__ */ (() =>
-  Schema.Union([Schema.Array(EmailRecipient), Schema.Null]).annotate({
-    identifier: "EmailCcRecipients",
-  }))();
-export type EmailBccRecipients = globalThis.ReadonlyArray<EmailRecipient> | null;
-export const EmailBccRecipients = /* @__PURE__ */ (() =>
-  Schema.Union([Schema.Array(EmailRecipient), Schema.Null]).annotate({
-    identifier: "EmailBccRecipients",
-  }))();
 export type SmsRecipients = globalThis.ReadonlyArray<SmsRecipient>;
 export const SmsRecipients = /* @__PURE__ */ (() =>
   Schema.Array(SmsRecipient)
@@ -9335,11 +9476,16 @@ export const ApiKeyAccess = /* @__PURE__ */ (() =>
       namespaceId: Schema.optionalKey(
         Schema.Union([NamespaceId, Schema.Null]).annotate({
           description:
-            "Confines the key to one namespace: it reaches only that namespace's domains, senders, numbers, mailboxes, contacts, templates, and messages, never organization-level ones, and only endpoints that confine to a namespace (others answer 403). It holds grants only on `mailboxes`, `messages`, `email`, `domains`, `contacts`, and `templates`. A key scoped to listed mailboxes holds mailbox access only.",
+            "Confines the key to one namespace: it reaches only that namespace's domains, senders, numbers, mailboxes, contacts, templates, and messages, never organization-level ones, and only endpoints that confine to a namespace (others answer 403). It holds grants only on `mailboxes`, `messages`, `announcements`, `email`, `domains`, `contacts`, and `templates`. A key scoped to listed mailboxes holds mailbox access only.",
         }),
       ),
     }),
   ]).annotate({ identifier: "ApiKeyAccess" }))();
+export type CampaignCompositionAudience = CampaignTopicAudience | CampaignServiceComposition;
+export const CampaignCompositionAudience = /* @__PURE__ */ (() =>
+  Schema.Union([CampaignTopicAudience, CampaignServiceComposition]).annotate({
+    identifier: "CampaignCompositionAudience",
+  }))();
 export type WhatsAppReactionContent = { readonly reaction: WhatsAppReaction };
 export const WhatsAppReactionContent = /* @__PURE__ */ (() =>
   Schema.Struct({ reaction: WhatsAppReaction }).annotate({
@@ -9654,6 +9800,54 @@ export const WhatsAppTemplateBindings = /* @__PURE__ */ (() =>
         identifier: "WhatsAppTemplateBindings",
       }),
     ))();
+export type EmailSendRecipient =
+  | { readonly contactId: ContactId }
+  | {
+      readonly email: string;
+      readonly name?: string | null;
+      readonly displayName?: string | null;
+      readonly externalId?: RecipientExternalId | null;
+      readonly profile?: RecipientContactProfile | null;
+      readonly metadata?: JsonObject | null;
+    };
+export const EmailSendRecipient = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({ contactId: ContactId }),
+    Schema.Struct({
+      email: Schema.String,
+      name: Schema.optionalKey(
+        Schema.Union([
+          Schema.String.check(
+            Schema.isMaxCodePoints(120).annotate({
+              expected: "a string with at most 120 code points",
+            }),
+          ).check(
+            Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
+          ),
+          Schema.Null,
+        ]),
+      ),
+      displayName: Schema.optionalKey(
+        Schema.Union([
+          Schema.String.check(
+            Schema.isMaxCodePoints(120).annotate({
+              expected: "a string with at most 120 code points",
+            }),
+          ).check(
+            Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
+          ),
+          Schema.Null,
+        ]),
+      ),
+      externalId: Schema.optionalKey(Schema.Union([RecipientExternalId, Schema.Null])),
+      profile: Schema.optionalKey(Schema.Union([RecipientContactProfile, Schema.Null])),
+      metadata: Schema.optionalKey(Schema.Union([JsonObject, Schema.Null])),
+    }),
+  ]).annotate({
+    description:
+      "An existing contact, or an address. Samva reuses the contact with that address in the sending namespace, or creates one named by `name`. `externalId`, `profile` and `metadata` fill what is blank on that contact once the email is recorded. They need contacts:create and contacts:update.",
+    identifier: "EmailSendRecipient",
+  }))();
 export type JourneyTrigger =
   | JourneyCustomEventTrigger
   | JourneyContactCreatedTrigger
@@ -10853,7 +11047,7 @@ export const CampaignEmailInput = /* @__PURE__ */ (() =>
     topicId: Schema.optionalKey(
       Schema.Union([TopicId, Schema.Null]).annotate({
         description:
-          "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic.",
+          "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one.",
       }),
     ),
     tracking: Schema.optionalKey(EmailTrackingOverrideV1),
@@ -10907,7 +11101,7 @@ export const EmailContent = /* @__PURE__ */ (() =>
     topicId: Schema.optionalKey(
       Schema.Union([TopicId, Schema.Null]).annotate({
         description:
-          "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic.",
+          "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one.",
       }),
     ),
     tracking: Schema.optionalKey(EmailTrackingOverrideV1),
@@ -11062,6 +11256,24 @@ export const JourneySendWhatsAppConfig = /* @__PURE__ */ (() =>
         ),
     ),
   }).annotate({ identifier: "JourneySendWhatsAppConfig" }))();
+export type EmailSendRecipients = globalThis.ReadonlyArray<EmailSendRecipient>;
+export const EmailSendRecipients = /* @__PURE__ */ (() =>
+  Schema.Array(EmailSendRecipient).check(
+    Schema.isMinLength(1).annotate({
+      expected: "a value with a length of at least 1",
+      identifier: "EmailSendRecipients",
+    }),
+  ))();
+export type EmailSendCcRecipients = globalThis.ReadonlyArray<EmailSendRecipient> | null;
+export const EmailSendCcRecipients = /* @__PURE__ */ (() =>
+  Schema.Union([Schema.Array(EmailSendRecipient), Schema.Null]).annotate({
+    identifier: "EmailSendCcRecipients",
+  }))();
+export type EmailSendBccRecipients = globalThis.ReadonlyArray<EmailSendRecipient> | null;
+export const EmailSendBccRecipients = /* @__PURE__ */ (() =>
+  Schema.Union([Schema.Array(EmailSendRecipient), Schema.Null]).annotate({
+    identifier: "EmailSendBccRecipients",
+  }))();
 export type JourneyWaitForEventNode = {
   readonly type: "wait_for_event";
   readonly config: JourneyWaitForEventConfig;
@@ -11403,34 +11615,6 @@ export const EmailCampaignContentInput = /* @__PURE__ */ (() =>
     conversationId: Schema.optionalKey(CampaignConversationRef),
     metadata: Schema.optionalKey(CampaignContentMetadata),
   }).annotate({ identifier: "EmailCampaignContentInput" }))();
-export type EmailSendMessagePayload = {
-  readonly conversationId?: ConversationId | null;
-  readonly metadata?: MessageMetadata;
-  readonly channel: "email";
-  readonly to: EmailRecipients;
-  readonly cc?: EmailCcRecipients;
-  readonly bcc?: EmailBccRecipients;
-  readonly from?: EmailSender;
-  readonly email: EmailContent;
-  readonly mailboxHistory?: MailboxHistoryChoice | null;
-};
-export const EmailSendMessagePayload = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    conversationId: Schema.optionalKey(Schema.Union([ConversationId, Schema.Null])),
-    metadata: Schema.optionalKey(MessageMetadata),
-    channel: Schema.Literal("email"),
-    to: EmailRecipients,
-    cc: Schema.optionalKey(EmailCcRecipients),
-    bcc: Schema.optionalKey(EmailBccRecipients),
-    from: Schema.optionalKey(EmailSender),
-    email: EmailContent,
-    mailboxHistory: Schema.optionalKey(
-      Schema.Union([MailboxHistoryChoice, Schema.Null]).annotate({
-        description:
-          "Keep this send's history in one shared mailbox, overriding the sender and domain: `full_history` shows it there when accepted, `on_reply` only once a recipient replies into that mailbox, `off` keeps none. Choosing a mailbox requires permission to send from it. A verification template, a template or sender excluded from mailbox history, and any send that is not a direct email refuse a mailbox. Null or omitted inherits. Each recipient's entry names only that recipient.",
-      }),
-    ),
-  }).annotate({ identifier: "EmailSendMessagePayload" }))();
 export type WhatsAppButtonsMessage = {
   readonly type: "buttons";
   readonly header?: WhatsAppInteractiveHeader;
@@ -11561,6 +11745,34 @@ export const WhatsAppJourneySendNode = /* @__PURE__ */ (() =>
     config: JourneySendWhatsAppConfig,
     next: Schema.Tuple([JourneyNextEdge]),
   }).annotate({ identifier: "WhatsAppJourneySendNode" }))();
+export type EmailSendMessagePayload = {
+  readonly conversationId?: ConversationId | null;
+  readonly metadata?: MessageMetadata;
+  readonly channel: "email";
+  readonly to: EmailSendRecipients;
+  readonly cc?: EmailSendCcRecipients;
+  readonly bcc?: EmailSendBccRecipients;
+  readonly from?: EmailSender;
+  readonly email: EmailContent;
+  readonly mailboxHistory?: MailboxHistoryChoice | null;
+};
+export const EmailSendMessagePayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    conversationId: Schema.optionalKey(Schema.Union([ConversationId, Schema.Null])),
+    metadata: Schema.optionalKey(MessageMetadata),
+    channel: Schema.Literal("email"),
+    to: EmailSendRecipients,
+    cc: Schema.optionalKey(EmailSendCcRecipients),
+    bcc: Schema.optionalKey(EmailSendBccRecipients),
+    from: Schema.optionalKey(EmailSender),
+    email: EmailContent,
+    mailboxHistory: Schema.optionalKey(
+      Schema.Union([MailboxHistoryChoice, Schema.Null]).annotate({
+        description:
+          "Keep this send's history in one shared mailbox, overriding the sender and domain: `full_history` shows it there when accepted, `on_reply` only once a recipient replies into that mailbox, `off` keeps none. Choosing a mailbox requires permission to send from it. A verification template, a template or sender excluded from mailbox history, and any send that is not a direct email refuse a mailbox. Null or omitted inherits. Each recipient's entry names only that recipient.",
+      }),
+    ),
+  }).annotate({ identifier: "EmailSendMessagePayload" }))();
 export type JourneySendConfig = {
   readonly templateFamilyId: TemplateFamilyId;
   readonly delivery: OrderedDelivery;
@@ -12136,13 +12348,13 @@ export const WhatsAppInteractiveContent = /* @__PURE__ */ (() =>
   }))();
 export type CampaignComposition = {
   readonly content: CampaignContentInput;
-  readonly audience: CampaignAudience;
+  readonly audience: CampaignCompositionAudience;
   readonly contactId?: ContactId | null;
 };
 export const CampaignComposition = /* @__PURE__ */ (() =>
   Schema.Struct({
     content: CampaignContentInput,
-    audience: CampaignAudience,
+    audience: CampaignCompositionAudience,
     contactId: Schema.optionalKey(Schema.Union([ContactId, Schema.Null])),
   }).annotate({ identifier: "CampaignComposition" }))();
 export type JourneyBranchNode = {
@@ -12326,6 +12538,11 @@ export const WhatsAppContent = /* @__PURE__ */ (() =>
     description:
       "Exactly one content source: text, an approved template (by id or slug, with its templateData), media, an interactive message (reply buttons, a list, a call-to-action link, or a flow), a reaction, a location, or contacts. Everything except a template needs the recipient's 24-hour customer service window to be open.",
     identifier: "WhatsAppContent",
+  }))();
+export type CampaignCompositionInput = CampaignComposition | SavedCampaignComposition;
+export const CampaignCompositionInput = /* @__PURE__ */ (() =>
+  Schema.Union([CampaignComposition, SavedCampaignComposition]).annotate({
+    identifier: "CampaignCompositionInput",
   }))();
 export type JourneyNode =
   | JourneySendNode

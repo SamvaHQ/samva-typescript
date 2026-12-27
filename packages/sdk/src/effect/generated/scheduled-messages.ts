@@ -10,11 +10,8 @@ import {
   ContactId,
   ConversationId,
   EmailAttachments,
-  EmailBccRecipients,
-  EmailCcRecipients,
   EmailCustomHeaders,
   EmailFooterOverride,
-  EmailRecipients,
   EmailSender,
   EmailTrackingOverrideV1,
   ExternalServiceError,
@@ -83,6 +80,58 @@ export const SavedPhoneRecipient = /* @__PURE__ */ (() =>
       displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
     }),
   ]).annotate({ identifier: "SavedPhoneRecipient" }))();
+export type EmailRecipient =
+  | { readonly contactId: ContactId }
+  | { readonly email: string; readonly name?: string | null; readonly displayName?: string | null };
+export const EmailRecipient = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({ contactId: ContactId }),
+    Schema.Struct({
+      email: Schema.String,
+      name: Schema.optionalKey(
+        Schema.Union([
+          Schema.String.check(
+            Schema.isMaxCodePoints(120).annotate({
+              expected: "a string with at most 120 code points",
+            }),
+          ).check(
+            Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
+          ),
+          Schema.Null,
+        ]),
+      ),
+      displayName: Schema.optionalKey(
+        Schema.Union([
+          Schema.String.check(
+            Schema.isMaxCodePoints(120).annotate({
+              expected: "a string with at most 120 code points",
+            }),
+          ).check(
+            Schema.isMaxLength(120).annotate({ expected: "a value with a length of at most 120" }),
+          ),
+          Schema.Null,
+        ]),
+      ),
+    }),
+  ]).annotate({ identifier: "EmailRecipient" }))();
+export type EmailRecipients = globalThis.ReadonlyArray<EmailRecipient>;
+export const EmailRecipients = /* @__PURE__ */ (() =>
+  Schema.Array(EmailRecipient).check(
+    Schema.isMinLength(1).annotate({
+      expected: "a value with a length of at least 1",
+      identifier: "EmailRecipients",
+    }),
+  ))();
+export type EmailCcRecipients = globalThis.ReadonlyArray<EmailRecipient> | null;
+export const EmailCcRecipients = /* @__PURE__ */ (() =>
+  Schema.Union([Schema.Array(EmailRecipient), Schema.Null]).annotate({
+    identifier: "EmailCcRecipients",
+  }))();
+export type EmailBccRecipients = globalThis.ReadonlyArray<EmailRecipient> | null;
+export const EmailBccRecipients = /* @__PURE__ */ (() =>
+  Schema.Union([Schema.Array(EmailRecipient), Schema.Null]).annotate({
+    identifier: "EmailBccRecipients",
+  }))();
 export type StoredSmsSendMessage = {
   readonly conversationId?: ConversationId | null;
   readonly metadata?: MessageMetadata;
@@ -165,7 +214,7 @@ export const StoredEmailContent = /* @__PURE__ */ (() =>
     topicId: Schema.optionalKey(
       Schema.Union([TopicId, Schema.Null]).annotate({
         description:
-          "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic.",
+          "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one.",
       }),
     ),
     tracking: Schema.optionalKey(EmailTrackingOverrideV1),
@@ -218,7 +267,7 @@ export const EmailDispatchContent = /* @__PURE__ */ (() =>
     topicId: Schema.optionalKey(
       Schema.Union([TopicId, Schema.Null]).annotate({
         description:
-          "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic.",
+          "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one.",
       }),
     ),
     tracking: Schema.optionalKey(EmailTrackingOverrideV1),

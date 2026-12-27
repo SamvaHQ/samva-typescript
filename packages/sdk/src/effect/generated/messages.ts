@@ -16,11 +16,11 @@ import {
   ConversationId,
   DeliveryErrorDetails,
   DeliveryUnavailableError,
-  EmailBccRecipients,
-  EmailCcRecipients,
   EmailContent,
-  EmailRecipients,
+  EmailSendBccRecipients,
+  EmailSendCcRecipients,
   EmailSendMessagePayload,
+  EmailSendRecipients,
   EmailSender,
   EstimatedProviderCost,
   ExternalServiceError,
@@ -1538,9 +1538,9 @@ export type MessagesValidateEmailRequestJson = {
   readonly conversationId?: ConversationId | null;
   readonly metadata?: MessageMetadata;
   readonly channel: "email";
-  readonly to: EmailRecipients;
-  readonly cc?: EmailCcRecipients;
-  readonly bcc?: EmailBccRecipients;
+  readonly to: EmailSendRecipients;
+  readonly cc?: EmailSendCcRecipients;
+  readonly bcc?: EmailSendBccRecipients;
   readonly from?: EmailSender;
   readonly email: EmailContent;
   readonly mailboxHistory?: MailboxHistoryChoice | null;
@@ -1550,9 +1550,9 @@ export const MessagesValidateEmailRequestJson = /* @__PURE__ */ (() =>
     conversationId: Schema.optionalKey(Schema.Union([ConversationId, Schema.Null])),
     metadata: Schema.optionalKey(MessageMetadata),
     channel: Schema.Literal("email"),
-    to: EmailRecipients,
-    cc: Schema.optionalKey(EmailCcRecipients),
-    bcc: Schema.optionalKey(EmailBccRecipients),
+    to: EmailSendRecipients,
+    cc: Schema.optionalKey(EmailSendCcRecipients),
+    bcc: Schema.optionalKey(EmailSendBccRecipients),
     from: Schema.optionalKey(EmailSender),
     email: EmailContent,
     mailboxHistory: Schema.optionalKey(

@@ -140,8 +140,15 @@ const emailRecipients = {
     namespaceId: null,
     status: "active",
   },
+  detailed: {
+    email: "ada@example.com",
+    name: "Ada",
+    externalId: "user_1",
+    profile: { firstName: "Ada" },
+    metadata: { plan: "annual" },
+  },
 } as const;
-const recipientForms = ["string", "contactId", "id", "mixed", "listed"] as const;
+const recipientForms = ["string", "contactId", "id", "mixed", "listed", "detailed"] as const;
 
 const cells: Array<Cell> = [];
 
@@ -257,6 +264,33 @@ const additionalCells = [
       channel: "whatsapp",
       to: [{ phone: "+14155552671", name: "Ada", displayName: "Ada Lovelace" }],
       whatsapp: { text: "Hi" },
+    },
+  },
+  {
+    name: "email keeps the contact details a caller gives a recipient",
+    service: "email",
+    input: { to: emailRecipients.detailed, bcc: emailRecipients.detailed, ...emailContent },
+    expected: {
+      channel: "email",
+      from: emailContent.from,
+      to: [emailRecipients.detailed],
+      bcc: [emailRecipients.detailed],
+      email: { subject: "Hello", html: "<p>Hi</p>", tracking: { opens: false, clicks: true } },
+    },
+  },
+  {
+    // It holds these already, and saving them needs contact write access a send does not.
+    name: "email never sends a listed contact's own details back",
+    service: "email",
+    input: {
+      to: { ...emailRecipients.detailed, id: "contact_7q2xk9mvt4znw8rh" },
+      ...emailContent,
+    },
+    expected: {
+      channel: "email",
+      from: emailContent.from,
+      to: [{ email: "ada@example.com", name: "Ada" }],
+      email: { subject: "Hello", html: "<p>Hi</p>", tracking: { opens: false, clicks: true } },
     },
   },
   {

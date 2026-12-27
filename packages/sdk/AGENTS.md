@@ -107,8 +107,30 @@ Use `client.topics` (Promise) or `Topics` from `samva/effect/topics` (Effect) fo
 and per-channel subscription preferences. `setSubscriptions` writes explicit `subscribed` or
 `unsubscribed` status; `checkSubscription` resolves effective status including topic defaults.
 `subscriptions.subscribe` requires `topicId` and requests recipient confirmation; acceptance
-does not create a confirmed contact or subscription. Campaigns require `audience.topicId`, and
-email content accepts `topicId`.
+does not create a confirmed contact or subscription. A topic campaign requires `audience.topicId`,
+and email content accepts `topicId`.
+
+For a [service announcement](https://samva.dev/docs/channels/email/service-announcements),
+check `campaigns.list.page({ revision, namespaceId })` before creating a draft. Use
+`audience: { kind: "service", revision, recipients: [{ reference, email }] }` for required account
+notices only. Check `audience.kind` before reading `audience.topicId`. Restricted keys need
+`messages: "write"` and `announcements: "write"`. Creation fixes the list, content, sender, template
+version and policy. It sends nothing.
+
+Preview by `{ campaignId }` and estimate before scheduling. `campaigns.sendTest({ campaignId })`
+emails the signed-in person. Only schedule a reviewed ID. Retry creation or scheduling unchanged
+to recover the same campaign or run. Never retry a conflict with a new revision automatically.
+It could send twice. `campaigns.excludeRecipients` permanently excludes an address before acceptance.
+
+With `policy.pilotSize`, check `holdReason` for `pilot_review`. Review `campaigns.listRecipients.items`
+by `reference`, including `status`, `duplicateOf` and `delivery`. Bounces and complaints can arrive
+late. After approval, `campaigns.resumeRun({ id, runId, continuePilot: true })` sends the rest.
+Cancelling ends that revision.
+
+Each accepted email links to a contact without adding it to marketing. Read `contact` and
+`contactId` as nullable. Recipient `name` names a new contact. Optional `externalId`, `profile` and
+`metadata` need `contacts: "write"` and fill blanks only. Check `contactDetails` for a conflict or
+lost write access. The notice still goes out in either case.
 
 Use `client.newsletters`, `client.newsletters.issues`, and `client.newsletters.domains` (Effect:
 `samva/effect/newsletters`, `samva/effect/newsletter-issues`, `samva/effect/newsletter-domains`)

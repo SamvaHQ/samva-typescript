@@ -8,6 +8,7 @@ import {
   ApiKeySecurityMiddleware,
   BillingProviderError,
   BrandAddressRequiredError,
+  CampaignAudienceEstimate,
   CampaignFooterRequiredError,
   CampaignId,
   ConflictError,
@@ -222,114 +223,6 @@ export const ApprovalOutcome = /* @__PURE__ */ (() =>
       recovery: Schema.String,
     }),
   ]).annotate({ identifier: "ApprovalOutcome" }))();
-export type ApprovalReviewAudience = {
-  readonly topic: { readonly id: TopicId; readonly name: string };
-  readonly everyone: boolean;
-  readonly groups: globalThis.ReadonlyArray<{
-    readonly id: ContactGroupId;
-    readonly name: string | null;
-  }>;
-  readonly includeTags: globalThis.ReadonlyArray<string>;
-  readonly excludeTags: globalThis.ReadonlyArray<string>;
-  readonly contacts: number;
-  readonly estimate: {
-    readonly total: number;
-    readonly eligible: number;
-    readonly excluded: globalThis.ReadonlyArray<{
-      readonly reason:
-        | "unsubscribed"
-        | "not_added"
-        | "blocked"
-        | "suppressed"
-        | "opted_out"
-        | "consent_required"
-        | "unreachable"
-        | "no_identity"
-        | "inactive"
-        | "run_cancelled"
-        | "run_failed"
-        | "missing_merge_field";
-      readonly count: number;
-    }>;
-  } | null;
-};
-export const ApprovalReviewAudience = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    topic: Schema.Struct({ id: TopicId, name: Schema.String }),
-    everyone: Schema.Boolean,
-    groups: Schema.Array(
-      Schema.Struct({ id: ContactGroupId, name: Schema.Union([Schema.String, Schema.Null]) }),
-    ),
-    includeTags: Schema.Array(Schema.String),
-    excludeTags: Schema.Array(Schema.String),
-    contacts: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
-          expected: "a value greater than or equal to -9007199254740991",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-    estimate: Schema.Union([
-      Schema.Struct({
-        total: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-          .check(
-            Schema.isGreaterThanOrEqualTo(0).annotate({
-              expected: "a value greater than or equal to 0",
-            }),
-          )
-          .check(
-            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-              expected: "a value less than or equal to 9007199254740991",
-            }),
-          ),
-        eligible: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-          .check(
-            Schema.isGreaterThanOrEqualTo(0).annotate({
-              expected: "a value greater than or equal to 0",
-            }),
-          )
-          .check(
-            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-              expected: "a value less than or equal to 9007199254740991",
-            }),
-          ),
-        excluded: Schema.Array(
-          Schema.Struct({
-            reason: Schema.Union([
-              Schema.Literal("unsubscribed"),
-              Schema.Literal("not_added"),
-              Schema.Literal("blocked"),
-              Schema.Literal("suppressed"),
-              Schema.Literal("opted_out"),
-              Schema.Literal("consent_required"),
-              Schema.Literal("unreachable"),
-              Schema.Literal("no_identity"),
-              Schema.Literal("inactive"),
-              Schema.Literal("run_cancelled"),
-              Schema.Literal("run_failed"),
-              Schema.Literal("missing_merge_field"),
-            ]),
-            count: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-              .check(
-                Schema.isGreaterThanOrEqualTo(1).annotate({
-                  expected: "a value greater than or equal to 1",
-                }),
-              )
-              .check(
-                Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-                  expected: "a value less than or equal to 9007199254740991",
-                }),
-              ),
-          }),
-        ),
-      }),
-      Schema.Null,
-    ]),
-  }).annotate({ identifier: "ApprovalReviewAudience" }))();
 export type ApprovalReviewEmail = {
   readonly channel: "email";
   readonly from: { readonly email: string; readonly name: string | null };
@@ -488,18 +381,30 @@ export const ApprovalConnectionResult = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "ApprovalConnectionResult" }))();
-export type ApprovalReviewCampaign = {
-  readonly kind: "campaign";
-  readonly callIndex: number;
-  readonly campaign: { readonly id: CampaignId; readonly name: string };
-  readonly startsAt: string | null;
-  readonly message: ApprovalReviewEmail | ApprovalReviewText;
-  readonly audience: ApprovalReviewAudience;
+export type ApprovalReviewTopicAudience = {
+  readonly kind: "topic";
+  readonly topic: { readonly id: TopicId; readonly name: string };
+  readonly everyone: boolean;
+  readonly groups: globalThis.ReadonlyArray<{
+    readonly id: ContactGroupId;
+    readonly name: string | null;
+  }>;
+  readonly includeTags: globalThis.ReadonlyArray<string>;
+  readonly excludeTags: globalThis.ReadonlyArray<string>;
+  readonly contacts: number;
+  readonly estimate: CampaignAudienceEstimate | null;
 };
-export const ApprovalReviewCampaign = /* @__PURE__ */ (() =>
+export const ApprovalReviewTopicAudience = /* @__PURE__ */ (() =>
   Schema.Struct({
-    kind: Schema.Literal("campaign"),
-    callIndex: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+    kind: Schema.Literal("topic"),
+    topic: Schema.Struct({ id: TopicId, name: Schema.String }),
+    everyone: Schema.Boolean,
+    groups: Schema.Array(
+      Schema.Struct({ id: ContactGroupId, name: Schema.Union([Schema.String, Schema.Null]) }),
+    ),
+    includeTags: Schema.Array(Schema.String),
+    excludeTags: Schema.Array(Schema.String),
+    contacts: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
       .check(
         Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
           expected: "a value greater than or equal to -9007199254740991",
@@ -510,11 +415,84 @@ export const ApprovalReviewCampaign = /* @__PURE__ */ (() =>
           expected: "a value less than or equal to 9007199254740991",
         }),
       ),
-    campaign: Schema.Struct({ id: CampaignId, name: Schema.String }),
-    startsAt: Schema.Union([Schema.String, Schema.Null]),
-    message: Schema.Union([ApprovalReviewEmail, ApprovalReviewText]),
-    audience: ApprovalReviewAudience,
-  }).annotate({ identifier: "ApprovalReviewCampaign" }))();
+    estimate: Schema.Union([CampaignAudienceEstimate, Schema.Null]),
+  }).annotate({ identifier: "ApprovalReviewTopicAudience" }))();
+export type ApprovalReviewServiceAudience = {
+  readonly kind: "service";
+  readonly revision: string;
+  readonly inputs: number;
+  readonly destinations: number;
+  readonly duplicates: number;
+  readonly invalid: number;
+  readonly pilotSize: number | null;
+  readonly writesContacts: boolean;
+  readonly estimate: CampaignAudienceEstimate | null;
+};
+export const ApprovalReviewServiceAudience = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("service"),
+    revision: Schema.String,
+    inputs: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    destinations: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    duplicates: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    invalid: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    pilotSize: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]),
+    writesContacts: Schema.Boolean,
+    estimate: Schema.Union([CampaignAudienceEstimate, Schema.Null]),
+  }).annotate({ identifier: "ApprovalReviewServiceAudience" }))();
 export type ApprovalReviewMailboxMessage = {
   readonly kind: "mailbox_message";
   readonly callIndex: number;
@@ -576,6 +554,38 @@ export const ApprovalProposal = /* @__PURE__ */ (() =>
       }),
     }),
   ]).annotate({ identifier: "ApprovalProposal" }))();
+export type ApprovalReviewAudience = ApprovalReviewTopicAudience | ApprovalReviewServiceAudience;
+export const ApprovalReviewAudience = /* @__PURE__ */ (() =>
+  Schema.Union([ApprovalReviewTopicAudience, ApprovalReviewServiceAudience]).annotate({
+    identifier: "ApprovalReviewAudience",
+  }))();
+export type ApprovalReviewCampaign = {
+  readonly kind: "campaign";
+  readonly callIndex: number;
+  readonly campaign: { readonly id: CampaignId; readonly name: string };
+  readonly startsAt: string | null;
+  readonly message: ApprovalReviewEmail | ApprovalReviewText;
+  readonly audience: ApprovalReviewAudience;
+};
+export const ApprovalReviewCampaign = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("campaign"),
+    callIndex: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    campaign: Schema.Struct({ id: CampaignId, name: Schema.String }),
+    startsAt: Schema.Union([Schema.String, Schema.Null]),
+    message: Schema.Union([ApprovalReviewEmail, ApprovalReviewText]),
+    audience: ApprovalReviewAudience,
+  }).annotate({ identifier: "ApprovalReviewCampaign" }))();
 export type ApprovalReviewItem = ApprovalReviewCampaign | ApprovalReviewMailboxMessage;
 export const ApprovalReviewItem = /* @__PURE__ */ (() =>
   Schema.Union([ApprovalReviewCampaign, ApprovalReviewMailboxMessage]).annotate({

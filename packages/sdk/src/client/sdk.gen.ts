@@ -178,8 +178,10 @@ import type {
   CallsPlaceErrors,
   CallsPlaceResponses,
   CallStatus,
-  CampaignAudience,
+  CampaignAudienceInput,
+  CampaignComposition,
   CampaignContentInput,
+  CampaignEstimateAudience,
   CampaignId,
   CampaignPolicy,
   CampaignRunId,
@@ -189,6 +191,12 @@ import type {
   CampaignsCancelRunResponses,
   CampaignsCreateErrors,
   CampaignsCreateResponses,
+  CampaignServiceRecipientReference,
+  CampaignServiceRevision,
+  CampaignsEstimateAudienceErrors,
+  CampaignsEstimateAudienceResponses,
+  CampaignsExcludeRecipientsErrors,
+  CampaignsExcludeRecipientsResponses,
   CampaignsGetErrors,
   CampaignsGetResponses,
   CampaignsGetRunErrors,
@@ -213,6 +221,7 @@ import type {
   CampaignsSendTestResponses,
   CampaignsUpdateErrors,
   CampaignsUpdateResponses,
+  CampaignTopicAudience,
   ContactConversationId,
   ContactEventReference,
   ContactEventsListEventsErrors,
@@ -347,14 +356,12 @@ import type {
   EmailAdvanceDomainVerificationErrors,
   EmailAdvanceDomainVerificationResponses,
   EmailAttachment,
-  EmailBccRecipients,
   EmailBuildCustomTrackingDomainConnectApplyUrlErrors,
   EmailBuildCustomTrackingDomainConnectApplyUrlResponses,
   EmailBuildDomainConnectApplyUrlErrors,
   EmailBuildDomainConnectApplyUrlResponses,
   EmailCancelDomainWarmingBatchErrors,
   EmailCancelDomainWarmingBatchResponses,
-  EmailCcRecipients,
   EmailCheckBlockedErrors,
   EmailCheckBlockedResponses,
   EmailCheckSenderVerificationErrors,
@@ -439,7 +446,6 @@ import type {
   EmailReapplyOnboardingReviewResponses,
   EmailRecheckCustomTrackingErrors,
   EmailRecheckCustomTrackingResponses,
-  EmailRecipients,
   EmailRemoveBlockErrors,
   EmailRemoveBlockResponses,
   EmailRemoveDomainErrors,
@@ -454,9 +460,12 @@ import type {
   EmailResumeDomainWarmingResponses,
   EmailRotateDomainDkimErrors,
   EmailRotateDomainDkimResponses,
+  EmailSendBccRecipients,
+  EmailSendCcRecipients,
   EmailSender,
   EmailSenderId,
   EmailSendMessagePayload,
+  EmailSendRecipients,
   EmailSetDefaultDomainErrors,
   EmailSetDefaultDomainResponses,
   EmailSetDefaultSenderErrors,
@@ -973,6 +982,7 @@ import type {
   RenderTimeZone,
   ReplyMailboxChatPayload,
   ReplyMailboxEmailPayload,
+  SavedCampaignComposition,
   ScheduledMessageId,
   ScheduledMessagesCancelErrors,
   ScheduledMessagesCancelResponses,
@@ -1821,9 +1831,9 @@ export class Messages {
       conversationId?: ConversationId | null | undefined;
       metadata?: MessageMetadataWritable | undefined;
       channel: "email";
-      to: EmailRecipients;
-      cc?: EmailCcRecipients | undefined;
-      bcc?: EmailBccRecipients | undefined;
+      to: EmailSendRecipients;
+      cc?: EmailSendCcRecipients | undefined;
+      bcc?: EmailSendBccRecipients | undefined;
       from?: EmailSender | undefined;
       email: EmailContent;
       mailboxHistory?: MailboxHistoryChoice | null | undefined;
@@ -3330,28 +3340,13 @@ export class Campaigns {
   /**
    * Preview a campaign email
    *
-   * Renders draft email content using the selected contact's fields and declared templateData fallbacks. Creates no campaign run or message. Omit contactId to preview the fallback data alone.
+   * Renders email content using the selected contact's fields and declared templateData fallbacks. Pass campaignId to render a saved campaign as a run scheduled now would send it (a scheduled service announcement renders exactly what its run sends), or content and audience to render a draft. Creates no campaign run, message or contact. Omit contactId to preview the fallback data alone. A service audience takes no contactId: everyone gets the same email, shown as it is sent, with its footer.
    */
   public static preview<ThrowOnError extends boolean = false>(
-    parameters: {
-      content: CampaignContentInput;
-      audience: CampaignAudience;
-      contactId?: ContactId | null | undefined;
-    },
+    parameters: CampaignComposition | SavedCampaignComposition,
     options?: Options<never, ThrowOnError>,
   ): RequestResult<CampaignsPreviewResponses, CampaignsPreviewErrors, ThrowOnError> {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "body", key: "content" },
-            { in: "body", key: "audience" },
-            { in: "body", key: "contactId" },
-          ],
-        },
-      ],
-    );
+    const params = { body: parameters };
     return requestWithPolicy(
       options?.client ?? client,
       "campaignsPreview",
@@ -3366,7 +3361,6 @@ export class Campaigns {
           url: "/v1/campaigns/preview",
           ...options,
           ...params,
-          body: params.body ?? {},
           headers: { "Content-Type": "application/json", ...headers, ...params.headers },
           signal,
         }),
@@ -3376,28 +3370,13 @@ export class Campaigns {
   /**
    * Send a campaign test
    *
-   * Sends one rendered draft email to the authenticated actor's email address, using optional contactId only for personalization. Creates no campaign run. Normal sending permissions, billing, and delivery policies apply.
+   * Sends one real email to the authenticated actor's email address, using optional contactId only for personalization. Pass campaignId to send a saved campaign's content as a run scheduled now would send it (a scheduled service announcement sends exactly what its run sends), or content and audience to send a draft. Creates no campaign run and reaches none of its recipients. Normal sending permissions, billing, and delivery policies apply. A service audience also needs announcements:send.
    */
   public static sendTest<ThrowOnError extends boolean = false>(
-    parameters: {
-      content: CampaignContentInput;
-      audience: CampaignAudience;
-      contactId?: ContactId | null | undefined;
-    },
+    parameters: CampaignComposition | SavedCampaignComposition,
     options?: Options<never, ThrowOnError>,
   ): RequestResult<CampaignsSendTestResponses, CampaignsSendTestErrors, ThrowOnError> {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "body", key: "content" },
-            { in: "body", key: "audience" },
-            { in: "body", key: "contactId" },
-          ],
-        },
-      ],
-    );
+    const params = { body: parameters };
     return requestWithPolicy(
       options?.client ?? client,
       "campaignsSendTest",
@@ -3412,6 +3391,53 @@ export class Campaigns {
           url: "/v1/campaigns/test-send",
           ...options,
           ...params,
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Estimate a campaign audience
+   *
+   * Counts who a service announcement draft would reach now and who it would skip, by reason. Returns no addresses or references. The run checks again before each email, so its counts can differ: new blocks and exclusions lower them, and a temporary block that expires raises them. Estimates of topic audiences are available in the dashboard only.
+   */
+  public static estimateAudience<ThrowOnError extends boolean = false>(
+    parameters: {
+      audience: CampaignEstimateAudience;
+      channel: "email";
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    CampaignsEstimateAudienceResponses,
+    CampaignsEstimateAudienceErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "audience" },
+            { in: "body", key: "channel" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "campaignsEstimateAudience",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          CampaignsEstimateAudienceResponses,
+          CampaignsEstimateAudienceErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/campaigns/estimate-audience",
+          ...options,
+          ...params,
           body: params.body ?? {},
           headers: { "Content-Type": "application/json", ...headers, ...params.headers },
           signal,
@@ -3422,11 +3448,13 @@ export class Campaigns {
   /**
    * List campaigns
    *
-   * Returns the organization's campaigns, newest first, optionally filtered by status. Each row carries `series`, the last 14 days of daily email sends the campaign produced, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
+   * Returns the organization's campaigns, newest first, optionally filtered by status, or by the revision and namespace of a service announcement. Each row carries `series`, the last 14 days of daily email sends the campaign produced, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
    */
   public static list<ThrowOnError extends boolean = false>(
     parameters?: {
       status?: "draft" | "archived" | undefined;
+      revision?: CampaignServiceRevision | undefined;
+      namespaceId?: NamespaceId | undefined;
       limit?: number | null | undefined;
       cursor?: string | undefined;
     },
@@ -3438,6 +3466,8 @@ export class Campaigns {
         {
           args: [
             { in: "query", key: "status" },
+            { in: "query", key: "revision" },
+            { in: "query", key: "namespaceId" },
             { in: "query", key: "limit" },
             { in: "query", key: "cursor" },
           ],
@@ -3463,14 +3493,14 @@ export class Campaigns {
   /**
    * Create a campaign
    *
-   * Creates an email campaign draft for the given audience and content, returning the created campaign.
+   * Creates an email campaign draft for the given audience and content, returning the created campaign. An audience with kind "service" names the account holders who need a necessary, non-promotional notice. It requires announcements:send, sends whatever their topic subscriptions say, and still honors every delivery block. Its revision is used once: repeating the same request returns the original campaign, and any changed content, policy or recipient fails with ConflictError, whose id is that campaign.
    */
   public static create<ThrowOnError extends boolean = false>(
     parameters: {
       name: string;
       channel: "sms" | "whatsapp" | "email";
       content: CampaignContentInput;
-      audience: CampaignAudience;
+      audience: CampaignAudienceInput;
       policy?: CampaignPolicy | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
@@ -3541,14 +3571,14 @@ export class Campaigns {
   /**
    * Update a campaign
    *
-   * Updates the name, content, audience, or policy of a campaign draft.
+   * Updates the name, content, audience, or policy of a campaign draft. Only the name of a service announcement can change; create a new revision to correct anything else.
    */
   public static update<ThrowOnError extends boolean = false>(
     parameters: {
       id: CampaignId;
       name?: string | null | undefined;
       content?: CampaignContentInput | null | undefined;
-      audience?: CampaignAudience | null | undefined;
+      audience?: CampaignTopicAudience | null | undefined;
       policy?: CampaignPolicy | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
@@ -3678,7 +3708,7 @@ export class Campaigns {
   /**
    * Schedule a campaign run
    *
-   * Schedules an email campaign run at the absolute ISO-8601 instant in scheduledFor, or immediately when omitted. The optional Idempotency-Key header is scoped to the organization and replays return the original run. Scheduling refuses with ValidationError when the sending namespace has no sending setup: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError; retry after setup finishes. An email campaign must carry the brand footer: it is refused with CampaignFooterRequiredError when its footer is off and its template renders no BrandFooter, and with BrandAddressRequiredError when a brand that signs it off has no postal address.
+   * Schedules an email campaign run at the absolute ISO-8601 instant in scheduledFor, or immediately when omitted. The optional Idempotency-Key header is scoped to the organization and replays return the original run. A service announcement runs once: repeating the call with the same scheduledFor, or again without one, returns that run at any later time and with any key, and a different scheduledFor fails with ConflictError. Scheduling refuses with ValidationError when the sending namespace has no sending setup: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError; retry after setup finishes. An email campaign must carry the brand footer: it is refused with CampaignFooterRequiredError when its footer is off and its template renders no BrandFooter, and with BrandAddressRequiredError when a brand that signs it off has no postal address.
    */
   public static scheduleRun<ThrowOnError extends boolean = false>(
     parameters: {
@@ -3710,6 +3740,56 @@ export class Campaigns {
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
           url: "/v1/campaigns/{id}/runs",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Exclude service announcement recipients
+   *
+   * Permanently removes recipients from a service announcement, by your reference or by email address. It works before and during the run, and stops every email Samva has not yet accepted. Excluding one of several recipients that share an address excludes the address. Repeating the call is safe, and nobody can be added back.
+   */
+  public static excludeRecipients<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: CampaignId;
+      references?: Array<CampaignServiceRecipientReference> | null | undefined;
+      emails?: Array<string> | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    CampaignsExcludeRecipientsResponses,
+    CampaignsExcludeRecipientsErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "references" },
+            { in: "body", key: "emails" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "campaignsExcludeRecipients",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          CampaignsExcludeRecipientsResponses,
+          CampaignsExcludeRecipientsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/campaigns/{id}/exclusions",
           ...options,
           ...params,
           body: params.body ?? {},
@@ -3765,7 +3845,7 @@ export class Campaigns {
   /**
    * Get a campaign run report
    *
-   * Returns delivery outcomes, topic unsubscribes, replies, and skip reasons for an email campaign run. Non-email runs return 404. Namespace-scoped reads require an existing audience topic in that namespace. Opens and clicks are directional counts of unique recipients excluding machine events, not exact measurements.
+   * Returns delivery outcomes, topic unsubscribes, replies, and skip reasons for an email campaign run. Non-email runs return 404. Namespace-scoped reads require an existing audience topic, or a service audience, in that namespace. Opens and clicks are directional counts of unique recipients excluding machine events, not exact measurements.
    */
   public static getRunReport<ThrowOnError extends boolean = false>(
     parameters: {
@@ -3851,12 +3931,13 @@ export class Campaigns {
   /**
    * Resume a campaign run
    *
-   * Resumes a paused campaign run and returns the updated run. Campaigns need a paid plan: on Free this is refused with PaymentRequiredError.
+   * Resumes a paused campaign run and returns the updated run. A service announcement needs announcements:send, and one held for `pilot_review` resumes only with continuePilot=true, which sends to everyone left. Campaigns need a paid plan: on Free this is refused with PaymentRequiredError.
    */
   public static resumeRun<ThrowOnError extends boolean = false>(
     parameters: {
       id: CampaignId;
       runId: CampaignRunId;
+      continuePilot?: boolean | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<CampaignsResumeRunResponses, CampaignsResumeRunErrors, ThrowOnError> {
@@ -3867,6 +3948,7 @@ export class Campaigns {
           args: [
             { in: "path", key: "id" },
             { in: "path", key: "runId" },
+            { in: "query", key: "continuePilot" },
           ],
         },
       ],
@@ -3937,7 +4019,7 @@ export class Campaigns {
   /**
    * List campaign recipients
    *
-   * Returns a campaign run's recipients in the order the run admitted them, optionally filtered by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
+   * Returns a campaign run's recipients in the order the run admitted them, optionally filtered by status. `status` is what Samva did with the recipient, and `delivery` is what the mail provider has reported about its email since. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
    */
   public static listRecipients<ThrowOnError extends boolean = false>(
     parameters: {
@@ -25058,6 +25140,8 @@ Object.assign(Campaigns.preview, { operation: "campaignsPreview" });
 
 Object.assign(Campaigns.sendTest, { operation: "campaignsSendTest" });
 
+Object.assign(Campaigns.estimateAudience, { operation: "campaignsEstimateAudience" });
+
 Object.assign(Campaigns.list, { operation: "campaignsList" });
 
 Object.assign(Campaigns.create, { operation: "campaignsCreate" });
@@ -25071,6 +25155,8 @@ Object.assign(Campaigns.archive, { operation: "campaignsArchive" });
 Object.assign(Campaigns.listRuns, { operation: "campaignsListRuns" });
 
 Object.assign(Campaigns.scheduleRun, { operation: "campaignsScheduleRun" });
+
+Object.assign(Campaigns.excludeRecipients, { operation: "campaignsExcludeRecipients" });
 
 Object.assign(Campaigns.getRun, { operation: "campaignsGetRun" });
 
