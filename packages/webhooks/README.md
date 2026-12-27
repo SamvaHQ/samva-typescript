@@ -44,6 +44,12 @@ invalid payloads for known event types fail with `MalformedWebhookPayloadError`.
 to gain types for new events. Bounce and complaint events publish once per affected address, each
 with its own `webhook-id`; deduplicate using that ID rather than `messageId`.
 
+A known event type can also carry a string value your package version does not list, such as a new
+`errorCode`. It verifies, and the types accept any string beside the known values, so give each
+`switch` on such a value a `default` branch. The Effect schemas type these fields as `string`. A
+value that tells payload shapes apart, such as `data.channel` on `message.failed`, accepts only the
+listed values.
+
 For separate decoding, import `MessageBouncedEventSchema` or `SamvaWebhookEventSchema` from
 `@samva/webhooks/schemas` (or the Effect entrypoint) and use `Schema.decodeUnknownSync`.
 `WebhookEventJsonSchemas` exports the same wire contracts for JSON Schema validators.

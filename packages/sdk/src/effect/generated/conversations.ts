@@ -771,6 +771,8 @@ export const ConversationsListMessagesPathParams = /* @__PURE__ */ (() =>
 export type ConversationsListMessagesQuery = {
   readonly limit?: number | null;
   readonly cursor?: string;
+  readonly order?: "asc" | "desc";
+  readonly channel?: "sms" | "whatsapp" | "email";
   readonly after?: string;
   readonly before?: string;
 };
@@ -790,6 +792,15 @@ export const ConversationsListMessagesQuery = /* @__PURE__ */ (() =>
       ]),
     ),
     cursor: Schema.optionalKey(Schema.String),
+    order: Schema.optionalKey(
+      Schema.Union([Schema.Literal("asc"), Schema.Literal("desc")]).annotate({
+        description:
+          "`asc` (default) lists oldest first. `desc` lists newest first, so later pages reach older messages.",
+      }),
+    ),
+    channel: Schema.optionalKey(
+      Schema.Union([Schema.Literal("sms"), Schema.Literal("whatsapp"), Schema.Literal("email")]),
+    ),
     after: Schema.optionalKey(Schema.String),
     before: Schema.optionalKey(Schema.String),
   }))();
@@ -1096,7 +1107,7 @@ export const ConversationsListMessagesEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List conversation messages")
     .annotate(
       OpenApi.Description,
-      "Returns the conversation's message summaries, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a message's content with `GET /v1/messages/{id}/content`.",
+      "Returns the conversation's message summaries, oldest first, or newest first with `order=desc`. Pass `nextCursor` back as `cursor` with the same `order` for the next page; it is null on the last page. A cursor from the other order is rejected. Read a message's content with `GET /v1/messages/{id}/content`.",
     ))();
 export const ConversationsAddTagsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("conversationsAddTags", "/v1/conversations/:id/tags", {

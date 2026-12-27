@@ -1556,6 +1556,72 @@ const payloadSchemas = {
               { type: "null" },
             ],
           },
+          review: {
+            anyOf: [
+              {
+                type: "object",
+                properties: {
+                  state: {
+                    type: "string",
+                    enum: [
+                      "requestable",
+                      "copyUnavailable",
+                      "anotherRequestOpen",
+                      "contentRejected",
+                      "requested",
+                      "approved",
+                      "approvedPaused",
+                      "sent",
+                      "sendFailed",
+                      "rejected",
+                      "expired",
+                      "withdrawn",
+                      "edited",
+                      "dismissed",
+                      "ended",
+                      "unknown",
+                    ],
+                  },
+                  automaticForward: { type: "boolean" },
+                  actions: {
+                    type: "array",
+                    items: { type: "string", enum: ["edit", "request", "withdraw", "dismiss"] },
+                  },
+                  closesAt: { anyOf: [{ type: "string" }, { type: "null" }] },
+                  openRequestActionId: {
+                    anyOf: [
+                      {
+                        type: "string",
+                        pattern: "^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$",
+                        "x-samva-brand": "MailboxActionId",
+                      },
+                      { type: "null" },
+                    ],
+                  },
+                  replacementDraftId: {
+                    anyOf: [
+                      {
+                        type: "string",
+                        pattern: "^mdraft_[0-9a-hjkmnp-tv-z]{16,24}$",
+                        "x-samva-brand": "MailboxDraftId",
+                      },
+                      { type: "null" },
+                    ],
+                  },
+                },
+                required: [
+                  "state",
+                  "automaticForward",
+                  "actions",
+                  "closesAt",
+                  "openRequestActionId",
+                  "replacementDraftId",
+                ],
+                additionalProperties: false,
+              },
+              { type: "null" },
+            ],
+          },
           retryEligible: { type: "boolean" },
           decision: {
             anyOf: [
@@ -1974,6 +2040,72 @@ const payloadSchemas = {
                   },
                 },
                 required: ["code", "message"],
+                additionalProperties: false,
+              },
+              { type: "null" },
+            ],
+          },
+          review: {
+            anyOf: [
+              {
+                type: "object",
+                properties: {
+                  state: {
+                    type: "string",
+                    enum: [
+                      "requestable",
+                      "copyUnavailable",
+                      "anotherRequestOpen",
+                      "contentRejected",
+                      "requested",
+                      "approved",
+                      "approvedPaused",
+                      "sent",
+                      "sendFailed",
+                      "rejected",
+                      "expired",
+                      "withdrawn",
+                      "edited",
+                      "dismissed",
+                      "ended",
+                      "unknown",
+                    ],
+                  },
+                  automaticForward: { type: "boolean" },
+                  actions: {
+                    type: "array",
+                    items: { type: "string", enum: ["edit", "request", "withdraw", "dismiss"] },
+                  },
+                  closesAt: { anyOf: [{ type: "string" }, { type: "null" }] },
+                  openRequestActionId: {
+                    anyOf: [
+                      {
+                        type: "string",
+                        pattern: "^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$",
+                        "x-samva-brand": "MailboxActionId",
+                      },
+                      { type: "null" },
+                    ],
+                  },
+                  replacementDraftId: {
+                    anyOf: [
+                      {
+                        type: "string",
+                        pattern: "^mdraft_[0-9a-hjkmnp-tv-z]{16,24}$",
+                        "x-samva-brand": "MailboxDraftId",
+                      },
+                      { type: "null" },
+                    ],
+                  },
+                },
+                required: [
+                  "state",
+                  "automaticForward",
+                  "actions",
+                  "closesAt",
+                  "openRequestActionId",
+                  "replacementDraftId",
+                ],
                 additionalProperties: false,
               },
               { type: "null" },

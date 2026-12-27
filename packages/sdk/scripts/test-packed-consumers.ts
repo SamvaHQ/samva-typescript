@@ -376,7 +376,7 @@ if (Delivery.make !== Messages.Delivery.make || Delivery.make !== EffectSdk.Deli
 
 const agentClient = createTestClient();
 const moduleAgent = defineAgent({
-  manifest: { name: "Packed agent", version: "1.0.0", knowledgeSourceIds: [], endpointIds: [], integrations: [], eventTriggers: [], policy: { presets: [], rules: [] }, model: "standard", reasoning: "auto", workingHours: null, takeoverTimeoutMinutes: 30 },
+  manifest: { name: "Packed agent", version: "1.0.0", knowledgeSourceIds: [], endpointIds: [], integrations: [], eventTriggers: [], policy: { presets: [], rules: [] }, model: "auto", reasoning: "auto", workingHours: null, takeoverTimeoutMinutes: 30 },
   instructions: "Handle mailbox and contact events",
   events: {
     "mailbox.message.received": async (received, { samva }) => {

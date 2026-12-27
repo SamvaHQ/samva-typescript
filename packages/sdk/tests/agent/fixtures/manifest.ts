@@ -8,7 +8,7 @@ export const agentManifest = (name: string): AgentManifest => ({
   integrations: [],
   eventTriggers: [],
   policy: { presets: [], rules: [] },
-  model: "standard",
+  model: "auto",
   reasoning: "auto",
   workingHours: null,
   takeoverTimeoutMinutes: 30,

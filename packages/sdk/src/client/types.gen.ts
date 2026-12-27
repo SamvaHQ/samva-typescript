@@ -551,6 +551,7 @@ export type AnsweringBlocker =
   | "organization_paused"
   | "spend_cap"
   | "credits"
+  | "model_unavailable"
   | "plan"
   | "channel_unavailable";
 
@@ -1612,6 +1613,7 @@ export type MailboxSendReceipt = {
   executeUntil: string | null;
   retryAt: string | null;
   problem: MailboxSendOutcome | null;
+  review?: MailboxSendReview | null | undefined;
   retryEligible: boolean;
   decision: MailboxActionDecision | null;
   createdAt: string;
@@ -1675,6 +1677,33 @@ export type PolicyDecider = "rule" | "model" | "person" | "agent";
 export type PolicyReviewRound = number;
 
 export type PolicyDecisionId = string;
+
+export type MailboxSendReview = {
+  state:
+    | "requestable"
+    | "copyUnavailable"
+    | "anotherRequestOpen"
+    | "contentRejected"
+    | "requested"
+    | "approved"
+    | "approvedPaused"
+    | "sent"
+    | "sendFailed"
+    | "rejected"
+    | "expired"
+    | "withdrawn"
+    | "edited"
+    | "dismissed"
+    | "ended"
+    | "unknown";
+  automaticForward: boolean;
+  actions: Array<"edit" | "request" | "withdraw" | "dismiss">;
+  closesAt: string | null;
+  openRequestActionId: MailboxActionId | null;
+  replacementDraftId: MailboxDraftId | null;
+};
+
+export type MailboxDraftId = string;
 
 export type MailboxSendOutcome = {
   code: string;
@@ -1756,8 +1785,6 @@ export type SkippedRecipient = {
 };
 
 export type TopicId = string;
-
-export type MailboxDraftId = string;
 
 export type MailboxAction = MailboxSendAction | MailboxNonSendAction;
 
@@ -2098,16 +2125,36 @@ export type MailboxPendingSendReceipt = {
   executeUntil: string | null;
   retryAt: string | null;
   problem: MailboxSendOutcome | null;
+  review?: MailboxSendReview | null | undefined;
   retryEligible: boolean;
   decision: MailboxActionDecision | null;
   createdAt: string;
   updatedAt: string;
 };
 
-export type MailboxActionPage = {
-  items: Array<MailboxAction>;
-  nextCursor: string | null;
+export type EditedMailboxSend = {
+  draft: MailboxDraft;
+  send: MailboxSendReceipt;
 };
+
+export type MailboxDraft = MailboxEmailDraft | MailboxChatDraft;
+
+export type MailboxChatDraft = {
+  id: MailboxDraftId;
+  channel: "whatsapp" | "sms";
+  threadId: MailboxThreadId | null;
+  inReplyToMessageId: MessageId | null;
+  state: MailboxDraftState;
+  lockedByActionId: MailboxActionId | null;
+  to: Array<string>;
+  subject: string | null;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+  text: string | null;
+};
+
+export type MailboxDraftState = "saved" | "locked" | "sent";
 
 export type MailboxEmailDraft = {
   id: MailboxDraftId;
@@ -2149,29 +2196,48 @@ export type MailboxDraftForward = {
   occurredAt: string;
 };
 
-export type MailboxDraftState = "saved" | "locked" | "sent";
+export type RequestMailboxReviewPayload = {
+  version: string;
+};
+
+export type MailboxReviewPreview = {
+  version: string;
+  text: string;
+  facts: MailboxReviewFacts;
+};
+
+export type MailboxReviewFacts = {
+  recipients: number;
+  priorContact: "all" | "some" | "none" | "unknown";
+  organizationAgeDays: number;
+  earlierFlags: number;
+  attachments: boolean;
+  linkDomains: Array<string>;
+};
+
+export type MailboxSendingStatus = {
+  mailboxStopped: boolean;
+  organizationPaused: boolean;
+  reviews: Array<MailboxReviewedSend>;
+};
+
+export type MailboxReviewedSend = {
+  actionId: MailboxActionId;
+  messageId: MessageId;
+  threadId: MailboxThreadId | null;
+  latestInThread: boolean;
+  review: MailboxSendReview;
+};
+
+export type MailboxActionPage = {
+  items: Array<MailboxAction>;
+  nextCursor: string | null;
+};
 
 export type ChangeMailboxDraftSenderPayload = {
   targetMailboxId: MailboxId;
   endpointId: MailboxEndpointId;
   expectedRevision: number;
-};
-
-export type MailboxDraft = MailboxEmailDraft | MailboxChatDraft;
-
-export type MailboxChatDraft = {
-  id: MailboxDraftId;
-  channel: "whatsapp" | "sms";
-  threadId: MailboxThreadId | null;
-  inReplyToMessageId: MessageId | null;
-  state: MailboxDraftState;
-  lockedByActionId: MailboxActionId | null;
-  to: Array<string>;
-  subject: string | null;
-  createdAt: string;
-  updatedAt: string;
-  revision: number;
-  text: string | null;
 };
 
 export type UpdateMailboxDraftPayload = {
@@ -2184,6 +2250,7 @@ export type UpdateMailboxDraftPayload = {
   html?: string | null | undefined;
   attachments?: Array<EmailAttachment> | null | undefined;
   quoteOriginal?: boolean | null | undefined;
+  expectedRevision?: number | null | undefined;
 };
 
 export type CreateMailboxDraftPayload =
@@ -2514,6 +2581,10 @@ export type MailboxChatMessage = {
     | undefined;
   occurredAt: string;
   channel: "whatsapp" | "sms";
+  /**
+   * Why an outbound reply failed, as a sentence for the sender. Absent while delivery is pending or being retried.
+   */
+  failureReason?: string | undefined;
   to: Array<string>;
   text: string | null;
   media: Array<MailboxChatMedia>;
@@ -2577,6 +2648,13 @@ export type MailboxEmailMessage = {
     filename: string;
     contentType: string;
     size: number;
+    /**
+     * The MIME Content-ID without angle brackets. Match cid: URLs within this message only.
+     */
+    contentId?: string | undefined;
+    /**
+     * True when the body references this file as an embedded image.
+     */
     isInline: boolean;
   }>;
   invite?: MailboxMessageInvite | null | undefined;
@@ -2732,6 +2810,10 @@ export type MailboxThread = {
    * Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`.
    */
   hasSentMessage?: boolean | undefined;
+  /**
+   * Emails this mailbox sent in the thread that did not reach every recipient, newest first, at most 5. Email that is waiting or being retried is not listed. Absent when there are none.
+   */
+  undelivered?: Array<MailboxUndeliveredMessage> | undefined;
   spam?: MailboxThreadSpam | undefined;
   /**
    * How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.
@@ -2814,6 +2896,39 @@ export type MailboxThreadSpam = {
     | "prompt_injection"
     | null;
   source: "receipt" | "classifier" | "reader";
+};
+
+export type MailboxUndeliveredMessage = {
+  messageId: MessageId;
+  occurredAt: string;
+  /**
+   * Whether the email was handed over for delivery to at least one recipient. `false` means nobody received it.
+   */
+  left: boolean;
+  /**
+   * How many recipients the email was sent to.
+   */
+  recipientCount: number;
+  /**
+   * How many of them it did not reach.
+   */
+  undeliveredCount: number;
+  /**
+   * The recipients it did not reach, in the order they were addressed. At most 5; `undeliveredCount` counts them all.
+   */
+  recipients: Array<MailboxUndeliveredRecipient>;
+};
+
+export type MailboxUndeliveredRecipient = {
+  address: string;
+  /**
+   * `bounced` when the receiving server refused the email for good. `failed` when it was not sent, or the receiving server never accepted it.
+   */
+  status: "failed" | "bounced";
+  /**
+   * Why the email did not arrive, as a sentence to show the sender.
+   */
+  reason: string;
 };
 
 export type MailboxThreadFolder =
@@ -3016,6 +3131,10 @@ export type MailboxThreadSummary = {
    * Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`.
    */
   hasSentMessage?: boolean | undefined;
+  /**
+   * Emails this mailbox sent in the thread that did not reach every recipient, newest first, at most 5. Email that is waiting or being retried is not listed. Absent when there are none.
+   */
+  undelivered?: Array<MailboxUndeliveredMessage> | undefined;
   spam?: MailboxThreadSpam | undefined;
   /**
    * How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.
@@ -3064,6 +3183,10 @@ export type OrganizationMailboxThreadSummary = {
    * Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`.
    */
   hasSentMessage?: boolean | undefined;
+  /**
+   * Emails this mailbox sent in the thread that did not reach every recipient, newest first, at most 5. Email that is waiting or being retried is not listed. Absent when there are none.
+   */
+  undelivered?: Array<MailboxUndeliveredMessage> | undefined;
   spam?: MailboxThreadSpam | undefined;
   /**
    * How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`.
@@ -5635,14 +5758,8 @@ export type AgentVersion = {
 
 export type AgentModelFallback = {
   from: CatalogModelId;
-  to: AgentModel;
-  reason: ModelFallbackReason;
   since: string;
 };
-
-export type ModelFallbackReason = "candidate" | "failed" | "retired" | "blocked" | "missing";
-
-export type AgentModel = "standard" | "max";
 
 export type CatalogModelId = string;
 
@@ -5898,7 +6015,7 @@ export type TimeZone = string;
 
 export type AgentReasoning = "auto" | "low" | "medium" | "high";
 
-export type AgentModelChoice = AgentModel | CatalogModelId;
+export type AgentModelChoice = "auto" | CatalogModelId;
 
 export type AgentName = string;
 
@@ -6662,7 +6779,7 @@ export type CreateAgentPayload = {
    */
   namespaceId?: NamespaceId | null | undefined;
   /**
-   * The first draft. Defaults to an agent with no instructions, knowledge, or endpoints, the default action policy, and the standard model at auto reasoning.
+   * The first draft. Defaults to an agent with no instructions, knowledge, or endpoints, the default action policy, and the model your plan starts with at auto reasoning.
    */
   definition?: AgentDefinition | null | undefined;
 };
@@ -6671,17 +6788,20 @@ export type AgentSetupJob = "support" | "booking" | "enquiry";
 
 export type AgentModelCatalog = {
   replyFeeDollars: number;
+  default: AgentModelChoice;
   items: Array<AgentModelOption>;
 };
 
 export type AgentModelOption = {
   id: AgentModelChoice;
   name: string;
-  alias: boolean;
   model: {
     id: CatalogModelId;
     name: string;
-  };
+  } | null;
+  recommended: boolean;
+  offered: boolean;
+  available: boolean;
   contextWindow: number;
   inputModalities: Array<string>;
   price: AgentModelPrice;
@@ -7729,7 +7849,7 @@ export type ContactTags = {
 export type SetContactConsent = {
   status: "opted_in" | "opted_out";
   /**
-   * Where the consent was captured, such as a form URL or a checkout step.
+   * Where the consent was captured, such as a form URL or a checkout step. On WhatsApp, `opted_out` with the source `whatsapp_marketing_preference` stops only marketing templates.
    */
   source: string;
   capturedAt: string;
@@ -11601,7 +11721,68 @@ export type ApprovalReview = {
   items: Array<ApprovalReviewItem>;
 };
 
-export type ApprovalReviewItem = {
+export type ApprovalReviewItem = ApprovalReviewCampaign | ApprovalReviewMailboxMessage;
+
+export type ApprovalReviewMailboxMessage = {
+  kind: "mailbox_message";
+  callIndex: number;
+  action: "draft" | "reply" | "forward";
+  message: ApprovalReviewMailboxEmail | ApprovalReviewMailboxText;
+  /**
+   * Whether you can open the mailbox this sends from. When false, the review shows only the message.
+   */
+  mailboxReadable: boolean;
+  /**
+   * When someone last answered the conversation after this request was made. Null when nobody has, and always null when `mailboxReadable` is false.
+   */
+  answeredAt: string | null;
+};
+
+export type ApprovalReviewMailboxText = {
+  channel: "whatsapp" | "sms";
+  from: string;
+  to: string;
+  text: string;
+  buttons: Array<{
+    text: string;
+    value: string | null;
+  }>;
+  template: ApprovalReviewTemplate | null;
+};
+
+export type ApprovalReviewTemplate = {
+  id: TemplateId;
+  name: string;
+};
+
+export type ApprovalReviewMailboxEmail = {
+  channel: "email";
+  from: {
+    email: string;
+    name: string | null;
+  };
+  to: Array<string>;
+  cc: Array<string>;
+  bcc: Array<string>;
+  replyTo: Array<string>;
+  subject: string;
+  html: string | null;
+  text: string | null;
+  attachments: Array<{
+    filename: string;
+    contentType: string;
+    size: number;
+  }>;
+  /**
+   * The earlier email the message quotes or forwards, if any. When `shown` is false, you can't open its mailbox, so `html` and `text` leave it out. It is still sent.
+   */
+  earlierEmail: {
+    kind: "quoted" | "forwarded";
+    shown: boolean;
+  } | null;
+};
+
+export type ApprovalReviewCampaign = {
   kind: "campaign";
   callIndex: number;
   campaign: {
@@ -11670,11 +11851,6 @@ export type ApprovalReviewProblem = string | null;
  * Contact fields the message needs and nothing in the request supplies. Each appears in the message as its name in square brackets and is filled in for every recipient.
  */
 export type ApprovalReviewPlaceholders = Array<string>;
-
-export type ApprovalReviewTemplate = {
-  id: TemplateId;
-  name: string;
-};
 
 export type ApprovalReviewEmail = {
   channel: "email";
@@ -11947,14 +12123,15 @@ export type ApprovalRequestsReviewErrors = {
    */
   409: ConflictError;
   /**
-   * ValidationError | TemplateSourceError | FromAddressRequiredError | BrandAddressRequiredError | CampaignFooterRequiredError
+   * ValidationError | TemplateSourceError | FromAddressRequiredError | BrandAddressRequiredError | CampaignFooterRequiredError | WhatsAppServiceWindowClosedError
    */
   422:
     | ValidationError
     | TemplateSourceError
     | FromAddressRequiredError
     | BrandAddressRequiredError
-    | CampaignFooterRequiredError;
+    | CampaignFooterRequiredError
+    | WhatsAppServiceWindowClosedError;
   /**
    * InternalError
    */
@@ -16668,6 +16845,9 @@ export type EmailGetDomainByIdResponse =
 
 export type EmailDetectRegistrarData = {
   body: {
+    /**
+     * Ignored. The lookup uses the stored name of the domain the path names.
+     */
     domain: string;
   };
   path: {
@@ -16910,6 +17090,9 @@ export type EmailEnableReceivingData = {
   body: {
     catchAll?: boolean | null | undefined;
     endpointId?: WebhookEndpointId | null | undefined;
+    /**
+     * The exact recipient addresses to accept while catch-all is off. Omission keeps the saved addresses; an empty list clears them.
+     */
     addresses?: Array<string> | null | undefined;
   };
   path: {
@@ -18265,7 +18448,7 @@ export type EmailUpdateCatchAllConfigData = {
      */
     endpointId?: WebhookEndpointId | null | undefined;
     /**
-     * An active mailbox in this organization with an email address on this domain. Receives unknown addresses only when catch-all has no webhook endpoint. Null drops unknown addresses without a bounce; omission leaves the setting unchanged.
+     * An active mailbox in this organization with an email address on this domain. For a namespace's domain, the mailbox must be in that namespace. Receives unknown addresses only when catch-all has no webhook endpoint. Null drops unknown addresses without a bounce; omission leaves the setting unchanged.
      */
     unknownRecipientMailboxId?: MailboxId | null | undefined;
   };
@@ -20373,6 +20556,11 @@ export type ConversationsListMessagesData = {
   query?: {
     limit?: number | null | undefined;
     cursor?: string | undefined;
+    /**
+     * `asc` (default) lists oldest first. `desc` lists newest first, so later pages reach older messages.
+     */
+    order?: "asc" | "desc" | undefined;
+    channel?: "sms" | "whatsapp" | "email" | undefined;
     after?: string | undefined;
     before?: string | undefined;
   };
@@ -21556,7 +21744,7 @@ export type ContactsSetConsentData = {
   body: {
     status: "opted_in" | "opted_out";
     /**
-     * Where the consent was captured, such as a form URL or a checkout step.
+     * Where the consent was captured, such as a form URL or a checkout step. On WhatsApp, `opted_out` with the source `whatsapp_marketing_preference` stops only marketing templates.
      */
     source: string;
     capturedAt: string;
@@ -23540,7 +23728,7 @@ export type AgentsCreateData = {
      */
     namespaceId?: NamespaceId | null | undefined;
     /**
-     * The first draft. Defaults to an agent with no instructions, knowledge, or endpoints, the default action policy, and the standard model at auto reasoning.
+     * The first draft. Defaults to an agent with no instructions, knowledge, or endpoints, the default action policy, and the model your plan starts with at auto reasoning.
      */
     definition?: AgentDefinitionWritable | null | undefined;
   };
@@ -24149,16 +24337,16 @@ export type AgentsPublishVersionResponses = {
 export type AgentsPublishVersionResponse =
   AgentsPublishVersionResponses[keyof AgentsPublishVersionResponses];
 
-export type AgentsContinueOnStandardData = {
+export type AgentsContinueOnAutoData = {
   body?: never;
   path: {
     id: AgentId;
   };
   query?: never;
-  url: "/v1/agents/{id}/continue-on-standard";
+  url: "/v1/agents/{id}/continue-on-auto";
 };
 
-export type AgentsContinueOnStandardErrors = {
+export type AgentsContinueOnAutoErrors = {
   /**
    * MalformedRequestError
    */
@@ -24193,18 +24381,18 @@ export type AgentsContinueOnStandardErrors = {
   504: GatewayTimeoutError;
 };
 
-export type AgentsContinueOnStandardError =
-  AgentsContinueOnStandardErrors[keyof AgentsContinueOnStandardErrors];
+export type AgentsContinueOnAutoError =
+  AgentsContinueOnAutoErrors[keyof AgentsContinueOnAutoErrors];
 
-export type AgentsContinueOnStandardResponses = {
+export type AgentsContinueOnAutoResponses = {
   /**
    * PublishAgentResponse
    */
   200: PublishAgentResponse;
 };
 
-export type AgentsContinueOnStandardResponse =
-  AgentsContinueOnStandardResponses[keyof AgentsContinueOnStandardResponses];
+export type AgentsContinueOnAutoResponse =
+  AgentsContinueOnAutoResponses[keyof AgentsContinueOnAutoResponses];
 
 export type AgentsListProceduresData = {
   body?: never;
@@ -35045,7 +35233,6 @@ export type OrganizationsUpdateData = {
     avatarUrl?: string | null | null | undefined;
     defaultRegion?: PhoneRegion | null | undefined;
     timezone?: IanaTimezone | null | undefined;
-    isActive?: boolean | null | undefined;
     metadata?:
       | {
           [key: string]: JsonValueWritable | undefined;
@@ -37890,8 +38077,20 @@ export type MailboxesListOrganizationThreadsData = {
     cursor?: string | undefined;
     after?: string | undefined;
     before?: string | undefined;
+    /**
+     * Threads with a message to this address, or delivered to it. A whole address matches exactly. Other text matches part of the address.
+     */
     recipient?: string | undefined;
     senders?: string | Array<string> | undefined;
+    /**
+     * Threads with an email whose subject contains this text, ignoring case.
+     */
+    subject?: string | undefined;
+    hasAttachment?: boolean | null | undefined;
+    /**
+     * Threads carrying a label with this name or slug, ignoring case, whichever mailbox it belongs to.
+     */
+    labelName?: string | undefined;
     excludeTrash?: boolean | null | undefined;
     /**
      * Search subjects, participants, message text, and attachment filenames by semantic and keyword relevance. Filters narrow the search. Returns up to 100 best-matching threads across cursor pages. With no search, the list uses its requested sort order. New mail can take a few seconds to become searchable. Attachment contents are not searched.
@@ -37972,8 +38171,20 @@ export type MailboxesListThreadsData = {
     cursor?: string | undefined;
     after?: string | undefined;
     before?: string | undefined;
+    /**
+     * Threads with a message to this address, or delivered to it. A whole address matches exactly. Other text matches part of the address.
+     */
     recipient?: string | undefined;
     senders?: string | Array<string> | undefined;
+    /**
+     * Threads with an email whose subject contains this text, ignoring case.
+     */
+    subject?: string | undefined;
+    hasAttachment?: boolean | null | undefined;
+    /**
+     * Threads carrying a label with this name or slug, ignoring case, whichever mailbox it belongs to.
+     */
+    labelName?: string | undefined;
     excludeTrash?: boolean | null | undefined;
     /**
      * Search subjects, participants, message text, and attachment filenames by semantic and keyword relevance. Filters narrow the search. Returns up to 100 best-matching threads across cursor pages. With no search, the list uses its requested sort order. New mail can take a few seconds to become searchable. Attachment contents are not searched.
@@ -40413,6 +40624,7 @@ export type MailboxesUpdateDraftData = {
     html?: string | null | undefined;
     attachments?: Array<EmailAttachment> | null | undefined;
     quoteOriginal?: boolean | null | undefined;
+    expectedRevision?: number | null | undefined;
   };
   path: {
     id: MailboxId;
@@ -40744,6 +40956,351 @@ export type MailboxesGetActionResponses = {
 
 export type MailboxesGetActionResponse =
   MailboxesGetActionResponses[keyof MailboxesGetActionResponses];
+
+export type MailboxesGetSendingStatusData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/sending-status";
+};
+
+export type MailboxesGetSendingStatusErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesGetSendingStatusError =
+  MailboxesGetSendingStatusErrors[keyof MailboxesGetSendingStatusErrors];
+
+export type MailboxesGetSendingStatusResponses = {
+  /**
+   * MailboxSendingStatus
+   */
+  200: MailboxSendingStatus;
+};
+
+export type MailboxesGetSendingStatusResponse =
+  MailboxesGetSendingStatusResponses[keyof MailboxesGetSendingStatusResponses];
+
+export type MailboxesPreviewSendReviewData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+    actionId: MailboxActionId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/actions/{actionId}/review";
+};
+
+export type MailboxesPreviewSendReviewErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesPreviewSendReviewError =
+  MailboxesPreviewSendReviewErrors[keyof MailboxesPreviewSendReviewErrors];
+
+export type MailboxesPreviewSendReviewResponses = {
+  /**
+   * MailboxReviewPreview
+   */
+  200: MailboxReviewPreview;
+};
+
+export type MailboxesPreviewSendReviewResponse =
+  MailboxesPreviewSendReviewResponses[keyof MailboxesPreviewSendReviewResponses];
+
+export type MailboxesRequestSendReviewData = {
+  body: {
+    version: string;
+  };
+  path: {
+    id: MailboxId;
+    actionId: MailboxActionId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/actions/{actionId}/review";
+};
+
+export type MailboxesRequestSendReviewErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesRequestSendReviewError =
+  MailboxesRequestSendReviewErrors[keyof MailboxesRequestSendReviewErrors];
+
+export type MailboxesRequestSendReviewResponses = {
+  /**
+   * MailboxSendReceipt
+   */
+  200: MailboxSendReceipt;
+};
+
+export type MailboxesRequestSendReviewResponse =
+  MailboxesRequestSendReviewResponses[keyof MailboxesRequestSendReviewResponses];
+
+export type MailboxesWithdrawSendReviewData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+    actionId: MailboxActionId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/actions/{actionId}/review/withdraw";
+};
+
+export type MailboxesWithdrawSendReviewErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesWithdrawSendReviewError =
+  MailboxesWithdrawSendReviewErrors[keyof MailboxesWithdrawSendReviewErrors];
+
+export type MailboxesWithdrawSendReviewResponses = {
+  /**
+   * MailboxSendReceipt
+   */
+  200: MailboxSendReceipt;
+};
+
+export type MailboxesWithdrawSendReviewResponse =
+  MailboxesWithdrawSendReviewResponses[keyof MailboxesWithdrawSendReviewResponses];
+
+export type MailboxesEditStoppedSendData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+    actionId: MailboxActionId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/actions/{actionId}/review/edit";
+};
+
+export type MailboxesEditStoppedSendErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesEditStoppedSendError =
+  MailboxesEditStoppedSendErrors[keyof MailboxesEditStoppedSendErrors];
+
+export type MailboxesEditStoppedSendResponses = {
+  /**
+   * EditedMailboxSend
+   */
+  200: EditedMailboxSend;
+};
+
+export type MailboxesEditStoppedSendResponse =
+  MailboxesEditStoppedSendResponses[keyof MailboxesEditStoppedSendResponses];
+
+export type MailboxesDismissStoppedSendData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+    actionId: MailboxActionId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/actions/{actionId}/review/dismiss";
+};
+
+export type MailboxesDismissStoppedSendErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesDismissStoppedSendError =
+  MailboxesDismissStoppedSendErrors[keyof MailboxesDismissStoppedSendErrors];
+
+export type MailboxesDismissStoppedSendResponses = {
+  /**
+   * MailboxSendReceipt
+   */
+  200: MailboxSendReceipt;
+};
+
+export type MailboxesDismissStoppedSendResponse =
+  MailboxesDismissStoppedSendResponses[keyof MailboxesDismissStoppedSendResponses];
 
 export type MailboxesCancelActionData = {
   body?: never;
@@ -41109,7 +41666,9 @@ export type MailboxesListEventsResponse =
 export type MailboxesCountSplitsData = {
   body?: never;
   path?: never;
-  query?: never;
+  query?: {
+    timeZone?: TimeZone | undefined;
+  };
   url: "/v1/mailboxes/splits/counts";
 };
 

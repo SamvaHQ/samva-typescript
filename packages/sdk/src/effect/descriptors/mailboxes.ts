@@ -524,6 +524,48 @@ export const mailboxesGetAction = {
   paginated: false,
   call: { kind: "path", paths: ["id", "actionId"] },
 } as const;
+export const mailboxesGetSendingStatus = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id"] },
+} as const;
+export const mailboxesPreviewSendReview = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "actionId"] },
+} as const;
+export const mailboxesRequestSendReview = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id", "actionId"] },
+} as const;
+export const mailboxesWithdrawSendReview = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "actionId"] },
+} as const;
+export const mailboxesEditStoppedSend = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "actionId"] },
+} as const;
+export const mailboxesDismissStoppedSend = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "actionId"] },
+} as const;
 export const mailboxesCancelAction = {
   group: "Mailboxes",
   method: "POST",
@@ -564,7 +606,7 @@ export const mailboxesCountSplits = {
   method: "GET",
   idempotent: false,
   paginated: false,
-  call: { kind: "none" },
+  call: { kind: "params" },
 } as const;
 export const mailboxesListFilters = {
   group: "Mailboxes",

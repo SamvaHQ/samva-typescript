@@ -1,3 +1,125 @@
+## samva@0.72.0
+
+### Read why a chat reply failed
+
+A failed WhatsApp or SMS reply in a mailbox conversation now includes a `failureReason` you can show the sender. An email recipient leaves the thread's `undelivered` notice when a later message in the conversation reaches them.
+
+### Organization updates no longer accept `isActive`
+
+`organizations.update` and `PATCH /v1/organizations/current` reject `isActive`, which could lock an organization out with no way back. Delete the field from your update calls. To delete an organization, use the delete operation (`organizations.delete`). Organization responses still report `isActive`.
+
+### Review replies, forwards and drafts before sending
+
+In `approvalRequests.review`, check each `mailbox_message` item’s sender, recipients, subject,
+body and attachments. Check `answeredAt` for replies since the request.
+
+Pass `digest` as `reviewDigest` to `approvalRequests.approve`. Missing or stale digests return
+`409 review_changed` and leave the request pending. `approvalRequests.approveAll` skips these sends.
+
+In `approvalRequests.get`, approvers and requesting OAuth connections need access to every affected
+mailbox to see mailbox results and errors. Call and send outcomes remain visible without access.
+
+### Read a conversation newest first
+
+Listing a conversation's messages now takes `order`: `desc` returns the newest first, and each next page reaches older messages. It also takes `channel`, to list one channel. Without `order`, messages still come oldest first. Pass a `nextCursor` back with the same `order`.
+
+### A WhatsApp marketing stop no longer blocks replies
+
+If you match consent `source` on `whatsapp_preferences` to find marketing stops, also match `whatsapp_marketing_preference`. These new stops refuse only marketing templates. `CANCEL`, `END`, and `QUIT` no longer opt anyone out of WhatsApp; `STOP`, `STOPALL`, and `UNSUBSCRIBE` still do. SMS and opt-outs already recorded are unchanged.
+
+### Filter mailbox threads by subject, attachment and label name
+
+Thread lists take `subject`, `hasAttachment` and `labelName`. `senders` and `recipient` still match a whole address exactly, and now match part of a name or address too, so `senders: ["acme.com"]` finds everyone at Acme.
+
+### Agents run on named models
+
+Paid plans choose an agent's model by name. New agents start on GPT-6.3 Astra, or `auto` when credits
+fall short. Free runs on `auto`.
+
+- **Breaking:** `definition.model` takes `auto` or an id from `agents.listModels`. `standard` and `max` are
+  refused; saved `standard` agents read as `auto`.
+- **Breaking:** `agents.continueOnStandard` is `agents.continueOnAuto`.
+- **Breaking:** `modelFallback` is `{ from, since }`, set while Free runs a saved named model on `auto`.
+- `agents.listModels` adds `default`, `recommended`, `offered` and `available`, and drops `alias`.
+
+### Prevent conflicting draft edits
+
+For conflict detection, pass the draft’s last known `revision` as `expectedRevision` to
+`mailboxes.updateDraft` or use `--revision` with `samva mailboxes update-draft`. Stale revisions
+return `409` without saving. Updates to drafts in the Outbox always return `409`. Cancel the send first.
+
+Your organization’s rules take precedence. With the current revision, OAuth agents can edit drafts
+or change senders without approval. They can also create mailbox labels, remove thread labels and
+pause campaigns without approval.
+
+### Webhooks keep verifying when Samva adds a value
+
+A webhook with a new string value in a known field, such as a new `errorCode`, now verifies.
+Previously it failed with `MalformedWebhookPayloadError`.
+
+TypeScript now types these fields as the known values or any string. Code that needs only the known
+values, such as a `Record` keyed by them or an exhaustive `switch` ending in `never`, stops
+compiling: add a `default` branch. `data.channel` on `message.failed` stays limited to its listed
+values.
+
+### Match embedded pictures to their files
+
+Mailbox message attachments now include `contentId` when available. Match it to a `cid:` URL in the same message. Files the body never uses return `isInline: false`.
+
+### Add mailbox addresses while catch-all is off
+
+`mailboxes.create`, `mailboxes.createEndpoint` and `organizations.assignPersonalMailbox` now work on
+a verified domain with receiving on and catch-all off. The domain starts accepting that one address
+and keeps every address it had. This also needs `domains:update`,
+including for an address the domain accepts already.
+
+### Retry a send that timed out
+
+Send again with the same idempotency key when a request times out. If the first request stored the
+message, you get that message back. If it ended without storing one, the retry sends it. While the
+first may still be running, the retry returns `409` with `Retry-After`. Previously such a retry
+could be refused for 24 hours.
+
+Email that hits a brief failure before it is handed over is now tried again.
+
+### Threads say which recipients an email did not reach
+
+Mailbox threads now carry `undelivered` when an email the mailbox sent failed or bounced. It names each recipient that was missed, whether the email was handed over at all, and a `reason` to show the sender. Email that is waiting or being retried is not listed, and the field is absent when everything arrived.
+
+### See why a personal mailbox's email was not sent
+
+Mailbox send receipts now include an optional `review` field that shows the status of a personal email
+stopped by Samva’s automatic check. `GET /v1/mailboxes/{id}/sending-status` reports whether the mailbox
+and its organization can send email and lists stopped emails. Only the signed-in mailbox owner can ask
+for a review in Samva Mail, and the review process for shared mailboxes, API sends and campaigns is
+unchanged.
+
+### Identify duplicate delivery reports
+
+The `mailbox.message.received` event includes `duplicateBounce: true` when a report matches a recorded failure for the receiving mailbox. Use this field to skip a second alert.
+
+### Campaigns wait at a new organization's sending limits
+
+A campaign larger than a new organization's hourly or daily limit now waits and continues by itself
+until everyone has been sent to. Previously the recipients over the limit were marked failed. While
+it waits, the run is `paused` with `holdReason` set to `starting_limits` and `holdUntil` set to when
+it resumes. `capacityWarning` says how long the audience will take when you schedule the run.
+
+### Retry errors from in front of the API
+
+Both clients retry a `429`, `500`, `502`, `503` or `504` that carries no Samva error, such as a
+gateway's own page, on reads and idempotent writes. Previously the Promise client retried only the
+`504` and the Effect client none.
+
+A retry waits as long as `retryAfterSeconds` or `Retry-After` asks, up to 60 seconds. `isRetryable`
+accepts these errors too, so your own policy built on it retries them.
+
+### Domain removal waits for every mailbox address
+
+Removing a sending domain now returns `409` while any mailbox has an address on it, including a
+paused mailbox and extra addresses. Previously only active mailboxes were counted. Delete the
+mailbox, or give it another address and remove the one on the domain, then remove the domain.
+
 ## samva@0.71.0
 
 ### See which conversations already have a reply waiting

@@ -250,6 +250,7 @@ describe("Promise client", () => {
   it("reads a proxy's replaced 504 as the API's deadline answer", async () => {
     const client = createClient({
       apiKey: "samva_sk_test",
+      maxRetries: 0,
       fetch: async () =>
         new Response("<!DOCTYPE html><title>504: Gateway time-out</title>", {
           status: 504,

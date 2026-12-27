@@ -25,7 +25,7 @@ export default defineAgent({
     integrations: [],
     eventTriggers: [],
     policy: { presets: [], rules: [] },
-    model: "standard",
+    model: "auto",
     reasoning: "auto",
     workingHours: null,
     takeoverTimeoutMinutes: 30,
@@ -464,8 +464,8 @@ error with `Effect.catchTag` does not require importing its constructor.
 Both clients retry safe operations by default:
 
 - **What retries**: reads (`GET`/`HEAD`) and requests covered by `x-idempotent` in the OpenAPI document and its optional `x-idempotent-when` condition. Both clients attach one key per logical call and reuse it across retries. Other mutations never retry.
-- **When**: only for `isRetryable` failures: throttling (`429`), transient server errors (including a transient `BillingProviderError`), request-transport failures, and attempt timeouts. `ValidationError`, `ConflictError`, `NotFound`, auth, and billing-limit `PaymentRequiredError` failures never retry.
-- **How**: jittered exponential backoff, bounded to four attempts total. A `429` honors the server's `retryAfterSeconds` hint (capped at 60s) in place of the computed delay.
+- **When**: only for `isRetryable` failures: throttling (`429`), transient server errors (including a transient `BillingProviderError`), request-transport failures, attempt timeouts, and a `429`, `500`, `502`, `503` or `504` whose body is not a Samva error, such as a gateway's or proxy's own page. `ValidationError`, `ConflictError`, `NotFound`, auth, and billing-limit `PaymentRequiredError` failures never retry.
+- **How**: jittered exponential backoff, bounded to four attempts total. The server's `retryAfterSeconds`, or a `Retry-After` header in seconds, replaces the computed delay (capped at 60s).
 
 `contacts.startImport` retries only `mode: "new"`. Resumes use a generation fence and never retry automatically, even with an explicit key. After an ambiguous resume response, read `contacts.getImportJob` before deciding what to do next.
 
@@ -699,7 +699,8 @@ await samva.email.enableReceiving({ id: domain.id, catchAll: true });
 const receiving = await samva.email.getReceivingStatus({ id: domain.id });
 console.log(receiving.ready, receiving.mx.expected);
 
-// Delete the domain. Removal finishes in the background: the domain reads `deleting: true`
+// Delete the domain. It is refused while any mailbox, paused ones included, has an address on it.
+// Removal finishes in the background: the domain reads `deleting: true`
 // until teardown completes, then reads as not found.
 await samva.email.removeDomain({ id: domain.id });
 ```

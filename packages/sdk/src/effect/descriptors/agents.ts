@@ -90,7 +90,7 @@ export const agentsListVersions = {
   paginated: true,
   call: { kind: "pathParams", paths: ["id"] },
 } as const;
-export const agentsContinueOnStandard = {
+export const agentsContinueOnAuto = {
   group: "Agents",
   method: "POST",
   idempotent: false,

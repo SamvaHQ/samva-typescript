@@ -6,6 +6,7 @@ import { type JsonSchema, Predicate, Schema } from "effect";
 
 import { compilePredicates } from "./compile-predicates";
 import { expandSchemaObjects } from "./expand-schema-objects";
+import { openEnums } from "./open-enums";
 import { printSchema } from "./print-schema";
 
 const root = resolve(import.meta.dirname, "..");
@@ -40,7 +41,8 @@ const events = eventSchemas(readPublicOpenApi()).map(([type, schema]) => {
   // The document inlines every definition; signed envelopes and payloads may gain additive fields.
   const document: JsonSchema.Document<"draft-2020-12"> = {
     dialect: "draft-2020-12",
-    schema,
+    // Samva writes these bodies, so a value added later must still verify.
+    schema: openEnums(schema),
     definitions: {},
   };
   return { type, name, document, generated: printSchema(type, document) };

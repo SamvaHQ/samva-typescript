@@ -2,8 +2,8 @@
  * Default-on retry for the Effect SDK.
  *
  * Every retry-safe operation — reads and idempotent mutations — retries out
- * of the box: transient failures back off with jittered exponential delay, and
- * `429 RateLimitedError` honors the server's `retryAfterSeconds` hint (capped).
+ * of the box: transient failures back off with jittered exponential delay, and a
+ * server `retryAfterSeconds` or `Retry-After` hint replaces that delay (capped).
  * Eligibility is decided by the {@link isRetryable} category predicate; the set
  * of retry-safe operations is decided by the module adapter (GET/HEAD reads and idempotent
  * mutations), so keyless mutating operations are never auto-retried.
@@ -23,9 +23,9 @@
  * ```
  */
 import { Context, Duration, Effect, Layer, Option, Random, Schedule } from "effect";
-import * as Predicate from "effect/Predicate";
 
 import { isRetryable } from "./categories";
+import { adviseRetry } from "./internal/retry-advice";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Default policy constants
@@ -36,20 +36,6 @@ const MAX_RETRIES = 3;
 /** First backoff delay; each subsequent attempt multiplies by `BACKOFF_FACTOR`. */
 const BASE_DELAY = Duration.millis(200);
 const BACKOFF_FACTOR = 2;
-/** Ceiling on how long we honor a server `retryAfterSeconds` hint. */
-const MAX_SERVER_HINT = Duration.seconds(60);
-
-/**
- * Server-provided delay for a `429`: the `retryAfterSeconds` field the api emits
- * on `RateLimitedError`, capped at {@link MAX_SERVER_HINT}. Returns `undefined`
- * for any other error so the jittered backoff delay stands.
- */
-const serverHintDelay = (error: unknown): Duration.Duration | undefined => {
-  if (!Predicate.isTagged(error, "RateLimitedError")) return undefined;
-  const seconds = (error as { readonly retryAfterSeconds?: unknown }).retryAfterSeconds;
-  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) return undefined;
-  return Duration.min(Duration.seconds(seconds), MAX_SERVER_HINT);
-};
 
 /** Jittered exponential backoff for the transient-failure path. */
 const jitteredBackoff = Schedule.jittered(Schedule.exponential(BASE_DELAY, BACKOFF_FACTOR));
@@ -57,13 +43,14 @@ const jitteredBackoff = Schedule.jittered(Schedule.exponential(BASE_DELAY, BACKO
 /**
  * Retry a retry-safe effect under the default policy: transient/throttled
  * failures ({@link isRetryable}), bounded to {@link MAX_RETRIES}, delayed by
- * jittered exponential backoff — except a `429` whose `retryAfterSeconds` hint
+ * jittered exponential backoff — except where the server named a wait, which
  * overrides the computed delay (exactly, un-jittered, capped). The schedule
  * reads the just-failed error from its step metadata (`input`).
  */
-const defaultSchedule = Schedule.modifyDelay(jitteredBackoff, ({ duration, input }) =>
-  Effect.succeed(serverHintDelay(input) ?? duration),
-);
+const defaultSchedule = Schedule.modifyDelay(jitteredBackoff, ({ duration, input }) => {
+  const { delayMillis } = adviseRetry(input, undefined);
+  return Effect.succeed(delayMillis === undefined ? duration : Duration.millis(delayMillis));
+});
 
 const defaultRetry = <A, E, R>(effect: Effect.Effect<A, E, R>): Effect.Effect<A, E, R> =>
   Effect.retry(effect, { while: isRetryable, times: MAX_RETRIES, schedule: defaultSchedule });

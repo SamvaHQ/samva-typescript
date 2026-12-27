@@ -75,6 +75,12 @@ import {
   mailboxesSendDraft,
   mailboxesListActions,
   mailboxesGetAction,
+  mailboxesGetSendingStatus,
+  mailboxesPreviewSendReview,
+  mailboxesRequestSendReview,
+  mailboxesWithdrawSendReview,
+  mailboxesEditStoppedSend,
+  mailboxesDismissStoppedSend,
   mailboxesCancelAction,
   mailboxesRetryAction,
   mailboxesApproveAction,
@@ -188,6 +194,12 @@ import {
   MailboxesSendDraftEndpoint,
   MailboxesListActionsEndpoint,
   MailboxesGetActionEndpoint,
+  MailboxesGetSendingStatusEndpoint,
+  MailboxesPreviewSendReviewEndpoint,
+  MailboxesRequestSendReviewEndpoint,
+  MailboxesWithdrawSendReviewEndpoint,
+  MailboxesEditStoppedSendEndpoint,
+  MailboxesDismissStoppedSendEndpoint,
   MailboxesCancelActionEndpoint,
   MailboxesRetryActionEndpoint,
   MailboxesApproveActionEndpoint,
@@ -609,6 +621,36 @@ export const getAction = /* @__PURE__ */ operation(
   "mailboxesGetAction",
   MailboxesGetActionEndpoint,
   mailboxesGetAction,
+);
+export const getSendingStatus = /* @__PURE__ */ operation(
+  "mailboxesGetSendingStatus",
+  MailboxesGetSendingStatusEndpoint,
+  mailboxesGetSendingStatus,
+);
+export const previewSendReview = /* @__PURE__ */ operation(
+  "mailboxesPreviewSendReview",
+  MailboxesPreviewSendReviewEndpoint,
+  mailboxesPreviewSendReview,
+);
+export const requestSendReview = /* @__PURE__ */ operation(
+  "mailboxesRequestSendReview",
+  MailboxesRequestSendReviewEndpoint,
+  mailboxesRequestSendReview,
+);
+export const withdrawSendReview = /* @__PURE__ */ operation(
+  "mailboxesWithdrawSendReview",
+  MailboxesWithdrawSendReviewEndpoint,
+  mailboxesWithdrawSendReview,
+);
+export const editStoppedSend = /* @__PURE__ */ operation(
+  "mailboxesEditStoppedSend",
+  MailboxesEditStoppedSendEndpoint,
+  mailboxesEditStoppedSend,
+);
+export const dismissStoppedSend = /* @__PURE__ */ operation(
+  "mailboxesDismissStoppedSend",
+  MailboxesDismissStoppedSendEndpoint,
+  mailboxesDismissStoppedSend,
 );
 export const cancelAction = /* @__PURE__ */ operation(
   "mailboxesCancelAction",

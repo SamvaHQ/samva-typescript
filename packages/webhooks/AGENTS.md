@@ -7,6 +7,9 @@ expose that secret to browser code.
 Effect applications can import the typed adapter from `@samva/webhooks/effect` and install the
 optional peer `effect` from the `^4.0.4` range this package's `peerDependencies` names.
 
+Samva can add a string value to a known event, such as a new `errorCode`, and it verifies. Give each
+`switch` on a payload value a `default` branch that handles it.
+
 Import only package subpaths declared in `package.json`. The delivery, queue, persistence, retry,
 and endpoint-management implementation is not part of this package.
 

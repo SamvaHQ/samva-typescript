@@ -123,7 +123,9 @@ https://samva.dev/docs/channels/email/newsletters.
 
 Every idempotent operation generates one key per logical call and reuses it across built-in
 retries. Override only through the second options argument, `{ idempotencyKey }`. Both clients
-retry reads and contract-marked idempotent mutations, after a timeout too. Promise clients accept
+retry reads and contract-marked idempotent mutations, after a timeout too, and after a `429`,
+`500`, `502`, `503` or `504` that carries no Samva error. A server's `Retry-After` sets the wait,
+up to 60 seconds. Promise clients accept
 `maxRetries` at client and call level. Storage puts of oversized inline attachments use
 `uploadTimeoutMs` (default 300 000 ms) instead of `timeoutMs`. `contacts.startImport` retries only `mode: "new"`; a resume uses
 a generation fence and must be followed by `getImportJob` after an ambiguous response.

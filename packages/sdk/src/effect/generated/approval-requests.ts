@@ -34,6 +34,7 @@ import {
   UnauthorizedError,
   UserId,
   ValidationError,
+  WhatsAppServiceWindowClosedError,
 } from "./shared";
 
 export type ApprovalRequestId = string & EffectBrand.Brand<"ApprovalRequestId">;
@@ -68,6 +69,62 @@ export const ApprovalReviewProblem = /* @__PURE__ */ (() =>
       "Why the body can't be shown without a recipient, when it can't. The rest of the review still holds.",
     identifier: "ApprovalReviewProblem",
   }))();
+export type ApprovalReviewMailboxEmail = {
+  readonly channel: "email";
+  readonly from: { readonly email: string; readonly name: string | null };
+  readonly to: globalThis.ReadonlyArray<string>;
+  readonly cc: globalThis.ReadonlyArray<string>;
+  readonly bcc: globalThis.ReadonlyArray<string>;
+  readonly replyTo: globalThis.ReadonlyArray<string>;
+  readonly subject: string;
+  readonly html: string | null;
+  readonly text: string | null;
+  readonly attachments: globalThis.ReadonlyArray<{
+    readonly filename: string;
+    readonly contentType: string;
+    readonly size: number;
+  }>;
+  readonly earlierEmail: { readonly kind: "quoted" | "forwarded"; readonly shown: boolean } | null;
+};
+export const ApprovalReviewMailboxEmail = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Literal("email"),
+    from: Schema.Struct({ email: Schema.String, name: Schema.Union([Schema.String, Schema.Null]) }),
+    to: Schema.Array(Schema.String),
+    cc: Schema.Array(Schema.String),
+    bcc: Schema.Array(Schema.String),
+    replyTo: Schema.Array(Schema.String),
+    subject: Schema.String,
+    html: Schema.Union([Schema.String, Schema.Null]),
+    text: Schema.Union([Schema.String, Schema.Null]),
+    attachments: Schema.Array(
+      Schema.Struct({
+        filename: Schema.String,
+        contentType: Schema.String,
+        size: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+      }),
+    ),
+    earlierEmail: Schema.Union([
+      Schema.Struct({
+        kind: Schema.Union([Schema.Literal("quoted"), Schema.Literal("forwarded")]),
+        shown: Schema.Boolean,
+      }),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "The earlier email the message quotes or forwards, if any. When `shown` is false, you can't open its mailbox, so `html` and `text` leave it out. It is still sent.",
+    }),
+  }).annotate({ identifier: "ApprovalReviewMailboxEmail" }))();
 export type ApprovalCall = { readonly toolName: string; readonly arguments: JsonObject };
 export const ApprovalCall = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -331,6 +388,28 @@ export const ApprovalReviewText = /* @__PURE__ */ (() =>
     placeholders: ApprovalReviewPlaceholders,
     problem: ApprovalReviewProblem,
   }).annotate({ identifier: "ApprovalReviewText" }))();
+export type ApprovalReviewMailboxText = {
+  readonly channel: "whatsapp" | "sms";
+  readonly from: string;
+  readonly to: string;
+  readonly text: string;
+  readonly buttons: globalThis.ReadonlyArray<{
+    readonly text: string;
+    readonly value: string | null;
+  }>;
+  readonly template: ApprovalReviewTemplate | null;
+};
+export const ApprovalReviewMailboxText = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("sms")]),
+    from: Schema.String,
+    to: Schema.String,
+    text: Schema.String,
+    buttons: Schema.Array(
+      Schema.Struct({ text: Schema.String, value: Schema.Union([Schema.String, Schema.Null]) }),
+    ),
+    template: Schema.Union([ApprovalReviewTemplate, Schema.Null]),
+  }).annotate({ identifier: "ApprovalReviewMailboxText" }))();
 export type ApprovalRequest = {
   readonly id: ApprovalRequestId;
   readonly organizationId: OrganizationId;
@@ -409,7 +488,7 @@ export const ApprovalConnectionResult = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "ApprovalConnectionResult" }))();
-export type ApprovalReviewItem = {
+export type ApprovalReviewCampaign = {
   readonly kind: "campaign";
   readonly callIndex: number;
   readonly campaign: { readonly id: CampaignId; readonly name: string };
@@ -417,7 +496,7 @@ export type ApprovalReviewItem = {
   readonly message: ApprovalReviewEmail | ApprovalReviewText;
   readonly audience: ApprovalReviewAudience;
 };
-export const ApprovalReviewItem = /* @__PURE__ */ (() =>
+export const ApprovalReviewCampaign = /* @__PURE__ */ (() =>
   Schema.Struct({
     kind: Schema.Literal("campaign"),
     callIndex: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
@@ -435,7 +514,44 @@ export const ApprovalReviewItem = /* @__PURE__ */ (() =>
     startsAt: Schema.Union([Schema.String, Schema.Null]),
     message: Schema.Union([ApprovalReviewEmail, ApprovalReviewText]),
     audience: ApprovalReviewAudience,
-  }).annotate({ identifier: "ApprovalReviewItem" }))();
+  }).annotate({ identifier: "ApprovalReviewCampaign" }))();
+export type ApprovalReviewMailboxMessage = {
+  readonly kind: "mailbox_message";
+  readonly callIndex: number;
+  readonly action: "draft" | "reply" | "forward";
+  readonly message: ApprovalReviewMailboxEmail | ApprovalReviewMailboxText;
+  readonly mailboxReadable: boolean;
+  readonly answeredAt: string | null;
+};
+export const ApprovalReviewMailboxMessage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("mailbox_message"),
+    callIndex: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    action: Schema.Union([
+      Schema.Literal("draft"),
+      Schema.Literal("reply"),
+      Schema.Literal("forward"),
+    ]),
+    message: Schema.Union([ApprovalReviewMailboxEmail, ApprovalReviewMailboxText]),
+    mailboxReadable: Schema.Boolean.annotate({
+      description:
+        "Whether you can open the mailbox this sends from. When false, the review shows only the message.",
+    }),
+    answeredAt: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description:
+        "When someone last answered the conversation after this request was made. Null when nobody has, and always null when `mailboxReadable` is false.",
+    }),
+  }).annotate({ identifier: "ApprovalReviewMailboxMessage" }))();
 export type ApprovalProposal =
   | { readonly kind: "allow"; readonly decisionIds: globalThis.ReadonlyArray<PolicyDecisionId> }
   | { readonly kind: "hold"; readonly request: ApprovalRequest }
@@ -460,6 +576,11 @@ export const ApprovalProposal = /* @__PURE__ */ (() =>
       }),
     }),
   ]).annotate({ identifier: "ApprovalProposal" }))();
+export type ApprovalReviewItem = ApprovalReviewCampaign | ApprovalReviewMailboxMessage;
+export const ApprovalReviewItem = /* @__PURE__ */ (() =>
+  Schema.Union([ApprovalReviewCampaign, ApprovalReviewMailboxMessage]).annotate({
+    identifier: "ApprovalReviewItem",
+  }))();
 export type ApprovalReview = {
   readonly digest: string;
   readonly items: globalThis.ReadonlyArray<ApprovalReviewItem>;
@@ -634,7 +755,8 @@ export type ApprovalRequestsReview422 =
   | TemplateSourceError
   | FromAddressRequiredError
   | BrandAddressRequiredError
-  | CampaignFooterRequiredError;
+  | CampaignFooterRequiredError
+  | WhatsAppServiceWindowClosedError;
 export const ApprovalRequestsReview422 = /* @__PURE__ */ (() =>
   Schema.Union([
     ValidationError,
@@ -642,6 +764,7 @@ export const ApprovalRequestsReview422 = /* @__PURE__ */ (() =>
     FromAddressRequiredError,
     BrandAddressRequiredError,
     CampaignFooterRequiredError,
+    WhatsAppServiceWindowClosedError,
   ]))();
 export type ApprovalRequestsReview500 = InternalError;
 export const ApprovalRequestsReview500 = InternalError;
@@ -772,7 +895,7 @@ export const ApprovalRequestsGetEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Read an approval request")
     .annotate(
       OpenApi.Description,
-      "Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. Once a pending request expires, its outcome is unavailable with reason expired.",
+      "Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. Results follow the reader's current mailbox access. When the reader can't open every mailbox a call covers, its result leaves out what the mailboxes hold and why the call failed, and says only that it ran or failed, or how a send ended. A member's own answers, such as their filters, stay hidden from everyone else. A hidden result is not a reason to repeat a call: one that failed may still have taken effect. Once a pending request expires, its outcome is unavailable with reason expired.",
     ))();
 export const ApprovalRequestsApproveEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("approvalRequestsApprove", "/v1/approval-requests/:id/approve", {
@@ -842,7 +965,7 @@ export const ApprovalRequestsReviewEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Read what an approval request would send")
     .annotate(
       OpenApi.Description,
-      "Shows a pending request's campaign sends as they stand now: sender, subject, body, start time and audience. Items cover only the calls that have a review. Resolved for the original OAuth caller, so it fails for the same reasons the send would. Audience estimates are counted now and can differ when the campaign runs. Pass digest as reviewDigest when approving. Returns 409 once the request is no longer pending.",
+      "Shows what a pending request would send as it stands now: a campaign's sender, message, start time and audience, or a mailbox reply, forward or saved draft with its recipients, body and attachments. Items cover only the calls that have a review. Resolved for the original OAuth caller, so it fails for the same reasons the send would. An approver who can't open the mailbox sees only the outgoing message: any earlier email it includes is left out, and a refusal that could reveal the mailbox's content gives no reason. Audience estimates are counted now and can differ when the campaign runs. Pass digest as reviewDigest when approving. Returns 409 once the request is no longer pending.",
     ))();
 export const ApprovalRequestsApproveAllEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post(
@@ -866,7 +989,7 @@ export const ApprovalRequestsApproveAllEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Approve pending requests from one OAuth connection")
     .annotate(
       OpenApi.Description,
-      "Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending, as do requests with a review to read, such as a campaign: open each to approve it. An intent answered in another session during the operation returns unavailable with reason answered.",
+      "Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending, as do requests with a review to read, such as a campaign or a mailbox reply: open each to approve it. An intent answered in another session during the operation returns unavailable with reason answered.",
     ))();
 export const ApprovalRequestsProposeEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("approvalRequestsPropose", "/v1/approval-requests/propose", {

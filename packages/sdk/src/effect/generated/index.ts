@@ -16,7 +16,7 @@ import {
   AgentsGetEndpoint,
   AgentsRemoveEndpoint,
   AgentsUpdateEndpoint,
-  AgentsContinueOnStandardEndpoint,
+  AgentsContinueOnAutoEndpoint,
   AgentsReplaceDraftEndpoint,
   AgentsGetProcedureRunEndpoint,
   AgentsListProceduresEndpoint,
@@ -279,6 +279,11 @@ import {
   MailboxesCancelActionEndpoint,
   MailboxesDenyActionEndpoint,
   MailboxesRetryActionEndpoint,
+  MailboxesPreviewSendReviewEndpoint,
+  MailboxesRequestSendReviewEndpoint,
+  MailboxesDismissStoppedSendEndpoint,
+  MailboxesEditStoppedSendEndpoint,
+  MailboxesWithdrawSendReviewEndpoint,
   MailboxesListAddressesEndpoint,
   MailboxesGetAgentActivityEndpoint,
   MailboxesListAutomatedSendsEndpoint,
@@ -328,6 +333,7 @@ import {
   MailboxesUnscheduleSendEndpoint,
   MailboxesRescheduleSendEndpoint,
   MailboxesSendScheduledNowEndpoint,
+  MailboxesGetSendingStatusEndpoint,
   MailboxesEmptySpamEndpoint,
   MailboxesListSpamHeldEndpoint,
   MailboxesDiscardSpamHeldEndpoint,
@@ -722,7 +728,7 @@ const AgentsGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof AgentsGetEndpoint
   | typeof AgentsRemoveEndpoint
   | typeof AgentsUpdateEndpoint
-  | typeof AgentsContinueOnStandardEndpoint
+  | typeof AgentsContinueOnAutoEndpoint
   | typeof AgentsReplaceDraftEndpoint
   | typeof AgentsGetProcedureRunEndpoint
   | typeof AgentsListProceduresEndpoint
@@ -743,7 +749,7 @@ const AgentsGroupBase: HttpApiGroup.HttpApiGroup<
     AgentsGetEndpoint,
     AgentsRemoveEndpoint,
     AgentsUpdateEndpoint,
-    AgentsContinueOnStandardEndpoint,
+    AgentsContinueOnAutoEndpoint,
     AgentsReplaceDraftEndpoint,
     AgentsGetProcedureRunEndpoint,
     AgentsListProceduresEndpoint,
@@ -1356,6 +1362,11 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesCancelActionEndpoint
   | typeof MailboxesDenyActionEndpoint
   | typeof MailboxesRetryActionEndpoint
+  | typeof MailboxesPreviewSendReviewEndpoint
+  | typeof MailboxesRequestSendReviewEndpoint
+  | typeof MailboxesDismissStoppedSendEndpoint
+  | typeof MailboxesEditStoppedSendEndpoint
+  | typeof MailboxesWithdrawSendReviewEndpoint
   | typeof MailboxesListAddressesEndpoint
   | typeof MailboxesGetAgentActivityEndpoint
   | typeof MailboxesListAutomatedSendsEndpoint
@@ -1405,6 +1416,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesUnscheduleSendEndpoint
   | typeof MailboxesRescheduleSendEndpoint
   | typeof MailboxesSendScheduledNowEndpoint
+  | typeof MailboxesGetSendingStatusEndpoint
   | typeof MailboxesEmptySpamEndpoint
   | typeof MailboxesListSpamHeldEndpoint
   | typeof MailboxesDiscardSpamHeldEndpoint
@@ -1469,6 +1481,11 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesCancelActionEndpoint,
     MailboxesDenyActionEndpoint,
     MailboxesRetryActionEndpoint,
+    MailboxesPreviewSendReviewEndpoint,
+    MailboxesRequestSendReviewEndpoint,
+    MailboxesDismissStoppedSendEndpoint,
+    MailboxesEditStoppedSendEndpoint,
+    MailboxesWithdrawSendReviewEndpoint,
     MailboxesListAddressesEndpoint,
     MailboxesGetAgentActivityEndpoint,
     MailboxesListAutomatedSendsEndpoint,
@@ -1518,6 +1535,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesUnscheduleSendEndpoint,
     MailboxesRescheduleSendEndpoint,
     MailboxesSendScheduledNowEndpoint,
+    MailboxesGetSendingStatusEndpoint,
     MailboxesEmptySpamEndpoint,
     MailboxesListSpamHeldEndpoint,
     MailboxesDiscardSpamHeldEndpoint,

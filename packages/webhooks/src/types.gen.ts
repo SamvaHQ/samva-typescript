@@ -12,15 +12,15 @@ export type MessageSentEvent = {
   readonly data: {
     readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
     readonly estimatedProviderCost?: {
       readonly amount: string;
       readonly currency: string;
-      readonly category: "marketing" | "utility" | "authentication" | "service";
-      readonly billingMode: "pass_through" | "samva_pass_through";
+      readonly category: "marketing" | "utility" | "authentication" | "service" | (string & {});
+      readonly billingMode: "pass_through" | "samva_pass_through" | (string & {});
     } & { readonly [x: string]: JsonValue };
     readonly billedAmount?: { readonly amount: string; readonly currency: "USD" } & {
       readonly [x: string]: JsonValue;
@@ -32,7 +32,7 @@ export type MessageSentEvent = {
     readonly conversationId?: string | null;
     readonly isBillable?: boolean | null;
     readonly messageType?: string | null;
-    readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
+    readonly templateCategory?: "marketing" | "utility" | "authentication" | (string & {}) | null;
     readonly subject?: string | null;
     readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
@@ -43,7 +43,7 @@ export type MessageSentEvent = {
     readonly to?: string | null;
     readonly from?: string | null;
     readonly body?: string | null;
-    readonly direction?: "inbound" | "outbound" | null;
+    readonly direction?: "inbound" | "outbound" | (string & {}) | null;
     readonly errorMessage?: string | null;
     readonly parts?: number | null;
     readonly carrier?: string | null;
@@ -66,15 +66,15 @@ export type MessageDeliveredEvent = {
   readonly data: {
     readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
     readonly estimatedProviderCost?: {
       readonly amount: string;
       readonly currency: string;
-      readonly category: "marketing" | "utility" | "authentication" | "service";
-      readonly billingMode: "pass_through" | "samva_pass_through";
+      readonly category: "marketing" | "utility" | "authentication" | "service" | (string & {});
+      readonly billingMode: "pass_through" | "samva_pass_through" | (string & {});
     } & { readonly [x: string]: JsonValue };
     readonly billedAmount?: { readonly amount: string; readonly currency: "USD" } & {
       readonly [x: string]: JsonValue;
@@ -86,7 +86,7 @@ export type MessageDeliveredEvent = {
     readonly conversationId?: string | null;
     readonly isBillable?: boolean | null;
     readonly messageType?: string | null;
-    readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
+    readonly templateCategory?: "marketing" | "utility" | "authentication" | (string & {}) | null;
     readonly subject?: string | null;
     readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
@@ -97,7 +97,7 @@ export type MessageDeliveredEvent = {
     readonly to?: string | null;
     readonly from?: string | null;
     readonly body?: string | null;
-    readonly direction?: "inbound" | "outbound" | null;
+    readonly direction?: "inbound" | "outbound" | (string & {}) | null;
     readonly errorMessage?: string | null;
     readonly parts?: number | null;
     readonly carrier?: string | null;
@@ -120,15 +120,15 @@ export type MessageReadEvent = {
   readonly data: {
     readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
     readonly estimatedProviderCost?: {
       readonly amount: string;
       readonly currency: string;
-      readonly category: "marketing" | "utility" | "authentication" | "service";
-      readonly billingMode: "pass_through" | "samva_pass_through";
+      readonly category: "marketing" | "utility" | "authentication" | "service" | (string & {});
+      readonly billingMode: "pass_through" | "samva_pass_through" | (string & {});
     } & { readonly [x: string]: JsonValue };
     readonly billedAmount?: { readonly amount: string; readonly currency: "USD" } & {
       readonly [x: string]: JsonValue;
@@ -140,7 +140,7 @@ export type MessageReadEvent = {
     readonly conversationId?: string | null;
     readonly isBillable?: boolean | null;
     readonly messageType?: string | null;
-    readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
+    readonly templateCategory?: "marketing" | "utility" | "authentication" | (string & {}) | null;
     readonly subject?: string | null;
     readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
@@ -151,7 +151,7 @@ export type MessageReadEvent = {
     readonly to?: string | null;
     readonly from?: string | null;
     readonly body?: string | null;
-    readonly direction?: "inbound" | "outbound" | null;
+    readonly direction?: "inbound" | "outbound" | (string & {}) | null;
     readonly errorMessage?: string | null;
     readonly parts?: number | null;
     readonly carrier?: string | null;
@@ -182,8 +182,8 @@ export type MessageFailedEvent = {
         readonly estimatedProviderCost?: {
           readonly amount: string;
           readonly currency: string;
-          readonly category: "marketing" | "utility" | "authentication" | "service";
-          readonly billingMode: "pass_through" | "samva_pass_through";
+          readonly category: "marketing" | "utility" | "authentication" | "service" | (string & {});
+          readonly billingMode: "pass_through" | "samva_pass_through" | (string & {});
         } & { readonly [x: string]: JsonValue };
         readonly billedAmount?: { readonly amount: string; readonly currency: "USD" } & {
           readonly [x: string]: JsonValue;
@@ -202,11 +202,17 @@ export type MessageFailedEvent = {
           | "transport"
           | "rejected"
           | "marketing-frequency-total-limit"
-          | "marketing-frequency-promotional-limit";
+          | "marketing-frequency-promotional-limit"
+          | (string & {});
         readonly conversationId?: string | null;
         readonly isBillable?: boolean | null;
         readonly messageType?: string | null;
-        readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
+        readonly templateCategory?:
+          | "marketing"
+          | "utility"
+          | "authentication"
+          | (string & {})
+          | null;
         readonly subject?: string | null;
         readonly toEmails?: globalThis.ReadonlyArray<string> | null;
         readonly providerMessageId?: string | null;
@@ -217,7 +223,7 @@ export type MessageFailedEvent = {
         readonly to?: string | null;
         readonly from?: string | null;
         readonly body?: string | null;
-        readonly direction?: "inbound" | "outbound" | null;
+        readonly direction?: "inbound" | "outbound" | (string & {}) | null;
         readonly errorMessage?: string | null;
         readonly parts?: number | null;
         readonly carrier?: string | null;
@@ -253,6 +259,7 @@ export type MessageFailedEvent = {
           | "rate-limited"
           | "provider-unavailable"
           | "unknown"
+          | (string & {})
           | null;
       } & { readonly [x: string]: JsonValue })
     | ({
@@ -265,8 +272,8 @@ export type MessageFailedEvent = {
         readonly estimatedProviderCost?: {
           readonly amount: string;
           readonly currency: string;
-          readonly category: "marketing" | "utility" | "authentication" | "service";
-          readonly billingMode: "pass_through" | "samva_pass_through";
+          readonly category: "marketing" | "utility" | "authentication" | "service" | (string & {});
+          readonly billingMode: "pass_through" | "samva_pass_through" | (string & {});
         } & { readonly [x: string]: JsonValue };
         readonly billedAmount?: { readonly amount: string; readonly currency: "USD" } & {
           readonly [x: string]: JsonValue;
@@ -278,7 +285,12 @@ export type MessageFailedEvent = {
         readonly conversationId?: string | null;
         readonly isBillable?: boolean | null;
         readonly messageType?: string | null;
-        readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
+        readonly templateCategory?:
+          | "marketing"
+          | "utility"
+          | "authentication"
+          | (string & {})
+          | null;
         readonly subject?: string | null;
         readonly toEmails?: globalThis.ReadonlyArray<string> | null;
         readonly providerMessageId?: string | null;
@@ -289,7 +301,7 @@ export type MessageFailedEvent = {
         readonly to?: string | null;
         readonly from?: string | null;
         readonly body?: string | null;
-        readonly direction?: "inbound" | "outbound" | null;
+        readonly direction?: "inbound" | "outbound" | (string & {}) | null;
         readonly errorMessage?: string | null;
         readonly parts?: number | null;
         readonly carrier?: string | null;
@@ -312,15 +324,15 @@ export type MessageBouncedEvent = {
   readonly data: {
     readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
     readonly estimatedProviderCost?: {
       readonly amount: string;
       readonly currency: string;
-      readonly category: "marketing" | "utility" | "authentication" | "service";
-      readonly billingMode: "pass_through" | "samva_pass_through";
+      readonly category: "marketing" | "utility" | "authentication" | "service" | (string & {});
+      readonly billingMode: "pass_through" | "samva_pass_through" | (string & {});
     } & { readonly [x: string]: JsonValue };
     readonly billedAmount?: { readonly amount: string; readonly currency: "USD" } & {
       readonly [x: string]: JsonValue;
@@ -332,7 +344,7 @@ export type MessageBouncedEvent = {
     readonly conversationId?: string | null;
     readonly isBillable?: boolean | null;
     readonly messageType?: string | null;
-    readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
+    readonly templateCategory?: "marketing" | "utility" | "authentication" | (string & {}) | null;
     readonly subject?: string | null;
     readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
@@ -343,7 +355,7 @@ export type MessageBouncedEvent = {
     readonly to?: string | null;
     readonly from?: string | null;
     readonly body?: string | null;
-    readonly direction?: "inbound" | "outbound" | null;
+    readonly direction?: "inbound" | "outbound" | (string & {}) | null;
     readonly errorMessage?: string | null;
     readonly parts?: number | null;
     readonly carrier?: string | null;
@@ -366,15 +378,15 @@ export type MessageComplainedEvent = {
   readonly data: {
     readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
     readonly estimatedProviderCost?: {
       readonly amount: string;
       readonly currency: string;
-      readonly category: "marketing" | "utility" | "authentication" | "service";
-      readonly billingMode: "pass_through" | "samva_pass_through";
+      readonly category: "marketing" | "utility" | "authentication" | "service" | (string & {});
+      readonly billingMode: "pass_through" | "samva_pass_through" | (string & {});
     } & { readonly [x: string]: JsonValue };
     readonly billedAmount?: { readonly amount: string; readonly currency: "USD" } & {
       readonly [x: string]: JsonValue;
@@ -386,7 +398,7 @@ export type MessageComplainedEvent = {
     readonly conversationId?: string | null;
     readonly isBillable?: boolean | null;
     readonly messageType?: string | null;
-    readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
+    readonly templateCategory?: "marketing" | "utility" | "authentication" | (string & {}) | null;
     readonly subject?: string | null;
     readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
@@ -397,7 +409,7 @@ export type MessageComplainedEvent = {
     readonly to?: string | null;
     readonly from?: string | null;
     readonly body?: string | null;
-    readonly direction?: "inbound" | "outbound" | null;
+    readonly direction?: "inbound" | "outbound" | (string & {}) | null;
     readonly errorMessage?: string | null;
     readonly parts?: number | null;
     readonly carrier?: string | null;
@@ -420,15 +432,15 @@ export type MessageReceivedEvent = {
   readonly data: {
     readonly orderedMessageId?: string;
     readonly mailboxId?: string | null;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly status?: string | null;
     readonly metadata?: { readonly [x: string]: JsonValue } | null;
     readonly cost?: number | null;
     readonly estimatedProviderCost?: {
       readonly amount: string;
       readonly currency: string;
-      readonly category: "marketing" | "utility" | "authentication" | "service";
-      readonly billingMode: "pass_through" | "samva_pass_through";
+      readonly category: "marketing" | "utility" | "authentication" | "service" | (string & {});
+      readonly billingMode: "pass_through" | "samva_pass_through" | (string & {});
     } & { readonly [x: string]: JsonValue };
     readonly billedAmount?: { readonly amount: string; readonly currency: "USD" } & {
       readonly [x: string]: JsonValue;
@@ -440,7 +452,7 @@ export type MessageReceivedEvent = {
     readonly conversationId?: string | null;
     readonly isBillable?: boolean | null;
     readonly messageType?: string | null;
-    readonly templateCategory?: "marketing" | "utility" | "authentication" | null;
+    readonly templateCategory?: "marketing" | "utility" | "authentication" | (string & {}) | null;
     readonly subject?: string | null;
     readonly toEmails?: globalThis.ReadonlyArray<string> | null;
     readonly providerMessageId?: string | null;
@@ -451,11 +463,11 @@ export type MessageReceivedEvent = {
     readonly to?: string | null;
     readonly from?: string | null;
     readonly body?: string | null;
-    readonly direction?: "inbound" | "outbound" | null;
+    readonly direction?: "inbound" | "outbound" | (string & {}) | null;
     readonly errorMessage?: string | null;
     readonly parts?: number | null;
     readonly carrier?: string | null;
-    readonly disposition: "delivered" | "quarantined" | "isolated";
+    readonly disposition: "delivered" | "quarantined" | "isolated" | (string & {});
     readonly reason:
       | "spam"
       | "dmarc"
@@ -465,6 +477,7 @@ export type MessageReceivedEvent = {
       | "phishing"
       | "fraud"
       | "prompt_injection"
+      | (string & {})
       | null;
     readonly campaign?:
       | ({ readonly campaignId: string; readonly runId: string } & {
@@ -482,8 +495,14 @@ export type MessageReceivedEvent = {
                 readonly language: string;
                 readonly components: globalThis.ReadonlyArray<
                   {
-                    readonly type: "header" | "body" | "footer" | "button";
-                    readonly sub_type?: "url" | "quick_reply" | "copy_code" | "flow" | null;
+                    readonly type: "header" | "body" | "footer" | "button" | (string & {});
+                    readonly sub_type?:
+                      | "url"
+                      | "quick_reply"
+                      | "copy_code"
+                      | "flow"
+                      | (string & {})
+                      | null;
                     readonly index?: string | null;
                     readonly parameters: globalThis.ReadonlyArray<
                       {
@@ -495,7 +514,8 @@ export type MessageReceivedEvent = {
                           | "document"
                           | "video"
                           | "coupon_code"
-                          | "action";
+                          | "action"
+                          | (string & {});
                         readonly text?: string | null;
                         readonly currency?:
                           | ({
@@ -634,7 +654,7 @@ export type MessageReceivedEvent = {
                 readonly flowId: string;
                 readonly cta: string;
                 readonly token?: string;
-                readonly action?: "navigate" | "data_exchange";
+                readonly action?: "navigate" | "data_exchange" | (string & {});
                 readonly screen?: string;
                 readonly data?: { readonly [x: string]: JsonValue };
                 readonly flowVersionId: string;
@@ -642,19 +662,19 @@ export type MessageReceivedEvent = {
               } & { readonly [x: string]: JsonValue });
           readonly media?:
             | ({
-                readonly type: "image" | "video" | "audio" | "document" | "sticker";
+                readonly type: "image" | "video" | "audio" | "document" | "sticker" | (string & {});
                 readonly url: string;
                 readonly caption?: string;
                 readonly filename?: string;
               } & { readonly [x: string]: JsonValue })
             | ({
-                readonly type: "image" | "video" | "audio" | "document" | "sticker";
+                readonly type: "image" | "video" | "audio" | "document" | "sticker" | (string & {});
                 readonly mediaId: string;
                 readonly caption?: string;
                 readonly filename?: string;
               } & { readonly [x: string]: JsonValue })
             | ({
-                readonly type: "image" | "video" | "audio" | "document" | "sticker";
+                readonly type: "image" | "video" | "audio" | "document" | "sticker" | (string & {});
                 readonly providerMediaId: string;
                 readonly mimeType?: string | null;
                 readonly caption?: string | null;
@@ -718,7 +738,7 @@ export type MessageReceivedEvent = {
             } & { readonly [x: string]: JsonValue }
           >;
           readonly reply?: {
-            readonly type: "button" | "list" | "template_button";
+            readonly type: "button" | "list" | "template_button" | (string & {});
             readonly id: string;
             readonly title: string;
             readonly description?: string;
@@ -760,6 +780,7 @@ export type MessageOpenedEvent = {
       | "scanner-user-agent"
       | "scanner-asn"
       | "too-fast"
+      | (string & {})
       | null;
     readonly country?: string | null;
     readonly city?: string | null;
@@ -795,6 +816,7 @@ export type MessageClickedEvent = {
       | "scanner-user-agent"
       | "scanner-asn"
       | "too-fast"
+      | (string & {})
       | null;
     readonly country?: string | null;
     readonly city?: string | null;
@@ -815,8 +837,8 @@ export type MessageOutcomeEvent = {
     readonly messageId: string;
     readonly organizationId: string;
     readonly revision: number;
-    readonly status: "delivered" | "undelivered" | "unconfirmed";
-    readonly deliveredVia: "whatsapp" | "email" | null;
+    readonly status: "delivered" | "undelivered" | "unconfirmed" | (string & {});
+    readonly deliveredVia: "whatsapp" | "email" | (string & {}) | null;
     readonly journey?: {
       readonly journeyId?: string;
       readonly runId: string;
@@ -833,12 +855,12 @@ export type ContactCreatedEvent = {
   readonly timestamp: string;
   readonly data: {
     readonly contactId: string;
-    readonly status: "active" | "paused" | "blocked" | "archived";
+    readonly status: "active" | "paused" | "blocked" | "archived" | (string & {});
     readonly name: string;
     readonly displayName?: string | null | null;
     readonly identities: globalThis.ReadonlyArray<
       {
-        readonly type: "email" | "phone";
+        readonly type: "email" | "phone" | (string & {});
         readonly identifier: string;
         readonly verified: boolean;
       } & { readonly [x: string]: JsonValue }
@@ -855,12 +877,12 @@ export type ContactUpdatedEvent = {
   readonly timestamp: string;
   readonly data: {
     readonly contactId: string;
-    readonly status: "active" | "paused" | "blocked" | "archived";
+    readonly status: "active" | "paused" | "blocked" | "archived" | (string & {});
     readonly name: string;
     readonly displayName?: string | null | null;
     readonly identities: globalThis.ReadonlyArray<
       {
-        readonly type: "email" | "phone";
+        readonly type: "email" | "phone" | (string & {});
         readonly identifier: string;
         readonly verified: boolean;
       } & { readonly [x: string]: JsonValue }
@@ -877,12 +899,12 @@ export type ContactDeletedEvent = {
   readonly timestamp: string;
   readonly data: {
     readonly contactId: string;
-    readonly status: "active" | "paused" | "blocked" | "archived";
+    readonly status: "active" | "paused" | "blocked" | "archived" | (string & {});
     readonly name: string;
     readonly displayName?: string | null | null;
     readonly identities: globalThis.ReadonlyArray<
       {
-        readonly type: "email" | "phone";
+        readonly type: "email" | "phone" | (string & {});
         readonly identifier: string;
         readonly verified: boolean;
       } & { readonly [x: string]: JsonValue }
@@ -903,7 +925,7 @@ export type ContactSubscribedEvent = {
     readonly email?: string | null;
     readonly topicId: string;
     readonly topicName: string;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly consentIp?: string | null;
     readonly consentSource?: string | null;
     readonly source: string;
@@ -926,7 +948,7 @@ export type ContactUnsubscribedEvent = {
     readonly email?: string | null;
     readonly topicId: string;
     readonly topicName: string;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly consentIp?: string | null;
     readonly consentSource?: string | null;
     readonly source: string;
@@ -949,7 +971,7 @@ export type ContactResubscribedEvent = {
     readonly email?: string | null;
     readonly topicId: string;
     readonly topicName: string;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly consentIp?: string | null;
     readonly consentSource?: string | null;
     readonly source: string;
@@ -971,12 +993,12 @@ export type ContactConsentChangedEvent = {
     readonly contactId: string;
     readonly identity: {
       readonly id: string;
-      readonly type: "email" | "phone";
+      readonly type: "email" | "phone" | (string & {});
       readonly identifier: string;
     } & { readonly [x: string]: JsonValue };
-    readonly channel: "sms" | "whatsapp" | "email";
-    readonly status: "opted_in" | "opted_out";
-    readonly previousStatus: "opted_in" | "opted_out" | null;
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
+    readonly status: "opted_in" | "opted_out" | (string & {});
+    readonly previousStatus: "opted_in" | "opted_out" | (string & {}) | null;
     readonly source: string;
     readonly capturedAt: string;
   } & { readonly [x: string]: JsonValue };
@@ -989,9 +1011,9 @@ export type ConversationCreatedEvent = {
     readonly conversationId: string;
     readonly organizationId: string;
     readonly title?: string | null | null;
-    readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email">;
-    readonly primaryChannel: "sms" | "whatsapp" | "email";
-    readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived";
+    readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email" | (string & {})>;
+    readonly primaryChannel: "sms" | "whatsapp" | "email" | (string & {});
+    readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived" | (string & {});
     readonly primaryContactId?: string | null | null;
     readonly createdAt: string;
     readonly updatedAt: string;
@@ -1005,9 +1027,9 @@ export type ConversationUpdatedEvent = {
     readonly conversationId: string;
     readonly organizationId: string;
     readonly title?: string | null | null;
-    readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email">;
-    readonly primaryChannel: "sms" | "whatsapp" | "email";
-    readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived";
+    readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email" | (string & {})>;
+    readonly primaryChannel: "sms" | "whatsapp" | "email" | (string & {});
+    readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived" | (string & {});
     readonly primaryContactId?: string | null | null;
     readonly createdAt: string;
     readonly updatedAt: string;
@@ -1021,9 +1043,9 @@ export type ConversationArchivedEvent = {
     readonly conversationId: string;
     readonly organizationId: string;
     readonly title?: string | null | null;
-    readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email">;
-    readonly primaryChannel: "sms" | "whatsapp" | "email";
-    readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived";
+    readonly channels: globalThis.ReadonlyArray<"sms" | "whatsapp" | "email" | (string & {})>;
+    readonly primaryChannel: "sms" | "whatsapp" | "email" | (string & {});
+    readonly status: "active" | "waiting" | "resolved" | "escalated" | "archived" | (string & {});
     readonly primaryContactId?: string | null | null;
     readonly createdAt: string;
     readonly updatedAt: string;
@@ -1040,7 +1062,7 @@ export type WebhookCreatedEvent = {
     readonly url: string;
     readonly eventTypes: globalThis.ReadonlyArray<string>;
     readonly channels: globalThis.ReadonlyArray<string> | null;
-    readonly status: "active" | "disabled";
+    readonly status: "active" | "disabled" | (string & {});
     readonly createdAt: string;
     readonly updatedAt: string;
   } & { readonly [x: string]: JsonValue };
@@ -1056,7 +1078,7 @@ export type WebhookUpdatedEvent = {
     readonly url: string;
     readonly eventTypes: globalThis.ReadonlyArray<string>;
     readonly channels: globalThis.ReadonlyArray<string> | null;
-    readonly status: "active" | "disabled";
+    readonly status: "active" | "disabled" | (string & {});
     readonly createdAt: string;
     readonly updatedAt: string;
   } & { readonly [x: string]: JsonValue };
@@ -1072,7 +1094,7 @@ export type WebhookDeletedEvent = {
     readonly url: string;
     readonly eventTypes: globalThis.ReadonlyArray<string>;
     readonly channels: globalThis.ReadonlyArray<string> | null;
-    readonly status: "active" | "disabled";
+    readonly status: "active" | "disabled" | (string & {});
     readonly createdAt: string;
     readonly updatedAt: string;
   } & { readonly [x: string]: JsonValue };
@@ -1097,8 +1119,16 @@ export type DomainUpdatedEvent = {
       | "verifying"
       | "ready"
       | "degraded"
-      | "failed";
-    readonly phase: "dns-setup" | "provisioning" | "verifying" | "ready" | "degraded" | "failed";
+      | "failed"
+      | (string & {});
+    readonly phase:
+      | "dns-setup"
+      | "provisioning"
+      | "verifying"
+      | "ready"
+      | "degraded"
+      | "failed"
+      | (string & {});
     readonly dns: {
       readonly observed: boolean;
       readonly total: number;
@@ -1109,9 +1139,9 @@ export type DomainUpdatedEvent = {
     } & { readonly [x: string]: JsonValue };
     readonly provider:
       | ({
-          readonly identity: "pending" | "verified" | "failed" | "unknown";
-          readonly dkim?: "pending" | "verified" | "failed" | "unknown" | null;
-          readonly mailFrom?: "pending" | "verified" | "failed" | "unknown" | null;
+          readonly identity: "pending" | "verified" | "failed" | "unknown" | (string & {});
+          readonly dkim?: "pending" | "verified" | "failed" | "unknown" | (string & {}) | null;
+          readonly mailFrom?: "pending" | "verified" | "failed" | "unknown" | (string & {}) | null;
         } & { readonly [x: string]: JsonValue })
       | null;
     readonly operationId: string | null;
@@ -1142,8 +1172,9 @@ export type DomainWarmingUpdatedEvent = {
       | "paused"
       | "resumed"
       | "held"
-      | "completed";
-    readonly status: "active" | "paused" | "completed";
+      | "completed"
+      | (string & {});
+    readonly status: "active" | "paused" | "completed" | (string & {});
     readonly holdReason: string | null;
     readonly batch:
       | ({
@@ -1199,7 +1230,14 @@ export type TemplateRegistrationUpdatedEvent = {
         });
     readonly name: string;
     readonly language: string;
-    readonly status: "draft" | "submitted" | "approved" | "rejected" | "paused" | "disabled";
+    readonly status:
+      | "draft"
+      | "submitted"
+      | "approved"
+      | "rejected"
+      | "paused"
+      | "disabled"
+      | (string & {});
     readonly pendingTemplateChannelVariantId: string | null;
     readonly category:
       | "marketing"
@@ -1208,7 +1246,8 @@ export type TemplateRegistrationUpdatedEvent = {
       | "transactional"
       | "service_implicit"
       | "service_explicit"
-      | "promotional";
+      | "promotional"
+      | (string & {});
     readonly providerCategory:
       | "marketing"
       | "utility"
@@ -1217,6 +1256,7 @@ export type TemplateRegistrationUpdatedEvent = {
       | "service_implicit"
       | "service_explicit"
       | "promotional"
+      | (string & {})
       | null;
     readonly providerTemplateId: string | null;
     readonly reason: string | null;
@@ -1232,7 +1272,8 @@ export type TemplateRegistrationUpdatedEvent = {
       | "approved"
       | "rejected"
       | "paused"
-      | "disabled";
+      | "disabled"
+      | (string & {});
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type TemplateRegistrationUpdatedPayload = TemplateRegistrationUpdatedEvent["data"];
@@ -1247,7 +1288,7 @@ export type FlowRegistrationUpdatedEvent = {
     readonly accountId: string;
     readonly providerFlowId: string | null;
     readonly name: string;
-    readonly status: "draft" | "published" | "throttled" | "blocked" | "deprecated";
+    readonly status: "draft" | "published" | "throttled" | "blocked" | "deprecated" | (string & {});
     readonly validationErrors: globalThis.ReadonlyArray<
       {
         readonly error: string;
@@ -1271,7 +1312,14 @@ export type FlowRegistrationUpdatedEvent = {
     readonly createdAt: string;
     readonly updatedAt: string;
     readonly organizationId: string;
-    readonly previousStatus: "draft" | "published" | "throttled" | "blocked" | "deprecated" | null;
+    readonly previousStatus:
+      | "draft"
+      | "published"
+      | "throttled"
+      | "blocked"
+      | "deprecated"
+      | (string & {})
+      | null;
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type FlowRegistrationUpdatedPayload = FlowRegistrationUpdatedEvent["data"];
@@ -1281,7 +1329,7 @@ export type WhatsappAccountConnectedEvent = {
   readonly data: {
     readonly organizationId: string;
     readonly accountId: string;
-    readonly credentialStatus: "active" | "reconnect_required";
+    readonly credentialStatus: "active" | "reconnect_required" | (string & {});
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type WhatsappAccountConnectedPayload = WhatsappAccountConnectedEvent["data"];
@@ -1291,7 +1339,7 @@ export type WhatsappAccountUpdatedEvent = {
   readonly data: {
     readonly organizationId: string;
     readonly accountId: string;
-    readonly credentialStatus: "active" | "reconnect_required";
+    readonly credentialStatus: "active" | "reconnect_required" | (string & {});
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type WhatsappAccountUpdatedPayload = WhatsappAccountUpdatedEvent["data"];
@@ -1305,7 +1353,7 @@ export type WhatsappNumberConnectedEvent = {
     readonly numberId: string;
     readonly phoneNumber: string;
     readonly displayName: string;
-    readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
+    readonly verificationStatus: "pending" | "verified" | "failed" | "suspended" | (string & {});
     readonly reconnected: boolean;
     readonly setupLink:
       | ({ readonly id: string; readonly metadata: { readonly [x: string]: JsonValue } } & {
@@ -1325,7 +1373,7 @@ export type WhatsappNumberUpdatedEvent = {
     readonly numberId: string;
     readonly phoneNumber: string;
     readonly displayName: string;
-    readonly verificationStatus: "pending" | "verified" | "failed" | "suspended";
+    readonly verificationStatus: "pending" | "verified" | "failed" | "suspended" | (string & {});
   } & { readonly [x: string]: JsonValue };
 } & { readonly [x: string]: JsonValue };
 export type WhatsappNumberUpdatedPayload = WhatsappNumberUpdatedEvent["data"];
@@ -1333,6 +1381,7 @@ export type MailboxMessageReceivedEvent = {
   readonly type: "mailbox.message.received";
   readonly timestamp: string;
   readonly data: {
+    readonly duplicateBounce?: true;
     readonly mailboxId: string;
     readonly namespaceId: string | null;
     readonly message: {
@@ -1343,7 +1392,7 @@ export type MailboxMessageReceivedEvent = {
             readonly [x: string]: JsonValue;
           })
         | null;
-      readonly channel?: "sms" | "whatsapp" | "email";
+      readonly channel?: "sms" | "whatsapp" | "email" | (string & {});
       readonly threadId: string;
       readonly from: { readonly address: string; readonly name?: string | null } & {
         readonly [x: string]: JsonValue;
@@ -1382,7 +1431,14 @@ export type MailboxMessageSentEvent = {
     readonly state?: "completed";
     readonly acceptedAt?: string;
     readonly actor: {
-      readonly kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
+      readonly kind:
+        | "user"
+        | "apiKey"
+        | "extension"
+        | "externalAgent"
+        | "samvaAgent"
+        | "system"
+        | (string & {});
       readonly id: string;
       readonly displayName?: string | null;
       readonly source:
@@ -1391,7 +1447,8 @@ export type MailboxMessageSentEvent = {
         | "externalAgent"
         | "extension"
         | "samvaManagedAgent"
-        | "system";
+        | "system"
+        | (string & {});
     } & { readonly [x: string]: JsonValue };
     readonly message: {
       readonly flowSubmissionHandledBy?: "app";
@@ -1401,7 +1458,7 @@ export type MailboxMessageSentEvent = {
             readonly [x: string]: JsonValue;
           })
         | null;
-      readonly channel?: "sms" | "whatsapp" | "email";
+      readonly channel?: "sms" | "whatsapp" | "email" | (string & {});
       readonly threadId: string;
       readonly from: { readonly address: string; readonly name?: string | null } & {
         readonly [x: string]: JsonValue;
@@ -1442,15 +1499,16 @@ export type MailboxActionPendingApprovalEvent = {
         | "call"
         | "extensionRequest"
         | "toolCall"
-        | "handoff";
+        | "handoff"
+        | (string & {});
       readonly reviewRound: number;
       readonly state?: "approvalRequired";
       readonly decision: {
         readonly id: string;
         readonly reviewRound: number;
-        readonly requirement: "run" | "model" | "person" | "never";
-        readonly decider: "rule" | "model" | "person" | "agent";
-        readonly outcome: "allow" | "hold" | "refuse";
+        readonly requirement: "run" | "model" | "person" | "never" | (string & {});
+        readonly decider: "rule" | "model" | "person" | "agent" | (string & {});
+        readonly outcome: "allow" | "hold" | "refuse" | (string & {});
         readonly reason: string;
         readonly scopes: globalThis.ReadonlyArray<
           {
@@ -1460,7 +1518,8 @@ export type MailboxActionPendingApprovalEvent = {
               | "integration"
               | "mailbox"
               | "agent"
-              | "apiKey";
+              | "apiKey"
+              | (string & {});
             readonly id: string;
           } & { readonly [x: string]: JsonValue }
         >;
@@ -1473,7 +1532,8 @@ export type MailboxActionPendingApprovalEvent = {
                   | "integration"
                   | "mailbox"
                   | "agent"
-                  | "apiKey";
+                  | "apiKey"
+                  | (string & {});
                 readonly id: string;
               } & { readonly [x: string]: JsonValue };
               readonly index: number;
@@ -1485,7 +1545,7 @@ export type MailboxActionPendingApprovalEvent = {
           | ({
               readonly by: string;
               readonly at: string;
-              readonly as: "approved" | "edited" | "denied" | "alwaysAllowed";
+              readonly as: "approved" | "edited" | "denied" | "alwaysAllowed" | (string & {});
               readonly diff?:
                 | ({
                     readonly text?:
@@ -1506,7 +1566,14 @@ export type MailboxActionPendingApprovalEvent = {
       readonly threadId: string | null;
       readonly reason: string | null;
       readonly proposedBy: {
-        readonly kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
+        readonly kind:
+          | "user"
+          | "apiKey"
+          | "extension"
+          | "externalAgent"
+          | "samvaAgent"
+          | "system"
+          | (string & {});
         readonly id: string;
         readonly displayName?: string | null;
         readonly source:
@@ -1515,7 +1582,8 @@ export type MailboxActionPendingApprovalEvent = {
           | "externalAgent"
           | "extension"
           | "samvaManagedAgent"
-          | "system";
+          | "system"
+          | (string & {});
       } & { readonly [x: string]: JsonValue };
       readonly createdAt: string;
     } & { readonly [x: string]: JsonValue };
@@ -1554,11 +1622,19 @@ export type MailboxActionResolvedEvent = {
         | "call"
         | "extensionRequest"
         | "toolCall"
-        | "handoff";
+        | "handoff"
+        | (string & {});
       readonly reviewRound: number;
       readonly threadId: string | null;
       readonly proposedBy: {
-        readonly kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
+        readonly kind:
+          | "user"
+          | "apiKey"
+          | "extension"
+          | "externalAgent"
+          | "samvaAgent"
+          | "system"
+          | (string & {});
         readonly id: string;
         readonly displayName?: string | null;
         readonly source:
@@ -1567,14 +1643,22 @@ export type MailboxActionResolvedEvent = {
           | "externalAgent"
           | "extension"
           | "samvaManagedAgent"
-          | "system";
+          | "system"
+          | (string & {});
       } & { readonly [x: string]: JsonValue };
       readonly createdAt: string;
     } & { readonly [x: string]: JsonValue };
     readonly resolution: {
-      readonly outcome: "approved" | "denied" | "cancelled";
+      readonly outcome: "approved" | "denied" | "cancelled" | (string & {});
       readonly actor: {
-        readonly kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
+        readonly kind:
+          | "user"
+          | "apiKey"
+          | "extension"
+          | "externalAgent"
+          | "samvaAgent"
+          | "system"
+          | (string & {});
         readonly id: string;
         readonly displayName?: string | null;
         readonly source:
@@ -1583,7 +1667,8 @@ export type MailboxActionResolvedEvent = {
           | "externalAgent"
           | "extension"
           | "samvaManagedAgent"
-          | "system";
+          | "system"
+          | (string & {});
       } & { readonly [x: string]: JsonValue };
       readonly resolvedAt: string;
       readonly reason: string | null;
@@ -1597,7 +1682,7 @@ export type MailboxMessageSpamEvent = {
   readonly data: {
     readonly mailboxId: string;
     readonly namespaceId: string | null;
-    readonly disposition: "spam" | "isolated";
+    readonly disposition: "spam" | "isolated" | (string & {});
     readonly threadId: string | null;
     readonly reason:
       | "spam"
@@ -1608,8 +1693,9 @@ export type MailboxMessageSpamEvent = {
       | "phishing"
       | "fraud"
       | "prompt_injection"
+      | (string & {})
       | null;
-    readonly source: "receipt" | "classifier" | "reader";
+    readonly source: "receipt" | "classifier" | "reader" | (string & {});
     readonly message: {
       readonly id: string;
       readonly from: { readonly address: string; readonly name?: string | null } & {
@@ -1628,7 +1714,14 @@ export type MailboxMessageDiscardedEvent = {
     readonly mailboxId: string;
     readonly namespaceId: string | null;
     readonly discardedBy: {
-      readonly kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
+      readonly kind:
+        | "user"
+        | "apiKey"
+        | "extension"
+        | "externalAgent"
+        | "samvaAgent"
+        | "system"
+        | (string & {});
       readonly id: string;
       readonly displayName?: string | null;
       readonly source:
@@ -1637,9 +1730,10 @@ export type MailboxMessageDiscardedEvent = {
         | "externalAgent"
         | "extension"
         | "samvaManagedAgent"
-        | "system";
+        | "system"
+        | (string & {});
     } & { readonly [x: string]: JsonValue };
-    readonly disposition: "quarantined" | "isolated";
+    readonly disposition: "quarantined" | "isolated" | (string & {});
     readonly reason:
       | "spam"
       | "dmarc"
@@ -1648,7 +1742,8 @@ export type MailboxMessageDiscardedEvent = {
       | "verdict_missing"
       | "phishing"
       | "fraud"
-      | "prompt_injection";
+      | "prompt_injection"
+      | (string & {});
     readonly message: {
       readonly id: string;
       readonly from: { readonly address: string; readonly name?: string | null } & {
@@ -1679,7 +1774,7 @@ export type MailboxMessageDeliveredEvent = {
     readonly threadId: string;
     readonly actionId: string;
     readonly messageId: string;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly recipient: string;
     readonly occurredAt: string;
     readonly status: "delivered";
@@ -1695,7 +1790,7 @@ export type MailboxMessageReadEvent = {
     readonly threadId: string;
     readonly actionId: string;
     readonly messageId: string;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly recipient: string;
     readonly occurredAt: string;
     readonly status: "read";
@@ -1711,7 +1806,7 @@ export type MailboxMessageFailedEvent = {
     readonly threadId: string;
     readonly actionId: string;
     readonly messageId: string;
-    readonly channel: "sms" | "whatsapp" | "email";
+    readonly channel: "sms" | "whatsapp" | "email" | (string & {});
     readonly recipient: string;
     readonly occurredAt: string;
     readonly status: "failed";
@@ -1747,11 +1842,17 @@ export type CallCompletedEvent = {
     readonly namespaceId: string | null;
     readonly agentId: string;
     readonly contactId: string | null;
-    readonly direction: "outbound" | "inbound";
+    readonly direction: "outbound" | "inbound" | (string & {});
     readonly phoneNumberId: string;
     readonly from: string;
     readonly to: string;
-    readonly status: "queued" | "dialing" | "in_progress" | "completed" | "canceled";
+    readonly status:
+      | "queued"
+      | "dialing"
+      | "in_progress"
+      | "completed"
+      | "canceled"
+      | (string & {});
     readonly outcome: string | null;
     readonly summary: string | null;
     readonly variables: { readonly [x: string]: JsonValue };
@@ -1770,7 +1871,8 @@ export type CallCompletedEvent = {
                 | "thursday"
                 | "friday"
                 | "saturday"
-                | "sunday";
+                | "sunday"
+                | (string & {});
               readonly opens: string;
               readonly closes: string;
             } & { readonly [x: string]: JsonValue }
@@ -1785,7 +1887,7 @@ export type CallCompletedEvent = {
     readonly durationSeconds: number;
     readonly transcript: globalThis.ReadonlyArray<
       {
-        readonly speaker: "agent" | "contact";
+        readonly speaker: "agent" | "contact" | (string & {});
         readonly text: string;
         readonly offsetMs: number;
         readonly interrupted?: boolean;

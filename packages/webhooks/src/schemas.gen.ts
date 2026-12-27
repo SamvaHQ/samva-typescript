@@ -27,7 +27,7 @@ export const MessageSentEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
+        channel: Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
         status: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         metadata: Schema.optionalKey(
           Schema.Union([
@@ -61,8 +61,14 @@ export const MessageSentEventSchema = Schema.StructWithRest(
                 }),
               ),
               currency: Schema.String,
-              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
-              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
+              category: Schema.Union([
+                Schema.Literals(["marketing", "utility", "authentication", "service"]),
+                Schema.String,
+              ]),
+              billingMode: Schema.Union([
+                Schema.Literals(["pass_through", "samva_pass_through"]),
+                Schema.String,
+              ]),
             }),
             [
               Schema.Record(
@@ -117,7 +123,13 @@ export const MessageSentEventSchema = Schema.StructWithRest(
         ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([
+              Schema.Literals(["marketing", "utility", "authentication"]),
+              Schema.String,
+            ]),
+            Schema.Null,
+          ]),
         ),
         subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         toEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
@@ -130,7 +142,10 @@ export const MessageSentEventSchema = Schema.StructWithRest(
         from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         direction: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.String]),
+            Schema.Null,
+          ]),
         ),
         errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
@@ -240,7 +255,7 @@ export const MessageDeliveredEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
+        channel: Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
         status: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         metadata: Schema.optionalKey(
           Schema.Union([
@@ -274,8 +289,14 @@ export const MessageDeliveredEventSchema = Schema.StructWithRest(
                 }),
               ),
               currency: Schema.String,
-              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
-              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
+              category: Schema.Union([
+                Schema.Literals(["marketing", "utility", "authentication", "service"]),
+                Schema.String,
+              ]),
+              billingMode: Schema.Union([
+                Schema.Literals(["pass_through", "samva_pass_through"]),
+                Schema.String,
+              ]),
             }),
             [
               Schema.Record(
@@ -330,7 +351,13 @@ export const MessageDeliveredEventSchema = Schema.StructWithRest(
         ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([
+              Schema.Literals(["marketing", "utility", "authentication"]),
+              Schema.String,
+            ]),
+            Schema.Null,
+          ]),
         ),
         subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         toEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
@@ -343,7 +370,10 @@ export const MessageDeliveredEventSchema = Schema.StructWithRest(
         from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         direction: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.String]),
+            Schema.Null,
+          ]),
         ),
         errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
@@ -453,7 +483,7 @@ export const MessageReadEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
+        channel: Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
         status: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         metadata: Schema.optionalKey(
           Schema.Union([
@@ -487,8 +517,14 @@ export const MessageReadEventSchema = Schema.StructWithRest(
                 }),
               ),
               currency: Schema.String,
-              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
-              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
+              category: Schema.Union([
+                Schema.Literals(["marketing", "utility", "authentication", "service"]),
+                Schema.String,
+              ]),
+              billingMode: Schema.Union([
+                Schema.Literals(["pass_through", "samva_pass_through"]),
+                Schema.String,
+              ]),
             }),
             [
               Schema.Record(
@@ -543,7 +579,13 @@ export const MessageReadEventSchema = Schema.StructWithRest(
         ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([
+              Schema.Literals(["marketing", "utility", "authentication"]),
+              Schema.String,
+            ]),
+            Schema.Null,
+          ]),
         ),
         subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         toEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
@@ -556,7 +598,10 @@ export const MessageReadEventSchema = Schema.StructWithRest(
         from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         direction: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.String]),
+            Schema.Null,
+          ]),
         ),
         errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
@@ -701,8 +746,14 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
                   }),
                 ),
                 currency: Schema.String,
-                category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
-                billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
+                category: Schema.Union([
+                  Schema.Literals(["marketing", "utility", "authentication", "service"]),
+                  Schema.String,
+                ]),
+                billingMode: Schema.Union([
+                  Schema.Literals(["pass_through", "samva_pass_through"]),
+                  Schema.String,
+                ]),
               }),
               [
                 Schema.Record(
@@ -743,18 +794,21 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
           recipient: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           occurredAt: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           failureReason: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-          errorCode: Schema.Literals([
-            "sending-locked",
-            "recipient-unreachable",
-            "rate-limited",
-            "outside-service-window",
-            "template-rejected",
-            "customer-auth",
-            "partner-auth",
-            "transport",
-            "rejected",
-            "marketing-frequency-total-limit",
-            "marketing-frequency-promotional-limit",
+          errorCode: Schema.Union([
+            Schema.Literals([
+              "sending-locked",
+              "recipient-unreachable",
+              "rate-limited",
+              "outside-service-window",
+              "template-rejected",
+              "customer-auth",
+              "partner-auth",
+              "transport",
+              "rejected",
+              "marketing-frequency-total-limit",
+              "marketing-frequency-promotional-limit",
+            ]),
+            Schema.String,
           ]),
           conversationId: Schema.optionalKey(
             Schema.Union([Schema.String, Schema.Null]).annotate({
@@ -770,7 +824,10 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
           messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           templateCategory: Schema.optionalKey(
             Schema.Union([
-              Schema.Literals(["marketing", "utility", "authentication"]),
+              Schema.Union([
+                Schema.Literals(["marketing", "utility", "authentication"]),
+                Schema.String,
+              ]),
               Schema.Null,
             ]),
           ),
@@ -785,7 +842,10 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
           from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           direction: Schema.optionalKey(
-            Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
+            Schema.Union([
+              Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.String]),
+              Schema.Null,
+            ]),
           ),
           errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
@@ -850,28 +910,31 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
           ),
           reason: Schema.optionalKey(
             Schema.Union([
-              Schema.Literals([
-                "marketing-limit",
-                "marketing-quality",
-                "marketing-opted-out",
-                "marketing-disabled",
-                "marketing-experiment",
-                "recipient-unreachable",
-                "recipient-blocked",
-                "recipient-flood-limit",
-                "sender-spam-restricted",
-                "account-restricted",
-                "account-billing",
-                "sender-not-ready",
-                "service-window-closed",
-                "template-invalid",
-                "template-paused",
-                "flow-unavailable",
-                "message-unsupported",
-                "credentials",
-                "rate-limited",
-                "provider-unavailable",
-                "unknown",
+              Schema.Union([
+                Schema.Literals([
+                  "marketing-limit",
+                  "marketing-quality",
+                  "marketing-opted-out",
+                  "marketing-disabled",
+                  "marketing-experiment",
+                  "recipient-unreachable",
+                  "recipient-blocked",
+                  "recipient-flood-limit",
+                  "sender-spam-restricted",
+                  "account-restricted",
+                  "account-billing",
+                  "sender-not-ready",
+                  "service-window-closed",
+                  "template-invalid",
+                  "template-paused",
+                  "flow-unavailable",
+                  "message-unsupported",
+                  "credentials",
+                  "rate-limited",
+                  "provider-unavailable",
+                  "unknown",
+                ]),
+                Schema.String,
               ]).annotate({
                 description:
                   "Why WhatsApp did not deliver the message, from its documented error code. unknown covers undocumented, missing and contradictory codes.",
@@ -949,8 +1012,14 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
                   }),
                 ),
                 currency: Schema.String,
-                category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
-                billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
+                category: Schema.Union([
+                  Schema.Literals(["marketing", "utility", "authentication", "service"]),
+                  Schema.String,
+                ]),
+                billingMode: Schema.Union([
+                  Schema.Literals(["pass_through", "samva_pass_through"]),
+                  Schema.String,
+                ]),
               }),
               [
                 Schema.Record(
@@ -1006,7 +1075,10 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
           messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           templateCategory: Schema.optionalKey(
             Schema.Union([
-              Schema.Literals(["marketing", "utility", "authentication"]),
+              Schema.Union([
+                Schema.Literals(["marketing", "utility", "authentication"]),
+                Schema.String,
+              ]),
               Schema.Null,
             ]),
           ),
@@ -1021,7 +1093,10 @@ export const MessageFailedEventSchema = Schema.StructWithRest(
           from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           direction: Schema.optionalKey(
-            Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
+            Schema.Union([
+              Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.String]),
+              Schema.Null,
+            ]),
           ),
           errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
@@ -1132,7 +1207,7 @@ export const MessageBouncedEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
+        channel: Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
         status: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         metadata: Schema.optionalKey(
           Schema.Union([
@@ -1166,8 +1241,14 @@ export const MessageBouncedEventSchema = Schema.StructWithRest(
                 }),
               ),
               currency: Schema.String,
-              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
-              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
+              category: Schema.Union([
+                Schema.Literals(["marketing", "utility", "authentication", "service"]),
+                Schema.String,
+              ]),
+              billingMode: Schema.Union([
+                Schema.Literals(["pass_through", "samva_pass_through"]),
+                Schema.String,
+              ]),
             }),
             [
               Schema.Record(
@@ -1222,7 +1303,13 @@ export const MessageBouncedEventSchema = Schema.StructWithRest(
         ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([
+              Schema.Literals(["marketing", "utility", "authentication"]),
+              Schema.String,
+            ]),
+            Schema.Null,
+          ]),
         ),
         subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         toEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
@@ -1235,7 +1322,10 @@ export const MessageBouncedEventSchema = Schema.StructWithRest(
         from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         direction: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.String]),
+            Schema.Null,
+          ]),
         ),
         errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
@@ -1345,7 +1435,7 @@ export const MessageComplainedEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
+        channel: Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
         status: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         metadata: Schema.optionalKey(
           Schema.Union([
@@ -1379,8 +1469,14 @@ export const MessageComplainedEventSchema = Schema.StructWithRest(
                 }),
               ),
               currency: Schema.String,
-              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
-              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
+              category: Schema.Union([
+                Schema.Literals(["marketing", "utility", "authentication", "service"]),
+                Schema.String,
+              ]),
+              billingMode: Schema.Union([
+                Schema.Literals(["pass_through", "samva_pass_through"]),
+                Schema.String,
+              ]),
             }),
             [
               Schema.Record(
@@ -1435,7 +1531,13 @@ export const MessageComplainedEventSchema = Schema.StructWithRest(
         ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([
+              Schema.Literals(["marketing", "utility", "authentication"]),
+              Schema.String,
+            ]),
+            Schema.Null,
+          ]),
         ),
         subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         toEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
@@ -1448,7 +1550,10 @@ export const MessageComplainedEventSchema = Schema.StructWithRest(
         from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         direction: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.String]),
+            Schema.Null,
+          ]),
         ),
         errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
@@ -1558,7 +1663,7 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
             Schema.Null,
           ]),
         ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
+        channel: Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
         status: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         metadata: Schema.optionalKey(
           Schema.Union([
@@ -1592,8 +1697,14 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
                 }),
               ),
               currency: Schema.String,
-              category: Schema.Literals(["marketing", "utility", "authentication", "service"]),
-              billingMode: Schema.Literals(["pass_through", "samva_pass_through"]),
+              category: Schema.Union([
+                Schema.Literals(["marketing", "utility", "authentication", "service"]),
+                Schema.String,
+              ]),
+              billingMode: Schema.Union([
+                Schema.Literals(["pass_through", "samva_pass_through"]),
+                Schema.String,
+              ]),
             }),
             [
               Schema.Record(
@@ -1648,7 +1759,13 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
         ),
         messageType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         templateCategory: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["marketing", "utility", "authentication"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([
+              Schema.Literals(["marketing", "utility", "authentication"]),
+              Schema.String,
+            ]),
+            Schema.Null,
+          ]),
         ),
         subject: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         toEmails: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
@@ -1661,25 +1778,34 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
         from: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         body: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         direction: Schema.optionalKey(
-          Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.Null]),
+          Schema.Union([
+            Schema.Union([Schema.Literals(["inbound", "outbound"]), Schema.String]),
+            Schema.Null,
+          ]),
         ),
         errorMessage: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         parts: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
         carrier: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        disposition: Schema.Literals(["delivered", "quarantined", "isolated"]).annotate({
+        disposition: Schema.Union([
+          Schema.Literals(["delivered", "quarantined", "isolated"]),
+          Schema.String,
+        ]).annotate({
           description:
             "The message disposition when this event was committed, before mailbox content screening.",
         }),
         reason: Schema.Union([
-          Schema.Literals([
-            "spam",
-            "dmarc",
-            "virus",
-            "virus_unscanned",
-            "verdict_missing",
-            "phishing",
-            "fraud",
-            "prompt_injection",
+          Schema.Union([
+            Schema.Literals([
+              "spam",
+              "dmarc",
+              "virus",
+              "virus_unscanned",
+              "verdict_missing",
+              "phishing",
+              "fraud",
+              "prompt_injection",
+            ]),
+            Schema.String,
           ]),
           Schema.Null,
         ]).annotate({
@@ -1739,10 +1865,16 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
                         components: Schema.Array(
                           Schema.StructWithRest(
                             Schema.Struct({
-                              type: Schema.Literals(["header", "body", "footer", "button"]),
+                              type: Schema.Union([
+                                Schema.Literals(["header", "body", "footer", "button"]),
+                                Schema.String,
+                              ]),
                               sub_type: Schema.optionalKey(
                                 Schema.Union([
-                                  Schema.Literals(["url", "quick_reply", "copy_code", "flow"]),
+                                  Schema.Union([
+                                    Schema.Literals(["url", "quick_reply", "copy_code", "flow"]),
+                                    Schema.String,
+                                  ]),
                                   Schema.Null,
                                 ]),
                               ),
@@ -1750,15 +1882,18 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
                               parameters: Schema.Array(
                                 Schema.StructWithRest(
                                   Schema.Struct({
-                                    type: Schema.Literals([
-                                      "text",
-                                      "currency",
-                                      "date_time",
-                                      "image",
-                                      "document",
-                                      "video",
-                                      "coupon_code",
-                                      "action",
+                                    type: Schema.Union([
+                                      Schema.Literals([
+                                        "text",
+                                        "currency",
+                                        "date_time",
+                                        "image",
+                                        "document",
+                                        "video",
+                                        "coupon_code",
+                                        "action",
+                                      ]),
+                                      Schema.String,
                                     ]),
                                     text: Schema.optionalKey(
                                       Schema.Union([Schema.String, Schema.Null]),
@@ -2601,7 +2736,12 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
                             }),
                           ),
                         ),
-                        action: Schema.optionalKey(Schema.Literals(["navigate", "data_exchange"])),
+                        action: Schema.optionalKey(
+                          Schema.Union([
+                            Schema.Literals(["navigate", "data_exchange"]),
+                            Schema.String,
+                          ]),
+                        ),
                         screen: Schema.optionalKey(
                           Schema.String.check(
                             Schema.isPattern(
@@ -2645,7 +2785,10 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
                     Schema.Union([
                       Schema.StructWithRest(
                         Schema.Struct({
-                          type: Schema.Literals(["image", "video", "audio", "document", "sticker"]),
+                          type: Schema.Union([
+                            Schema.Literals(["image", "video", "audio", "document", "sticker"]),
+                            Schema.String,
+                          ]),
                           url: Schema.String,
                           caption: Schema.optionalKey(Schema.String),
                           filename: Schema.optionalKey(Schema.String),
@@ -2661,7 +2804,10 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
                       ),
                       Schema.StructWithRest(
                         Schema.Struct({
-                          type: Schema.Literals(["image", "video", "audio", "document", "sticker"]),
+                          type: Schema.Union([
+                            Schema.Literals(["image", "video", "audio", "document", "sticker"]),
+                            Schema.String,
+                          ]),
                           mediaId: Schema.String.check(
                             Schema.isPattern(
                               new globalThis.RegExp("^media_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
@@ -2684,7 +2830,10 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
                       ),
                       Schema.StructWithRest(
                         Schema.Struct({
-                          type: Schema.Literals(["image", "video", "audio", "document", "sticker"]),
+                          type: Schema.Union([
+                            Schema.Literals(["image", "video", "audio", "document", "sticker"]),
+                            Schema.String,
+                          ]),
                           providerMediaId: Schema.String,
                           mimeType: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
                           caption: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -2884,7 +3033,10 @@ export const MessageReceivedEventSchema = Schema.StructWithRest(
                 reply: Schema.optionalKey(
                   Schema.StructWithRest(
                     Schema.Struct({
-                      type: Schema.Literals(["button", "list", "template_button"]),
+                      type: Schema.Union([
+                        Schema.Literals(["button", "list", "template_button"]),
+                        Schema.String,
+                      ]),
                       id: Schema.String,
                       title: Schema.String,
                       description: Schema.optionalKey(Schema.String),
@@ -3014,12 +3166,15 @@ export const MessageOpenedEventSchema = Schema.StructWithRest(
         firstOpen: Schema.Boolean,
         machine: Schema.Boolean,
         machineReason: Schema.Union([
-          Schema.Literals([
-            "google-image-proxy",
-            "apple-mail-privacy",
-            "scanner-user-agent",
-            "scanner-asn",
-            "too-fast",
+          Schema.Union([
+            Schema.Literals([
+              "google-image-proxy",
+              "apple-mail-privacy",
+              "scanner-user-agent",
+              "scanner-asn",
+              "too-fast",
+            ]),
+            Schema.String,
           ]),
           Schema.Null,
         ]),
@@ -3117,12 +3272,15 @@ export const MessageClickedEventSchema = Schema.StructWithRest(
         firstClick: Schema.Boolean,
         machine: Schema.Boolean,
         machineReason: Schema.Union([
-          Schema.Literals([
-            "google-image-proxy",
-            "apple-mail-privacy",
-            "scanner-user-agent",
-            "scanner-asn",
-            "too-fast",
+          Schema.Union([
+            Schema.Literals([
+              "google-image-proxy",
+              "apple-mail-privacy",
+              "scanner-user-agent",
+              "scanner-asn",
+              "too-fast",
+            ]),
+            Schema.String,
           ]),
           Schema.Null,
         ]),
@@ -3212,8 +3370,14 @@ export const MessageOutcomeEventSchema = Schema.StructWithRest(
             expected: "a value less than or equal to 9007199254740991",
           }),
         ),
-        status: Schema.Literals(["delivered", "undelivered", "unconfirmed"]),
-        deliveredVia: Schema.Union([Schema.Literals(["whatsapp", "email"]), Schema.Null]),
+        status: Schema.Union([
+          Schema.Literals(["delivered", "undelivered", "unconfirmed"]),
+          Schema.String,
+        ]),
+        deliveredVia: Schema.Union([
+          Schema.Union([Schema.Literals(["whatsapp", "email"]), Schema.String]),
+          Schema.Null,
+        ]),
         journey: Schema.optionalKey(
           Schema.StructWithRest(
             Schema.Struct({
@@ -3311,13 +3475,16 @@ export const ContactCreatedEventSchema = Schema.StructWithRest(
             expected: "a string matching the RegExp ^contact_[0-9a-hjkmnp-tv-z]{16,24}$",
           }),
         ),
-        status: Schema.Literals(["active", "paused", "blocked", "archived"]),
+        status: Schema.Union([
+          Schema.Literals(["active", "paused", "blocked", "archived"]),
+          Schema.String,
+        ]),
         name: Schema.String,
         displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null, Schema.Null])),
         identities: Schema.Array(
           Schema.StructWithRest(
             Schema.Struct({
-              type: Schema.Literals(["email", "phone"]),
+              type: Schema.Union([Schema.Literals(["email", "phone"]), Schema.String]),
               identifier: Schema.String,
               verified: Schema.Boolean,
             }),
@@ -3368,13 +3535,16 @@ export const ContactUpdatedEventSchema = Schema.StructWithRest(
             expected: "a string matching the RegExp ^contact_[0-9a-hjkmnp-tv-z]{16,24}$",
           }),
         ),
-        status: Schema.Literals(["active", "paused", "blocked", "archived"]),
+        status: Schema.Union([
+          Schema.Literals(["active", "paused", "blocked", "archived"]),
+          Schema.String,
+        ]),
         name: Schema.String,
         displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null, Schema.Null])),
         identities: Schema.Array(
           Schema.StructWithRest(
             Schema.Struct({
-              type: Schema.Literals(["email", "phone"]),
+              type: Schema.Union([Schema.Literals(["email", "phone"]), Schema.String]),
               identifier: Schema.String,
               verified: Schema.Boolean,
             }),
@@ -3425,13 +3595,16 @@ export const ContactDeletedEventSchema = Schema.StructWithRest(
             expected: "a string matching the RegExp ^contact_[0-9a-hjkmnp-tv-z]{16,24}$",
           }),
         ),
-        status: Schema.Literals(["active", "paused", "blocked", "archived"]),
+        status: Schema.Union([
+          Schema.Literals(["active", "paused", "blocked", "archived"]),
+          Schema.String,
+        ]),
         name: Schema.String,
         displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null, Schema.Null])),
         identities: Schema.Array(
           Schema.StructWithRest(
             Schema.Struct({
-              type: Schema.Literals(["email", "phone"]),
+              type: Schema.Union([Schema.Literals(["email", "phone"]), Schema.String]),
               identifier: Schema.String,
               verified: Schema.Boolean,
             }),
@@ -3494,7 +3667,7 @@ export const ContactSubscribedEventSchema = Schema.StructWithRest(
           }),
         ),
         topicName: Schema.String,
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
+        channel: Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
         consentIp: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         consentSource: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         source: Schema.String,
@@ -3583,7 +3756,7 @@ export const ContactUnsubscribedEventSchema = Schema.StructWithRest(
           }),
         ),
         topicName: Schema.String,
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
+        channel: Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
         consentIp: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         consentSource: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         source: Schema.String,
@@ -3672,7 +3845,7 @@ export const ContactResubscribedEventSchema = Schema.StructWithRest(
           }),
         ),
         topicName: Schema.String,
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
+        channel: Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
         consentIp: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         consentSource: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
         source: Schema.String,
@@ -3763,7 +3936,7 @@ export const ContactConsentChangedEventSchema = Schema.StructWithRest(
                 expected: "a string matching the RegExp ^cident_[0-9a-hjkmnp-tv-z]{16,24}$",
               }),
             ),
-            type: Schema.Literals(["email", "phone"]),
+            type: Schema.Union([Schema.Literals(["email", "phone"]), Schema.String]),
             identifier: Schema.String,
           }),
           [
@@ -3775,9 +3948,12 @@ export const ContactConsentChangedEventSchema = Schema.StructWithRest(
             ),
           ],
         ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]),
-        status: Schema.Literals(["opted_in", "opted_out"]),
-        previousStatus: Schema.Union([Schema.Literals(["opted_in", "opted_out"]), Schema.Null]),
+        channel: Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
+        status: Schema.Union([Schema.Literals(["opted_in", "opted_out"]), Schema.String]),
+        previousStatus: Schema.Union([
+          Schema.Union([Schema.Literals(["opted_in", "opted_out"]), Schema.String]),
+          Schema.Null,
+        ]),
         source: Schema.String,
         capturedAt: Schema.String,
       }),
@@ -3819,9 +3995,17 @@ export const ConversationCreatedEventSchema = Schema.StructWithRest(
           }),
         ),
         title: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null, Schema.Null])),
-        channels: Schema.Array(Schema.Literals(["sms", "whatsapp", "email"])),
-        primaryChannel: Schema.Literals(["sms", "whatsapp", "email"]),
-        status: Schema.Literals(["active", "waiting", "resolved", "escalated", "archived"]),
+        channels: Schema.Array(
+          Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
+        ),
+        primaryChannel: Schema.Union([
+          Schema.Literals(["sms", "whatsapp", "email"]),
+          Schema.String,
+        ]),
+        status: Schema.Union([
+          Schema.Literals(["active", "waiting", "resolved", "escalated", "archived"]),
+          Schema.String,
+        ]),
         primaryContactId: Schema.optionalKey(
           Schema.Union([
             Schema.String.check(
@@ -3876,9 +4060,17 @@ export const ConversationUpdatedEventSchema = Schema.StructWithRest(
           }),
         ),
         title: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null, Schema.Null])),
-        channels: Schema.Array(Schema.Literals(["sms", "whatsapp", "email"])),
-        primaryChannel: Schema.Literals(["sms", "whatsapp", "email"]),
-        status: Schema.Literals(["active", "waiting", "resolved", "escalated", "archived"]),
+        channels: Schema.Array(
+          Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
+        ),
+        primaryChannel: Schema.Union([
+          Schema.Literals(["sms", "whatsapp", "email"]),
+          Schema.String,
+        ]),
+        status: Schema.Union([
+          Schema.Literals(["active", "waiting", "resolved", "escalated", "archived"]),
+          Schema.String,
+        ]),
         primaryContactId: Schema.optionalKey(
           Schema.Union([
             Schema.String.check(
@@ -3933,9 +4125,17 @@ export const ConversationArchivedEventSchema = Schema.StructWithRest(
           }),
         ),
         title: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null, Schema.Null])),
-        channels: Schema.Array(Schema.Literals(["sms", "whatsapp", "email"])),
-        primaryChannel: Schema.Literals(["sms", "whatsapp", "email"]),
-        status: Schema.Literals(["active", "waiting", "resolved", "escalated", "archived"]),
+        channels: Schema.Array(
+          Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]),
+        ),
+        primaryChannel: Schema.Union([
+          Schema.Literals(["sms", "whatsapp", "email"]),
+          Schema.String,
+        ]),
+        status: Schema.Union([
+          Schema.Literals(["active", "waiting", "resolved", "escalated", "archived"]),
+          Schema.String,
+        ]),
         primaryContactId: Schema.optionalKey(
           Schema.Union([
             Schema.String.check(
@@ -3991,7 +4191,7 @@ export const WebhookCreatedEventSchema = Schema.StructWithRest(
         url: Schema.String,
         eventTypes: Schema.Array(Schema.String),
         channels: Schema.Union([Schema.Array(Schema.String), Schema.Null]),
-        status: Schema.Literals(["active", "disabled"]),
+        status: Schema.Union([Schema.Literals(["active", "disabled"]), Schema.String]),
         createdAt: Schema.String,
         updatedAt: Schema.String,
       }),
@@ -4034,7 +4234,7 @@ export const WebhookUpdatedEventSchema = Schema.StructWithRest(
         url: Schema.String,
         eventTypes: Schema.Array(Schema.String),
         channels: Schema.Union([Schema.Array(Schema.String), Schema.Null]),
-        status: Schema.Literals(["active", "disabled"]),
+        status: Schema.Union([Schema.Literals(["active", "disabled"]), Schema.String]),
         createdAt: Schema.String,
         updatedAt: Schema.String,
       }),
@@ -4077,7 +4277,7 @@ export const WebhookDeletedEventSchema = Schema.StructWithRest(
         url: Schema.String,
         eventTypes: Schema.Array(Schema.String),
         channels: Schema.Union([Schema.Array(Schema.String), Schema.Null]),
-        status: Schema.Literals(["active", "disabled"]),
+        status: Schema.Union([Schema.Literals(["active", "disabled"]), Schema.String]),
         createdAt: Schema.String,
         updatedAt: Schema.String,
       }),
@@ -4137,21 +4337,27 @@ export const DomainUpdatedEventSchema = Schema.StructWithRest(
           }),
         ),
         domain: Schema.String,
-        previousPhase: Schema.Literals([
-          "dns-setup",
-          "provisioning",
-          "verifying",
-          "ready",
-          "degraded",
-          "failed",
+        previousPhase: Schema.Union([
+          Schema.Literals([
+            "dns-setup",
+            "provisioning",
+            "verifying",
+            "ready",
+            "degraded",
+            "failed",
+          ]),
+          Schema.String,
         ]),
-        phase: Schema.Literals([
-          "dns-setup",
-          "provisioning",
-          "verifying",
-          "ready",
-          "degraded",
-          "failed",
+        phase: Schema.Union([
+          Schema.Literals([
+            "dns-setup",
+            "provisioning",
+            "verifying",
+            "ready",
+            "degraded",
+            "failed",
+          ]),
+          Schema.String,
         ]),
         dns: Schema.StructWithRest(
           Schema.Struct({
@@ -4214,16 +4420,25 @@ export const DomainUpdatedEventSchema = Schema.StructWithRest(
         provider: Schema.Union([
           Schema.StructWithRest(
             Schema.Struct({
-              identity: Schema.Literals(["pending", "verified", "failed", "unknown"]),
+              identity: Schema.Union([
+                Schema.Literals(["pending", "verified", "failed", "unknown"]),
+                Schema.String,
+              ]),
               dkim: Schema.optionalKey(
                 Schema.Union([
-                  Schema.Literals(["pending", "verified", "failed", "unknown"]),
+                  Schema.Union([
+                    Schema.Literals(["pending", "verified", "failed", "unknown"]),
+                    Schema.String,
+                  ]),
                   Schema.Null,
                 ]),
               ),
               mailFrom: Schema.optionalKey(
                 Schema.Union([
-                  Schema.Literals(["pending", "verified", "failed", "unknown"]),
+                  Schema.Union([
+                    Schema.Literals(["pending", "verified", "failed", "unknown"]),
+                    Schema.String,
+                  ]),
                   Schema.Null,
                 ]),
               ),
@@ -4300,17 +4515,20 @@ export const DomainWarmingUpdatedEventSchema = Schema.StructWithRest(
         organizationId: Schema.String,
         domain: Schema.String,
         planId: Schema.String,
-        reason: Schema.Literals([
-          "plan-created",
-          "policy-updated",
-          "window-opened",
-          "window-cancelled",
-          "paused",
-          "resumed",
-          "held",
-          "completed",
+        reason: Schema.Union([
+          Schema.Literals([
+            "plan-created",
+            "policy-updated",
+            "window-opened",
+            "window-cancelled",
+            "paused",
+            "resumed",
+            "held",
+            "completed",
+          ]),
+          Schema.String,
         ]),
-        status: Schema.Literals(["active", "paused", "completed"]),
+        status: Schema.Union([Schema.Literals(["active", "paused", "completed"]), Schema.String]),
         holdReason: Schema.Union([Schema.String, Schema.Null]),
         batch: Schema.Union([
           Schema.StructWithRest(
@@ -4514,13 +4732,9 @@ export const TemplateRegistrationUpdatedEventSchema = Schema.StructWithRest(
         ]),
         name: Schema.String,
         language: Schema.String,
-        status: Schema.Literals([
-          "draft",
-          "submitted",
-          "approved",
-          "rejected",
-          "paused",
-          "disabled",
+        status: Schema.Union([
+          Schema.Literals(["draft", "submitted", "approved", "rejected", "paused", "disabled"]),
+          Schema.String,
         ]),
         pendingTemplateChannelVariantId: Schema.Union([
           Schema.String.check(
@@ -4535,16 +4749,7 @@ export const TemplateRegistrationUpdatedEventSchema = Schema.StructWithRest(
           description:
             "Content a submission sent to the provider whose outcome is not yet recorded, because its request failed or is still in flight; the provider may already hold it. While it is set nothing sends from this registration, even when `status` is `approved`. Submitting again settles it.",
         }),
-        category: Schema.Literals([
-          "marketing",
-          "utility",
-          "authentication",
-          "transactional",
-          "service_implicit",
-          "service_explicit",
-          "promotional",
-        ]),
-        providerCategory: Schema.Union([
+        category: Schema.Union([
           Schema.Literals([
             "marketing",
             "utility",
@@ -4553,6 +4758,21 @@ export const TemplateRegistrationUpdatedEventSchema = Schema.StructWithRest(
             "service_implicit",
             "service_explicit",
             "promotional",
+          ]),
+          Schema.String,
+        ]),
+        providerCategory: Schema.Union([
+          Schema.Union([
+            Schema.Literals([
+              "marketing",
+              "utility",
+              "authentication",
+              "transactional",
+              "service_implicit",
+              "service_explicit",
+              "promotional",
+            ]),
+            Schema.String,
           ]),
           Schema.Null,
         ]),
@@ -4568,13 +4788,9 @@ export const TemplateRegistrationUpdatedEventSchema = Schema.StructWithRest(
             expected: "a string matching the RegExp ^org_[0-9a-hjkmnp-tv-z]{16,24}$",
           }),
         ),
-        previousStatus: Schema.Literals([
-          "draft",
-          "submitted",
-          "approved",
-          "rejected",
-          "paused",
-          "disabled",
+        previousStatus: Schema.Union([
+          Schema.Literals(["draft", "submitted", "approved", "rejected", "paused", "disabled"]),
+          Schema.String,
         ]),
       }),
       [
@@ -4641,7 +4857,10 @@ export const FlowRegistrationUpdatedEventSchema = Schema.StructWithRest(
         ),
         providerFlowId: Schema.Union([Schema.String, Schema.Null]),
         name: Schema.String,
-        status: Schema.Literals(["draft", "published", "throttled", "blocked", "deprecated"]),
+        status: Schema.Union([
+          Schema.Literals(["draft", "published", "throttled", "blocked", "deprecated"]),
+          Schema.String,
+        ]),
         validationErrors: Schema.Array(
           Schema.StructWithRest(
             Schema.Struct({
@@ -4710,7 +4929,10 @@ export const FlowRegistrationUpdatedEventSchema = Schema.StructWithRest(
           }),
         ),
         previousStatus: Schema.Union([
-          Schema.Literals(["draft", "published", "throttled", "blocked", "deprecated"]),
+          Schema.Union([
+            Schema.Literals(["draft", "published", "throttled", "blocked", "deprecated"]),
+            Schema.String,
+          ]),
           Schema.Null,
         ]),
       }),
@@ -4751,7 +4973,10 @@ export const WhatsappAccountConnectedEventSchema = Schema.StructWithRest(
             expected: "a string matching the RegExp ^waacct_[0-9a-hjkmnp-tv-z]{16,24}$",
           }),
         ),
-        credentialStatus: Schema.Literals(["active", "reconnect_required"]),
+        credentialStatus: Schema.Union([
+          Schema.Literals(["active", "reconnect_required"]),
+          Schema.String,
+        ]),
       }),
       [
         Schema.Record(
@@ -4790,7 +5015,10 @@ export const WhatsappAccountUpdatedEventSchema = Schema.StructWithRest(
             expected: "a string matching the RegExp ^waacct_[0-9a-hjkmnp-tv-z]{16,24}$",
           }),
         ),
-        credentialStatus: Schema.Literals(["active", "reconnect_required"]),
+        credentialStatus: Schema.Union([
+          Schema.Literals(["active", "reconnect_required"]),
+          Schema.String,
+        ]),
       }),
       [
         Schema.Record(
@@ -4848,7 +5076,10 @@ export const WhatsappNumberConnectedEventSchema = Schema.StructWithRest(
         ),
         phoneNumber: Schema.String,
         displayName: Schema.String,
-        verificationStatus: Schema.Literals(["pending", "verified", "failed", "suspended"]),
+        verificationStatus: Schema.Union([
+          Schema.Literals(["pending", "verified", "failed", "suspended"]),
+          Schema.String,
+        ]),
         reconnected: Schema.Boolean,
         setupLink: Schema.Union([
           Schema.StructWithRest(
@@ -4935,7 +5166,10 @@ export const WhatsappNumberUpdatedEventSchema = Schema.StructWithRest(
         ),
         phoneNumber: Schema.String,
         displayName: Schema.String,
-        verificationStatus: Schema.Literals(["pending", "verified", "failed", "suspended"]),
+        verificationStatus: Schema.Union([
+          Schema.Literals(["pending", "verified", "failed", "suspended"]),
+          Schema.String,
+        ]),
       }),
       [
         Schema.Record(
@@ -4962,6 +5196,7 @@ export const MailboxMessageReceivedEventSchema = Schema.StructWithRest(
     timestamp: Schema.String,
     data: Schema.StructWithRest(
       Schema.Struct({
+        duplicateBounce: Schema.optionalKey(Schema.Literal(true)),
         mailboxId: Schema.String.check(
           Schema.isPattern(new globalThis.RegExp("^mbx_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
             expected: "a string matching the RegExp ^mbx_[0-9a-hjkmnp-tv-z]{16,24}$",
@@ -5019,10 +5254,12 @@ export const MailboxMessageReceivedEventSchema = Schema.StructWithRest(
               ]),
             ),
             channel: Schema.optionalKey(
-              Schema.Literals(["sms", "whatsapp", "email"]).annotate({
-                description:
-                  "Deliveries recorded before this field existed omit it; they are email.",
-              }),
+              Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]).annotate(
+                {
+                  description:
+                    "Deliveries recorded before this field existed omit it; they are email.",
+                },
+              ),
             ),
             threadId: Schema.String.check(
               Schema.isPattern(
@@ -5177,23 +5414,29 @@ export const MailboxMessageSentEventSchema = Schema.StructWithRest(
         acceptedAt: Schema.optionalKey(Schema.String),
         actor: Schema.StructWithRest(
           Schema.Struct({
-            kind: Schema.Literals([
-              "user",
-              "apiKey",
-              "extension",
-              "externalAgent",
-              "samvaAgent",
-              "system",
+            kind: Schema.Union([
+              Schema.Literals([
+                "user",
+                "apiKey",
+                "extension",
+                "externalAgent",
+                "samvaAgent",
+                "system",
+              ]),
+              Schema.String,
             ]),
             id: Schema.String,
             displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-            source: Schema.Literals([
-              "humanUi",
-              "externalApi",
-              "externalAgent",
-              "extension",
-              "samvaManagedAgent",
-              "system",
+            source: Schema.Union([
+              Schema.Literals([
+                "humanUi",
+                "externalApi",
+                "externalAgent",
+                "extension",
+                "samvaManagedAgent",
+                "system",
+              ]),
+              Schema.String,
             ]),
           }),
           [
@@ -5247,10 +5490,12 @@ export const MailboxMessageSentEventSchema = Schema.StructWithRest(
               ]),
             ),
             channel: Schema.optionalKey(
-              Schema.Literals(["sms", "whatsapp", "email"]).annotate({
-                description:
-                  "Deliveries recorded before this field existed omit it; they are email.",
-              }),
+              Schema.Union([Schema.Literals(["sms", "whatsapp", "email"]), Schema.String]).annotate(
+                {
+                  description:
+                    "Deliveries recorded before this field existed omit it; they are email.",
+                },
+              ),
             ),
             threadId: Schema.String.check(
               Schema.isPattern(
@@ -5363,17 +5608,20 @@ export const MailboxActionPendingApprovalEventSchema = Schema.StructWithRest(
                 expected: "a string matching the RegExp ^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$",
               }),
             ),
-            type: Schema.Literals([
-              "sendMessage",
-              "reply",
-              "updateDraft",
-              "createNote",
-              "assignThread",
-              "changeThreadState",
-              "call",
-              "extensionRequest",
-              "toolCall",
-              "handoff",
+            type: Schema.Union([
+              Schema.Literals([
+                "sendMessage",
+                "reply",
+                "updateDraft",
+                "createNote",
+                "assignThread",
+                "changeThreadState",
+                "call",
+                "extensionRequest",
+                "toolCall",
+                "handoff",
+              ]),
+              Schema.String,
             ]),
             reviewRound: Schema.Int.check(
               Schema.isLessThanOrEqualTo(9007199254740991).annotate({
@@ -5407,9 +5655,18 @@ export const MailboxActionPendingApprovalEventSchema = Schema.StructWithRest(
                     expected: "a value greater than 0",
                   }),
                 ),
-                requirement: Schema.Literals(["run", "model", "person", "never"]),
-                decider: Schema.Literals(["rule", "model", "person", "agent"]),
-                outcome: Schema.Literals(["allow", "hold", "refuse"]),
+                requirement: Schema.Union([
+                  Schema.Literals(["run", "model", "person", "never"]),
+                  Schema.String,
+                ]),
+                decider: Schema.Union([
+                  Schema.Literals(["rule", "model", "person", "agent"]),
+                  Schema.String,
+                ]),
+                outcome: Schema.Union([
+                  Schema.Literals(["allow", "hold", "refuse"]),
+                  Schema.String,
+                ]),
                 reason: Schema.String.check(
                   Schema.isMinLength(1).annotate({
                     expected: "a value with a length of at least 1",
@@ -5418,13 +5675,16 @@ export const MailboxActionPendingApprovalEventSchema = Schema.StructWithRest(
                 scopes: Schema.Array(
                   Schema.StructWithRest(
                     Schema.Struct({
-                      kind: Schema.Literals([
-                        "organization",
-                        "connection",
-                        "integration",
-                        "mailbox",
-                        "agent",
-                        "apiKey",
+                      kind: Schema.Union([
+                        Schema.Literals([
+                          "organization",
+                          "connection",
+                          "integration",
+                          "mailbox",
+                          "agent",
+                          "apiKey",
+                        ]),
+                        Schema.String,
                       ]),
                       id: Schema.String.check(
                         Schema.isMinLength(1).annotate({
@@ -5448,13 +5708,16 @@ export const MailboxActionPendingApprovalEventSchema = Schema.StructWithRest(
                       Schema.Struct({
                         scope: Schema.StructWithRest(
                           Schema.Struct({
-                            kind: Schema.Literals([
-                              "organization",
-                              "connection",
-                              "integration",
-                              "mailbox",
-                              "agent",
-                              "apiKey",
+                            kind: Schema.Union([
+                              Schema.Literals([
+                                "organization",
+                                "connection",
+                                "integration",
+                                "mailbox",
+                                "agent",
+                                "apiKey",
+                              ]),
+                              Schema.String,
                             ]),
                             id: Schema.String.check(
                               Schema.isMinLength(1).annotate({
@@ -5526,7 +5789,10 @@ export const MailboxActionPendingApprovalEventSchema = Schema.StructWithRest(
                           }),
                         ),
                         at: Schema.String,
-                        as: Schema.Literals(["approved", "edited", "denied", "alwaysAllowed"]),
+                        as: Schema.Union([
+                          Schema.Literals(["approved", "edited", "denied", "alwaysAllowed"]),
+                          Schema.String,
+                        ]),
                         diff: Schema.optionalKey(
                           Schema.Union([
                             Schema.StructWithRest(
@@ -5618,23 +5884,29 @@ export const MailboxActionPendingApprovalEventSchema = Schema.StructWithRest(
             reason: Schema.Union([Schema.String, Schema.Null]),
             proposedBy: Schema.StructWithRest(
               Schema.Struct({
-                kind: Schema.Literals([
-                  "user",
-                  "apiKey",
-                  "extension",
-                  "externalAgent",
-                  "samvaAgent",
-                  "system",
+                kind: Schema.Union([
+                  Schema.Literals([
+                    "user",
+                    "apiKey",
+                    "extension",
+                    "externalAgent",
+                    "samvaAgent",
+                    "system",
+                  ]),
+                  Schema.String,
                 ]),
                 id: Schema.String,
                 displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-                source: Schema.Literals([
-                  "humanUi",
-                  "externalApi",
-                  "externalAgent",
-                  "extension",
-                  "samvaManagedAgent",
-                  "system",
+                source: Schema.Union([
+                  Schema.Literals([
+                    "humanUi",
+                    "externalApi",
+                    "externalAgent",
+                    "extension",
+                    "samvaManagedAgent",
+                    "system",
+                  ]),
+                  Schema.String,
                 ]),
               }),
               [
@@ -5767,17 +6039,20 @@ export const MailboxActionResolvedEventSchema = Schema.StructWithRest(
                 expected: "a string matching the RegExp ^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$",
               }),
             ),
-            type: Schema.Literals([
-              "sendMessage",
-              "reply",
-              "updateDraft",
-              "createNote",
-              "assignThread",
-              "changeThreadState",
-              "call",
-              "extensionRequest",
-              "toolCall",
-              "handoff",
+            type: Schema.Union([
+              Schema.Literals([
+                "sendMessage",
+                "reply",
+                "updateDraft",
+                "createNote",
+                "assignThread",
+                "changeThreadState",
+                "call",
+                "extensionRequest",
+                "toolCall",
+                "handoff",
+              ]),
+              Schema.String,
             ]),
             reviewRound: Schema.Int.check(
               Schema.isLessThanOrEqualTo(9007199254740991).annotate({
@@ -5800,23 +6075,29 @@ export const MailboxActionResolvedEventSchema = Schema.StructWithRest(
             ]),
             proposedBy: Schema.StructWithRest(
               Schema.Struct({
-                kind: Schema.Literals([
-                  "user",
-                  "apiKey",
-                  "extension",
-                  "externalAgent",
-                  "samvaAgent",
-                  "system",
+                kind: Schema.Union([
+                  Schema.Literals([
+                    "user",
+                    "apiKey",
+                    "extension",
+                    "externalAgent",
+                    "samvaAgent",
+                    "system",
+                  ]),
+                  Schema.String,
                 ]),
                 id: Schema.String,
                 displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-                source: Schema.Literals([
-                  "humanUi",
-                  "externalApi",
-                  "externalAgent",
-                  "extension",
-                  "samvaManagedAgent",
-                  "system",
+                source: Schema.Union([
+                  Schema.Literals([
+                    "humanUi",
+                    "externalApi",
+                    "externalAgent",
+                    "extension",
+                    "samvaManagedAgent",
+                    "system",
+                  ]),
+                  Schema.String,
                 ]),
               }),
               [
@@ -5841,26 +6122,35 @@ export const MailboxActionResolvedEventSchema = Schema.StructWithRest(
         ),
         resolution: Schema.StructWithRest(
           Schema.Struct({
-            outcome: Schema.Literals(["approved", "denied", "cancelled"]),
+            outcome: Schema.Union([
+              Schema.Literals(["approved", "denied", "cancelled"]),
+              Schema.String,
+            ]),
             actor: Schema.StructWithRest(
               Schema.Struct({
-                kind: Schema.Literals([
-                  "user",
-                  "apiKey",
-                  "extension",
-                  "externalAgent",
-                  "samvaAgent",
-                  "system",
+                kind: Schema.Union([
+                  Schema.Literals([
+                    "user",
+                    "apiKey",
+                    "extension",
+                    "externalAgent",
+                    "samvaAgent",
+                    "system",
+                  ]),
+                  Schema.String,
                 ]),
                 id: Schema.String,
                 displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-                source: Schema.Literals([
-                  "humanUi",
-                  "externalApi",
-                  "externalAgent",
-                  "extension",
-                  "samvaManagedAgent",
-                  "system",
+                source: Schema.Union([
+                  Schema.Literals([
+                    "humanUi",
+                    "externalApi",
+                    "externalAgent",
+                    "extension",
+                    "samvaManagedAgent",
+                    "system",
+                  ]),
+                  Schema.String,
                 ]),
               }),
               [
@@ -5931,7 +6221,7 @@ export const MailboxMessageSpamEventSchema = Schema.StructWithRest(
           ),
           Schema.Null,
         ]),
-        disposition: Schema.Literals(["spam", "isolated"]),
+        disposition: Schema.Union([Schema.Literals(["spam", "isolated"]), Schema.String]),
         threadId: Schema.Union([
           Schema.String.check(
             Schema.isPattern(
@@ -5943,19 +6233,22 @@ export const MailboxMessageSpamEventSchema = Schema.StructWithRest(
           Schema.Null,
         ]),
         reason: Schema.Union([
-          Schema.Literals([
-            "spam",
-            "dmarc",
-            "virus",
-            "virus_unscanned",
-            "verdict_missing",
-            "phishing",
-            "fraud",
-            "prompt_injection",
+          Schema.Union([
+            Schema.Literals([
+              "spam",
+              "dmarc",
+              "virus",
+              "virus_unscanned",
+              "verdict_missing",
+              "phishing",
+              "fraud",
+              "prompt_injection",
+            ]),
+            Schema.String,
           ]),
           Schema.Null,
         ]),
-        source: Schema.Literals(["receipt", "classifier", "reader"]),
+        source: Schema.Union([Schema.Literals(["receipt", "classifier", "reader"]), Schema.String]),
         message: Schema.StructWithRest(
           Schema.Struct({
             id: Schema.String.check(
@@ -6034,23 +6327,29 @@ export const MailboxMessageDiscardedEventSchema = Schema.StructWithRest(
         ]),
         discardedBy: Schema.StructWithRest(
           Schema.Struct({
-            kind: Schema.Literals([
-              "user",
-              "apiKey",
-              "extension",
-              "externalAgent",
-              "samvaAgent",
-              "system",
+            kind: Schema.Union([
+              Schema.Literals([
+                "user",
+                "apiKey",
+                "extension",
+                "externalAgent",
+                "samvaAgent",
+                "system",
+              ]),
+              Schema.String,
             ]),
             id: Schema.String,
             displayName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-            source: Schema.Literals([
-              "humanUi",
-              "externalApi",
-              "externalAgent",
-              "extension",
-              "samvaManagedAgent",
-              "system",
+            source: Schema.Union([
+              Schema.Literals([
+                "humanUi",
+                "externalApi",
+                "externalAgent",
+                "extension",
+                "samvaManagedAgent",
+                "system",
+              ]),
+              Schema.String,
             ]),
           }),
           [
@@ -6062,16 +6361,19 @@ export const MailboxMessageDiscardedEventSchema = Schema.StructWithRest(
             ),
           ],
         ),
-        disposition: Schema.Literals(["quarantined", "isolated"]),
-        reason: Schema.Literals([
-          "spam",
-          "dmarc",
-          "virus",
-          "virus_unscanned",
-          "verdict_missing",
-          "phishing",
-          "fraud",
-          "prompt_injection",
+        disposition: Schema.Union([Schema.Literals(["quarantined", "isolated"]), Schema.String]),
+        reason: Schema.Union([
+          Schema.Literals([
+            "spam",
+            "dmarc",
+            "virus",
+            "virus_unscanned",
+            "verdict_missing",
+            "phishing",
+            "fraud",
+            "prompt_injection",
+          ]),
+          Schema.String,
         ]),
         message: Schema.StructWithRest(
           Schema.Struct({
@@ -6218,7 +6520,10 @@ export const MailboxMessageDeliveredEventSchema = Schema.StructWithRest(
             expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
           }),
         ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]).annotate({
+        channel: Schema.Union([
+          Schema.Literals(["sms", "whatsapp", "email"]),
+          Schema.String,
+        ]).annotate({
           description: "The channel an endpoint, thread, or message belongs to.",
         }),
         recipient: Schema.String.annotate({
@@ -6288,7 +6593,10 @@ export const MailboxMessageReadEventSchema = Schema.StructWithRest(
             expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
           }),
         ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]).annotate({
+        channel: Schema.Union([
+          Schema.Literals(["sms", "whatsapp", "email"]),
+          Schema.String,
+        ]).annotate({
           description: "The channel an endpoint, thread, or message belongs to.",
         }),
         recipient: Schema.String.annotate({
@@ -6358,7 +6666,10 @@ export const MailboxMessageFailedEventSchema = Schema.StructWithRest(
             expected: "a string matching the RegExp ^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
           }),
         ),
-        channel: Schema.Literals(["sms", "whatsapp", "email"]).annotate({
+        channel: Schema.Union([
+          Schema.Literals(["sms", "whatsapp", "email"]),
+          Schema.String,
+        ]).annotate({
           description: "The channel an endpoint, thread, or message belongs to.",
         }),
         recipient: Schema.String.annotate({
@@ -6520,7 +6831,7 @@ export const CallCompletedEventSchema = Schema.StructWithRest(
           ),
           Schema.Null,
         ]),
-        direction: Schema.Literals(["outbound", "inbound"]),
+        direction: Schema.Union([Schema.Literals(["outbound", "inbound"]), Schema.String]),
         phoneNumberId: Schema.String.check(
           Schema.isPattern(
             new globalThis.RegExp("^phone_[0-9a-hjkmnp-tv-z]{16,24}$", "u"),
@@ -6538,7 +6849,10 @@ export const CallCompletedEventSchema = Schema.StructWithRest(
             expected: "a string matching the RegExp ^\\+[1-9]\\d{1,14}$",
           }),
         ),
-        status: Schema.Literals(["queued", "dialing", "in_progress", "completed", "canceled"]),
+        status: Schema.Union([
+          Schema.Literals(["queued", "dialing", "in_progress", "completed", "canceled"]),
+          Schema.String,
+        ]),
         outcome: Schema.Union([
           Schema.String.check(
             Schema.isPattern(new globalThis.RegExp("^[a-z][a-z0-9_]{0,63}$", "u")).annotate({
@@ -6589,14 +6903,17 @@ export const CallCompletedEventSchema = Schema.StructWithRest(
               ranges: Schema.Array(
                 Schema.StructWithRest(
                   Schema.Struct({
-                    day: Schema.Literals([
-                      "monday",
-                      "tuesday",
-                      "wednesday",
-                      "thursday",
-                      "friday",
-                      "saturday",
-                      "sunday",
+                    day: Schema.Union([
+                      Schema.Literals([
+                        "monday",
+                        "tuesday",
+                        "wednesday",
+                        "thursday",
+                        "friday",
+                        "saturday",
+                        "sunday",
+                      ]),
+                      Schema.String,
                     ]),
                     opens: Schema.String.check(
                       Schema.isPattern(
@@ -6679,7 +6996,7 @@ export const CallCompletedEventSchema = Schema.StructWithRest(
           Schema.Array(
             Schema.StructWithRest(
               Schema.Struct({
-                speaker: Schema.Literals(["agent", "contact"]),
+                speaker: Schema.Union([Schema.Literals(["agent", "contact"]), Schema.String]),
                 text: Schema.String.check(
                   Schema.isMaxCodePoints(4000).annotate({
                     expected: "a string with at most 4000 code points",

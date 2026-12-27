@@ -77,7 +77,8 @@ describe("typed webhook payload boundary", () => {
       if (!isKnownEvent(event) || event.type !== "message.outcome")
         throw new Error("Wrong event type");
       expect(event.data).toEqual(data);
-      expectTypeOf(event.data.deliveredVia).toEqualTypeOf<"email" | "whatsapp" | null>();
+      type Via = "email" | "whatsapp" | (string & {}) | null;
+      expectTypeOf(event.data.deliveredVia).toEqualTypeOf<Via>();
     }
   });
   const journey = {
@@ -242,7 +243,9 @@ describe("typed webhook payload boundary", () => {
     for (const { event } of results) {
       if (!isKnownEvent(event) || event.type !== "message.received")
         throw new Error("Wrong event type");
-      expectTypeOf(event.data.channel).toEqualTypeOf<"sms" | "whatsapp" | "email">();
+      expectTypeOf(event.data.channel).toEqualTypeOf<
+        "sms" | "whatsapp" | "email" | (string & {})
+      >();
       expect(event.data.channel).toBe("whatsapp");
       expect(event.data.whatsapp?.text).toBe("Is my order out for delivery?");
     }
@@ -371,7 +374,7 @@ describe("typed webhook payload boundary", () => {
     if (event.type !== "whatsapp.number.connected") throw new Error("Wrong event type");
     expectTypeOf(event.data).toEqualTypeOf<WhatsappNumberConnectedPayload>();
     expectTypeOf(event.data.verificationStatus).toEqualTypeOf<
-      "pending" | "verified" | "failed" | "suspended"
+      "pending" | "verified" | "failed" | "suspended" | (string & {})
     >();
     expect(event.data.setupLink?.metadata).toEqual({ customer: "cus_123" });
   });
@@ -546,7 +549,7 @@ describe("typed webhook payload boundary", () => {
     >().toEqualTypeOf<number>();
   });
 
-  it("verifies a resolved approval and rejects an outcome without a producer", async () => {
+  it("verifies a resolved approval, including an outcome this version does not list", async () => {
     const candidate = {
       type: "mailbox.action.resolved",
       timestamp,
@@ -576,17 +579,74 @@ describe("typed webhook payload boundary", () => {
     expect(Schema.decodeUnknownSync(SamvaWebhookEventSchema)(event)).toEqual(candidate);
     const ajv = new Ajv({ strict: false });
     expect(ajv.compile(WebhookEventJsonSchemas["mailbox.action.resolved"])(candidate)).toBe(true);
-    const invalid = await delivery({
+    const later = await delivery({
       ...candidate,
       data: {
         ...candidate.data,
         resolution: { ...candidate.data.resolution, outcome: "expired" },
       },
     });
-    await expect(verify(invalid.options)).rejects.toBeInstanceOf(MalformedWebhookPayloadError);
+    expect(isKnownEvent((await verify(later.options)).event)).toBe(true);
     expectTypeOf<MailboxActionResolvedPayload["resolution"]["outcome"]>().toEqualTypeOf<
-      "approved" | "denied" | "cancelled"
+      "approved" | "denied" | "cancelled" | (string & {})
     >();
+  });
+
+  const failed = {
+    type: "message.failed",
+    timestamp,
+    data: {
+      messageId: "msg_0000000000000000",
+      organizationId: "org_0000000000000000",
+      channel: "whatsapp",
+      errorCode: "rejected",
+    },
+  };
+
+  it.each([
+    { ...failed, data: { ...failed.data, errorCode: "a-later-code", reason: "a-later-reason" } },
+    { ...bounced, data: { ...bounced.data, channel: "a-later-channel" } },
+  ])("accepts a signed $type value this version does not list", async (later) => {
+    const { options } = await delivery(later);
+    for (const { event } of [
+      await verify(options),
+      await Effect.runPromise(verifyEffect(options)),
+    ]) {
+      expect(event).toEqual(later);
+      expect(isKnownEvent(event)).toBe(true);
+      expect(Schema.decodeUnknownSync(SamvaWebhookEventSchema)(event)).toEqual(later);
+      const ajv = new Ajv({ strict: false });
+      addFormats(ajv);
+      expect(ajv.validate(WebhookEventJsonSchemas["message.bounced"], event)).toBe(
+        later.type === "message.bounced",
+      );
+      expect(ajv.validate(WebhookEventJsonSchemas["message.failed"], event)).toBe(
+        later.type === "message.failed",
+      );
+    }
+  });
+
+  const { errorCode: _code, ...uncoded } = failed.data;
+  it.each([
+    ["a channel neither member lists", { ...failed.data, channel: "a-later-channel" }],
+    ["WhatsApp without its error code", uncoded],
+    ["a number as the error code", { ...failed.data, errorCode: 42 }],
+  ])("rejects a failed message with %s", async (_case, data) => {
+    const invalid = { ...failed, data };
+    const { options } = await delivery(invalid);
+    await expect(verify(options)).rejects.toBeInstanceOf(MalformedWebhookPayloadError);
+    expect(() => Schema.decodeUnknownSync(SamvaWebhookEventSchema)(invalid)).toThrow();
+    expect(
+      new Ajv({ strict: false }).validate(WebhookEventJsonSchemas["message.failed"], invalid),
+    ).toBe(false);
+  });
+
+  it("keeps the failed message channel narrowing to its error codes", () => {
+    type Failed = Extract<SamvaWebhookEvent, { type: "message.failed" }>["data"];
+    type WhatsApp = Extract<Failed, { channel: "whatsapp" }>;
+    expectTypeOf<Failed["channel"]>().toEqualTypeOf<"whatsapp" | "email" | "sms">();
+    expectTypeOf<"rejected">().toExtend<WhatsApp["errorCode"]>();
+    expectTypeOf<null>().not.toExtend<WhatsApp["errorCode"]>();
   });
 
   it("does not narrow a manually constructed invalid known payload", () => {
@@ -633,7 +693,7 @@ describe("typed webhook payload boundary", () => {
       expect(Schema.decodeSync(SamvaWebhookEventSchema)(event)).toEqual(candidate);
       const invalid = await delivery({
         ...candidate,
-        data: { ...candidate.data, machineReason: "unsupported" },
+        data: { ...candidate.data, machineReason: 42 },
       });
       await expect(verify(invalid.options)).rejects.toBeInstanceOf(MalformedWebhookPayloadError);
     },

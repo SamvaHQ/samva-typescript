@@ -1,6 +1,33 @@
 import { Codegen, type JsonSchema, SchemaRepresentation } from "effect";
+import { parseSync, Visitor } from "oxc-parser";
 
 const SCHEMA_IMPORT = 'import * as Schema from "effect/Schema"';
+
+/**
+ * TypeScript collapses `"a" | "b" | string` to `string`. Printing the open member as
+ * `(string & {})` keeps the known values in completion and narrowing.
+ */
+const keepLiterals = (type: string): string => {
+  const prefix = "type Printed = ";
+  const source = prefix + type;
+  const open: Array<{ readonly start: number; readonly end: number }> = [];
+  new Visitor({
+    TSUnionType(union) {
+      const hasLiteral = union.types.some(
+        (member) => member.type === "TSLiteralType" && "value" in member.literal,
+      );
+      if (!hasLiteral) return;
+      for (const member of union.types) if (member.type === "TSStringKeyword") open.push(member);
+    },
+  }).visit(parseSync("printed.ts", source).program);
+  return open
+    .toSorted((left, right) => right.start - left.start)
+    .reduce(
+      (text, { start, end }) => `${text.slice(0, start)}(string & {})${text.slice(end)}`,
+      source,
+    )
+    .slice(prefix.length);
+};
 
 /**
  * Print one self-contained JSON Schema document as an Effect schema expression and its type.
@@ -35,5 +62,8 @@ export const printSchema = (
   const runtimePrefix = `export const ${root.name} = `;
   if (!Type?.startsWith(typePrefix) || !runtime?.startsWith(runtimePrefix))
     throw new Error(`Unexpected generated schema declaration in ${label}`);
-  return { runtime: runtime.slice(runtimePrefix.length), Type: Type.slice(typePrefix.length) };
+  return {
+    runtime: runtime.slice(runtimePrefix.length),
+    Type: keepLiterals(Type.slice(typePrefix.length)),
+  };
 };

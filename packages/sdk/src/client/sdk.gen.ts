@@ -30,8 +30,8 @@ import type {
   AgentModuleBundle,
   AgentName,
   AgentProcedureRunId,
-  AgentsContinueOnStandardErrors,
-  AgentsContinueOnStandardResponses,
+  AgentsContinueOnAutoErrors,
+  AgentsContinueOnAutoResponses,
   AgentsCreateErrors,
   AgentsCreateResponses,
   AgentSetupJob,
@@ -618,8 +618,12 @@ import type {
   MailboxesDiscardSpamHeldResponses,
   MailboxesDismissFilterSuggestionErrors,
   MailboxesDismissFilterSuggestionResponses,
+  MailboxesDismissStoppedSendErrors,
+  MailboxesDismissStoppedSendResponses,
   MailboxesDraftFilterErrors,
   MailboxesDraftFilterResponses,
+  MailboxesEditStoppedSendErrors,
+  MailboxesEditStoppedSendResponses,
   MailboxesEmptySpamErrors,
   MailboxesEmptySpamResponses,
   MailboxesEmptyTrashErrors,
@@ -648,6 +652,8 @@ import type {
   MailboxesGetNeedsYouErrors,
   MailboxesGetNeedsYouResponses,
   MailboxesGetResponses,
+  MailboxesGetSendingStatusErrors,
+  MailboxesGetSendingStatusResponses,
   MailboxesGetThreadContentErrors,
   MailboxesGetThreadContentResponses,
   MailboxesGetThreadErrors,
@@ -716,6 +722,8 @@ import type {
   MailboxesPreviewGmailFilterImportResponses,
   MailboxesPreviewSavedFilterErrors,
   MailboxesPreviewSavedFilterResponses,
+  MailboxesPreviewSendReviewErrors,
+  MailboxesPreviewSendReviewResponses,
   MailboxesProposeFilterErrors,
   MailboxesProposeFilterResponses,
   MailboxesRemoveEndpointErrors,
@@ -730,6 +738,8 @@ import type {
   MailboxesReplyAllResponses,
   MailboxesReplyErrors,
   MailboxesReplyResponses,
+  MailboxesRequestSendReviewErrors,
+  MailboxesRequestSendReviewResponses,
   MailboxesRescheduleSendErrors,
   MailboxesRescheduleSendResponses,
   MailboxesResumeErrors,
@@ -780,6 +790,8 @@ import type {
   MailboxesUpdateSplitResponses,
   MailboxesUpdateThreadErrors,
   MailboxesUpdateThreadResponses,
+  MailboxesWithdrawSendReviewErrors,
+  MailboxesWithdrawSendReviewResponses,
   MailboxGrantId,
   MailboxGrantRole,
   MailboxHistoryChoice,
@@ -1081,6 +1093,7 @@ import type {
   TemplatesWorkspaceHistoryErrors,
   TemplatesWorkspaceHistoryResponses,
   TemplateTrackingDefault,
+  TimeZone,
   TopicContactRef,
   TopicFormsCreateErrors,
   TopicFormsCreateResponses,
@@ -1340,7 +1353,7 @@ export class ApprovalRequests {
   /**
    * Read an approval request
    *
-   * Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. Once a pending request expires, its outcome is unavailable with reason expired.
+   * Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. Results follow the reader's current mailbox access. When the reader can't open every mailbox a call covers, its result leaves out what the mailboxes hold and why the call failed, and says only that it ran or failed, or how a send ended. A member's own answers, such as their filters, stay hidden from everyone else. A hidden result is not a reason to repeat a call: one that failed may still have taken effect. Once a pending request expires, its outcome is unavailable with reason expired.
    */
   public static get<ThrowOnError extends boolean = false>(
     parameters: {
@@ -1372,7 +1385,7 @@ export class ApprovalRequests {
   /**
    * Read what an approval request would send
    *
-   * Shows a pending request's campaign sends as they stand now: sender, subject, body, start time and audience. Items cover only the calls that have a review. Resolved for the original OAuth caller, so it fails for the same reasons the send would. Audience estimates are counted now and can differ when the campaign runs. Pass digest as reviewDigest when approving. Returns 409 once the request is no longer pending.
+   * Shows what a pending request would send as it stands now: a campaign's sender, message, start time and audience, or a mailbox reply, forward or saved draft with its recipients, body and attachments. Items cover only the calls that have a review. Resolved for the original OAuth caller, so it fails for the same reasons the send would. An approver who can't open the mailbox sees only the outgoing message: any earlier email it includes is left out, and a refusal that could reveal the mailbox's content gives no reason. Audience estimates are counted now and can differ when the campaign runs. Pass digest as reviewDigest when approving. Returns 409 once the request is no longer pending.
    */
   public static review<ThrowOnError extends boolean = false>(
     parameters: {
@@ -1447,7 +1460,7 @@ export class ApprovalRequests {
   /**
    * Approve pending requests from one OAuth connection
    *
-   * Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending, as do requests with a review to read, such as a campaign: open each to approve it. An intent answered in another session during the operation returns unavailable with reason answered.
+   * Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending, as do requests with a review to read, such as a campaign or a mailbox reply: open each to approve it. An intent answered in another session during the operation returns unavailable with reason answered.
    */
   public static approveAll<ThrowOnError extends boolean = false>(
     parameters: {
@@ -1636,7 +1649,7 @@ export class Messages {
   /**
    * Delete a message
    *
-   * Ordered sends and their attempts return 409 to preserve delivery and accounting evidence.
+   * The message is gone when the call returns. Samva then erases the email source, bodies, and attachments stored for it in the background. Files in your media library are kept: the ones you uploaded and attached by `mediaId`, because other messages can use them, and the copies Samva makes when a forwarding rule forwards a large attachment. Media received over WhatsApp is kept too. Ordered sends and their attempts return 409 to preserve delivery and accounting evidence.
    */
   public static remove<ThrowOnError extends boolean = false>(
     parameters: {
@@ -4519,7 +4532,7 @@ export class Email {
   /**
    * Remove a sending domain
    *
-   * Permanently deletes a sending domain from the organization. Removal is asynchronous: a `200` means its teardown was accepted. The domain stays listed with `deleting: true` and sends nothing until teardown finishes, then reads as `404`. A repeat call while teardown runs answers `200` again; once it finishes, a `404` means the domain is gone.
+   * Permanently deletes a sending domain from the organization. Answers `409` while any mailbox, paused ones included, has an address on the domain. Removal is asynchronous: a `200` means its teardown was accepted. The domain stays listed with `deleting: true` and sends nothing until teardown finishes, then reads as `404`. A repeat call while teardown runs answers `200` again; once it finishes, a `404` means the domain is gone.
    */
   public static removeDomain<ThrowOnError extends boolean = false>(
     parameters: {
@@ -5671,7 +5684,7 @@ export class Email {
   /**
    * Update catch-all configuration
    *
-   * Updates a domain's catch-all webhook endpoint or unknown-address mailbox without disabling catch-all. The mailbox must be active, in the same organization, and have an email address on the domain. Omitted fields stay unchanged. `endpointId: null` removes the webhook endpoint, so unknown addresses reach the configured unknown-address mailbox or are dropped without a bounce when none is set. A webhook endpoint takes precedence over the unknown-address setting.
+   * Updates a domain's catch-all webhook endpoint or unknown-address mailbox without disabling catch-all. The mailbox must be active, in the same organization, and have an email address on the domain. For a namespace's domain it must also be in that namespace. Omitted fields stay unchanged. `endpointId: null` removes the webhook endpoint, so unknown addresses reach the configured unknown-address mailbox or are dropped without a bounce when none is set. A webhook endpoint takes precedence over the unknown-address setting.
    */
   public static updateCatchAllConfig<ThrowOnError extends boolean = false>(
     parameters: {
@@ -7303,13 +7316,15 @@ export class Conversations {
   /**
    * List conversation messages
    *
-   * Returns the conversation's message summaries, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a message's content with `GET /v1/messages/{id}/content`.
+   * Returns the conversation's message summaries, oldest first, or newest first with `order=desc`. Pass `nextCursor` back as `cursor` with the same `order` for the next page; it is null on the last page. A cursor from the other order is rejected. Read a message's content with `GET /v1/messages/{id}/content`.
    */
   public static listMessages<ThrowOnError extends boolean = false>(
     parameters: {
       id: ConversationId;
       limit?: number | null | undefined;
       cursor?: string | undefined;
+      order?: "asc" | "desc" | undefined;
+      channel?: "sms" | "whatsapp" | "email" | undefined;
       after?: string | undefined;
       before?: string | undefined;
     },
@@ -7327,6 +7342,8 @@ export class Conversations {
             { in: "path", key: "id" },
             { in: "query", key: "limit" },
             { in: "query", key: "cursor" },
+            { in: "query", key: "order" },
+            { in: "query", key: "channel" },
             { in: "query", key: "after" },
             { in: "query", key: "before" },
           ],
@@ -8258,7 +8275,7 @@ export class Contacts {
   /**
    * Record contact consent
    *
-   * Records the contact's consent on one channel at one of its addresses and returns the contact. `opted_out` stops every send on that channel to that address until the contact opts back in; `opted_in` is what channels that require opt-in check for. `source` and `capturedAt` say where and when the contact decided; `proof` keeps your evidence. A decision captured before the recorded one is ignored. A change publishes `contact.consent_changed`.
+   * Records the contact's consent on one channel at one of its addresses and returns the contact. `opted_out` stops every send on that channel to that address until the contact opts back in, except on WhatsApp with the source `whatsapp_marketing_preference`, which stops only marketing templates and is ignored while the whole channel is opted out. `opted_in` is what channels that require opt-in check for. `source` and `capturedAt` say where and when the contact decided; `proof` keeps your evidence. A decision captured before the recorded one is ignored, except that an opt-out of the whole channel replaces a marketing-only stop whenever it was captured. A change publishes `contact.consent_changed`.
    */
   public static setConsent<ThrowOnError extends boolean = false>(
     parameters: {
@@ -9711,7 +9728,7 @@ export class Agents {
   /**
    * List agent models
    *
-   * Returns the models an agent can run on: the standard and max aliases, each with the model it points at today, then every catalog model an agent can pin. Each entry has its price per million tokens, the reasoning levels it accepts with an estimate of a typical reply at each, and whether your plan includes it. Pinning a catalog model needs the Growth or Scale plan.
+   * Returns the models an agent can run on: auto, the models a paid plan chooses from, then any other model your agents are saved on. default names the model a new agent starts on. Each entry has its price per million tokens, the reasoning levels it accepts with an estimate of a typical reply at each, whether your plan includes it, whether a new agent can choose it, and whether it can run now. Choosing a model needs a paid plan; on Free, agents run on auto.
    */
   public static listModels<ThrowOnError extends boolean = false>(
     options?: Options<never, ThrowOnError>,
@@ -9834,7 +9851,7 @@ export class Agents {
   /**
    * Replace an agent draft
    *
-   * Replaces the whole draft and returns the agent with a new revision. The request names the revision it read; a stale revision returns 409. API keys need organization-wide reach to change the draft policy. Published versions, and the conversations answered on them, do not change. An endpoint answers for one agent at a time: a draft that names an endpoint another agent answers on returns 409. A draft that pins a catalog model returns 402 unless your plan is Growth or Scale, and 422 when the model is not available or does not support the reasoning level.
+   * Replaces the whole draft and returns the agent with a new revision. The request names the revision it read; a stale revision returns 409. API keys need organization-wide reach to change the draft policy. Published versions, and the conversations answered on them, do not change. An endpoint answers for one agent at a time: a draft that names an endpoint another agent answers on returns 409. A draft that newly names a model returns 402 on the Free plan, and 422 when the model is not listed, is unavailable, or does not support the reasoning level.
    */
   public static replaceDraft<ThrowOnError extends boolean = false>(
     parameters: {
@@ -10097,33 +10114,29 @@ export class Agents {
   }
 
   /**
-   * Continue an agent on Standard
+   * Continue an agent on Auto
    *
-   * Publishes the live version again with its model set to standard, as the next immutable version, then removes the monthly spend cap. Use it when the agent pauses at its cap on a pinned model and should keep answering on Standard. The draft is left as it is, so its unpublished changes stay unpublished. The live version's reasoning level is kept when Standard supports it, and is auto otherwise. A live version already on standard publishes nothing and answers published false; the cap is still removed. An agent with no published version returns 422; a version published while the request runs returns 409.
+   * Publishes the live version again with its model set to auto, as the next immutable version, then removes the monthly spend cap. Use it when the agent pauses at its cap on a named model and should keep answering at a lower rate. The draft is left as it is, so its unpublished changes stay unpublished. The live version's reasoning level is kept when Auto supports it, and is auto otherwise. A live version already on auto publishes nothing and answers published false; the cap is still removed. An agent with no published version returns 422; a version published while the request runs returns 409.
    */
-  public static continueOnStandard<ThrowOnError extends boolean = false>(
+  public static continueOnAuto<ThrowOnError extends boolean = false>(
     parameters: {
       id: AgentId;
     },
     options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    AgentsContinueOnStandardResponses,
-    AgentsContinueOnStandardErrors,
-    ThrowOnError
-  > {
+  ): RequestResult<AgentsContinueOnAutoResponses, AgentsContinueOnAutoErrors, ThrowOnError> {
     const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
     return requestWithPolicy(
       options?.client ?? client,
-      "agentsContinueOnStandard",
+      "agentsContinueOnAuto",
       options,
       (headers, signal) =>
         (options?.client ?? client).post<
-          AgentsContinueOnStandardResponses,
-          AgentsContinueOnStandardErrors,
+          AgentsContinueOnAutoResponses,
+          AgentsContinueOnAutoErrors,
           ThrowOnError
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/agents/{id}/continue-on-standard",
+          url: "/v1/agents/{id}/continue-on-auto",
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
@@ -16455,7 +16468,6 @@ export class Organizations {
       avatarUrl?: string | null | null | undefined;
       defaultRegion?: PhoneRegion | null | undefined;
       timezone?: IanaTimezone | null | undefined;
-      isActive?: boolean | null | undefined;
       metadata?:
         | {
             [key: string]: JsonValueWritable | undefined;
@@ -16477,7 +16489,6 @@ export class Organizations {
             { in: "body", key: "avatarUrl" },
             { in: "body", key: "defaultRegion" },
             { in: "body", key: "timezone" },
-            { in: "body", key: "isActive" },
             { in: "body", key: "metadata" },
             { in: "body", key: "replyToDefault" },
             { in: "body", key: "emailFooterEnabledDefault" },
@@ -16536,7 +16547,7 @@ export class Organizations {
   /**
    * Assign a personal mailbox
    *
-   * Assigns a personal address to an existing member. Only organization owners and admins may assign it; the member receives the sole user grant. Returns the mailbox ID without granting the assigner access.
+   * Assigns a personal address to an existing member. Only organization owners and admins may assign it; the member receives the sole user grant. On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Returns the mailbox ID without granting the assigner access.
    */
   public static assignPersonalMailbox<ThrowOnError extends boolean = false>(
     parameters: {
@@ -16759,7 +16770,7 @@ export class Organizations {
   /**
    * Delete the current organization
    *
-   * Starts an owner-authorized organization deletion operation, confirming the organization name in the request. Repeating the same request with the same Idempotency-Key returns the existing organization-scoped operation.
+   * Starts an owner-authorized organization deletion operation, confirming the organization name in the request. Deleting the last organization on a billing account ends its paid plan at the close of the current billing period. Repeating the same request with the same Idempotency-Key returns the existing organization-scoped operation.
    */
   public static delete<ThrowOnError extends boolean = false>(
     parameters: {
@@ -17605,7 +17616,7 @@ export class Mailboxes {
   /**
    * Create a mailbox
    *
-   * Creates a mailbox with one endpoint and returns it with status 201; the caller gets an admin grant on it. An email endpoint's address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, and the mailbox sends from it once its sendingStatus is ready. Hosted addresses return pending while sending setup completes. A phone endpoint's address is a number the organization connected on that channel, in E.164 form. The slug defaults to the address's local part, or a phone number's digits. Pass `slug` when that is taken or not a valid slug. The mailbox receives mail from now on; mail that arrived earlier is not added to it. Pass Idempotency-Key to retry safely: the same key and body return the original mailbox in its current state; a changed body returns 409. Conflicts if the address or slug is already in use. Returns 402 when the organization is at its plan's mailbox allowance or at its mailbox storage allowance; incoming mail is still received past the storage allowance.
+   * Creates a mailbox with one endpoint and returns it with status 201; the caller gets an admin grant on it. An email endpoint's address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, and the mailbox sends from it once its sendingStatus is ready. On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Hosted addresses return pending while sending setup completes. A phone endpoint's address is a number the organization connected on that channel, in E.164 form. The slug defaults to the address's local part, or a phone number's digits. Pass `slug` when that is taken or not a valid slug. The mailbox receives mail from now on; mail that arrived earlier is not added to it. Pass Idempotency-Key to retry safely: the same key and body return the original mailbox in its current state; a changed body returns 409. Conflicts if the address or slug is already in use. Returns 402 when the organization is at its plan's mailbox allowance or at its mailbox storage allowance; incoming mail is still received past the storage allowance.
    */
   public static create<ThrowOnError extends boolean = false>(
     parameters: {
@@ -17761,7 +17772,7 @@ export class Mailboxes {
   /**
    * Add an endpoint to a mailbox
    *
-   * Adds an endpoint to a mailbox and returns the mailbox with status 201. It follows the same rules as the endpoint of a new mailbox: an email address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, a phone number must be one the organization connected on that channel, and no mailbox may already hold it (409). Messages sent to it reach the mailbox from now on. It becomes the default on its channel only when the mailbox has no endpoint there yet.
+   * Adds an endpoint to a mailbox and returns the mailbox with status 201. It follows the same rules as the endpoint of a new mailbox: an email address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, a phone number must be one the organization connected on that channel, and no mailbox may already hold it (409). On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Messages sent to it reach the mailbox from now on. It becomes the default on its channel only when the mailbox has no endpoint there yet.
    */
   public static createEndpoint<ThrowOnError extends boolean = false>(
     parameters: {
@@ -18519,6 +18530,9 @@ export class Mailboxes {
       before?: string | undefined;
       recipient?: string | undefined;
       senders?: string | Array<string> | undefined;
+      subject?: string | undefined;
+      hasAttachment?: boolean | null | undefined;
+      labelName?: string | undefined;
       excludeTrash?: boolean | null | undefined;
       q?: string | undefined;
       state?: "active" | "done" | undefined;
@@ -18551,6 +18565,9 @@ export class Mailboxes {
             { in: "query", key: "before" },
             { in: "query", key: "recipient" },
             { in: "query", key: "senders" },
+            { in: "query", key: "subject" },
+            { in: "query", key: "hasAttachment" },
+            { in: "query", key: "labelName" },
             { in: "query", key: "excludeTrash" },
             { in: "query", key: "q" },
             { in: "query", key: "state" },
@@ -18602,6 +18619,9 @@ export class Mailboxes {
       before?: string | undefined;
       recipient?: string | undefined;
       senders?: string | Array<string> | undefined;
+      subject?: string | undefined;
+      hasAttachment?: boolean | null | undefined;
+      labelName?: string | undefined;
       excludeTrash?: boolean | null | undefined;
       q?: string | undefined;
       state?: "active" | "done" | undefined;
@@ -18627,6 +18647,9 @@ export class Mailboxes {
             { in: "query", key: "before" },
             { in: "query", key: "recipient" },
             { in: "query", key: "senders" },
+            { in: "query", key: "subject" },
+            { in: "query", key: "hasAttachment" },
+            { in: "query", key: "labelName" },
             { in: "query", key: "excludeTrash" },
             { in: "query", key: "q" },
             { in: "query", key: "state" },
@@ -20473,7 +20496,7 @@ export class Mailboxes {
   /**
    * Update a draft
    *
-   * Updates the fields you name and keeps the rest; `null` clears an optional field. `quoteOriginal` adds or removes the quote of the message a reply draft answers. A draft whose send waits for approval cannot change and conflicts.
+   * Updates the fields you name and keeps the rest; `null` clears an optional field. `quoteOriginal` adds or removes the quote of the message a reply draft answers. Pass the `revision` you read as `expectedRevision`: if the draft has changed since, nothing is saved and the request conflicts. A draft conflicts while it waits in the Outbox or belongs to an active send action. A connected app's send request that waits for approval has no action yet, so the draft can still change.
    */
   public static updateDraft<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20488,6 +20511,7 @@ export class Mailboxes {
       html?: string | null | undefined;
       attachments?: Array<EmailAttachment> | null | undefined;
       quoteOriginal?: boolean | null | undefined;
+      expectedRevision?: number | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<MailboxesUpdateDraftResponses, MailboxesUpdateDraftErrors, ThrowOnError> {
@@ -20507,6 +20531,7 @@ export class Mailboxes {
             { in: "body", key: "html" },
             { in: "body", key: "attachments" },
             { in: "body", key: "quoteOriginal" },
+            { in: "body", key: "expectedRevision" },
           ],
         },
       ],
@@ -20734,6 +20759,280 @@ export class Mailboxes {
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
           url: "/v1/mailboxes/{id}/actions/{actionId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get a mailbox's sending status
+   *
+   * Returns whether Samva stopped new email from the mailbox, whether sending is paused for the organization, and the emails Samva's automatic check stopped: every open one, then the latest others. Each names its action, message and thread, its `state` and the `actions` its owner can take.
+   */
+  public static getSendingStatus<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesGetSendingStatusResponses,
+    MailboxesGetSendingStatusErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesGetSendingStatus",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesGetSendingStatusResponses,
+          MailboxesGetSendingStatusErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/sending-status",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Preview a review request
+   *
+   * Returns the masked text and facts you can share with a Samva reviewer about a stopped email. The preview includes a recipient count but no separate address or subject fields. Check the text before sharing it. Links and quoted replies can still contain email addresses or parts of the subject. Only the signed-in owner of the personal mailbox can open this preview. Opening it shares nothing with a reviewer. To request a review, send back the preview's `version`.
+   */
+  public static previewSendReview<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      actionId: MailboxActionId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesPreviewSendReviewResponses,
+    MailboxesPreviewSendReviewErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "actionId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesPreviewSendReview",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesPreviewSendReviewResponses,
+          MailboxesPreviewSendReviewErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/actions/{actionId}/review",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Request a review of a stopped email
+   *
+   * Shares the previewed text and facts with Samva's reviewers and asks for a decision. `version` must be the preview's. When the preview has changed since, the request is refused with `409` and `resource: MailboxReviewPreview`, and nothing is shared. A mailbox has one open request at a time, and an email can be reviewed once. Only the signed-in owner of the personal mailbox may do this; every API key, agent and other member is rejected with `403`.
+   */
+  public static requestSendReview<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      actionId: MailboxActionId;
+      version: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesRequestSendReviewResponses,
+    MailboxesRequestSendReviewErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "actionId" },
+            { in: "body", key: "version" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesRequestSendReview",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesRequestSendReviewResponses,
+          MailboxesRequestSendReviewErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/actions/{actionId}/review",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Withdraw a review request
+   *
+   * Ends an open review request and erases the shared text. The email stays unsent and cannot be sent for review again. Only the signed-in owner of the personal mailbox may do this; every API key, agent and other member is rejected with `403`.
+   */
+  public static withdrawSendReview<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      actionId: MailboxActionId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesWithdrawSendReviewResponses,
+    MailboxesWithdrawSendReviewErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "actionId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesWithdrawSendReview",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesWithdrawSendReviewResponses,
+          MailboxesWithdrawSendReviewErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/actions/{actionId}/review/withdraw",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Edit a stopped email
+   *
+   * Reopens a stopped email as a new draft with its recipients, attachments, quote and thread, and closes the stopped email. Repeating the call answers the same draft. An automatic forward has nothing to edit. Only the signed-in owner of the personal mailbox may do this; every API key, agent and other member is rejected with `403`.
+   */
+  public static editStoppedSend<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      actionId: MailboxActionId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesEditStoppedSendResponses,
+    MailboxesEditStoppedSendErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "actionId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesEditStoppedSend",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesEditStoppedSendResponses,
+          MailboxesEditStoppedSendErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/actions/{actionId}/review/edit",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Dismiss a stopped email
+   *
+   * Closes a stopped email that has nothing to edit, such as an automatic forward. It stays unsent and its text is erased. Only the signed-in owner of the personal mailbox may do this; every API key, agent and other member is rejected with `403`.
+   */
+  public static dismissStoppedSend<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      actionId: MailboxActionId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesDismissStoppedSendResponses,
+    MailboxesDismissStoppedSendErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "actionId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesDismissStoppedSend",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesDismissStoppedSendResponses,
+          MailboxesDismissStoppedSendErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/actions/{actionId}/review/dismiss",
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
@@ -20987,8 +21286,12 @@ export class Mailboxes {
    * Returns each saved split’s unread actionable Inbox threads: not Done, not snoozed, and not Closed in shared mailboxes. Query splits use bounded search results; capped is true when search reaches its candidate limit, so unread is a lower bound. Requires a person signed in through Mail or the CLI.
    */
   public static countSplits<ThrowOnError extends boolean = false>(
+    parameters?: {
+      timeZone?: TimeZone | undefined;
+    },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<MailboxesCountSplitsResponses, MailboxesCountSplitsErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "query", key: "timeZone" }] }]);
     return requestWithPolicy(
       options?.client ?? client,
       "mailboxesCountSplits",
@@ -21002,7 +21305,8 @@ export class Mailboxes {
           security: [{ name: "x-api-key", type: "apiKey" }],
           url: "/v1/mailboxes/splits/counts",
           ...options,
-          headers: { ...headers },
+          ...params,
+          headers: { ...headers, ...params.headers },
           signal,
         }),
     );
@@ -25072,7 +25376,7 @@ Object.assign(Agents.listVersions, { operation: "agentsListVersions" });
 
 Object.assign(Agents.publishVersion, { operation: "agentsPublishVersion" });
 
-Object.assign(Agents.continueOnStandard, { operation: "agentsContinueOnStandard" });
+Object.assign(Agents.continueOnAuto, { operation: "agentsContinueOnAuto" });
 
 Object.assign(Agents.listProcedures, { operation: "agentsListProcedures" });
 
@@ -25549,6 +25853,18 @@ Object.assign(Mailboxes.sendDraft, { operation: "mailboxesSendDraft" });
 Object.assign(Mailboxes.listActions, { operation: "mailboxesListActions" });
 
 Object.assign(Mailboxes.getAction, { operation: "mailboxesGetAction" });
+
+Object.assign(Mailboxes.getSendingStatus, { operation: "mailboxesGetSendingStatus" });
+
+Object.assign(Mailboxes.previewSendReview, { operation: "mailboxesPreviewSendReview" });
+
+Object.assign(Mailboxes.requestSendReview, { operation: "mailboxesRequestSendReview" });
+
+Object.assign(Mailboxes.withdrawSendReview, { operation: "mailboxesWithdrawSendReview" });
+
+Object.assign(Mailboxes.editStoppedSend, { operation: "mailboxesEditStoppedSend" });
+
+Object.assign(Mailboxes.dismissStoppedSend, { operation: "mailboxesDismissStoppedSend" });
 
 Object.assign(Mailboxes.cancelAction, { operation: "mailboxesCancelAction" });
 

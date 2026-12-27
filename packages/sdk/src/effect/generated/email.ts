@@ -2479,7 +2479,7 @@ export const EmailUpdateCatchAllConfigRequestJson = /* @__PURE__ */ (() =>
     unknownRecipientMailboxId: Schema.optionalKey(
       Schema.Union([MailboxId, Schema.Null]).annotate({
         description:
-          "An active mailbox in this organization with an email address on this domain. Receives unknown addresses only when catch-all has no webhook endpoint. Null drops unknown addresses without a bounce; omission leaves the setting unchanged.",
+          "An active mailbox in this organization with an email address on this domain. For a namespace's domain, the mailbox must be in that namespace. Receives unknown addresses only when catch-all has no webhook endpoint. Null drops unknown addresses without a bounce; omission leaves the setting unchanged.",
       }),
     ),
   }))();
@@ -3207,7 +3207,12 @@ export const EmailEnableReceivingRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
     catchAll: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     endpointId: Schema.optionalKey(Schema.Union([WebhookEndpointId, Schema.Null])),
-    addresses: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+    addresses: Schema.optionalKey(
+      Schema.Union([Schema.Array(Schema.String), Schema.Null]).annotate({
+        description:
+          "The exact recipient addresses to accept while catch-all is off. Omission keeps the saved addresses; an empty list clears them.",
+      }),
+    ),
   }))();
 export type EmailEnableReceiving200 = {
   readonly success: true;
@@ -3253,7 +3258,11 @@ export const EmailDetectRegistrarPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: EmailDomainId }))();
 export type EmailDetectRegistrarRequestJson = { readonly domain: string };
 export const EmailDetectRegistrarRequestJson = /* @__PURE__ */ (() =>
-  Schema.Struct({ domain: Schema.String }))();
+  Schema.Struct({
+    domain: Schema.String.annotate({
+      description: "Ignored. The lookup uses the stored name of the domain the path names.",
+    }),
+  }))();
 export type EmailDetectRegistrar200 = {
   readonly provider: string;
   readonly name: string;
@@ -4747,7 +4756,7 @@ export const EmailUpdateCatchAllConfigEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Update catch-all configuration")
     .annotate(
       OpenApi.Description,
-      "Updates a domain's catch-all webhook endpoint or unknown-address mailbox without disabling catch-all. The mailbox must be active, in the same organization, and have an email address on the domain. Omitted fields stay unchanged. `endpointId: null` removes the webhook endpoint, so unknown addresses reach the configured unknown-address mailbox or are dropped without a bounce when none is set. A webhook endpoint takes precedence over the unknown-address setting.",
+      "Updates a domain's catch-all webhook endpoint or unknown-address mailbox without disabling catch-all. The mailbox must be active, in the same organization, and have an email address on the domain. For a namespace's domain it must also be in that namespace. Omitted fields stay unchanged. `endpointId: null` removes the webhook endpoint, so unknown addresses reach the configured unknown-address mailbox or are dropped without a bounce when none is set. A webhook endpoint takes precedence over the unknown-address setting.",
     ))();
 export const EmailGetCatchAllStatsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("emailGetCatchAllStats", "/v1/email/catch-all/stats", {
@@ -4858,7 +4867,7 @@ export const EmailRemoveDomainEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Remove a sending domain")
     .annotate(
       OpenApi.Description,
-      "Permanently deletes a sending domain from the organization. Removal is asynchronous: a `200` means its teardown was accepted. The domain stays listed with `deleting: true` and sends nothing until teardown finishes, then reads as `404`. A repeat call while teardown runs answers `200` again; once it finishes, a `404` means the domain is gone.",
+      "Permanently deletes a sending domain from the organization. Answers `409` while any mailbox, paused ones included, has an address on the domain. Removal is asynchronous: a `200` means its teardown was accepted. The domain stays listed with `deleting: true` and sends nothing until teardown finishes, then reads as `404`. A repeat call while teardown runs answers `200` again; once it finishes, a `404` means the domain is gone.",
     ))();
 export const EmailUpdateDomainConfigEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.patch("emailUpdateDomainConfig", "/v1/email/domains/:id/config", {

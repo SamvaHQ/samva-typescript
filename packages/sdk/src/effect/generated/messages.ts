@@ -1671,7 +1671,7 @@ export const MessagesRemoveEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Delete a message")
     .annotate(
       OpenApi.Description,
-      "Ordered sends and their attempts return 409 to preserve delivery and accounting evidence.",
+      "The message is gone when the call returns. Samva then erases the email source, bodies, and attachments stored for it in the background. Files in your media library are kept: the ones you uploaded and attached by `mediaId`, because other messages can use them, and the copies Samva makes when a forwarding rule forwards a large attachment. Media received over WhatsApp is kept too. Ordered sends and their attempts return 409 to preserve delivery and accounting evidence.",
     ))();
 export const MessagesGetContentEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("messagesGetContent", "/v1/messages/:id/content", {

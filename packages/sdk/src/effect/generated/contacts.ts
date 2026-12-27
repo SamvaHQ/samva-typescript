@@ -1153,7 +1153,8 @@ export const ContactsSetConsentRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
     status: Schema.Union([Schema.Literal("opted_in"), Schema.Literal("opted_out")]),
     source: Schema.String.annotate({
-      description: "Where the consent was captured, such as a form URL or a checkout step.",
+      description:
+        "Where the consent was captured, such as a form URL or a checkout step. On WhatsApp, `opted_out` with the source `whatsapp_marketing_preference` stops only marketing templates.",
     })
       .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
       .check(
@@ -2697,7 +2698,7 @@ export const ContactsSetConsentEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Record contact consent")
     .annotate(
       OpenApi.Description,
-      "Records the contact's consent on one channel at one of its addresses and returns the contact. `opted_out` stops every send on that channel to that address until the contact opts back in; `opted_in` is what channels that require opt-in check for. `source` and `capturedAt` say where and when the contact decided; `proof` keeps your evidence. A decision captured before the recorded one is ignored. A change publishes `contact.consent_changed`.",
+      "Records the contact's consent on one channel at one of its addresses and returns the contact. `opted_out` stops every send on that channel to that address until the contact opts back in, except on WhatsApp with the source `whatsapp_marketing_preference`, which stops only marketing templates and is ignored while the whole channel is opted out. `opted_in` is what channels that require opt-in check for. `source` and `capturedAt` say where and when the contact decided; `proof` keeps your evidence. A decision captured before the recorded one is ignored, except that an opt-out of the whole channel replaces a marketing-only stop whenever it was captured. A change publishes `contact.consent_changed`.",
     ))();
 export const ContactsMergeEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("contactsMerge", "/v1/contacts/:id/merge", {

@@ -18,7 +18,9 @@ export const WebhookEventJsonSchemas: Readonly<
               { type: "null" },
             ],
           },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          channel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
           cost: {
@@ -36,10 +38,17 @@ export const WebhookEventJsonSchemas: Readonly<
               amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
               currency: { type: "string" },
               category: {
-                type: "string",
-                enum: ["marketing", "utility", "authentication", "service"],
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication", "service"] },
+                  { type: "string" },
+                ],
               },
-              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
+              billingMode: {
+                anyOf: [
+                  { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                  { type: "string" },
+                ],
+              },
             },
             required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
@@ -73,7 +82,12 @@ export const WebhookEventJsonSchemas: Readonly<
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
-              { type: "string", enum: ["marketing", "utility", "authentication"] },
+              {
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication"] },
+                  { type: "string" },
+                ],
+              },
               { type: "null" },
             ],
           },
@@ -88,7 +102,10 @@ export const WebhookEventJsonSchemas: Readonly<
           from: { anyOf: [{ type: "string" }, { type: "null" }] },
           body: { anyOf: [{ type: "string" }, { type: "null" }] },
           direction: {
-            anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
+            anyOf: [
+              { anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "string" }] },
+              { type: "null" },
+            ],
           },
           errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
           parts: { anyOf: [{ type: "number" }, { type: "null" }] },
@@ -145,7 +162,9 @@ export const WebhookEventJsonSchemas: Readonly<
               { type: "null" },
             ],
           },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          channel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
           cost: {
@@ -163,10 +182,17 @@ export const WebhookEventJsonSchemas: Readonly<
               amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
               currency: { type: "string" },
               category: {
-                type: "string",
-                enum: ["marketing", "utility", "authentication", "service"],
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication", "service"] },
+                  { type: "string" },
+                ],
               },
-              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
+              billingMode: {
+                anyOf: [
+                  { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                  { type: "string" },
+                ],
+              },
             },
             required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
@@ -200,7 +226,12 @@ export const WebhookEventJsonSchemas: Readonly<
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
-              { type: "string", enum: ["marketing", "utility", "authentication"] },
+              {
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication"] },
+                  { type: "string" },
+                ],
+              },
               { type: "null" },
             ],
           },
@@ -215,7 +246,10 @@ export const WebhookEventJsonSchemas: Readonly<
           from: { anyOf: [{ type: "string" }, { type: "null" }] },
           body: { anyOf: [{ type: "string" }, { type: "null" }] },
           direction: {
-            anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
+            anyOf: [
+              { anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "string" }] },
+              { type: "null" },
+            ],
           },
           errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
           parts: { anyOf: [{ type: "number" }, { type: "null" }] },
@@ -272,7 +306,9 @@ export const WebhookEventJsonSchemas: Readonly<
               { type: "null" },
             ],
           },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          channel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
           cost: {
@@ -290,10 +326,17 @@ export const WebhookEventJsonSchemas: Readonly<
               amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
               currency: { type: "string" },
               category: {
-                type: "string",
-                enum: ["marketing", "utility", "authentication", "service"],
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication", "service"] },
+                  { type: "string" },
+                ],
               },
-              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
+              billingMode: {
+                anyOf: [
+                  { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                  { type: "string" },
+                ],
+              },
             },
             required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
@@ -327,7 +370,12 @@ export const WebhookEventJsonSchemas: Readonly<
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
-              { type: "string", enum: ["marketing", "utility", "authentication"] },
+              {
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication"] },
+                  { type: "string" },
+                ],
+              },
               { type: "null" },
             ],
           },
@@ -342,7 +390,10 @@ export const WebhookEventJsonSchemas: Readonly<
           from: { anyOf: [{ type: "string" }, { type: "null" }] },
           body: { anyOf: [{ type: "string" }, { type: "null" }] },
           direction: {
-            anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
+            anyOf: [
+              { anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "string" }] },
+              { type: "null" },
+            ],
           },
           errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
           parts: { anyOf: [{ type: "number" }, { type: "null" }] },
@@ -419,10 +470,20 @@ export const WebhookEventJsonSchemas: Readonly<
                   amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
                   currency: { type: "string" },
                   category: {
-                    type: "string",
-                    enum: ["marketing", "utility", "authentication", "service"],
+                    anyOf: [
+                      {
+                        type: "string",
+                        enum: ["marketing", "utility", "authentication", "service"],
+                      },
+                      { type: "string" },
+                    ],
                   },
-                  billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                  billingMode: {
+                    anyOf: [
+                      { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                      { type: "string" },
+                    ],
+                  },
                 },
                 required: ["amount", "currency", "category", "billingMode"],
                 additionalProperties: true,
@@ -444,19 +505,24 @@ export const WebhookEventJsonSchemas: Readonly<
               occurredAt: { anyOf: [{ type: "string" }, { type: "null" }] },
               failureReason: { anyOf: [{ type: "string" }, { type: "null" }] },
               errorCode: {
-                type: "string",
-                enum: [
-                  "sending-locked",
-                  "recipient-unreachable",
-                  "rate-limited",
-                  "outside-service-window",
-                  "template-rejected",
-                  "customer-auth",
-                  "partner-auth",
-                  "transport",
-                  "rejected",
-                  "marketing-frequency-total-limit",
-                  "marketing-frequency-promotional-limit",
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "sending-locked",
+                      "recipient-unreachable",
+                      "rate-limited",
+                      "outside-service-window",
+                      "template-rejected",
+                      "customer-auth",
+                      "partner-auth",
+                      "transport",
+                      "rejected",
+                      "marketing-frequency-total-limit",
+                      "marketing-frequency-promotional-limit",
+                    ],
+                  },
+                  { type: "string" },
                 ],
               },
               conversationId: {
@@ -471,7 +537,12 @@ export const WebhookEventJsonSchemas: Readonly<
               messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
               templateCategory: {
                 anyOf: [
-                  { type: "string", enum: ["marketing", "utility", "authentication"] },
+                  {
+                    anyOf: [
+                      { type: "string", enum: ["marketing", "utility", "authentication"] },
+                      { type: "string" },
+                    ],
+                  },
                   { type: "null" },
                 ],
               },
@@ -486,7 +557,12 @@ export const WebhookEventJsonSchemas: Readonly<
               from: { anyOf: [{ type: "string" }, { type: "null" }] },
               body: { anyOf: [{ type: "string" }, { type: "null" }] },
               direction: {
-                anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
+                anyOf: [
+                  {
+                    anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "string" }],
+                  },
+                  { type: "null" },
+                ],
               },
               errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
               parts: { anyOf: [{ type: "number" }, { type: "null" }] },
@@ -523,32 +599,37 @@ export const WebhookEventJsonSchemas: Readonly<
               reason: {
                 anyOf: [
                   {
-                    type: "string",
-                    enum: [
-                      "marketing-limit",
-                      "marketing-quality",
-                      "marketing-opted-out",
-                      "marketing-disabled",
-                      "marketing-experiment",
-                      "recipient-unreachable",
-                      "recipient-blocked",
-                      "recipient-flood-limit",
-                      "sender-spam-restricted",
-                      "account-restricted",
-                      "account-billing",
-                      "sender-not-ready",
-                      "service-window-closed",
-                      "template-invalid",
-                      "template-paused",
-                      "flow-unavailable",
-                      "message-unsupported",
-                      "credentials",
-                      "rate-limited",
-                      "provider-unavailable",
-                      "unknown",
-                    ],
                     description:
                       "Why WhatsApp did not deliver the message, from its documented error code. unknown covers undocumented, missing and contradictory codes.",
+                    anyOf: [
+                      {
+                        type: "string",
+                        enum: [
+                          "marketing-limit",
+                          "marketing-quality",
+                          "marketing-opted-out",
+                          "marketing-disabled",
+                          "marketing-experiment",
+                          "recipient-unreachable",
+                          "recipient-blocked",
+                          "recipient-flood-limit",
+                          "sender-spam-restricted",
+                          "account-restricted",
+                          "account-billing",
+                          "sender-not-ready",
+                          "service-window-closed",
+                          "template-invalid",
+                          "template-paused",
+                          "flow-unavailable",
+                          "message-unsupported",
+                          "credentials",
+                          "rate-limited",
+                          "provider-unavailable",
+                          "unknown",
+                        ],
+                      },
+                      { type: "string" },
+                    ],
                   },
                   { type: "null" },
                 ],
@@ -587,10 +668,20 @@ export const WebhookEventJsonSchemas: Readonly<
                   amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
                   currency: { type: "string" },
                   category: {
-                    type: "string",
-                    enum: ["marketing", "utility", "authentication", "service"],
+                    anyOf: [
+                      {
+                        type: "string",
+                        enum: ["marketing", "utility", "authentication", "service"],
+                      },
+                      { type: "string" },
+                    ],
                   },
-                  billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                  billingMode: {
+                    anyOf: [
+                      { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                      { type: "string" },
+                    ],
+                  },
                 },
                 required: ["amount", "currency", "category", "billingMode"],
                 additionalProperties: true,
@@ -624,7 +715,12 @@ export const WebhookEventJsonSchemas: Readonly<
               messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
               templateCategory: {
                 anyOf: [
-                  { type: "string", enum: ["marketing", "utility", "authentication"] },
+                  {
+                    anyOf: [
+                      { type: "string", enum: ["marketing", "utility", "authentication"] },
+                      { type: "string" },
+                    ],
+                  },
                   { type: "null" },
                 ],
               },
@@ -639,7 +735,12 @@ export const WebhookEventJsonSchemas: Readonly<
               from: { anyOf: [{ type: "string" }, { type: "null" }] },
               body: { anyOf: [{ type: "string" }, { type: "null" }] },
               direction: {
-                anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
+                anyOf: [
+                  {
+                    anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "string" }],
+                  },
+                  { type: "null" },
+                ],
               },
               errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
               parts: { anyOf: [{ type: "number" }, { type: "null" }] },
@@ -698,7 +799,9 @@ export const WebhookEventJsonSchemas: Readonly<
               { type: "null" },
             ],
           },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          channel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
           cost: {
@@ -716,10 +819,17 @@ export const WebhookEventJsonSchemas: Readonly<
               amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
               currency: { type: "string" },
               category: {
-                type: "string",
-                enum: ["marketing", "utility", "authentication", "service"],
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication", "service"] },
+                  { type: "string" },
+                ],
               },
-              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
+              billingMode: {
+                anyOf: [
+                  { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                  { type: "string" },
+                ],
+              },
             },
             required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
@@ -753,7 +863,12 @@ export const WebhookEventJsonSchemas: Readonly<
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
-              { type: "string", enum: ["marketing", "utility", "authentication"] },
+              {
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication"] },
+                  { type: "string" },
+                ],
+              },
               { type: "null" },
             ],
           },
@@ -768,7 +883,10 @@ export const WebhookEventJsonSchemas: Readonly<
           from: { anyOf: [{ type: "string" }, { type: "null" }] },
           body: { anyOf: [{ type: "string" }, { type: "null" }] },
           direction: {
-            anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
+            anyOf: [
+              { anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "string" }] },
+              { type: "null" },
+            ],
           },
           errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
           parts: { anyOf: [{ type: "number" }, { type: "null" }] },
@@ -825,7 +943,9 @@ export const WebhookEventJsonSchemas: Readonly<
               { type: "null" },
             ],
           },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          channel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
           cost: {
@@ -843,10 +963,17 @@ export const WebhookEventJsonSchemas: Readonly<
               amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
               currency: { type: "string" },
               category: {
-                type: "string",
-                enum: ["marketing", "utility", "authentication", "service"],
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication", "service"] },
+                  { type: "string" },
+                ],
               },
-              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
+              billingMode: {
+                anyOf: [
+                  { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                  { type: "string" },
+                ],
+              },
             },
             required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
@@ -880,7 +1007,12 @@ export const WebhookEventJsonSchemas: Readonly<
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
-              { type: "string", enum: ["marketing", "utility", "authentication"] },
+              {
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication"] },
+                  { type: "string" },
+                ],
+              },
               { type: "null" },
             ],
           },
@@ -895,7 +1027,10 @@ export const WebhookEventJsonSchemas: Readonly<
           from: { anyOf: [{ type: "string" }, { type: "null" }] },
           body: { anyOf: [{ type: "string" }, { type: "null" }] },
           direction: {
-            anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
+            anyOf: [
+              { anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "string" }] },
+              { type: "null" },
+            ],
           },
           errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
           parts: { anyOf: [{ type: "number" }, { type: "null" }] },
@@ -952,7 +1087,9 @@ export const WebhookEventJsonSchemas: Readonly<
               { type: "null" },
             ],
           },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          channel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           status: { anyOf: [{ type: "string" }, { type: "null" }] },
           metadata: { anyOf: [{ type: "object" }, { type: "null" }] },
           cost: {
@@ -970,10 +1107,17 @@ export const WebhookEventJsonSchemas: Readonly<
               amount: { type: "string", pattern: "^\\d+\\.\\d+$" },
               currency: { type: "string" },
               category: {
-                type: "string",
-                enum: ["marketing", "utility", "authentication", "service"],
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication", "service"] },
+                  { type: "string" },
+                ],
               },
-              billingMode: { type: "string", enum: ["pass_through", "samva_pass_through"] },
+              billingMode: {
+                anyOf: [
+                  { type: "string", enum: ["pass_through", "samva_pass_through"] },
+                  { type: "string" },
+                ],
+              },
             },
             required: ["amount", "currency", "category", "billingMode"],
             additionalProperties: true,
@@ -1007,7 +1151,12 @@ export const WebhookEventJsonSchemas: Readonly<
           messageType: { anyOf: [{ type: "string" }, { type: "null" }] },
           templateCategory: {
             anyOf: [
-              { type: "string", enum: ["marketing", "utility", "authentication"] },
+              {
+                anyOf: [
+                  { type: "string", enum: ["marketing", "utility", "authentication"] },
+                  { type: "string" },
+                ],
+              },
               { type: "null" },
             ],
           },
@@ -1022,30 +1171,40 @@ export const WebhookEventJsonSchemas: Readonly<
           from: { anyOf: [{ type: "string" }, { type: "null" }] },
           body: { anyOf: [{ type: "string" }, { type: "null" }] },
           direction: {
-            anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "null" }],
+            anyOf: [
+              { anyOf: [{ type: "string", enum: ["inbound", "outbound"] }, { type: "string" }] },
+              { type: "null" },
+            ],
           },
           errorMessage: { anyOf: [{ type: "string" }, { type: "null" }] },
           parts: { anyOf: [{ type: "number" }, { type: "null" }] },
           carrier: { anyOf: [{ type: "string" }, { type: "null" }] },
           disposition: {
-            type: "string",
-            enum: ["delivered", "quarantined", "isolated"],
             description:
               "The message disposition when this event was committed, before mailbox content screening.",
+            anyOf: [
+              { type: "string", enum: ["delivered", "quarantined", "isolated"] },
+              { type: "string" },
+            ],
           },
           reason: {
             anyOf: [
               {
-                type: "string",
-                enum: [
-                  "spam",
-                  "dmarc",
-                  "virus",
-                  "virus_unscanned",
-                  "verdict_missing",
-                  "phishing",
-                  "fraud",
-                  "prompt_injection",
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "spam",
+                      "dmarc",
+                      "virus",
+                      "virus_unscanned",
+                      "verdict_missing",
+                      "phishing",
+                      "fraud",
+                      "prompt_injection",
+                    ],
+                  },
+                  { type: "string" },
                 ],
               },
               { type: "null" },
@@ -1087,14 +1246,24 @@ export const WebhookEventJsonSchemas: Readonly<
                               type: "object",
                               properties: {
                                 type: {
-                                  type: "string",
-                                  enum: ["header", "body", "footer", "button"],
+                                  anyOf: [
+                                    {
+                                      type: "string",
+                                      enum: ["header", "body", "footer", "button"],
+                                    },
+                                    { type: "string" },
+                                  ],
                                 },
                                 sub_type: {
                                   anyOf: [
                                     {
-                                      type: "string",
-                                      enum: ["url", "quick_reply", "copy_code", "flow"],
+                                      anyOf: [
+                                        {
+                                          type: "string",
+                                          enum: ["url", "quick_reply", "copy_code", "flow"],
+                                        },
+                                        { type: "string" },
+                                      ],
                                     },
                                     { type: "null" },
                                   ],
@@ -1106,16 +1275,21 @@ export const WebhookEventJsonSchemas: Readonly<
                                     type: "object",
                                     properties: {
                                       type: {
-                                        type: "string",
-                                        enum: [
-                                          "text",
-                                          "currency",
-                                          "date_time",
-                                          "image",
-                                          "document",
-                                          "video",
-                                          "coupon_code",
-                                          "action",
+                                        anyOf: [
+                                          {
+                                            type: "string",
+                                            enum: [
+                                              "text",
+                                              "currency",
+                                              "date_time",
+                                              "image",
+                                              "document",
+                                              "video",
+                                              "coupon_code",
+                                              "action",
+                                            ],
+                                          },
+                                          { type: "string" },
                                         ],
                                       },
                                       text: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -1500,7 +1674,12 @@ export const WebhookEventJsonSchemas: Readonly<
                           flowId: { type: "string", pattern: "^waflow_[0-9a-hjkmnp-tv-z]{16,24}$" },
                           cta: { type: "string", minLength: 1, maxLength: 30 },
                           token: { type: "string", minLength: 1, maxLength: 1024 },
-                          action: { type: "string", enum: ["navigate", "data_exchange"] },
+                          action: {
+                            anyOf: [
+                              { type: "string", enum: ["navigate", "data_exchange"] },
+                              { type: "string" },
+                            ],
+                          },
                           screen: { type: "string", pattern: "^[A-Za-z_]{1,100}$" },
                           data: { type: "object" },
                           flowVersionId: {
@@ -1529,8 +1708,13 @@ export const WebhookEventJsonSchemas: Readonly<
                             type: "object",
                             properties: {
                               type: {
-                                type: "string",
-                                enum: ["image", "video", "audio", "document", "sticker"],
+                                anyOf: [
+                                  {
+                                    type: "string",
+                                    enum: ["image", "video", "audio", "document", "sticker"],
+                                  },
+                                  { type: "string" },
+                                ],
                               },
                               url: { type: "string" },
                               caption: { type: "string" },
@@ -1543,8 +1727,13 @@ export const WebhookEventJsonSchemas: Readonly<
                             type: "object",
                             properties: {
                               type: {
-                                type: "string",
-                                enum: ["image", "video", "audio", "document", "sticker"],
+                                anyOf: [
+                                  {
+                                    type: "string",
+                                    enum: ["image", "video", "audio", "document", "sticker"],
+                                  },
+                                  { type: "string" },
+                                ],
                               },
                               mediaId: {
                                 type: "string",
@@ -1560,8 +1749,13 @@ export const WebhookEventJsonSchemas: Readonly<
                             type: "object",
                             properties: {
                               type: {
-                                type: "string",
-                                enum: ["image", "video", "audio", "document", "sticker"],
+                                anyOf: [
+                                  {
+                                    type: "string",
+                                    enum: ["image", "video", "audio", "document", "sticker"],
+                                  },
+                                  { type: "string" },
+                                ],
                               },
                               providerMediaId: { type: "string" },
                               mimeType: { anyOf: [{ type: "string" }, { type: "null" }] },
@@ -1681,7 +1875,12 @@ export const WebhookEventJsonSchemas: Readonly<
                   reply: {
                     type: "object",
                     properties: {
-                      type: { type: "string", enum: ["button", "list", "template_button"] },
+                      type: {
+                        anyOf: [
+                          { type: "string", enum: ["button", "list", "template_button"] },
+                          { type: "string" },
+                        ],
+                      },
                       id: { type: "string" },
                       title: { type: "string" },
                       description: { type: "string" },
@@ -1751,13 +1950,18 @@ export const WebhookEventJsonSchemas: Readonly<
           machineReason: {
             anyOf: [
               {
-                type: "string",
-                enum: [
-                  "google-image-proxy",
-                  "apple-mail-privacy",
-                  "scanner-user-agent",
-                  "scanner-asn",
-                  "too-fast",
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "google-image-proxy",
+                      "apple-mail-privacy",
+                      "scanner-user-agent",
+                      "scanner-asn",
+                      "too-fast",
+                    ],
+                  },
+                  { type: "string" },
                 ],
               },
               { type: "null" },
@@ -1826,13 +2030,18 @@ export const WebhookEventJsonSchemas: Readonly<
           machineReason: {
             anyOf: [
               {
-                type: "string",
-                enum: [
-                  "google-image-proxy",
-                  "apple-mail-privacy",
-                  "scanner-user-agent",
-                  "scanner-asn",
-                  "too-fast",
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "google-image-proxy",
+                      "apple-mail-privacy",
+                      "scanner-user-agent",
+                      "scanner-asn",
+                      "too-fast",
+                    ],
+                  },
+                  { type: "string" },
                 ],
               },
               { type: "null" },
@@ -1888,9 +2097,17 @@ export const WebhookEventJsonSchemas: Readonly<
           messageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
           organizationId: { type: "string", pattern: "^org_[0-9a-hjkmnp-tv-z]{16,24}$" },
           revision: { type: "integer", minimum: -9007199254740991, maximum: 9007199254740991 },
-          status: { type: "string", enum: ["delivered", "undelivered", "unconfirmed"] },
+          status: {
+            anyOf: [
+              { type: "string", enum: ["delivered", "undelivered", "unconfirmed"] },
+              { type: "string" },
+            ],
+          },
           deliveredVia: {
-            anyOf: [{ type: "string", enum: ["whatsapp", "email"] }, { type: "null" }],
+            anyOf: [
+              { anyOf: [{ type: "string", enum: ["whatsapp", "email"] }, { type: "string" }] },
+              { type: "null" },
+            ],
           },
           journey: {
             type: "object",
@@ -1942,7 +2159,12 @@ export const WebhookEventJsonSchemas: Readonly<
         type: "object",
         properties: {
           contactId: { type: "string", pattern: "^contact_[0-9a-hjkmnp-tv-z]{16,24}$" },
-          status: { type: "string", enum: ["active", "paused", "blocked", "archived"] },
+          status: {
+            anyOf: [
+              { type: "string", enum: ["active", "paused", "blocked", "archived"] },
+              { type: "string" },
+            ],
+          },
           name: { type: "string" },
           displayName: { anyOf: [{ type: "string" }, { type: "null" }, { type: "null" }] },
           identities: {
@@ -1950,7 +2172,7 @@ export const WebhookEventJsonSchemas: Readonly<
             items: {
               type: "object",
               properties: {
-                type: { type: "string", enum: ["email", "phone"] },
+                type: { anyOf: [{ type: "string", enum: ["email", "phone"] }, { type: "string" }] },
                 identifier: { type: "string" },
                 verified: { type: "boolean" },
               },
@@ -1979,7 +2201,12 @@ export const WebhookEventJsonSchemas: Readonly<
         type: "object",
         properties: {
           contactId: { type: "string", pattern: "^contact_[0-9a-hjkmnp-tv-z]{16,24}$" },
-          status: { type: "string", enum: ["active", "paused", "blocked", "archived"] },
+          status: {
+            anyOf: [
+              { type: "string", enum: ["active", "paused", "blocked", "archived"] },
+              { type: "string" },
+            ],
+          },
           name: { type: "string" },
           displayName: { anyOf: [{ type: "string" }, { type: "null" }, { type: "null" }] },
           identities: {
@@ -1987,7 +2214,7 @@ export const WebhookEventJsonSchemas: Readonly<
             items: {
               type: "object",
               properties: {
-                type: { type: "string", enum: ["email", "phone"] },
+                type: { anyOf: [{ type: "string", enum: ["email", "phone"] }, { type: "string" }] },
                 identifier: { type: "string" },
                 verified: { type: "boolean" },
               },
@@ -2016,7 +2243,12 @@ export const WebhookEventJsonSchemas: Readonly<
         type: "object",
         properties: {
           contactId: { type: "string", pattern: "^contact_[0-9a-hjkmnp-tv-z]{16,24}$" },
-          status: { type: "string", enum: ["active", "paused", "blocked", "archived"] },
+          status: {
+            anyOf: [
+              { type: "string", enum: ["active", "paused", "blocked", "archived"] },
+              { type: "string" },
+            ],
+          },
           name: { type: "string" },
           displayName: { anyOf: [{ type: "string" }, { type: "null" }, { type: "null" }] },
           identities: {
@@ -2024,7 +2256,7 @@ export const WebhookEventJsonSchemas: Readonly<
             items: {
               type: "object",
               properties: {
-                type: { type: "string", enum: ["email", "phone"] },
+                type: { anyOf: [{ type: "string", enum: ["email", "phone"] }, { type: "string" }] },
                 identifier: { type: "string" },
                 verified: { type: "boolean" },
               },
@@ -2057,7 +2289,9 @@ export const WebhookEventJsonSchemas: Readonly<
           email: { anyOf: [{ type: "string" }, { type: "null" }] },
           topicId: { type: "string", pattern: "^tpc_[0-9a-hjkmnp-tv-z]{16,24}$" },
           topicName: { type: "string" },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          channel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           consentIp: { anyOf: [{ type: "string" }, { type: "null" }] },
           consentSource: { anyOf: [{ type: "string" }, { type: "null" }] },
           source: { type: "string" },
@@ -2112,7 +2346,9 @@ export const WebhookEventJsonSchemas: Readonly<
           email: { anyOf: [{ type: "string" }, { type: "null" }] },
           topicId: { type: "string", pattern: "^tpc_[0-9a-hjkmnp-tv-z]{16,24}$" },
           topicName: { type: "string" },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          channel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           consentIp: { anyOf: [{ type: "string" }, { type: "null" }] },
           consentSource: { anyOf: [{ type: "string" }, { type: "null" }] },
           source: { type: "string" },
@@ -2167,7 +2403,9 @@ export const WebhookEventJsonSchemas: Readonly<
           email: { anyOf: [{ type: "string" }, { type: "null" }] },
           topicId: { type: "string", pattern: "^tpc_[0-9a-hjkmnp-tv-z]{16,24}$" },
           topicName: { type: "string" },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          channel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           consentIp: { anyOf: [{ type: "string" }, { type: "null" }] },
           consentSource: { anyOf: [{ type: "string" }, { type: "null" }] },
           source: { type: "string" },
@@ -2223,16 +2461,23 @@ export const WebhookEventJsonSchemas: Readonly<
             type: "object",
             properties: {
               id: { type: "string", pattern: "^cident_[0-9a-hjkmnp-tv-z]{16,24}$" },
-              type: { type: "string", enum: ["email", "phone"] },
+              type: { anyOf: [{ type: "string", enum: ["email", "phone"] }, { type: "string" }] },
               identifier: { type: "string" },
             },
             required: ["id", "type", "identifier"],
             additionalProperties: true,
           },
-          channel: { type: "string", enum: ["sms", "whatsapp", "email"] },
-          status: { type: "string", enum: ["opted_in", "opted_out"] },
+          channel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
+          status: {
+            anyOf: [{ type: "string", enum: ["opted_in", "opted_out"] }, { type: "string" }],
+          },
           previousStatus: {
-            anyOf: [{ type: "string", enum: ["opted_in", "opted_out"] }, { type: "null" }],
+            anyOf: [
+              { anyOf: [{ type: "string", enum: ["opted_in", "opted_out"] }, { type: "string" }] },
+              { type: "null" },
+            ],
           },
           source: { type: "string" },
           capturedAt: { type: "string" },
@@ -2266,12 +2511,18 @@ export const WebhookEventJsonSchemas: Readonly<
           title: { anyOf: [{ type: "string" }, { type: "null" }, { type: "null" }] },
           channels: {
             type: "array",
-            items: { type: "string", enum: ["sms", "whatsapp", "email"] },
+            items: {
+              anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+            },
           },
-          primaryChannel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          primaryChannel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           status: {
-            type: "string",
-            enum: ["active", "waiting", "resolved", "escalated", "archived"],
+            anyOf: [
+              { type: "string", enum: ["active", "waiting", "resolved", "escalated", "archived"] },
+              { type: "string" },
+            ],
           },
           primaryContactId: {
             anyOf: [
@@ -2311,12 +2562,18 @@ export const WebhookEventJsonSchemas: Readonly<
           title: { anyOf: [{ type: "string" }, { type: "null" }, { type: "null" }] },
           channels: {
             type: "array",
-            items: { type: "string", enum: ["sms", "whatsapp", "email"] },
+            items: {
+              anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+            },
           },
-          primaryChannel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          primaryChannel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           status: {
-            type: "string",
-            enum: ["active", "waiting", "resolved", "escalated", "archived"],
+            anyOf: [
+              { type: "string", enum: ["active", "waiting", "resolved", "escalated", "archived"] },
+              { type: "string" },
+            ],
           },
           primaryContactId: {
             anyOf: [
@@ -2356,12 +2613,18 @@ export const WebhookEventJsonSchemas: Readonly<
           title: { anyOf: [{ type: "string" }, { type: "null" }, { type: "null" }] },
           channels: {
             type: "array",
-            items: { type: "string", enum: ["sms", "whatsapp", "email"] },
+            items: {
+              anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+            },
           },
-          primaryChannel: { type: "string", enum: ["sms", "whatsapp", "email"] },
+          primaryChannel: {
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
+          },
           status: {
-            type: "string",
-            enum: ["active", "waiting", "resolved", "escalated", "archived"],
+            anyOf: [
+              { type: "string", enum: ["active", "waiting", "resolved", "escalated", "archived"] },
+              { type: "string" },
+            ],
           },
           primaryContactId: {
             anyOf: [
@@ -2402,7 +2665,7 @@ export const WebhookEventJsonSchemas: Readonly<
           url: { type: "string" },
           eventTypes: { type: "array", items: { type: "string" } },
           channels: { anyOf: [{ type: "array", items: { type: "string" } }, { type: "null" }] },
-          status: { type: "string", enum: ["active", "disabled"] },
+          status: { anyOf: [{ type: "string", enum: ["active", "disabled"] }, { type: "string" }] },
           createdAt: { type: "string" },
           updatedAt: { type: "string" },
         },
@@ -2437,7 +2700,7 @@ export const WebhookEventJsonSchemas: Readonly<
           url: { type: "string" },
           eventTypes: { type: "array", items: { type: "string" } },
           channels: { anyOf: [{ type: "array", items: { type: "string" } }, { type: "null" }] },
-          status: { type: "string", enum: ["active", "disabled"] },
+          status: { anyOf: [{ type: "string", enum: ["active", "disabled"] }, { type: "string" }] },
           createdAt: { type: "string" },
           updatedAt: { type: "string" },
         },
@@ -2472,7 +2735,7 @@ export const WebhookEventJsonSchemas: Readonly<
           url: { type: "string" },
           eventTypes: { type: "array", items: { type: "string" } },
           channels: { anyOf: [{ type: "array", items: { type: "string" } }, { type: "null" }] },
-          status: { type: "string", enum: ["active", "disabled"] },
+          status: { anyOf: [{ type: "string", enum: ["active", "disabled"] }, { type: "string" }] },
           createdAt: { type: "string" },
           updatedAt: { type: "string" },
         },
@@ -2515,12 +2778,22 @@ export const WebhookEventJsonSchemas: Readonly<
           organizationId: { type: "string", pattern: "^org_[0-9a-hjkmnp-tv-z]{16,24}$" },
           domain: { type: "string" },
           previousPhase: {
-            type: "string",
-            enum: ["dns-setup", "provisioning", "verifying", "ready", "degraded", "failed"],
+            anyOf: [
+              {
+                type: "string",
+                enum: ["dns-setup", "provisioning", "verifying", "ready", "degraded", "failed"],
+              },
+              { type: "string" },
+            ],
           },
           phase: {
-            type: "string",
-            enum: ["dns-setup", "provisioning", "verifying", "ready", "degraded", "failed"],
+            anyOf: [
+              {
+                type: "string",
+                enum: ["dns-setup", "provisioning", "verifying", "ready", "degraded", "failed"],
+              },
+              { type: "string" },
+            ],
           },
           dns: {
             type: "object",
@@ -2540,16 +2813,31 @@ export const WebhookEventJsonSchemas: Readonly<
               {
                 type: "object",
                 properties: {
-                  identity: { type: "string", enum: ["pending", "verified", "failed", "unknown"] },
-                  dkim: {
+                  identity: {
                     anyOf: [
                       { type: "string", enum: ["pending", "verified", "failed", "unknown"] },
+                      { type: "string" },
+                    ],
+                  },
+                  dkim: {
+                    anyOf: [
+                      {
+                        anyOf: [
+                          { type: "string", enum: ["pending", "verified", "failed", "unknown"] },
+                          { type: "string" },
+                        ],
+                      },
                       { type: "null" },
                     ],
                   },
                   mailFrom: {
                     anyOf: [
-                      { type: "string", enum: ["pending", "verified", "failed", "unknown"] },
+                      {
+                        anyOf: [
+                          { type: "string", enum: ["pending", "verified", "failed", "unknown"] },
+                          { type: "string" },
+                        ],
+                      },
                       { type: "null" },
                     ],
                   },
@@ -2618,19 +2906,29 @@ export const WebhookEventJsonSchemas: Readonly<
           domain: { type: "string" },
           planId: { type: "string" },
           reason: {
-            type: "string",
-            enum: [
-              "plan-created",
-              "policy-updated",
-              "window-opened",
-              "window-cancelled",
-              "paused",
-              "resumed",
-              "held",
-              "completed",
+            anyOf: [
+              {
+                type: "string",
+                enum: [
+                  "plan-created",
+                  "policy-updated",
+                  "window-opened",
+                  "window-cancelled",
+                  "paused",
+                  "resumed",
+                  "held",
+                  "completed",
+                ],
+              },
+              { type: "string" },
             ],
           },
-          status: { type: "string", enum: ["active", "paused", "completed"] },
+          status: {
+            anyOf: [
+              { type: "string", enum: ["active", "paused", "completed"] },
+              { type: "string" },
+            ],
+          },
           holdReason: { anyOf: [{ type: "string" }, { type: "null" }] },
           batch: {
             anyOf: [
@@ -2766,8 +3064,13 @@ export const WebhookEventJsonSchemas: Readonly<
           name: { type: "string" },
           language: { type: "string" },
           status: {
-            type: "string",
-            enum: ["draft", "submitted", "approved", "rejected", "paused", "disabled"],
+            anyOf: [
+              {
+                type: "string",
+                enum: ["draft", "submitted", "approved", "rejected", "paused", "disabled"],
+              },
+              { type: "string" },
+            ],
           },
           pendingTemplateChannelVariantId: {
             anyOf: [
@@ -2778,18 +3081,6 @@ export const WebhookEventJsonSchemas: Readonly<
               "Content a submission sent to the provider whose outcome is not yet recorded, because its request failed or is still in flight; the provider may already hold it. While it is set nothing sends from this registration, even when `status` is `approved`. Submitting again settles it.",
           },
           category: {
-            type: "string",
-            enum: [
-              "marketing",
-              "utility",
-              "authentication",
-              "transactional",
-              "service_implicit",
-              "service_explicit",
-              "promotional",
-            ],
-          },
-          providerCategory: {
             anyOf: [
               {
                 type: "string",
@@ -2801,6 +3092,28 @@ export const WebhookEventJsonSchemas: Readonly<
                   "service_implicit",
                   "service_explicit",
                   "promotional",
+                ],
+              },
+              { type: "string" },
+            ],
+          },
+          providerCategory: {
+            anyOf: [
+              {
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "marketing",
+                      "utility",
+                      "authentication",
+                      "transactional",
+                      "service_implicit",
+                      "service_explicit",
+                      "promotional",
+                    ],
+                  },
+                  { type: "string" },
                 ],
               },
               { type: "null" },
@@ -2815,8 +3128,13 @@ export const WebhookEventJsonSchemas: Readonly<
           updatedAt: { type: "string" },
           organizationId: { type: "string", pattern: "^org_[0-9a-hjkmnp-tv-z]{16,24}$" },
           previousStatus: {
-            type: "string",
-            enum: ["draft", "submitted", "approved", "rejected", "paused", "disabled"],
+            anyOf: [
+              {
+                type: "string",
+                enum: ["draft", "submitted", "approved", "rejected", "paused", "disabled"],
+              },
+              { type: "string" },
+            ],
           },
         },
         required: [
@@ -2862,8 +3180,13 @@ export const WebhookEventJsonSchemas: Readonly<
           providerFlowId: { anyOf: [{ type: "string" }, { type: "null" }] },
           name: { type: "string" },
           status: {
-            type: "string",
-            enum: ["draft", "published", "throttled", "blocked", "deprecated"],
+            anyOf: [
+              {
+                type: "string",
+                enum: ["draft", "published", "throttled", "blocked", "deprecated"],
+              },
+              { type: "string" },
+            ],
           },
           validationErrors: {
             type: "array",
@@ -2903,8 +3226,13 @@ export const WebhookEventJsonSchemas: Readonly<
           previousStatus: {
             anyOf: [
               {
-                type: "string",
-                enum: ["draft", "published", "throttled", "blocked", "deprecated"],
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: ["draft", "published", "throttled", "blocked", "deprecated"],
+                  },
+                  { type: "string" },
+                ],
               },
               { type: "null" },
             ],
@@ -2944,7 +3272,9 @@ export const WebhookEventJsonSchemas: Readonly<
         properties: {
           organizationId: { type: "string", pattern: "^org_[0-9a-hjkmnp-tv-z]{16,24}$" },
           accountId: { type: "string", pattern: "^waacct_[0-9a-hjkmnp-tv-z]{16,24}$" },
-          credentialStatus: { type: "string", enum: ["active", "reconnect_required"] },
+          credentialStatus: {
+            anyOf: [{ type: "string", enum: ["active", "reconnect_required"] }, { type: "string" }],
+          },
         },
         required: ["organizationId", "accountId", "credentialStatus"],
         additionalProperties: true,
@@ -2963,7 +3293,9 @@ export const WebhookEventJsonSchemas: Readonly<
         properties: {
           organizationId: { type: "string", pattern: "^org_[0-9a-hjkmnp-tv-z]{16,24}$" },
           accountId: { type: "string", pattern: "^waacct_[0-9a-hjkmnp-tv-z]{16,24}$" },
-          credentialStatus: { type: "string", enum: ["active", "reconnect_required"] },
+          credentialStatus: {
+            anyOf: [{ type: "string", enum: ["active", "reconnect_required"] }, { type: "string" }],
+          },
         },
         required: ["organizationId", "accountId", "credentialStatus"],
         additionalProperties: true,
@@ -2992,8 +3324,10 @@ export const WebhookEventJsonSchemas: Readonly<
           phoneNumber: { type: "string" },
           displayName: { type: "string" },
           verificationStatus: {
-            type: "string",
-            enum: ["pending", "verified", "failed", "suspended"],
+            anyOf: [
+              { type: "string", enum: ["pending", "verified", "failed", "suspended"] },
+              { type: "string" },
+            ],
           },
           reconnected: { type: "boolean" },
           setupLink: {
@@ -3048,8 +3382,10 @@ export const WebhookEventJsonSchemas: Readonly<
           phoneNumber: { type: "string" },
           displayName: { type: "string" },
           verificationStatus: {
-            type: "string",
-            enum: ["pending", "verified", "failed", "suspended"],
+            anyOf: [
+              { type: "string", enum: ["pending", "verified", "failed", "suspended"] },
+              { type: "string" },
+            ],
           },
         },
         required: [
@@ -3075,6 +3411,7 @@ export const WebhookEventJsonSchemas: Readonly<
       data: {
         type: "object",
         properties: {
+          duplicateBounce: { type: "boolean", enum: [true] },
           mailboxId: { type: "string", pattern: "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$" },
           namespaceId: {
             anyOf: [
@@ -3102,10 +3439,9 @@ export const WebhookEventJsonSchemas: Readonly<
                 ],
               },
               channel: {
-                type: "string",
-                enum: ["sms", "whatsapp", "email"],
                 description:
                   "Deliveries recorded before this field existed omit it; they are email.",
+                anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
               },
               threadId: { type: "string", pattern: "^thread_[0-9a-hjkmnp-tv-z]{16,24}$" },
               from: {
@@ -3204,20 +3540,30 @@ export const WebhookEventJsonSchemas: Readonly<
             type: "object",
             properties: {
               kind: {
-                type: "string",
-                enum: ["user", "apiKey", "extension", "externalAgent", "samvaAgent", "system"],
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: ["user", "apiKey", "extension", "externalAgent", "samvaAgent", "system"],
+                  },
+                  { type: "string" },
+                ],
               },
               id: { type: "string" },
               displayName: { anyOf: [{ type: "string" }, { type: "null" }] },
               source: {
-                type: "string",
-                enum: [
-                  "humanUi",
-                  "externalApi",
-                  "externalAgent",
-                  "extension",
-                  "samvaManagedAgent",
-                  "system",
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "humanUi",
+                      "externalApi",
+                      "externalAgent",
+                      "extension",
+                      "samvaManagedAgent",
+                      "system",
+                    ],
+                  },
+                  { type: "string" },
                 ],
               },
             },
@@ -3244,10 +3590,9 @@ export const WebhookEventJsonSchemas: Readonly<
                 ],
               },
               channel: {
-                type: "string",
-                enum: ["sms", "whatsapp", "email"],
                 description:
                   "Deliveries recorded before this field existed omit it; they are email.",
+                anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
               },
               threadId: { type: "string", pattern: "^thread_[0-9a-hjkmnp-tv-z]{16,24}$" },
               from: {
@@ -3322,18 +3667,23 @@ export const WebhookEventJsonSchemas: Readonly<
             properties: {
               id: { type: "string", pattern: "^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$" },
               type: {
-                type: "string",
-                enum: [
-                  "sendMessage",
-                  "reply",
-                  "updateDraft",
-                  "createNote",
-                  "assignThread",
-                  "changeThreadState",
-                  "call",
-                  "extensionRequest",
-                  "toolCall",
-                  "handoff",
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "sendMessage",
+                      "reply",
+                      "updateDraft",
+                      "createNote",
+                      "assignThread",
+                      "changeThreadState",
+                      "call",
+                      "extensionRequest",
+                      "toolCall",
+                      "handoff",
+                    ],
+                  },
+                  { type: "string" },
                 ],
               },
               reviewRound: { type: "integer", maximum: 9007199254740991, exclusiveMinimum: 0 },
@@ -3347,9 +3697,24 @@ export const WebhookEventJsonSchemas: Readonly<
                 properties: {
                   id: { type: "string", pattern: "^pdec_[0-9a-hjkmnp-tv-z]{16,24}$" },
                   reviewRound: { type: "integer", maximum: 9007199254740991, exclusiveMinimum: 0 },
-                  requirement: { type: "string", enum: ["run", "model", "person", "never"] },
-                  decider: { type: "string", enum: ["rule", "model", "person", "agent"] },
-                  outcome: { type: "string", enum: ["allow", "hold", "refuse"] },
+                  requirement: {
+                    anyOf: [
+                      { type: "string", enum: ["run", "model", "person", "never"] },
+                      { type: "string" },
+                    ],
+                  },
+                  decider: {
+                    anyOf: [
+                      { type: "string", enum: ["rule", "model", "person", "agent"] },
+                      { type: "string" },
+                    ],
+                  },
+                  outcome: {
+                    anyOf: [
+                      { type: "string", enum: ["allow", "hold", "refuse"] },
+                      { type: "string" },
+                    ],
+                  },
                   reason: { type: "string", minLength: 1 },
                   scopes: {
                     type: "array",
@@ -3357,14 +3722,19 @@ export const WebhookEventJsonSchemas: Readonly<
                       type: "object",
                       properties: {
                         kind: {
-                          type: "string",
-                          enum: [
-                            "organization",
-                            "connection",
-                            "integration",
-                            "mailbox",
-                            "agent",
-                            "apiKey",
+                          anyOf: [
+                            {
+                              type: "string",
+                              enum: [
+                                "organization",
+                                "connection",
+                                "integration",
+                                "mailbox",
+                                "agent",
+                                "apiKey",
+                              ],
+                            },
+                            { type: "string" },
                           ],
                         },
                         id: { type: "string", minLength: 1 },
@@ -3382,14 +3752,19 @@ export const WebhookEventJsonSchemas: Readonly<
                             type: "object",
                             properties: {
                               kind: {
-                                type: "string",
-                                enum: [
-                                  "organization",
-                                  "connection",
-                                  "integration",
-                                  "mailbox",
-                                  "agent",
-                                  "apiKey",
+                                anyOf: [
+                                  {
+                                    type: "string",
+                                    enum: [
+                                      "organization",
+                                      "connection",
+                                      "integration",
+                                      "mailbox",
+                                      "agent",
+                                      "apiKey",
+                                    ],
+                                  },
+                                  { type: "string" },
                                 ],
                               },
                               id: { type: "string", minLength: 1 },
@@ -3415,8 +3790,13 @@ export const WebhookEventJsonSchemas: Readonly<
                           by: { type: "string", pattern: "^user_[0-9a-hjkmnp-tv-z]{16,24}$" },
                           at: { type: "string" },
                           as: {
-                            type: "string",
-                            enum: ["approved", "edited", "denied", "alwaysAllowed"],
+                            anyOf: [
+                              {
+                                type: "string",
+                                enum: ["approved", "edited", "denied", "alwaysAllowed"],
+                              },
+                              { type: "string" },
+                            ],
                           },
                           diff: {
                             anyOf: [
@@ -3487,20 +3867,37 @@ export const WebhookEventJsonSchemas: Readonly<
                 type: "object",
                 properties: {
                   kind: {
-                    type: "string",
-                    enum: ["user", "apiKey", "extension", "externalAgent", "samvaAgent", "system"],
+                    anyOf: [
+                      {
+                        type: "string",
+                        enum: [
+                          "user",
+                          "apiKey",
+                          "extension",
+                          "externalAgent",
+                          "samvaAgent",
+                          "system",
+                        ],
+                      },
+                      { type: "string" },
+                    ],
                   },
                   id: { type: "string" },
                   displayName: { anyOf: [{ type: "string" }, { type: "null" }] },
                   source: {
-                    type: "string",
-                    enum: [
-                      "humanUi",
-                      "externalApi",
-                      "externalAgent",
-                      "extension",
-                      "samvaManagedAgent",
-                      "system",
+                    anyOf: [
+                      {
+                        type: "string",
+                        enum: [
+                          "humanUi",
+                          "externalApi",
+                          "externalAgent",
+                          "extension",
+                          "samvaManagedAgent",
+                          "system",
+                        ],
+                      },
+                      { type: "string" },
                     ],
                   },
                 },
@@ -3582,18 +3979,23 @@ export const WebhookEventJsonSchemas: Readonly<
             properties: {
               id: { type: "string", pattern: "^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$" },
               type: {
-                type: "string",
-                enum: [
-                  "sendMessage",
-                  "reply",
-                  "updateDraft",
-                  "createNote",
-                  "assignThread",
-                  "changeThreadState",
-                  "call",
-                  "extensionRequest",
-                  "toolCall",
-                  "handoff",
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "sendMessage",
+                      "reply",
+                      "updateDraft",
+                      "createNote",
+                      "assignThread",
+                      "changeThreadState",
+                      "call",
+                      "extensionRequest",
+                      "toolCall",
+                      "handoff",
+                    ],
+                  },
+                  { type: "string" },
                 ],
               },
               reviewRound: { type: "integer", maximum: 9007199254740991, exclusiveMinimum: 0 },
@@ -3607,20 +4009,37 @@ export const WebhookEventJsonSchemas: Readonly<
                 type: "object",
                 properties: {
                   kind: {
-                    type: "string",
-                    enum: ["user", "apiKey", "extension", "externalAgent", "samvaAgent", "system"],
+                    anyOf: [
+                      {
+                        type: "string",
+                        enum: [
+                          "user",
+                          "apiKey",
+                          "extension",
+                          "externalAgent",
+                          "samvaAgent",
+                          "system",
+                        ],
+                      },
+                      { type: "string" },
+                    ],
                   },
                   id: { type: "string" },
                   displayName: { anyOf: [{ type: "string" }, { type: "null" }] },
                   source: {
-                    type: "string",
-                    enum: [
-                      "humanUi",
-                      "externalApi",
-                      "externalAgent",
-                      "extension",
-                      "samvaManagedAgent",
-                      "system",
+                    anyOf: [
+                      {
+                        type: "string",
+                        enum: [
+                          "humanUi",
+                          "externalApi",
+                          "externalAgent",
+                          "extension",
+                          "samvaManagedAgent",
+                          "system",
+                        ],
+                      },
+                      { type: "string" },
                     ],
                   },
                 },
@@ -3635,25 +4054,47 @@ export const WebhookEventJsonSchemas: Readonly<
           resolution: {
             type: "object",
             properties: {
-              outcome: { type: "string", enum: ["approved", "denied", "cancelled"] },
+              outcome: {
+                anyOf: [
+                  { type: "string", enum: ["approved", "denied", "cancelled"] },
+                  { type: "string" },
+                ],
+              },
               actor: {
                 type: "object",
                 properties: {
                   kind: {
-                    type: "string",
-                    enum: ["user", "apiKey", "extension", "externalAgent", "samvaAgent", "system"],
+                    anyOf: [
+                      {
+                        type: "string",
+                        enum: [
+                          "user",
+                          "apiKey",
+                          "extension",
+                          "externalAgent",
+                          "samvaAgent",
+                          "system",
+                        ],
+                      },
+                      { type: "string" },
+                    ],
                   },
                   id: { type: "string" },
                   displayName: { anyOf: [{ type: "string" }, { type: "null" }] },
                   source: {
-                    type: "string",
-                    enum: [
-                      "humanUi",
-                      "externalApi",
-                      "externalAgent",
-                      "extension",
-                      "samvaManagedAgent",
-                      "system",
+                    anyOf: [
+                      {
+                        type: "string",
+                        enum: [
+                          "humanUi",
+                          "externalApi",
+                          "externalAgent",
+                          "extension",
+                          "samvaManagedAgent",
+                          "system",
+                        ],
+                      },
+                      { type: "string" },
                     ],
                   },
                 },
@@ -3694,7 +4135,9 @@ export const WebhookEventJsonSchemas: Readonly<
               { type: "null" },
             ],
           },
-          disposition: { type: "string", enum: ["spam", "isolated"] },
+          disposition: {
+            anyOf: [{ type: "string", enum: ["spam", "isolated"] }, { type: "string" }],
+          },
           threadId: {
             anyOf: [
               { type: "string", pattern: "^thread_[0-9a-hjkmnp-tv-z]{16,24}$" },
@@ -3704,22 +4147,32 @@ export const WebhookEventJsonSchemas: Readonly<
           reason: {
             anyOf: [
               {
-                type: "string",
-                enum: [
-                  "spam",
-                  "dmarc",
-                  "virus",
-                  "virus_unscanned",
-                  "verdict_missing",
-                  "phishing",
-                  "fraud",
-                  "prompt_injection",
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "spam",
+                      "dmarc",
+                      "virus",
+                      "virus_unscanned",
+                      "verdict_missing",
+                      "phishing",
+                      "fraud",
+                      "prompt_injection",
+                    ],
+                  },
+                  { type: "string" },
                 ],
               },
               { type: "null" },
             ],
           },
-          source: { type: "string", enum: ["receipt", "classifier", "reader"] },
+          source: {
+            anyOf: [
+              { type: "string", enum: ["receipt", "classifier", "reader"] },
+              { type: "string" },
+            ],
+          },
           message: {
             type: "object",
             properties: {
@@ -3774,38 +4227,55 @@ export const WebhookEventJsonSchemas: Readonly<
             type: "object",
             properties: {
               kind: {
-                type: "string",
-                enum: ["user", "apiKey", "extension", "externalAgent", "samvaAgent", "system"],
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: ["user", "apiKey", "extension", "externalAgent", "samvaAgent", "system"],
+                  },
+                  { type: "string" },
+                ],
               },
               id: { type: "string" },
               displayName: { anyOf: [{ type: "string" }, { type: "null" }] },
               source: {
-                type: "string",
-                enum: [
-                  "humanUi",
-                  "externalApi",
-                  "externalAgent",
-                  "extension",
-                  "samvaManagedAgent",
-                  "system",
+                anyOf: [
+                  {
+                    type: "string",
+                    enum: [
+                      "humanUi",
+                      "externalApi",
+                      "externalAgent",
+                      "extension",
+                      "samvaManagedAgent",
+                      "system",
+                    ],
+                  },
+                  { type: "string" },
                 ],
               },
             },
             required: ["kind", "id", "source"],
             additionalProperties: true,
           },
-          disposition: { type: "string", enum: ["quarantined", "isolated"] },
+          disposition: {
+            anyOf: [{ type: "string", enum: ["quarantined", "isolated"] }, { type: "string" }],
+          },
           reason: {
-            type: "string",
-            enum: [
-              "spam",
-              "dmarc",
-              "virus",
-              "virus_unscanned",
-              "verdict_missing",
-              "phishing",
-              "fraud",
-              "prompt_injection",
+            anyOf: [
+              {
+                type: "string",
+                enum: [
+                  "spam",
+                  "dmarc",
+                  "virus",
+                  "virus_unscanned",
+                  "verdict_missing",
+                  "phishing",
+                  "fraud",
+                  "prompt_injection",
+                ],
+              },
+              { type: "string" },
             ],
           },
           message: {
@@ -3882,9 +4352,8 @@ export const WebhookEventJsonSchemas: Readonly<
           },
           messageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
           channel: {
-            type: "string",
-            enum: ["sms", "whatsapp", "email"],
             description: "The channel an endpoint, thread, or message belongs to.",
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
           },
           recipient: { type: "string", description: "The address or number the status is about." },
           occurredAt: { type: "string" },
@@ -3930,9 +4399,8 @@ export const WebhookEventJsonSchemas: Readonly<
           },
           messageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
           channel: {
-            type: "string",
-            enum: ["sms", "whatsapp", "email"],
             description: "The channel an endpoint, thread, or message belongs to.",
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
           },
           recipient: { type: "string", description: "The address or number the status is about." },
           occurredAt: { type: "string" },
@@ -3978,9 +4446,8 @@ export const WebhookEventJsonSchemas: Readonly<
           },
           messageId: { type: "string", pattern: "^msg_[0-9a-hjkmnp-tv-z]{16,24}$" },
           channel: {
-            type: "string",
-            enum: ["sms", "whatsapp", "email"],
             description: "The channel an endpoint, thread, or message belongs to.",
+            anyOf: [{ type: "string", enum: ["sms", "whatsapp", "email"] }, { type: "string" }],
           },
           recipient: { type: "string", description: "The address or number the status is about." },
           occurredAt: { type: "string" },
@@ -4079,13 +4546,20 @@ export const WebhookEventJsonSchemas: Readonly<
               { type: "null" },
             ],
           },
-          direction: { type: "string", enum: ["outbound", "inbound"] },
+          direction: {
+            anyOf: [{ type: "string", enum: ["outbound", "inbound"] }, { type: "string" }],
+          },
           phoneNumberId: { type: "string", pattern: "^phone_[0-9a-hjkmnp-tv-z]{16,24}$" },
           from: { type: "string", pattern: "^\\+[1-9]\\d{1,14}$" },
           to: { type: "string", pattern: "^\\+[1-9]\\d{1,14}$" },
           status: {
-            type: "string",
-            enum: ["queued", "dialing", "in_progress", "completed", "canceled"],
+            anyOf: [
+              {
+                type: "string",
+                enum: ["queued", "dialing", "in_progress", "completed", "canceled"],
+              },
+              { type: "string" },
+            ],
           },
           outcome: {
             anyOf: [{ type: "string", pattern: "^[a-z][a-z0-9_]{0,63}$" }, { type: "null" }],
@@ -4116,15 +4590,20 @@ export const WebhookEventJsonSchemas: Readonly<
                       type: "object",
                       properties: {
                         day: {
-                          type: "string",
-                          enum: [
-                            "monday",
-                            "tuesday",
-                            "wednesday",
-                            "thursday",
-                            "friday",
-                            "saturday",
-                            "sunday",
+                          anyOf: [
+                            {
+                              type: "string",
+                              enum: [
+                                "monday",
+                                "tuesday",
+                                "wednesday",
+                                "thursday",
+                                "friday",
+                                "saturday",
+                                "sunday",
+                              ],
+                            },
+                            { type: "string" },
                           ],
                         },
                         opens: { type: "string", pattern: "^(?:[01]\\d|2[0-3]):[0-5]\\d$" },
@@ -4160,7 +4639,9 @@ export const WebhookEventJsonSchemas: Readonly<
                 items: {
                   type: "object",
                   properties: {
-                    speaker: { type: "string", enum: ["agent", "contact"] },
+                    speaker: {
+                      anyOf: [{ type: "string", enum: ["agent", "contact"] }, { type: "string" }],
+                    },
                     text: { type: "string", maxLength: 4000 },
                     offsetMs: { type: "integer", minimum: 0, maximum: 9007199254740991 },
                     interrupted: { type: "boolean" },

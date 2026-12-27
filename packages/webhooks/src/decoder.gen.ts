@@ -20,601 +20,509 @@ const validate3 = (value: unknown): boolean =>
   optional(value, "orderedMessageId", validate4) &&
   optional(value, "mailboxId", validate5) &&
   required(value, "channel", validate8) &&
-  optional(value, "status", validate9) &&
-  optional(value, "metadata", validate12) &&
-  optional(value, "cost", validate15) &&
-  optional(value, "estimatedProviderCost", validate18) &&
-  optional(value, "billedAmount", validate23) &&
-  optional(value, "recipient", validate9) &&
-  optional(value, "occurredAt", validate9) &&
-  optional(value, "failureReason", validate9) &&
-  optional(value, "errorCode", validate9) &&
-  optional(value, "conversationId", validate9) &&
-  optional(value, "isBillable", validate41) &&
-  optional(value, "messageType", validate9) &&
-  optional(value, "templateCategory", validate47) &&
-  optional(value, "subject", validate9) &&
-  optional(value, "toEmails", validate53) &&
-  optional(value, "providerMessageId", validate9) &&
-  optional(value, "waId", validate9) &&
-  optional(value, "hasAttachments", validate41) &&
-  optional(value, "isAutoReply", validate41) &&
-  optional(value, "segments", validate15) &&
-  optional(value, "to", validate9) &&
-  optional(value, "from", validate9) &&
-  optional(value, "body", validate9) &&
-  optional(value, "direction", validate81) &&
-  optional(value, "errorMessage", validate9) &&
-  optional(value, "parts", validate15) &&
-  optional(value, "carrier", validate9) &&
+  optional(value, "status", validate10) &&
+  optional(value, "metadata", validate13) &&
+  optional(value, "cost", validate16) &&
+  optional(value, "estimatedProviderCost", validate19) &&
+  optional(value, "billedAmount", validate26) &&
+  optional(value, "recipient", validate10) &&
+  optional(value, "occurredAt", validate10) &&
+  optional(value, "failureReason", validate10) &&
+  optional(value, "errorCode", validate10) &&
+  optional(value, "conversationId", validate10) &&
+  optional(value, "isBillable", validate44) &&
+  optional(value, "messageType", validate10) &&
+  optional(value, "templateCategory", validate50) &&
+  optional(value, "subject", validate10) &&
+  optional(value, "toEmails", validate57) &&
+  optional(value, "providerMessageId", validate10) &&
+  optional(value, "waId", validate10) &&
+  optional(value, "hasAttachments", validate44) &&
+  optional(value, "isAutoReply", validate44) &&
+  optional(value, "segments", validate16) &&
+  optional(value, "to", validate10) &&
+  optional(value, "from", validate10) &&
+  optional(value, "body", validate10) &&
+  optional(value, "direction", validate50) &&
+  optional(value, "errorMessage", validate10) &&
+  optional(value, "parts", validate16) &&
+  optional(value, "carrier", validate10) &&
   required(value, "messageId", validate2) &&
   required(value, "organizationId", validate2) &&
-  optional(value, "journey", validate95);
+  optional(value, "journey", validate100);
 const validate4 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^msg_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
 const validate5 = (value: unknown): boolean => validate6(value) || validate7(value);
 const validate6 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^mbx_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
 const validate7 = (value: unknown): boolean => value === null;
-const validate8 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "sms" || value === "whatsapp" || value === "email");
-const validate9 = (value: unknown): boolean => validate2(value) || validate7(value);
-const validate12 = (value: unknown): boolean => validate13(value) || validate7(value);
-const validate13 = (value: unknown): boolean => isObject(value);
-const validate15 = (value: unknown): boolean => validate16(value) || validate7(value);
-const validate16 = (value: unknown): boolean => typeof value === "number" && Number.isFinite(value);
-const validate18 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "amount", validate19) &&
-  required(value, "currency", validate2) &&
-  required(value, "category", validate21) &&
-  required(value, "billingMode", validate22);
+const validate8 = (value: unknown): boolean => validate2(value);
+const validate10 = (value: unknown): boolean => validate2(value) || validate7(value);
+const validate13 = (value: unknown): boolean => validate14(value) || validate7(value);
+const validate14 = (value: unknown): boolean => isObject(value);
+const validate16 = (value: unknown): boolean => validate17(value) || validate7(value);
+const validate17 = (value: unknown): boolean => typeof value === "number" && Number.isFinite(value);
 const validate19 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "amount", validate20) &&
+  required(value, "currency", validate2) &&
+  required(value, "category", validate8) &&
+  required(value, "billingMode", validate8);
+const validate20 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^\\d+\\.\\d+$", "u").test(value);
-const validate21 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "marketing" ||
-    value === "utility" ||
-    value === "authentication" ||
-    value === "service");
-const validate22 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "pass_through" || value === "samva_pass_through");
-const validate23 = (value: unknown): boolean =>
+const validate26 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "amount", validate24) &&
-  required(value, "currency", validate25);
-const validate24 = (value: unknown): boolean =>
+  required(value, "amount", validate27) &&
+  required(value, "currency", validate28);
+const validate27 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^\\d+\\.\\d{1,6}$", "u").test(value);
-const validate25 = (value: unknown): boolean => typeof value === "string" && value === "USD";
-const validate41 = (value: unknown): boolean => validate42(value) || validate7(value);
-const validate42 = (value: unknown): boolean => typeof value === "boolean";
-const validate47 = (value: unknown): boolean => validate48(value) || validate7(value);
-const validate48 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "marketing" || value === "utility" || value === "authentication");
-const validate53 = (value: unknown): boolean => validate54(value) || validate7(value);
-const validate54 = (value: unknown): boolean => Array.isArray(value) && value.every(validate2);
-const validate81 = (value: unknown): boolean => validate82(value) || validate7(value);
-const validate82 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "inbound" || value === "outbound");
-const validate95 = (value: unknown): boolean =>
+const validate28 = (value: unknown): boolean => typeof value === "string" && value === "USD";
+const validate44 = (value: unknown): boolean => validate45(value) || validate7(value);
+const validate45 = (value: unknown): boolean => typeof value === "boolean";
+const validate50 = (value: unknown): boolean => validate8(value) || validate7(value);
+const validate57 = (value: unknown): boolean => validate58(value) || validate7(value);
+const validate58 = (value: unknown): boolean => Array.isArray(value) && value.every(validate2);
+const validate100 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "journeyId", validate96) &&
-  required(value, "runId", validate97) &&
+  required(value, "journeyId", validate101) &&
+  required(value, "runId", validate102) &&
   required(value, "nodeId", validate2) &&
   required(value, "triggerEventId", validate2) &&
-  required(value, "enrollmentKey", validate9) &&
-  optional(value, "correlationRef", validate103);
-const validate96 = (value: unknown): boolean =>
+  required(value, "enrollmentKey", validate10) &&
+  optional(value, "correlationRef", validate108);
+const validate101 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^jrny_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate97 = (value: unknown): boolean =>
+const validate102 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^jrun_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate103 = (value: unknown): boolean =>
+const validate108 = (value: unknown): boolean =>
   typeof value === "string" &&
   Array.from(value).length <= 128 &&
   new RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]*$", "u").test(value);
-const validate104 = (value: unknown): boolean =>
+const validate109 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate105) &&
+  required(value, "type", validate110) &&
   required(value, "timestamp", validate2) &&
   required(value, "data", validate3);
-const validate105 = (value: unknown): boolean =>
+const validate110 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.delivered";
-const validate208 = (value: unknown): boolean =>
+const validate218 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate209) &&
+  required(value, "type", validate219) &&
   required(value, "timestamp", validate2) &&
   required(value, "data", validate3);
-const validate209 = (value: unknown): boolean =>
+const validate219 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.read";
-const validate312 = (value: unknown): boolean =>
+const validate327 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate313) &&
+  required(value, "type", validate328) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate315);
-const validate313 = (value: unknown): boolean =>
+  required(value, "data", validate330);
+const validate328 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.failed";
-const validate315 = (value: unknown): boolean => validate316(value) || validate418(value);
-const validate316 = (value: unknown): boolean =>
+const validate330 = (value: unknown): boolean => validate331(value) || validate439(value);
+const validate331 = (value: unknown): boolean =>
   isObject(value) &&
   optional(value, "orderedMessageId", validate4) &&
   optional(value, "mailboxId", validate5) &&
-  required(value, "channel", validate321) &&
-  optional(value, "status", validate9) &&
-  optional(value, "metadata", validate12) &&
-  optional(value, "cost", validate15) &&
-  optional(value, "estimatedProviderCost", validate18) &&
-  optional(value, "billedAmount", validate23) &&
-  optional(value, "recipient", validate9) &&
-  optional(value, "occurredAt", validate9) &&
-  optional(value, "failureReason", validate9) &&
-  required(value, "errorCode", validate348) &&
-  optional(value, "conversationId", validate9) &&
-  optional(value, "isBillable", validate41) &&
-  optional(value, "messageType", validate9) &&
-  optional(value, "templateCategory", validate47) &&
-  optional(value, "subject", validate9) &&
-  optional(value, "toEmails", validate53) &&
-  optional(value, "providerMessageId", validate9) &&
-  optional(value, "waId", validate9) &&
-  optional(value, "hasAttachments", validate41) &&
-  optional(value, "isAutoReply", validate41) &&
-  optional(value, "segments", validate15) &&
-  optional(value, "to", validate9) &&
-  optional(value, "from", validate9) &&
-  optional(value, "body", validate9) &&
-  optional(value, "direction", validate81) &&
-  optional(value, "errorMessage", validate9) &&
-  optional(value, "parts", validate15) &&
-  optional(value, "carrier", validate9) &&
+  required(value, "channel", validate336) &&
+  optional(value, "status", validate10) &&
+  optional(value, "metadata", validate13) &&
+  optional(value, "cost", validate16) &&
+  optional(value, "estimatedProviderCost", validate19) &&
+  optional(value, "billedAmount", validate26) &&
+  optional(value, "recipient", validate10) &&
+  optional(value, "occurredAt", validate10) &&
+  optional(value, "failureReason", validate10) &&
+  required(value, "errorCode", validate8) &&
+  optional(value, "conversationId", validate10) &&
+  optional(value, "isBillable", validate44) &&
+  optional(value, "messageType", validate10) &&
+  optional(value, "templateCategory", validate50) &&
+  optional(value, "subject", validate10) &&
+  optional(value, "toEmails", validate57) &&
+  optional(value, "providerMessageId", validate10) &&
+  optional(value, "waId", validate10) &&
+  optional(value, "hasAttachments", validate44) &&
+  optional(value, "isAutoReply", validate44) &&
+  optional(value, "segments", validate16) &&
+  optional(value, "to", validate10) &&
+  optional(value, "from", validate10) &&
+  optional(value, "body", validate10) &&
+  optional(value, "direction", validate50) &&
+  optional(value, "errorMessage", validate10) &&
+  optional(value, "parts", validate16) &&
+  optional(value, "carrier", validate10) &&
   required(value, "messageId", validate2) &&
   required(value, "organizationId", validate2) &&
-  optional(value, "journey", validate95) &&
-  optional(value, "reason", validate415);
-const validate321 = (value: unknown): boolean => typeof value === "string" && value === "whatsapp";
-const validate348 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "sending-locked" ||
-    value === "recipient-unreachable" ||
-    value === "rate-limited" ||
-    value === "outside-service-window" ||
-    value === "template-rejected" ||
-    value === "customer-auth" ||
-    value === "partner-auth" ||
-    value === "transport" ||
-    value === "rejected" ||
-    value === "marketing-frequency-total-limit" ||
-    value === "marketing-frequency-promotional-limit");
-const validate415 = (value: unknown): boolean => validate416(value) || validate7(value);
-const validate416 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "marketing-limit" ||
-    value === "marketing-quality" ||
-    value === "marketing-opted-out" ||
-    value === "marketing-disabled" ||
-    value === "marketing-experiment" ||
-    value === "recipient-unreachable" ||
-    value === "recipient-blocked" ||
-    value === "recipient-flood-limit" ||
-    value === "sender-spam-restricted" ||
-    value === "account-restricted" ||
-    value === "account-billing" ||
-    value === "sender-not-ready" ||
-    value === "service-window-closed" ||
-    value === "template-invalid" ||
-    value === "template-paused" ||
-    value === "flow-unavailable" ||
-    value === "message-unsupported" ||
-    value === "credentials" ||
-    value === "rate-limited" ||
-    value === "provider-unavailable" ||
-    value === "unknown");
-const validate418 = (value: unknown): boolean =>
+  optional(value, "journey", validate100) &&
+  optional(value, "reason", validate50);
+const validate336 = (value: unknown): boolean => typeof value === "string" && value === "whatsapp";
+const validate439 = (value: unknown): boolean =>
   isObject(value) &&
   optional(value, "orderedMessageId", validate4) &&
   optional(value, "mailboxId", validate5) &&
-  required(value, "channel", validate423) &&
-  optional(value, "status", validate9) &&
-  optional(value, "metadata", validate12) &&
-  optional(value, "cost", validate15) &&
-  optional(value, "estimatedProviderCost", validate18) &&
-  optional(value, "billedAmount", validate23) &&
-  optional(value, "recipient", validate9) &&
-  optional(value, "occurredAt", validate9) &&
-  optional(value, "failureReason", validate9) &&
-  optional(value, "errorCode", validate9) &&
-  optional(value, "conversationId", validate9) &&
-  optional(value, "isBillable", validate41) &&
-  optional(value, "messageType", validate9) &&
-  optional(value, "templateCategory", validate47) &&
-  optional(value, "subject", validate9) &&
-  optional(value, "toEmails", validate53) &&
-  optional(value, "providerMessageId", validate9) &&
-  optional(value, "waId", validate9) &&
-  optional(value, "hasAttachments", validate41) &&
-  optional(value, "isAutoReply", validate41) &&
-  optional(value, "segments", validate15) &&
-  optional(value, "to", validate9) &&
-  optional(value, "from", validate9) &&
-  optional(value, "body", validate9) &&
-  optional(value, "direction", validate81) &&
-  optional(value, "errorMessage", validate9) &&
-  optional(value, "parts", validate15) &&
-  optional(value, "carrier", validate9) &&
+  required(value, "channel", validate444) &&
+  optional(value, "status", validate10) &&
+  optional(value, "metadata", validate13) &&
+  optional(value, "cost", validate16) &&
+  optional(value, "estimatedProviderCost", validate19) &&
+  optional(value, "billedAmount", validate26) &&
+  optional(value, "recipient", validate10) &&
+  optional(value, "occurredAt", validate10) &&
+  optional(value, "failureReason", validate10) &&
+  optional(value, "errorCode", validate10) &&
+  optional(value, "conversationId", validate10) &&
+  optional(value, "isBillable", validate44) &&
+  optional(value, "messageType", validate10) &&
+  optional(value, "templateCategory", validate50) &&
+  optional(value, "subject", validate10) &&
+  optional(value, "toEmails", validate57) &&
+  optional(value, "providerMessageId", validate10) &&
+  optional(value, "waId", validate10) &&
+  optional(value, "hasAttachments", validate44) &&
+  optional(value, "isAutoReply", validate44) &&
+  optional(value, "segments", validate16) &&
+  optional(value, "to", validate10) &&
+  optional(value, "from", validate10) &&
+  optional(value, "body", validate10) &&
+  optional(value, "direction", validate50) &&
+  optional(value, "errorMessage", validate10) &&
+  optional(value, "parts", validate16) &&
+  optional(value, "carrier", validate10) &&
   required(value, "messageId", validate2) &&
   required(value, "organizationId", validate2) &&
-  optional(value, "journey", validate95);
-const validate423 = (value: unknown): boolean =>
+  optional(value, "journey", validate100);
+const validate444 = (value: unknown): boolean =>
   typeof value === "string" && (value === "email" || value === "sms");
-const validate519 = (value: unknown): boolean =>
+const validate544 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate520) &&
+  required(value, "type", validate545) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate522);
-const validate520 = (value: unknown): boolean =>
+  required(value, "data", validate547);
+const validate545 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.bounced";
-const validate522 = (value: unknown): boolean =>
+const validate547 = (value: unknown): boolean =>
   isObject(value) &&
   optional(value, "orderedMessageId", validate4) &&
   optional(value, "mailboxId", validate5) &&
   required(value, "channel", validate8) &&
-  optional(value, "status", validate9) &&
-  optional(value, "metadata", validate12) &&
-  optional(value, "cost", validate15) &&
-  optional(value, "estimatedProviderCost", validate18) &&
-  optional(value, "billedAmount", validate23) &&
+  optional(value, "status", validate10) &&
+  optional(value, "metadata", validate13) &&
+  optional(value, "cost", validate16) &&
+  optional(value, "estimatedProviderCost", validate19) &&
+  optional(value, "billedAmount", validate26) &&
   required(value, "recipient", validate2) &&
   required(value, "occurredAt", validate2) &&
-  optional(value, "failureReason", validate9) &&
-  optional(value, "errorCode", validate9) &&
-  optional(value, "conversationId", validate9) &&
-  optional(value, "isBillable", validate41) &&
-  optional(value, "messageType", validate9) &&
-  optional(value, "templateCategory", validate47) &&
-  optional(value, "subject", validate9) &&
-  optional(value, "toEmails", validate53) &&
-  optional(value, "providerMessageId", validate9) &&
-  optional(value, "waId", validate9) &&
-  optional(value, "hasAttachments", validate41) &&
-  optional(value, "isAutoReply", validate41) &&
-  optional(value, "segments", validate15) &&
-  optional(value, "to", validate9) &&
-  optional(value, "from", validate9) &&
-  optional(value, "body", validate9) &&
-  optional(value, "direction", validate81) &&
-  optional(value, "errorMessage", validate9) &&
-  optional(value, "parts", validate15) &&
-  optional(value, "carrier", validate9) &&
+  optional(value, "failureReason", validate10) &&
+  optional(value, "errorCode", validate10) &&
+  optional(value, "conversationId", validate10) &&
+  optional(value, "isBillable", validate44) &&
+  optional(value, "messageType", validate10) &&
+  optional(value, "templateCategory", validate50) &&
+  optional(value, "subject", validate10) &&
+  optional(value, "toEmails", validate57) &&
+  optional(value, "providerMessageId", validate10) &&
+  optional(value, "waId", validate10) &&
+  optional(value, "hasAttachments", validate44) &&
+  optional(value, "isAutoReply", validate44) &&
+  optional(value, "segments", validate16) &&
+  optional(value, "to", validate10) &&
+  optional(value, "from", validate10) &&
+  optional(value, "body", validate10) &&
+  optional(value, "direction", validate50) &&
+  optional(value, "errorMessage", validate10) &&
+  optional(value, "parts", validate16) &&
+  optional(value, "carrier", validate10) &&
   required(value, "messageId", validate2) &&
   required(value, "organizationId", validate2) &&
-  optional(value, "journey", validate95);
-const validate619 = (value: unknown): boolean =>
+  optional(value, "journey", validate100);
+const validate649 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate620) &&
+  required(value, "type", validate650) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate522);
-const validate620 = (value: unknown): boolean =>
+  required(value, "data", validate547);
+const validate650 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.complained";
-const validate719 = (value: unknown): boolean =>
+const validate754 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate720) &&
+  required(value, "type", validate755) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate722);
-const validate720 = (value: unknown): boolean =>
+  required(value, "data", validate757);
+const validate755 = (value: unknown): boolean =>
   typeof value === "string" && value === "message.received";
-const validate722 = (value: unknown): boolean =>
+const validate757 = (value: unknown): boolean =>
   isObject(value) &&
   optional(value, "orderedMessageId", validate4) &&
   optional(value, "mailboxId", validate5) &&
   required(value, "channel", validate8) &&
-  optional(value, "status", validate9) &&
-  optional(value, "metadata", validate12) &&
-  optional(value, "cost", validate15) &&
-  optional(value, "estimatedProviderCost", validate18) &&
-  optional(value, "billedAmount", validate23) &&
-  optional(value, "recipient", validate9) &&
-  optional(value, "occurredAt", validate9) &&
-  optional(value, "failureReason", validate9) &&
-  optional(value, "errorCode", validate9) &&
-  optional(value, "conversationId", validate9) &&
-  optional(value, "isBillable", validate41) &&
-  optional(value, "messageType", validate9) &&
-  optional(value, "templateCategory", validate47) &&
-  optional(value, "subject", validate9) &&
-  optional(value, "toEmails", validate53) &&
-  optional(value, "providerMessageId", validate9) &&
-  optional(value, "waId", validate9) &&
-  optional(value, "hasAttachments", validate41) &&
-  optional(value, "isAutoReply", validate41) &&
-  optional(value, "segments", validate15) &&
-  optional(value, "to", validate9) &&
-  optional(value, "from", validate9) &&
-  optional(value, "body", validate9) &&
-  optional(value, "direction", validate81) &&
-  optional(value, "errorMessage", validate9) &&
-  optional(value, "parts", validate15) &&
-  optional(value, "carrier", validate9) &&
-  required(value, "disposition", validate812) &&
-  required(value, "reason", validate813) &&
-  optional(value, "campaign", validate816) &&
-  optional(value, "replyToMetadata", validate13) &&
-  optional(value, "whatsapp", validate822) &&
+  optional(value, "status", validate10) &&
+  optional(value, "metadata", validate13) &&
+  optional(value, "cost", validate16) &&
+  optional(value, "estimatedProviderCost", validate19) &&
+  optional(value, "billedAmount", validate26) &&
+  optional(value, "recipient", validate10) &&
+  optional(value, "occurredAt", validate10) &&
+  optional(value, "failureReason", validate10) &&
+  optional(value, "errorCode", validate10) &&
+  optional(value, "conversationId", validate10) &&
+  optional(value, "isBillable", validate44) &&
+  optional(value, "messageType", validate10) &&
+  optional(value, "templateCategory", validate50) &&
+  optional(value, "subject", validate10) &&
+  optional(value, "toEmails", validate57) &&
+  optional(value, "providerMessageId", validate10) &&
+  optional(value, "waId", validate10) &&
+  optional(value, "hasAttachments", validate44) &&
+  optional(value, "isAutoReply", validate44) &&
+  optional(value, "segments", validate16) &&
+  optional(value, "to", validate10) &&
+  optional(value, "from", validate10) &&
+  optional(value, "body", validate10) &&
+  optional(value, "direction", validate50) &&
+  optional(value, "errorMessage", validate10) &&
+  optional(value, "parts", validate16) &&
+  optional(value, "carrier", validate10) &&
+  required(value, "disposition", validate8) &&
+  required(value, "reason", validate50) &&
+  optional(value, "campaign", validate858) &&
+  optional(value, "replyToMetadata", validate14) &&
+  optional(value, "whatsapp", validate864) &&
   required(value, "messageId", validate2) &&
   required(value, "organizationId", validate2);
-const validate812 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "delivered" || value === "quarantined" || value === "isolated");
-const validate813 = (value: unknown): boolean => validate814(value) || validate7(value);
-const validate814 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "spam" ||
-    value === "dmarc" ||
-    value === "virus" ||
-    value === "virus_unscanned" ||
-    value === "verdict_missing" ||
-    value === "phishing" ||
-    value === "fraud" ||
-    value === "prompt_injection");
-const validate816 = (value: unknown): boolean => validate817(value) || validate7(value);
-const validate817 = (value: unknown): boolean =>
+const validate858 = (value: unknown): boolean => validate859(value) || validate7(value);
+const validate859 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "campaignId", validate818) &&
-  required(value, "runId", validate819);
-const validate818 = (value: unknown): boolean =>
+  required(value, "campaignId", validate860) &&
+  required(value, "runId", validate861);
+const validate860 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^camp_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate819 = (value: unknown): boolean =>
+const validate861 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^crun_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate822 = (value: unknown): boolean => validate823(value) || validate7(value);
-const validate823 = (value: unknown): boolean =>
+const validate864 = (value: unknown): boolean => validate865(value) || validate7(value);
+const validate865 = (value: unknown): boolean =>
   isObject(value) &&
-  optional(value, "appHandlesFlowSubmission", validate824) &&
-  optional(value, "text", validate9) &&
-  optional(value, "template", validate828) &&
-  optional(value, "interactive", validate881) &&
-  optional(value, "media", validate981) &&
-  optional(value, "reaction", validate1004) &&
-  optional(value, "location", validate1012) &&
-  optional(value, "contacts", validate1018) &&
-  optional(value, "reply", validate1054) &&
-  optional(value, "flowResponse", validate1059) &&
-  optional(value, "context", validate1066);
-const validate824 = (value: unknown): boolean => typeof value === "boolean" && value === true;
-const validate828 = (value: unknown): boolean => validate829(value) || validate7(value);
-const validate829 = (value: unknown): boolean =>
+  optional(value, "appHandlesFlowSubmission", validate866) &&
+  optional(value, "text", validate10) &&
+  optional(value, "template", validate870) &&
+  optional(value, "interactive", validate926) &&
+  optional(value, "media", validate1027) &&
+  optional(value, "reaction", validate1053) &&
+  optional(value, "location", validate1061) &&
+  optional(value, "contacts", validate1067) &&
+  optional(value, "reply", validate1103) &&
+  optional(value, "flowResponse", validate1109) &&
+  optional(value, "context", validate1116);
+const validate866 = (value: unknown): boolean => typeof value === "boolean" && value === true;
+const validate870 = (value: unknown): boolean => validate871(value) || validate7(value);
+const validate871 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "name", validate2) &&
   required(value, "language", validate2) &&
-  required(value, "components", validate832);
-const validate832 = (value: unknown): boolean => Array.isArray(value) && value.every(validate833);
-const validate833 = (value: unknown): boolean =>
+  required(value, "components", validate874);
+const validate874 = (value: unknown): boolean => Array.isArray(value) && value.every(validate875);
+const validate875 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate834) &&
-  optional(value, "sub_type", validate835) &&
-  optional(value, "index", validate9) &&
-  required(value, "parameters", validate841);
-const validate834 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "header" || value === "body" || value === "footer" || value === "button");
-const validate835 = (value: unknown): boolean => validate836(value) || validate7(value);
-const validate836 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "url" || value === "quick_reply" || value === "copy_code" || value === "flow");
-const validate841 = (value: unknown): boolean => Array.isArray(value) && value.every(validate842);
-const validate842 = (value: unknown): boolean =>
+  required(value, "type", validate8) &&
+  optional(value, "sub_type", validate50) &&
+  optional(value, "index", validate10) &&
+  required(value, "parameters", validate885);
+const validate885 = (value: unknown): boolean => Array.isArray(value) && value.every(validate886);
+const validate886 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate843) &&
-  optional(value, "text", validate9) &&
-  optional(value, "currency", validate847) &&
-  optional(value, "date_time", validate853) &&
-  optional(value, "image", validate857) &&
-  optional(value, "document", validate861) &&
-  optional(value, "video", validate857) &&
-  optional(value, "coupon_code", validate9) &&
-  optional(value, "action", validate875);
-const validate843 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "text" ||
-    value === "currency" ||
-    value === "date_time" ||
-    value === "image" ||
-    value === "document" ||
-    value === "video" ||
-    value === "coupon_code" ||
-    value === "action");
-const validate847 = (value: unknown): boolean => validate848(value) || validate7(value);
-const validate848 = (value: unknown): boolean =>
+  required(value, "type", validate8) &&
+  optional(value, "text", validate10) &&
+  optional(value, "currency", validate892) &&
+  optional(value, "date_time", validate898) &&
+  optional(value, "image", validate902) &&
+  optional(value, "document", validate906) &&
+  optional(value, "video", validate902) &&
+  optional(value, "coupon_code", validate10) &&
+  optional(value, "action", validate920);
+const validate892 = (value: unknown): boolean => validate893(value) || validate7(value);
+const validate893 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "fallback_value", validate2) &&
   required(value, "code", validate2) &&
-  required(value, "amount_1000", validate16);
-const validate853 = (value: unknown): boolean => validate854(value) || validate7(value);
-const validate854 = (value: unknown): boolean =>
+  required(value, "amount_1000", validate17);
+const validate898 = (value: unknown): boolean => validate899(value) || validate7(value);
+const validate899 = (value: unknown): boolean =>
   isObject(value) && required(value, "fallback_value", validate2);
-const validate857 = (value: unknown): boolean => validate858(value) || validate7(value);
-const validate858 = (value: unknown): boolean =>
+const validate902 = (value: unknown): boolean => validate903(value) || validate7(value);
+const validate903 = (value: unknown): boolean =>
   isObject(value) && required(value, "link", validate2);
-const validate861 = (value: unknown): boolean => validate862(value) || validate7(value);
-const validate862 = (value: unknown): boolean =>
-  isObject(value) && required(value, "link", validate2) && optional(value, "filename", validate9);
-const validate875 = (value: unknown): boolean => validate876(value) || validate7(value);
-const validate876 = (value: unknown): boolean =>
+const validate906 = (value: unknown): boolean => validate907(value) || validate7(value);
+const validate907 = (value: unknown): boolean =>
+  isObject(value) && required(value, "link", validate2) && optional(value, "filename", validate10);
+const validate920 = (value: unknown): boolean => validate921(value) || validate7(value);
+const validate921 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "flow_token", validate2) &&
-  optional(value, "flow_action_data", validate13);
-const validate881 = (value: unknown): boolean =>
-  validate882(value) || validate917(value) || validate933(value) || validate966(value);
-const validate882 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate883) &&
-  optional(value, "header", validate884) &&
-  required(value, "body", validate911) &&
-  optional(value, "footer", validate887) &&
-  required(value, "buttons", validate913);
-const validate883 = (value: unknown): boolean => typeof value === "string" && value === "buttons";
-const validate884 = (value: unknown): boolean =>
-  validate885(value) || validate888(value) || validate895(value) || validate902(value);
-const validate885 = (value: unknown): boolean =>
-  isObject(value) && required(value, "type", validate886) && required(value, "text", validate887);
-const validate886 = (value: unknown): boolean => typeof value === "string" && value === "text";
-const validate887 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 60;
-const validate888 = (value: unknown): boolean => validate889(value) || validate892(value);
-const validate889 = (value: unknown): boolean =>
-  isObject(value) && required(value, "type", validate890) && required(value, "url", validate2);
-const validate890 = (value: unknown): boolean => typeof value === "string" && value === "image";
-const validate892 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate890) &&
-  required(value, "mediaId", validate894);
-const validate894 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^media_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate895 = (value: unknown): boolean => validate896(value) || validate899(value);
-const validate896 = (value: unknown): boolean =>
-  isObject(value) && required(value, "type", validate897) && required(value, "url", validate2);
-const validate897 = (value: unknown): boolean => typeof value === "string" && value === "video";
-const validate899 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate897) &&
-  required(value, "mediaId", validate894);
-const validate902 = (value: unknown): boolean => validate903(value) || validate907(value);
-const validate903 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate904) &&
-  optional(value, "filename", validate905) &&
-  required(value, "url", validate2);
-const validate904 = (value: unknown): boolean => typeof value === "string" && value === "document";
-const validate905 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 255;
-const validate907 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate904) &&
-  optional(value, "filename", validate905) &&
-  required(value, "mediaId", validate894);
-const validate911 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 1024;
-const validate913 = (value: unknown): boolean =>
-  Array.isArray(value) && value.length >= 1 && value.length <= 3 && value.every(validate914);
-const validate914 = (value: unknown): boolean =>
-  isObject(value) && required(value, "id", validate915) && required(value, "title", validate916);
-const validate915 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 256;
-const validate916 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 20;
-const validate917 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate918) &&
-  optional(value, "header", validate885) &&
-  required(value, "body", validate922) &&
-  optional(value, "footer", validate887) &&
-  required(value, "button", validate916) &&
-  required(value, "sections", validate925);
-const validate918 = (value: unknown): boolean => typeof value === "string" && value === "list";
-const validate922 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 4096;
-const validate925 = (value: unknown): boolean =>
-  Array.isArray(value) && value.length >= 1 && value.length <= 10 && value.every(validate926);
+  optional(value, "flow_action_data", validate14);
 const validate926 = (value: unknown): boolean =>
-  isObject(value) && optional(value, "title", validate927) && required(value, "rows", validate928);
+  validate927(value) || validate962(value) || validate978(value) || validate1011(value);
 const validate927 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 24;
-const validate928 = (value: unknown): boolean =>
-  Array.isArray(value) && value.length >= 1 && value.every(validate929);
+  isObject(value) &&
+  required(value, "type", validate928) &&
+  optional(value, "header", validate929) &&
+  required(value, "body", validate956) &&
+  optional(value, "footer", validate932) &&
+  required(value, "buttons", validate958);
+const validate928 = (value: unknown): boolean => typeof value === "string" && value === "buttons";
 const validate929 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "id", validate930) &&
-  required(value, "title", validate927) &&
-  optional(value, "description", validate932);
+  validate930(value) || validate933(value) || validate940(value) || validate947(value);
 const validate930 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 200;
+  isObject(value) && required(value, "type", validate931) && required(value, "text", validate932);
+const validate931 = (value: unknown): boolean => typeof value === "string" && value === "text";
 const validate932 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 72;
-const validate933 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 60;
+const validate933 = (value: unknown): boolean => validate934(value) || validate937(value);
+const validate934 = (value: unknown): boolean =>
+  isObject(value) && required(value, "type", validate935) && required(value, "url", validate2);
+const validate935 = (value: unknown): boolean => typeof value === "string" && value === "image";
+const validate937 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate934) &&
-  optional(value, "header", validate884) &&
-  required(value, "body", validate911) &&
-  optional(value, "footer", validate887) &&
-  required(value, "displayText", validate916) &&
+  required(value, "type", validate935) &&
+  required(value, "mediaId", validate939);
+const validate939 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^media_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate940 = (value: unknown): boolean => validate941(value) || validate944(value);
+const validate941 = (value: unknown): boolean =>
+  isObject(value) && required(value, "type", validate942) && required(value, "url", validate2);
+const validate942 = (value: unknown): boolean => typeof value === "string" && value === "video";
+const validate944 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate942) &&
+  required(value, "mediaId", validate939);
+const validate947 = (value: unknown): boolean => validate948(value) || validate952(value);
+const validate948 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate949) &&
+  optional(value, "filename", validate950) &&
   required(value, "url", validate2);
-const validate934 = (value: unknown): boolean => typeof value === "string" && value === "cta_url";
-const validate966 = (value: unknown): boolean =>
+const validate949 = (value: unknown): boolean => typeof value === "string" && value === "document";
+const validate950 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 255;
+const validate952 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate967) &&
-  optional(value, "header", validate885) &&
-  required(value, "body", validate911) &&
-  optional(value, "footer", validate887) &&
-  required(value, "flowId", validate973) &&
-  required(value, "cta", validate974) &&
-  optional(value, "token", validate911) &&
-  optional(value, "action", validate976) &&
-  optional(value, "screen", validate977) &&
-  optional(value, "data", validate13) &&
-  required(value, "flowVersionId", validate979) &&
-  required(value, "providerFlowId", validate2);
-const validate967 = (value: unknown): boolean => typeof value === "string" && value === "flow";
+  required(value, "type", validate949) &&
+  optional(value, "filename", validate950) &&
+  required(value, "mediaId", validate939);
+const validate956 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 1024;
+const validate958 = (value: unknown): boolean =>
+  Array.isArray(value) && value.length >= 1 && value.length <= 3 && value.every(validate959);
+const validate959 = (value: unknown): boolean =>
+  isObject(value) && required(value, "id", validate960) && required(value, "title", validate961);
+const validate960 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 256;
+const validate961 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 20;
+const validate962 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate963) &&
+  optional(value, "header", validate930) &&
+  required(value, "body", validate967) &&
+  optional(value, "footer", validate932) &&
+  required(value, "button", validate961) &&
+  required(value, "sections", validate970);
+const validate963 = (value: unknown): boolean => typeof value === "string" && value === "list";
+const validate967 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 4096;
+const validate970 = (value: unknown): boolean =>
+  Array.isArray(value) && value.length >= 1 && value.length <= 10 && value.every(validate971);
+const validate971 = (value: unknown): boolean =>
+  isObject(value) && optional(value, "title", validate972) && required(value, "rows", validate973);
+const validate972 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 24;
 const validate973 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^waflow_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+  Array.isArray(value) && value.length >= 1 && value.every(validate974);
 const validate974 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 30;
-const validate976 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "navigate" || value === "data_exchange");
-const validate977 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^[A-Za-z_]{1,100}$", "u").test(value);
-const validate979 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^wafver_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate981 = (value: unknown): boolean => validate982(value) || validate7(value);
-const validate982 = (value: unknown): boolean =>
-  validate983(value) || validate988(value) || validate993(value);
-const validate983 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate984) &&
+  required(value, "id", validate975) &&
+  required(value, "title", validate972) &&
+  optional(value, "description", validate977);
+const validate975 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 200;
+const validate977 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 72;
+const validate978 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate979) &&
+  optional(value, "header", validate929) &&
+  required(value, "body", validate956) &&
+  optional(value, "footer", validate932) &&
+  required(value, "displayText", validate961) &&
+  required(value, "url", validate2);
+const validate979 = (value: unknown): boolean => typeof value === "string" && value === "cta_url";
+const validate1011 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate1012) &&
+  optional(value, "header", validate930) &&
+  required(value, "body", validate956) &&
+  optional(value, "footer", validate932) &&
+  required(value, "flowId", validate1018) &&
+  required(value, "cta", validate1019) &&
+  optional(value, "token", validate956) &&
+  optional(value, "action", validate8) &&
+  optional(value, "screen", validate1023) &&
+  optional(value, "data", validate14) &&
+  required(value, "flowVersionId", validate1025) &&
+  required(value, "providerFlowId", validate2);
+const validate1012 = (value: unknown): boolean => typeof value === "string" && value === "flow";
+const validate1018 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^waflow_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1019 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 30;
+const validate1023 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^[A-Za-z_]{1,100}$", "u").test(value);
+const validate1025 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^wafver_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1027 = (value: unknown): boolean => validate1028(value) || validate7(value);
+const validate1028 = (value: unknown): boolean =>
+  validate1029(value) || validate1035(value) || validate1041(value);
+const validate1029 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate8) &&
   required(value, "url", validate2) &&
   optional(value, "caption", validate2) &&
   optional(value, "filename", validate2);
-const validate984 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "image" ||
-    value === "video" ||
-    value === "audio" ||
-    value === "document" ||
-    value === "sticker");
-const validate988 = (value: unknown): boolean =>
+const validate1035 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate984) &&
-  required(value, "mediaId", validate894) &&
+  required(value, "type", validate8) &&
+  required(value, "mediaId", validate939) &&
   optional(value, "caption", validate2) &&
   optional(value, "filename", validate2);
-const validate993 = (value: unknown): boolean =>
+const validate1041 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate984) &&
+  required(value, "type", validate8) &&
   required(value, "providerMediaId", validate2) &&
-  optional(value, "mimeType", validate9) &&
-  optional(value, "caption", validate9) &&
+  optional(value, "mimeType", validate10) &&
+  optional(value, "caption", validate10) &&
   optional(value, "filename", validate2);
-const validate1004 = (value: unknown): boolean =>
+const validate1053 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "messageId", validate1005) &&
+  required(value, "messageId", validate1054) &&
   required(value, "providerMessageId", validate2) &&
-  required(value, "emoji", validate9);
-const validate1005 = (value: unknown): boolean => validate4(value) || validate7(value);
-const validate1012 = (value: unknown): boolean =>
+  required(value, "emoji", validate10);
+const validate1054 = (value: unknown): boolean => validate4(value) || validate7(value);
+const validate1061 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "latitude", validate16) &&
-  required(value, "longitude", validate16) &&
+  required(value, "latitude", validate17) &&
+  required(value, "longitude", validate17) &&
   optional(value, "name", validate2) &&
   optional(value, "address", validate2) &&
   optional(value, "url", validate2);
-const validate1018 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1019);
-const validate1019 = (value: unknown): boolean =>
+const validate1067 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1068);
+const validate1068 = (value: unknown): boolean =>
   isObject(value) &&
-  optional(value, "name", validate1020) &&
-  optional(value, "phones", validate1027) &&
-  optional(value, "emails", validate1032) &&
-  optional(value, "urls", validate1036) &&
-  optional(value, "org", validate1040) &&
-  optional(value, "addresses", validate1044) &&
+  optional(value, "name", validate1069) &&
+  optional(value, "phones", validate1076) &&
+  optional(value, "emails", validate1081) &&
+  optional(value, "urls", validate1085) &&
+  optional(value, "org", validate1089) &&
+  optional(value, "addresses", validate1093) &&
   optional(value, "birthday", validate2);
-const validate1020 = (value: unknown): boolean =>
+const validate1069 = (value: unknown): boolean =>
   isObject(value) &&
   optional(value, "formattedName", validate2) &&
   optional(value, "firstName", validate2) &&
@@ -622,25 +530,25 @@ const validate1020 = (value: unknown): boolean =>
   optional(value, "middleName", validate2) &&
   optional(value, "prefix", validate2) &&
   optional(value, "suffix", validate2);
-const validate1027 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1028);
-const validate1028 = (value: unknown): boolean =>
+const validate1076 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1077);
+const validate1077 = (value: unknown): boolean =>
   isObject(value) &&
   optional(value, "phone", validate2) &&
   optional(value, "type", validate2) &&
   optional(value, "waId", validate2);
-const validate1032 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1033);
-const validate1033 = (value: unknown): boolean =>
+const validate1081 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1082);
+const validate1082 = (value: unknown): boolean =>
   isObject(value) && optional(value, "email", validate2) && optional(value, "type", validate2);
-const validate1036 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1037);
-const validate1037 = (value: unknown): boolean =>
+const validate1085 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1086);
+const validate1086 = (value: unknown): boolean =>
   isObject(value) && optional(value, "url", validate2) && optional(value, "type", validate2);
-const validate1040 = (value: unknown): boolean =>
+const validate1089 = (value: unknown): boolean =>
   isObject(value) &&
   optional(value, "company", validate2) &&
   optional(value, "department", validate2) &&
   optional(value, "title", validate2);
-const validate1044 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1045);
-const validate1045 = (value: unknown): boolean =>
+const validate1093 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1094);
+const validate1094 = (value: unknown): boolean =>
   isObject(value) &&
   optional(value, "street", validate2) &&
   optional(value, "city", validate2) &&
@@ -649,1121 +557,956 @@ const validate1045 = (value: unknown): boolean =>
   optional(value, "country", validate2) &&
   optional(value, "countryCode", validate2) &&
   optional(value, "type", validate2);
-const validate1054 = (value: unknown): boolean =>
+const validate1103 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1055) &&
+  required(value, "type", validate8) &&
   required(value, "id", validate2) &&
   required(value, "title", validate2) &&
   optional(value, "description", validate2);
-const validate1055 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "button" || value === "list" || value === "template_button");
-const validate1059 = (value: unknown): boolean =>
+const validate1109 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "flowToken", validate9) &&
-  optional(value, "submissionHandler", validate1063) &&
-  required(value, "response", validate13) &&
+  required(value, "flowToken", validate10) &&
+  optional(value, "submissionHandler", validate1113) &&
+  required(value, "response", validate14) &&
   optional(value, "body", validate2);
-const validate1063 = (value: unknown): boolean => typeof value === "string" && value === "app";
-const validate1066 = (value: unknown): boolean =>
+const validate1113 = (value: unknown): boolean => typeof value === "string" && value === "app";
+const validate1116 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "messageId", validate1005) &&
+  required(value, "messageId", validate1054) &&
   required(value, "providerMessageId", validate2);
-const validate1074 = (value: unknown): boolean =>
+const validate1124 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1075) &&
+  required(value, "type", validate1125) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1077);
-const validate1075 = (value: unknown): boolean =>
-  typeof value === "string" && value === "message.opened";
-const validate1077 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "messageId", validate4) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "channel", validate1080) &&
-  required(value, "deliveryId", validate1081) &&
-  required(value, "recipient", validate2) &&
-  required(value, "occurredAt", validate2) &&
-  optional(value, "userAgent", validate9) &&
-  optional(value, "ipAddress", validate9) &&
-  required(value, "firstOpen", validate42) &&
-  required(value, "machine", validate42) &&
-  required(value, "machineReason", validate1092) &&
-  optional(value, "country", validate9) &&
-  optional(value, "city", validate9) &&
-  optional(value, "asn", validate15) &&
-  optional(value, "code", validate9) &&
-  optional(value, "linkIndex", validate15) &&
-  optional(value, "destinationUrl", validate9) &&
-  optional(value, "metadata", validate12) &&
-  optional(value, "campaignId", validate1116) &&
-  optional(value, "campaignRunId", validate1119);
-const validate1079 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^org_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1080 = (value: unknown): boolean => typeof value === "string" && value === "email";
-const validate1081 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^mdel_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1092 = (value: unknown): boolean => validate1093(value) || validate7(value);
-const validate1093 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "google-image-proxy" ||
-    value === "apple-mail-privacy" ||
-    value === "scanner-user-agent" ||
-    value === "scanner-asn" ||
-    value === "too-fast");
-const validate1116 = (value: unknown): boolean => validate818(value) || validate7(value);
-const validate1119 = (value: unknown): boolean => validate819(value) || validate7(value);
-const validate1122 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate1123) &&
-  required(value, "timestamp", validate2) &&
-  required(value, "data", validate1125);
-const validate1123 = (value: unknown): boolean =>
-  typeof value === "string" && value === "message.clicked";
+  required(value, "data", validate1127);
 const validate1125 = (value: unknown): boolean =>
+  typeof value === "string" && value === "message.opened";
+const validate1127 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "messageId", validate4) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "channel", validate1080) &&
-  required(value, "deliveryId", validate1081) &&
+  required(value, "organizationId", validate1129) &&
+  required(value, "channel", validate1130) &&
+  required(value, "deliveryId", validate1131) &&
   required(value, "recipient", validate2) &&
   required(value, "occurredAt", validate2) &&
-  optional(value, "userAgent", validate9) &&
-  optional(value, "ipAddress", validate9) &&
-  required(value, "url", validate2) &&
-  required(value, "linkTags", validate1139) &&
-  required(value, "firstClick", validate42) &&
-  required(value, "machine", validate42) &&
-  required(value, "machineReason", validate1092) &&
-  optional(value, "country", validate9) &&
-  optional(value, "city", validate9) &&
-  optional(value, "asn", validate15) &&
-  optional(value, "code", validate9) &&
-  optional(value, "linkIndex", validate15) &&
-  optional(value, "destinationUrl", validate9) &&
-  optional(value, "metadata", validate12) &&
-  optional(value, "campaignId", validate1116) &&
-  optional(value, "campaignRunId", validate1119);
-const validate1139 = (value: unknown): boolean =>
-  isObject(value) && Object.entries(value).every(([key, item]) => false || validate54(item));
-const validate1174 = (value: unknown): boolean =>
+  optional(value, "userAgent", validate10) &&
+  optional(value, "ipAddress", validate10) &&
+  required(value, "firstOpen", validate45) &&
+  required(value, "machine", validate45) &&
+  required(value, "machineReason", validate50) &&
+  optional(value, "country", validate10) &&
+  optional(value, "city", validate10) &&
+  optional(value, "asn", validate16) &&
+  optional(value, "code", validate10) &&
+  optional(value, "linkIndex", validate16) &&
+  optional(value, "destinationUrl", validate10) &&
+  optional(value, "metadata", validate13) &&
+  optional(value, "campaignId", validate1167) &&
+  optional(value, "campaignRunId", validate1170);
+const validate1129 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^org_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1130 = (value: unknown): boolean => typeof value === "string" && value === "email";
+const validate1131 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^mdel_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1167 = (value: unknown): boolean => validate860(value) || validate7(value);
+const validate1170 = (value: unknown): boolean => validate861(value) || validate7(value);
+const validate1173 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1175) &&
+  required(value, "type", validate1174) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1177);
-const validate1175 = (value: unknown): boolean =>
-  typeof value === "string" && value === "message.outcome";
-const validate1177 = (value: unknown): boolean =>
+  required(value, "data", validate1176);
+const validate1174 = (value: unknown): boolean =>
+  typeof value === "string" && value === "message.clicked";
+const validate1176 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "messageId", validate4) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "revision", validate1180) &&
-  required(value, "status", validate1181) &&
-  required(value, "deliveredVia", validate1182) &&
-  optional(value, "journey", validate1185);
-const validate1180 = (value: unknown): boolean =>
+  required(value, "organizationId", validate1129) &&
+  required(value, "channel", validate1130) &&
+  required(value, "deliveryId", validate1131) &&
+  required(value, "recipient", validate2) &&
+  required(value, "occurredAt", validate2) &&
+  optional(value, "userAgent", validate10) &&
+  optional(value, "ipAddress", validate10) &&
+  required(value, "url", validate2) &&
+  required(value, "linkTags", validate1190) &&
+  required(value, "firstClick", validate45) &&
+  required(value, "machine", validate45) &&
+  required(value, "machineReason", validate50) &&
+  optional(value, "country", validate10) &&
+  optional(value, "city", validate10) &&
+  optional(value, "asn", validate16) &&
+  optional(value, "code", validate10) &&
+  optional(value, "linkIndex", validate16) &&
+  optional(value, "destinationUrl", validate10) &&
+  optional(value, "metadata", validate13) &&
+  optional(value, "campaignId", validate1167) &&
+  optional(value, "campaignRunId", validate1170);
+const validate1190 = (value: unknown): boolean =>
+  isObject(value) && Object.entries(value).every(([key, item]) => false || validate58(item));
+const validate1226 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate1227) &&
+  required(value, "timestamp", validate2) &&
+  required(value, "data", validate1229);
+const validate1227 = (value: unknown): boolean =>
+  typeof value === "string" && value === "message.outcome";
+const validate1229 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "messageId", validate4) &&
+  required(value, "organizationId", validate1129) &&
+  required(value, "revision", validate1232) &&
+  required(value, "status", validate8) &&
+  required(value, "deliveredVia", validate50) &&
+  optional(value, "journey", validate1239);
+const validate1232 = (value: unknown): boolean =>
   typeof value === "number" &&
   Number.isInteger(value) &&
   value >= -9007199254740991 &&
   value <= 9007199254740991;
-const validate1181 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "delivered" || value === "undelivered" || value === "unconfirmed");
-const validate1182 = (value: unknown): boolean => validate1183(value) || validate7(value);
-const validate1183 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "whatsapp" || value === "email");
-const validate1185 = (value: unknown): boolean =>
+const validate1239 = (value: unknown): boolean =>
   isObject(value) &&
-  optional(value, "journeyId", validate96) &&
-  required(value, "runId", validate97) &&
+  optional(value, "journeyId", validate101) &&
+  required(value, "runId", validate102) &&
   required(value, "nodeId", validate2) &&
   optional(value, "triggerEventId", validate2) &&
-  required(value, "enrollmentKey", validate9) &&
-  optional(value, "correlationRef", validate103);
-const validate1194 = (value: unknown): boolean =>
+  required(value, "enrollmentKey", validate10) &&
+  optional(value, "correlationRef", validate108);
+const validate1248 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1195) &&
+  required(value, "type", validate1249) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1197);
-const validate1195 = (value: unknown): boolean =>
+  required(value, "data", validate1251);
+const validate1249 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.created";
-const validate1197 = (value: unknown): boolean =>
+const validate1251 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "contactId", validate1198) &&
-  required(value, "status", validate1199) &&
+  required(value, "contactId", validate1252) &&
+  required(value, "status", validate8) &&
   required(value, "name", validate2) &&
-  optional(value, "displayName", validate1201) &&
-  required(value, "identities", validate1205) &&
-  required(value, "tags", validate54) &&
-  optional(value, "externalId", validate1201) &&
+  optional(value, "displayName", validate1256) &&
+  required(value, "identities", validate1260) &&
+  required(value, "tags", validate58) &&
+  optional(value, "externalId", validate1256) &&
   required(value, "createdAt", validate2) &&
   required(value, "updatedAt", validate2);
-const validate1198 = (value: unknown): boolean =>
+const validate1252 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^contact_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1199 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "active" || value === "paused" || value === "blocked" || value === "archived");
-const validate1201 = (value: unknown): boolean =>
+const validate1256 = (value: unknown): boolean =>
   validate2(value) || validate7(value) || validate7(value);
-const validate1205 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1206);
-const validate1206 = (value: unknown): boolean =>
+const validate1260 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1261);
+const validate1261 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1207) &&
+  required(value, "type", validate8) &&
   required(value, "identifier", validate2) &&
-  required(value, "verified", validate42);
-const validate1207 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "email" || value === "phone");
-const validate1218 = (value: unknown): boolean =>
+  required(value, "verified", validate45);
+const validate1274 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1219) &&
+  required(value, "type", validate1275) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1197);
-const validate1219 = (value: unknown): boolean =>
+  required(value, "data", validate1251);
+const validate1275 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.updated";
-const validate1242 = (value: unknown): boolean =>
+const validate1300 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1243) &&
+  required(value, "type", validate1301) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1197);
-const validate1243 = (value: unknown): boolean =>
+  required(value, "data", validate1251);
+const validate1301 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.deleted";
-const validate1266 = (value: unknown): boolean =>
+const validate1326 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1267) &&
+  required(value, "type", validate1327) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1269);
-const validate1267 = (value: unknown): boolean =>
+  required(value, "data", validate1329);
+const validate1327 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.subscribed";
-const validate1269 = (value: unknown): boolean =>
+const validate1329 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "contactId", validate1198) &&
-  optional(value, "email", validate9) &&
-  required(value, "topicId", validate1275) &&
+  required(value, "organizationId", validate1129) &&
+  required(value, "contactId", validate1252) &&
+  optional(value, "email", validate10) &&
+  required(value, "topicId", validate1335) &&
   required(value, "topicName", validate2) &&
   required(value, "channel", validate8) &&
-  optional(value, "consentIp", validate9) &&
-  optional(value, "consentSource", validate9) &&
+  optional(value, "consentIp", validate10) &&
+  optional(value, "consentSource", validate10) &&
   required(value, "source", validate2) &&
-  optional(value, "formKey", validate9) &&
-  optional(value, "page", validate9) &&
-  optional(value, "referrer", validate9) &&
-  optional(value, "messageId", validate1005) &&
-  optional(value, "campaignId", validate1116) &&
-  optional(value, "campaignRunId", validate1119) &&
+  optional(value, "formKey", validate10) &&
+  optional(value, "page", validate10) &&
+  optional(value, "referrer", validate10) &&
+  optional(value, "messageId", validate1054) &&
+  optional(value, "campaignId", validate1167) &&
+  optional(value, "campaignRunId", validate1170) &&
   required(value, "occurredAt", validate2);
-const validate1275 = (value: unknown): boolean =>
+const validate1335 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^tpc_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1304 = (value: unknown): boolean =>
+const validate1365 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1305) &&
+  required(value, "type", validate1366) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1269);
-const validate1305 = (value: unknown): boolean =>
+  required(value, "data", validate1329);
+const validate1366 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.unsubscribed";
-const validate1342 = (value: unknown): boolean =>
+const validate1404 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1343) &&
+  required(value, "type", validate1405) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1269);
-const validate1343 = (value: unknown): boolean =>
+  required(value, "data", validate1329);
+const validate1405 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.resubscribed";
-const validate1380 = (value: unknown): boolean =>
+const validate1443 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1381) &&
+  required(value, "type", validate1444) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1383);
-const validate1381 = (value: unknown): boolean =>
+  required(value, "data", validate1446);
+const validate1444 = (value: unknown): boolean =>
   typeof value === "string" && value === "contact.consent_changed";
-const validate1383 = (value: unknown): boolean =>
+const validate1446 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "contactId", validate1198) &&
-  required(value, "identity", validate1386) &&
+  required(value, "organizationId", validate1129) &&
+  required(value, "contactId", validate1252) &&
+  required(value, "identity", validate1449) &&
   required(value, "channel", validate8) &&
-  required(value, "status", validate1391) &&
-  required(value, "previousStatus", validate1392) &&
+  required(value, "status", validate8) &&
+  required(value, "previousStatus", validate50) &&
   required(value, "source", validate2) &&
   required(value, "capturedAt", validate2);
-const validate1386 = (value: unknown): boolean =>
+const validate1449 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "id", validate1387) &&
-  required(value, "type", validate1207) &&
+  required(value, "id", validate1450) &&
+  required(value, "type", validate8) &&
   required(value, "identifier", validate2);
-const validate1387 = (value: unknown): boolean =>
+const validate1450 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^cident_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1391 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "opted_in" || value === "opted_out");
-const validate1392 = (value: unknown): boolean => validate1391(value) || validate7(value);
-const validate1397 = (value: unknown): boolean =>
+const validate1464 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1398) &&
+  required(value, "type", validate1465) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1400);
-const validate1398 = (value: unknown): boolean =>
+  required(value, "data", validate1467);
+const validate1465 = (value: unknown): boolean =>
   typeof value === "string" && value === "conversation.created";
-const validate1400 = (value: unknown): boolean =>
+const validate1467 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "conversationId", validate1401) &&
-  required(value, "organizationId", validate1079) &&
-  optional(value, "title", validate1201) &&
-  required(value, "channels", validate1407) &&
+  required(value, "conversationId", validate1468) &&
+  required(value, "organizationId", validate1129) &&
+  optional(value, "title", validate1256) &&
+  required(value, "channels", validate1474) &&
   required(value, "primaryChannel", validate8) &&
-  required(value, "status", validate1410) &&
-  optional(value, "primaryContactId", validate1411) &&
+  required(value, "status", validate8) &&
+  optional(value, "primaryContactId", validate1481) &&
   required(value, "createdAt", validate2) &&
   required(value, "updatedAt", validate2);
-const validate1401 = (value: unknown): boolean =>
+const validate1468 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^conv_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1407 = (value: unknown): boolean => Array.isArray(value) && value.every(validate8);
-const validate1410 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "active" ||
-    value === "waiting" ||
-    value === "resolved" ||
-    value === "escalated" ||
-    value === "archived");
-const validate1411 = (value: unknown): boolean =>
-  validate1198(value) || validate7(value) || validate7(value);
-const validate1417 = (value: unknown): boolean =>
+const validate1474 = (value: unknown): boolean => Array.isArray(value) && value.every(validate8);
+const validate1481 = (value: unknown): boolean =>
+  validate1252(value) || validate7(value) || validate7(value);
+const validate1487 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1418) &&
+  required(value, "type", validate1488) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1400);
-const validate1418 = (value: unknown): boolean =>
+  required(value, "data", validate1467);
+const validate1488 = (value: unknown): boolean =>
   typeof value === "string" && value === "conversation.updated";
-const validate1437 = (value: unknown): boolean =>
+const validate1510 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1438) &&
+  required(value, "type", validate1511) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1400);
-const validate1438 = (value: unknown): boolean =>
+  required(value, "data", validate1467);
+const validate1511 = (value: unknown): boolean =>
   typeof value === "string" && value === "conversation.archived";
-const validate1457 = (value: unknown): boolean =>
+const validate1533 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1458) &&
+  required(value, "type", validate1534) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1460);
-const validate1458 = (value: unknown): boolean =>
+  required(value, "data", validate1536);
+const validate1534 = (value: unknown): boolean =>
   typeof value === "string" && value === "webhook.created";
-const validate1460 = (value: unknown): boolean =>
+const validate1536 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "webhookId", validate1461) &&
-  required(value, "organizationId", validate1079) &&
+  required(value, "webhookId", validate1537) &&
+  required(value, "organizationId", validate1129) &&
   required(value, "name", validate2) &&
   required(value, "url", validate2) &&
-  required(value, "eventTypes", validate54) &&
-  required(value, "channels", validate53) &&
-  required(value, "status", validate1471) &&
+  required(value, "eventTypes", validate58) &&
+  required(value, "channels", validate57) &&
+  required(value, "status", validate8) &&
   required(value, "createdAt", validate2) &&
   required(value, "updatedAt", validate2);
-const validate1461 = (value: unknown): boolean =>
+const validate1537 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^wep_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1471 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "active" || value === "disabled");
-const validate1474 = (value: unknown): boolean =>
+const validate1551 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1475) &&
+  required(value, "type", validate1552) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1460);
-const validate1475 = (value: unknown): boolean =>
+  required(value, "data", validate1536);
+const validate1552 = (value: unknown): boolean =>
   typeof value === "string" && value === "webhook.updated";
-const validate1491 = (value: unknown): boolean =>
+const validate1569 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1492) &&
+  required(value, "type", validate1570) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1460);
-const validate1492 = (value: unknown): boolean =>
+  required(value, "data", validate1536);
+const validate1570 = (value: unknown): boolean =>
   typeof value === "string" && value === "webhook.deleted";
-const validate1508 = (value: unknown): boolean =>
+const validate1587 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1509) &&
+  required(value, "type", validate1588) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate13);
-const validate1509 = (value: unknown): boolean =>
+  required(value, "data", validate14);
+const validate1588 = (value: unknown): boolean =>
   typeof value === "string" && value === "webhook.test";
-const validate1512 = (value: unknown): boolean =>
+const validate1591 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1513) &&
+  required(value, "type", validate1592) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1515);
-const validate1513 = (value: unknown): boolean =>
+  required(value, "data", validate1594);
+const validate1592 = (value: unknown): boolean =>
   typeof value === "string" && value === "domain.updated";
-const validate1515 = (value: unknown): boolean =>
+const validate1594 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "domainId", validate1516) &&
-  required(value, "organizationId", validate1079) &&
+  required(value, "domainId", validate1595) &&
+  required(value, "organizationId", validate1129) &&
   required(value, "domain", validate2) &&
-  required(value, "previousPhase", validate1519) &&
-  required(value, "phase", validate1519) &&
-  required(value, "dns", validate1521) &&
-  required(value, "provider", validate1528) &&
-  required(value, "operationId", validate1538) &&
-  required(value, "checkedAt", validate9) &&
-  required(value, "nextCheckAt", validate9) &&
-  required(value, "failure", validate1547) &&
+  required(value, "previousPhase", validate8) &&
+  required(value, "phase", validate8) &&
+  required(value, "dns", validate1602) &&
+  required(value, "provider", validate1609) &&
+  required(value, "operationId", validate1622) &&
+  required(value, "checkedAt", validate10) &&
+  required(value, "nextCheckAt", validate10) &&
+  required(value, "failure", validate1631) &&
   required(value, "updatedAt", validate2);
-const validate1516 = (value: unknown): boolean =>
+const validate1595 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^dom_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1519 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "dns-setup" ||
-    value === "provisioning" ||
-    value === "verifying" ||
-    value === "ready" ||
-    value === "degraded" ||
-    value === "failed");
-const validate1521 = (value: unknown): boolean =>
+const validate1602 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "observed", validate42) &&
-  required(value, "total", validate1180) &&
-  required(value, "satisfied", validate1180) &&
-  required(value, "missing", validate1180) &&
-  required(value, "mismatch", validate1180) &&
-  required(value, "unknown", validate1180);
-const validate1528 = (value: unknown): boolean => validate1529(value) || validate7(value);
-const validate1529 = (value: unknown): boolean =>
+  required(value, "observed", validate45) &&
+  required(value, "total", validate1232) &&
+  required(value, "satisfied", validate1232) &&
+  required(value, "missing", validate1232) &&
+  required(value, "mismatch", validate1232) &&
+  required(value, "unknown", validate1232);
+const validate1609 = (value: unknown): boolean => validate1610(value) || validate7(value);
+const validate1610 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "identity", validate1530) &&
-  optional(value, "dkim", validate1531) &&
-  optional(value, "mailFrom", validate1531);
-const validate1530 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "pending" || value === "verified" || value === "failed" || value === "unknown");
-const validate1531 = (value: unknown): boolean => validate1530(value) || validate7(value);
-const validate1538 = (value: unknown): boolean => validate1539(value) || validate7(value);
-const validate1539 = (value: unknown): boolean =>
+  required(value, "identity", validate8) &&
+  optional(value, "dkim", validate50) &&
+  optional(value, "mailFrom", validate50);
+const validate1622 = (value: unknown): boolean => validate1623(value) || validate7(value);
+const validate1623 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^op_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1547 = (value: unknown): boolean => validate1548(value) || validate7(value);
-const validate1548 = (value: unknown): boolean =>
+const validate1631 = (value: unknown): boolean => validate1632(value) || validate7(value);
+const validate1632 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "code", validate2) &&
   required(value, "message", validate2) &&
   required(value, "failedAt", validate2);
-const validate1554 = (value: unknown): boolean =>
+const validate1638 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1555) &&
+  required(value, "type", validate1639) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1557);
-const validate1555 = (value: unknown): boolean =>
+  required(value, "data", validate1641);
+const validate1639 = (value: unknown): boolean =>
   typeof value === "string" && value === "domain.warming.updated";
-const validate1557 = (value: unknown): boolean =>
+const validate1641 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "domainId", validate2) &&
   required(value, "organizationId", validate2) &&
   required(value, "domain", validate2) &&
   required(value, "planId", validate2) &&
-  required(value, "reason", validate1562) &&
-  required(value, "status", validate1563) &&
-  required(value, "holdReason", validate9) &&
-  required(value, "batch", validate1567) &&
+  required(value, "reason", validate8) &&
+  required(value, "status", validate8) &&
+  required(value, "holdReason", validate10) &&
+  required(value, "batch", validate1653) &&
   required(value, "updatedAt", validate2);
-const validate1562 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "plan-created" ||
-    value === "policy-updated" ||
-    value === "window-opened" ||
-    value === "window-cancelled" ||
-    value === "paused" ||
-    value === "resumed" ||
-    value === "held" ||
-    value === "completed");
-const validate1563 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "active" || value === "paused" || value === "completed");
-const validate1567 = (value: unknown): boolean => validate1568(value) || validate7(value);
-const validate1568 = (value: unknown): boolean =>
+const validate1653 = (value: unknown): boolean => validate1654(value) || validate7(value);
+const validate1654 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "id", validate2) &&
-  required(value, "sequence", validate16) &&
+  required(value, "sequence", validate17) &&
   required(value, "startsAt", validate2) &&
   required(value, "endsAt", validate2) &&
-  required(value, "allowanceRecipients", validate16) &&
-  required(value, "dailyGrowthPercent", validate16) &&
-  required(value, "targetDailyRecipients", validate16);
-const validate1578 = (value: unknown): boolean =>
+  required(value, "allowanceRecipients", validate17) &&
+  required(value, "dailyGrowthPercent", validate17) &&
+  required(value, "targetDailyRecipients", validate17);
+const validate1664 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1579) &&
+  required(value, "type", validate1665) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1581);
-const validate1579 = (value: unknown): boolean =>
+  required(value, "data", validate1667);
+const validate1665 = (value: unknown): boolean =>
   typeof value === "string" && value === "email.sending.paused";
-const validate1581 = (value: unknown): boolean =>
+const validate1667 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "channel", validate1080) &&
+  required(value, "organizationId", validate1129) &&
+  required(value, "namespaceId", validate1669) &&
+  required(value, "channel", validate1130) &&
   required(value, "occurredAt", validate2);
-const validate1583 = (value: unknown): boolean => validate1584(value) || validate7(value);
-const validate1584 = (value: unknown): boolean =>
+const validate1669 = (value: unknown): boolean => validate1670(value) || validate7(value);
+const validate1670 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^ns_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1588 = (value: unknown): boolean =>
+const validate1674 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1589) &&
+  required(value, "type", validate1675) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1581);
-const validate1589 = (value: unknown): boolean =>
+  required(value, "data", validate1667);
+const validate1675 = (value: unknown): boolean =>
   typeof value === "string" && value === "email.sending.resumed";
-const validate1598 = (value: unknown): boolean =>
+const validate1684 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1599) &&
+  required(value, "type", validate1685) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1601);
-const validate1599 = (value: unknown): boolean =>
+  required(value, "data", validate1687);
+const validate1685 = (value: unknown): boolean =>
   typeof value === "string" && value === "template.registration.updated";
-const validate1601 = (value: unknown): boolean =>
+const validate1687 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "id", validate1602) &&
-  required(value, "templateId", validate1603) &&
-  required(value, "publicationId", validate1604) &&
-  required(value, "templateChannelVariantId", validate1605) &&
-  required(value, "target", validate1606) &&
+  required(value, "id", validate1688) &&
+  required(value, "templateId", validate1689) &&
+  required(value, "publicationId", validate1690) &&
+  required(value, "templateChannelVariantId", validate1691) &&
+  required(value, "target", validate1692) &&
   required(value, "name", validate2) &&
   required(value, "language", validate2) &&
-  required(value, "status", validate1616) &&
-  required(value, "pendingTemplateChannelVariantId", validate1617) &&
-  required(value, "category", validate1620) &&
-  required(value, "providerCategory", validate1621) &&
-  required(value, "providerTemplateId", validate9) &&
-  required(value, "reason", validate9) &&
+  required(value, "status", validate8) &&
+  required(value, "pendingTemplateChannelVariantId", validate1704) &&
+  required(value, "category", validate8) &&
+  required(value, "providerCategory", validate50) &&
+  required(value, "providerTemplateId", validate10) &&
+  required(value, "reason", validate10) &&
   optional(value, "targetReleasedAt", validate2) &&
-  required(value, "submittedAt", validate9) &&
+  required(value, "submittedAt", validate10) &&
   required(value, "statusChangedAt", validate2) &&
   required(value, "createdAt", validate2) &&
   required(value, "updatedAt", validate2) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "previousStatus", validate1616);
-const validate1602 = (value: unknown): boolean =>
+  required(value, "organizationId", validate1129) &&
+  required(value, "previousStatus", validate8);
+const validate1688 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^treg_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1603 = (value: unknown): boolean =>
+const validate1689 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^tmpl_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1604 = (value: unknown): boolean =>
+const validate1690 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^tpub_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1605 = (value: unknown): boolean =>
+const validate1691 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^tvar_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1606 = (value: unknown): boolean => validate1607(value) || validate1610(value);
-const validate1607 = (value: unknown): boolean =>
+const validate1692 = (value: unknown): boolean => validate1693(value) || validate1696(value);
+const validate1693 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "provider", validate321) &&
-  required(value, "accountId", validate1609);
-const validate1609 = (value: unknown): boolean =>
+  required(value, "provider", validate336) &&
+  required(value, "accountId", validate1695);
+const validate1695 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^waacct_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1610 = (value: unknown): boolean =>
+const validate1696 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "provider", validate1611) &&
+  required(value, "provider", validate1697) &&
   required(value, "entityId", validate2) &&
   required(value, "headerId", validate2);
-const validate1611 = (value: unknown): boolean => typeof value === "string" && value === "dlt";
-const validate1616 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "draft" ||
-    value === "submitted" ||
-    value === "approved" ||
-    value === "rejected" ||
-    value === "paused" ||
-    value === "disabled");
-const validate1617 = (value: unknown): boolean => validate1605(value) || validate7(value);
-const validate1620 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "marketing" ||
-    value === "utility" ||
-    value === "authentication" ||
-    value === "transactional" ||
-    value === "service_implicit" ||
-    value === "service_explicit" ||
-    value === "promotional");
-const validate1621 = (value: unknown): boolean => validate1620(value) || validate7(value);
-const validate1639 = (value: unknown): boolean =>
+const validate1697 = (value: unknown): boolean => typeof value === "string" && value === "dlt";
+const validate1704 = (value: unknown): boolean => validate1691(value) || validate7(value);
+const validate1729 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1640) &&
+  required(value, "type", validate1730) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1642);
-const validate1640 = (value: unknown): boolean =>
+  required(value, "data", validate1732);
+const validate1730 = (value: unknown): boolean =>
   typeof value === "string" && value === "flow.registration.updated";
-const validate1642 = (value: unknown): boolean =>
+const validate1732 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "id", validate1643) &&
-  required(value, "flowId", validate973) &&
-  required(value, "versionId", validate979) &&
-  required(value, "versionNumber", validate1180) &&
-  required(value, "accountId", validate1609) &&
-  required(value, "providerFlowId", validate9) &&
+  required(value, "id", validate1733) &&
+  required(value, "flowId", validate1018) &&
+  required(value, "versionId", validate1025) &&
+  required(value, "versionNumber", validate1232) &&
+  required(value, "accountId", validate1695) &&
+  required(value, "providerFlowId", validate10) &&
   required(value, "name", validate2) &&
-  required(value, "status", validate1652) &&
-  required(value, "validationErrors", validate1653) &&
-  required(value, "endpointAlerts", validate1660) &&
-  required(value, "publishedAt", validate9) &&
+  required(value, "status", validate8) &&
+  required(value, "validationErrors", validate1744) &&
+  required(value, "endpointAlerts", validate1751) &&
+  required(value, "publishedAt", validate10) &&
   required(value, "statusChangedAt", validate2) &&
   required(value, "createdAt", validate2) &&
   required(value, "updatedAt", validate2) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "previousStatus", validate1678);
-const validate1643 = (value: unknown): boolean =>
+  required(value, "organizationId", validate1129) &&
+  required(value, "previousStatus", validate50);
+const validate1733 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^wafreg_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1652 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "draft" ||
-    value === "published" ||
-    value === "throttled" ||
-    value === "blocked" ||
-    value === "deprecated");
-const validate1653 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1654);
-const validate1654 = (value: unknown): boolean =>
+const validate1744 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1745);
+const validate1745 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "error", validate2) &&
   required(value, "message", validate2) &&
   optional(value, "path", validate2) &&
-  optional(value, "line", validate1180) &&
-  optional(value, "column", validate1180);
-const validate1660 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1661);
-const validate1661 = (value: unknown): boolean =>
+  optional(value, "line", validate1232) &&
+  optional(value, "column", validate1232);
+const validate1751 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1752);
+const validate1752 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "kind", validate2) &&
   required(value, "message", validate2) &&
-  required(value, "value", validate15) &&
-  required(value, "threshold", validate15) &&
+  required(value, "value", validate16) &&
+  required(value, "threshold", validate16) &&
   required(value, "activatedAt", validate2);
-const validate1678 = (value: unknown): boolean => validate1652(value) || validate7(value);
-const validate1681 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate1682) &&
-  required(value, "timestamp", validate2) &&
-  required(value, "data", validate1684);
-const validate1682 = (value: unknown): boolean =>
-  typeof value === "string" && value === "whatsapp.account.connected";
-const validate1684 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "accountId", validate1609) &&
-  required(value, "credentialStatus", validate1687);
-const validate1687 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "active" || value === "reconnect_required");
-const validate1688 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate1689) &&
-  required(value, "timestamp", validate2) &&
-  required(value, "data", validate1684);
-const validate1689 = (value: unknown): boolean =>
-  typeof value === "string" && value === "whatsapp.account.updated";
-const validate1695 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate1696) &&
-  required(value, "timestamp", validate2) &&
-  required(value, "data", validate1698);
-const validate1696 = (value: unknown): boolean =>
-  typeof value === "string" && value === "whatsapp.number.connected";
-const validate1698 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "accountId", validate1609) &&
-  required(value, "numberId", validate1704) &&
-  required(value, "phoneNumber", validate2) &&
-  required(value, "displayName", validate2) &&
-  required(value, "verificationStatus", validate1707) &&
-  required(value, "reconnected", validate42) &&
-  required(value, "setupLink", validate1709);
-const validate1704 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^wanum_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1707 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "pending" || value === "verified" || value === "failed" || value === "suspended");
-const validate1709 = (value: unknown): boolean => validate1710(value) || validate7(value);
-const validate1710 = (value: unknown): boolean =>
-  isObject(value) && required(value, "id", validate1711) && required(value, "metadata", validate13);
-const validate1711 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^wasl_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1714 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate1715) &&
-  required(value, "timestamp", validate2) &&
-  required(value, "data", validate1717);
-const validate1715 = (value: unknown): boolean =>
-  typeof value === "string" && value === "whatsapp.number.updated";
-const validate1717 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "accountId", validate1609) &&
-  required(value, "numberId", validate1704) &&
-  required(value, "phoneNumber", validate2) &&
-  required(value, "displayName", validate2) &&
-  required(value, "verificationStatus", validate1707);
-const validate1727 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate1728) &&
-  required(value, "timestamp", validate2) &&
-  required(value, "data", validate1730);
-const validate1728 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.message.received";
-const validate1730 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "mailboxId", validate6) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "message", validate1735) &&
-  required(value, "thread", validate1770);
-const validate1735 = (value: unknown): boolean =>
-  isObject(value) &&
-  optional(value, "flowSubmissionHandledBy", validate1063) &&
-  required(value, "id", validate4) &&
-  optional(value, "campaign", validate816) &&
-  optional(value, "channel", validate8) &&
-  required(value, "threadId", validate1744) &&
-  required(value, "from", validate1745) &&
-  required(value, "to", validate54) &&
-  required(value, "cc", validate54) &&
-  required(value, "subject", validate9) &&
-  required(value, "text", validate9) &&
-  required(value, "replyText", validate9) &&
-  required(value, "attachments", validate1763) &&
-  required(value, "occurredAt", validate2);
-const validate1744 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^thread_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1745 = (value: unknown): boolean =>
-  isObject(value) && required(value, "address", validate2) && optional(value, "name", validate9);
-const validate1763 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1764);
-const validate1764 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "id", validate1765) &&
-  required(value, "filename", validate2) &&
-  required(value, "contentType", validate2) &&
-  required(value, "size", validate16);
-const validate1765 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^att_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1770 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "id", validate1744) &&
-  optional(value, "endpointId", validate1772) &&
-  required(value, "subject", validate9) &&
-  required(value, "preview", validate9);
-const validate1772 = (value: unknown): boolean => validate1773(value) || validate7(value);
 const validate1773 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^mbxep_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+  isObject(value) &&
+  required(value, "type", validate1774) &&
+  required(value, "timestamp", validate2) &&
+  required(value, "data", validate1776);
+const validate1774 = (value: unknown): boolean =>
+  typeof value === "string" && value === "whatsapp.account.connected";
+const validate1776 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "organizationId", validate1129) &&
+  required(value, "accountId", validate1695) &&
+  required(value, "credentialStatus", validate8);
 const validate1781 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "type", validate1782) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1784);
+  required(value, "data", validate1776);
 const validate1782 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.message.sent";
-const validate1784 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "mailboxId", validate6) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "actionId", validate1789) &&
-  optional(value, "state", validate1790) &&
-  optional(value, "acceptedAt", validate2) &&
-  required(value, "actor", validate1792) &&
-  required(value, "message", validate1735);
+  typeof value === "string" && value === "whatsapp.account.updated";
 const validate1789 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+  isObject(value) &&
+  required(value, "type", validate1790) &&
+  required(value, "timestamp", validate2) &&
+  required(value, "data", validate1792);
 const validate1790 = (value: unknown): boolean =>
-  typeof value === "string" && value === "completed";
+  typeof value === "string" && value === "whatsapp.number.connected";
 const validate1792 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "kind", validate1793) &&
-  required(value, "id", validate2) &&
-  optional(value, "displayName", validate9) &&
-  required(value, "source", validate1798);
-const validate1793 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "user" ||
-    value === "apiKey" ||
-    value === "extension" ||
-    value === "externalAgent" ||
-    value === "samvaAgent" ||
-    value === "system");
+  required(value, "organizationId", validate1129) &&
+  required(value, "namespaceId", validate1669) &&
+  required(value, "accountId", validate1695) &&
+  required(value, "numberId", validate1798) &&
+  required(value, "phoneNumber", validate2) &&
+  required(value, "displayName", validate2) &&
+  required(value, "verificationStatus", validate8) &&
+  required(value, "reconnected", validate45) &&
+  required(value, "setupLink", validate1804);
 const validate1798 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "humanUi" ||
-    value === "externalApi" ||
-    value === "externalAgent" ||
-    value === "extension" ||
-    value === "samvaManagedAgent" ||
-    value === "system");
-const validate1834 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^wanum_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1804 = (value: unknown): boolean => validate1805(value) || validate7(value);
+const validate1805 = (value: unknown): boolean =>
+  isObject(value) && required(value, "id", validate1806) && required(value, "metadata", validate14);
+const validate1806 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^wasl_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1809 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1835) &&
+  required(value, "type", validate1810) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1837);
-const validate1835 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.action.pending_approval";
-const validate1837 = (value: unknown): boolean =>
+  required(value, "data", validate1812);
+const validate1810 = (value: unknown): boolean =>
+  typeof value === "string" && value === "whatsapp.number.updated";
+const validate1812 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "mailboxId", validate6) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "action", validate1842) &&
-  required(value, "draft", validate1912) &&
-  optional(value, "tool", validate1922);
-const validate1842 = (value: unknown): boolean =>
+  required(value, "organizationId", validate1129) &&
+  required(value, "namespaceId", validate1669) &&
+  required(value, "accountId", validate1695) &&
+  required(value, "numberId", validate1798) &&
+  required(value, "phoneNumber", validate2) &&
+  required(value, "displayName", validate2) &&
+  required(value, "verificationStatus", validate8);
+const validate1823 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "id", validate1789) &&
-  required(value, "type", validate1844) &&
-  required(value, "reviewRound", validate1845) &&
-  optional(value, "state", validate1846) &&
-  required(value, "decision", validate1847) &&
-  required(value, "threadId", validate1898) &&
-  required(value, "reason", validate9) &&
-  required(value, "proposedBy", validate1792) &&
-  required(value, "createdAt", validate2);
-const validate1844 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "sendMessage" ||
-    value === "reply" ||
-    value === "updateDraft" ||
-    value === "createNote" ||
-    value === "assignThread" ||
-    value === "changeThreadState" ||
-    value === "call" ||
-    value === "extensionRequest" ||
-    value === "toolCall" ||
-    value === "handoff");
-const validate1845 = (value: unknown): boolean =>
-  typeof value === "number" && Number.isInteger(value) && value <= 9007199254740991 && value > 0;
-const validate1846 = (value: unknown): boolean =>
-  typeof value === "string" && value === "approvalRequired";
-const validate1847 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "id", validate1848) &&
-  required(value, "reviewRound", validate1845) &&
-  required(value, "requirement", validate1850) &&
-  required(value, "decider", validate1851) &&
-  required(value, "outcome", validate1852) &&
-  required(value, "reason", validate1853) &&
-  required(value, "scopes", validate1854) &&
-  optional(value, "rule", validate1858) &&
-  optional(value, "guard", validate1865) &&
-  optional(value, "guardReason", validate1865) &&
-  optional(value, "resolution", validate1871);
-const validate1848 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^pdec_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1850 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "run" || value === "model" || value === "person" || value === "never");
-const validate1851 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "rule" || value === "model" || value === "person" || value === "agent");
-const validate1852 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "allow" || value === "hold" || value === "refuse");
-const validate1853 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1;
-const validate1854 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1855);
-const validate1855 = (value: unknown): boolean =>
-  isObject(value) && required(value, "kind", validate1856) && required(value, "id", validate1853);
-const validate1856 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "organization" ||
-    value === "connection" ||
-    value === "integration" ||
-    value === "mailbox" ||
-    value === "agent" ||
-    value === "apiKey");
-const validate1858 = (value: unknown): boolean => validate1859(value) || validate7(value);
-const validate1859 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "scope", validate1855) &&
-  required(value, "index", validate1863);
-const validate1863 = (value: unknown): boolean =>
-  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 9007199254740991;
-const validate1865 = (value: unknown): boolean => validate1853(value) || validate7(value);
-const validate1871 = (value: unknown): boolean => validate1872(value) || validate7(value);
-const validate1872 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "by", validate1873) &&
-  required(value, "at", validate2) &&
-  required(value, "as", validate1875) &&
-  optional(value, "diff", validate1876);
-const validate1873 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^user_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate1875 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "approved" || value === "edited" || value === "denied" || value === "alwaysAllowed");
-const validate1876 = (value: unknown): boolean => validate1877(value) || validate7(value);
-const validate1877 = (value: unknown): boolean =>
-  isObject(value) && optional(value, "text", validate1878) && optional(value, "html", validate1878);
-const validate1878 = (value: unknown): boolean => validate1879(value) || validate7(value);
-const validate1879 = (value: unknown): boolean =>
-  isObject(value) && required(value, "before", validate9) && required(value, "after", validate9);
-const validate1898 = (value: unknown): boolean => validate1744(value) || validate7(value);
-const validate1912 = (value: unknown): boolean => validate1913(value) || validate7(value);
-const validate1913 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "to", validate54) &&
-  required(value, "cc", validate54) &&
-  required(value, "subject", validate9);
-const validate1922 = (value: unknown): boolean => validate1923(value) || validate7(value);
-const validate1923 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "name", validate1924) &&
-  required(value, "argumentsHash", validate1925) &&
-  required(value, "arguments", validate13);
-const validate1924 = (value: unknown): boolean =>
-  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 128;
-const validate1925 = (value: unknown): boolean =>
-  typeof value === "string" && new RegExp("^[0-9a-f]{64}$", "u").test(value);
-const validate1928 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate1929) &&
+  required(value, "type", validate1824) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1931);
-const validate1929 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.action.resolved";
-const validate1931 = (value: unknown): boolean =>
+  required(value, "data", validate1826);
+const validate1824 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.message.received";
+const validate1826 = (value: unknown): boolean =>
   isObject(value) &&
+  optional(value, "duplicateBounce", validate866) &&
   required(value, "mailboxId", validate6) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "action", validate1936) &&
-  required(value, "resolution", validate1951);
-const validate1936 = (value: unknown): boolean =>
+  required(value, "namespaceId", validate1669) &&
+  required(value, "message", validate1832) &&
+  required(value, "thread", validate1868);
+const validate1832 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "id", validate1789) &&
-  required(value, "type", validate1844) &&
-  required(value, "reviewRound", validate1845) &&
-  required(value, "threadId", validate1898) &&
-  required(value, "proposedBy", validate1792) &&
-  required(value, "createdAt", validate2);
-const validate1951 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "outcome", validate1952) &&
-  required(value, "actor", validate1792) &&
-  required(value, "resolvedAt", validate2) &&
-  required(value, "reason", validate9);
-const validate1952 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "approved" || value === "denied" || value === "cancelled");
-const validate1964 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate1965) &&
-  required(value, "timestamp", validate2) &&
-  required(value, "data", validate1967);
-const validate1965 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.message.spam";
-const validate1967 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "mailboxId", validate6) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "disposition", validate1972) &&
-  required(value, "threadId", validate1898) &&
-  required(value, "reason", validate813) &&
-  required(value, "source", validate1979) &&
-  required(value, "message", validate1980);
-const validate1972 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "spam" || value === "isolated");
-const validate1979 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "receipt" || value === "classifier" || value === "reader");
-const validate1980 = (value: unknown): boolean =>
-  isObject(value) &&
+  optional(value, "flowSubmissionHandledBy", validate1113) &&
   required(value, "id", validate4) &&
-  required(value, "from", validate1745) &&
-  required(value, "subject", validate9) &&
-  required(value, "receivedAt", validate2);
-const validate1991 = (value: unknown): boolean =>
+  optional(value, "campaign", validate858) &&
+  optional(value, "channel", validate8) &&
+  required(value, "threadId", validate1842) &&
+  required(value, "from", validate1843) &&
+  required(value, "to", validate58) &&
+  required(value, "cc", validate58) &&
+  required(value, "subject", validate10) &&
+  required(value, "text", validate10) &&
+  required(value, "replyText", validate10) &&
+  required(value, "attachments", validate1861) &&
+  required(value, "occurredAt", validate2);
+const validate1842 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^thread_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1843 = (value: unknown): boolean =>
+  isObject(value) && required(value, "address", validate2) && optional(value, "name", validate10);
+const validate1861 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1862);
+const validate1862 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate1992) &&
+  required(value, "id", validate1863) &&
+  required(value, "filename", validate2) &&
+  required(value, "contentType", validate2) &&
+  required(value, "size", validate17);
+const validate1863 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^att_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1868 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "id", validate1842) &&
+  optional(value, "endpointId", validate1870) &&
+  required(value, "subject", validate10) &&
+  required(value, "preview", validate10);
+const validate1870 = (value: unknown): boolean => validate1871(value) || validate7(value);
+const validate1871 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^mbxep_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1879 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate1880) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate1994);
-const validate1992 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.message.discarded";
-const validate1994 = (value: unknown): boolean =>
+  required(value, "data", validate1882);
+const validate1880 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.message.sent";
+const validate1882 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "mailboxId", validate6) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "discardedBy", validate1792) &&
-  required(value, "disposition", validate2006) &&
-  required(value, "reason", validate814) &&
-  required(value, "message", validate1980);
-const validate2006 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "quarantined" || value === "isolated");
-const validate2019 = (value: unknown): boolean =>
+  required(value, "namespaceId", validate1669) &&
+  required(value, "actionId", validate1887) &&
+  optional(value, "state", validate1888) &&
+  optional(value, "acceptedAt", validate2) &&
+  required(value, "actor", validate1890) &&
+  required(value, "message", validate1832);
+const validate1887 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1888 = (value: unknown): boolean =>
+  typeof value === "string" && value === "completed";
+const validate1890 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate2020) &&
+  required(value, "kind", validate8) &&
+  required(value, "id", validate2) &&
+  optional(value, "displayName", validate10) &&
+  required(value, "source", validate8);
+const validate1935 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate1936) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate2022);
-const validate2020 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.thread.deleted";
-const validate2022 = (value: unknown): boolean =>
+  required(value, "data", validate1938);
+const validate1936 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.action.pending_approval";
+const validate1938 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "mailboxId", validate6) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "threadId", validate1744);
-const validate2028 = (value: unknown): boolean =>
+  required(value, "namespaceId", validate1669) &&
+  required(value, "action", validate1943) &&
+  required(value, "draft", validate2022) &&
+  optional(value, "tool", validate2032);
+const validate1943 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate2029) &&
+  required(value, "id", validate1887) &&
+  required(value, "type", validate8) &&
+  required(value, "reviewRound", validate1947) &&
+  optional(value, "state", validate1948) &&
+  required(value, "decision", validate1949) &&
+  required(value, "threadId", validate2006) &&
+  required(value, "reason", validate10) &&
+  required(value, "proposedBy", validate1890) &&
+  required(value, "createdAt", validate2);
+const validate1947 = (value: unknown): boolean =>
+  typeof value === "number" && Number.isInteger(value) && value <= 9007199254740991 && value > 0;
+const validate1948 = (value: unknown): boolean =>
+  typeof value === "string" && value === "approvalRequired";
+const validate1949 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "id", validate1950) &&
+  required(value, "reviewRound", validate1947) &&
+  required(value, "requirement", validate8) &&
+  required(value, "decider", validate8) &&
+  required(value, "outcome", validate8) &&
+  required(value, "reason", validate1958) &&
+  required(value, "scopes", validate1959) &&
+  optional(value, "rule", validate1964) &&
+  optional(value, "guard", validate1972) &&
+  optional(value, "guardReason", validate1972) &&
+  optional(value, "resolution", validate1978);
+const validate1950 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^pdec_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1958 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1;
+const validate1959 = (value: unknown): boolean => Array.isArray(value) && value.every(validate1960);
+const validate1960 = (value: unknown): boolean =>
+  isObject(value) && required(value, "kind", validate8) && required(value, "id", validate1958);
+const validate1964 = (value: unknown): boolean => validate1965(value) || validate7(value);
+const validate1965 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "scope", validate1960) &&
+  required(value, "index", validate1970);
+const validate1970 = (value: unknown): boolean =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 9007199254740991;
+const validate1972 = (value: unknown): boolean => validate1958(value) || validate7(value);
+const validate1978 = (value: unknown): boolean => validate1979(value) || validate7(value);
+const validate1979 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "by", validate1980) &&
+  required(value, "at", validate2) &&
+  required(value, "as", validate8) &&
+  optional(value, "diff", validate1984);
+const validate1980 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^user_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
+const validate1984 = (value: unknown): boolean => validate1985(value) || validate7(value);
+const validate1985 = (value: unknown): boolean =>
+  isObject(value) && optional(value, "text", validate1986) && optional(value, "html", validate1986);
+const validate1986 = (value: unknown): boolean => validate1987(value) || validate7(value);
+const validate1987 = (value: unknown): boolean =>
+  isObject(value) && required(value, "before", validate10) && required(value, "after", validate10);
+const validate2006 = (value: unknown): boolean => validate1842(value) || validate7(value);
+const validate2022 = (value: unknown): boolean => validate2023(value) || validate7(value);
+const validate2023 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "to", validate58) &&
+  required(value, "cc", validate58) &&
+  required(value, "subject", validate10);
+const validate2032 = (value: unknown): boolean => validate2033(value) || validate7(value);
+const validate2033 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "name", validate2034) &&
+  required(value, "argumentsHash", validate2035) &&
+  required(value, "arguments", validate14);
+const validate2034 = (value: unknown): boolean =>
+  typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 128;
+const validate2035 = (value: unknown): boolean =>
+  typeof value === "string" && new RegExp("^[0-9a-f]{64}$", "u").test(value);
+const validate2038 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate2039) &&
   required(value, "timestamp", validate2) &&
-  required(value, "data", validate2031);
-const validate2029 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.message.delivered";
-const validate2031 = (value: unknown): boolean =>
+  required(value, "data", validate2041);
+const validate2039 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.action.resolved";
+const validate2041 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "mailboxId", validate6) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "threadId", validate1744) &&
-  required(value, "actionId", validate1789) &&
-  required(value, "messageId", validate4) &&
-  required(value, "channel", validate8) &&
-  required(value, "recipient", validate2) &&
-  required(value, "occurredAt", validate2) &&
-  required(value, "status", validate2042);
-const validate2042 = (value: unknown): boolean =>
-  typeof value === "string" && value === "delivered";
-const validate2043 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate2044) &&
-  required(value, "timestamp", validate2) &&
-  required(value, "data", validate2046);
-const validate2044 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.message.read";
+  required(value, "namespaceId", validate1669) &&
+  required(value, "action", validate2046) &&
+  required(value, "resolution", validate2064);
 const validate2046 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "mailboxId", validate6) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "threadId", validate1744) &&
-  required(value, "actionId", validate1789) &&
-  required(value, "messageId", validate4) &&
-  required(value, "channel", validate8) &&
-  required(value, "recipient", validate2) &&
-  required(value, "occurredAt", validate2) &&
-  required(value, "status", validate2057);
-const validate2057 = (value: unknown): boolean => typeof value === "string" && value === "read";
-const validate2058 = (value: unknown): boolean =>
+  required(value, "id", validate1887) &&
+  required(value, "type", validate8) &&
+  required(value, "reviewRound", validate1947) &&
+  required(value, "threadId", validate2006) &&
+  required(value, "proposedBy", validate1890) &&
+  required(value, "createdAt", validate2);
+const validate2064 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "type", validate2059) &&
-  required(value, "timestamp", validate2) &&
-  required(value, "data", validate2061);
-const validate2059 = (value: unknown): boolean =>
-  typeof value === "string" && value === "mailbox.message.failed";
-const validate2061 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "mailboxId", validate6) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "threadId", validate1744) &&
-  required(value, "actionId", validate1789) &&
-  required(value, "messageId", validate4) &&
-  required(value, "channel", validate8) &&
-  required(value, "recipient", validate2) &&
-  required(value, "occurredAt", validate2) &&
-  required(value, "status", validate2072) &&
-  required(value, "error", validate2073);
-const validate2072 = (value: unknown): boolean => typeof value === "string" && value === "failed";
-const validate2073 = (value: unknown): boolean =>
-  isObject(value) && required(value, "code", validate9) && required(value, "message", validate9);
+  required(value, "outcome", validate8) &&
+  required(value, "actor", validate1890) &&
+  required(value, "resolvedAt", validate2) &&
+  required(value, "reason", validate10);
 const validate2080 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "type", validate2081) &&
   required(value, "timestamp", validate2) &&
   required(value, "data", validate2083);
 const validate2081 = (value: unknown): boolean =>
-  typeof value === "string" && value === "journey.webhook";
+  typeof value === "string" && value === "mailbox.message.spam";
 const validate2083 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "organizationId", validate1079) &&
-  required(value, "journeyId", validate96) &&
-  required(value, "journeyVersion", validate1180) &&
-  required(value, "runId", validate97) &&
-  required(value, "nodeId", validate2) &&
-  required(value, "contact", validate2089) &&
-  required(value, "data", validate13);
-const validate2089 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "id", validate1198) &&
-  required(value, "externalId", validate9) &&
-  required(value, "email", validate9);
-const validate2098 = (value: unknown): boolean =>
-  isObject(value) &&
-  required(value, "type", validate2099) &&
-  required(value, "timestamp", validate2) &&
-  required(value, "data", validate2101);
+  required(value, "mailboxId", validate6) &&
+  required(value, "namespaceId", validate1669) &&
+  required(value, "disposition", validate8) &&
+  required(value, "threadId", validate2006) &&
+  required(value, "reason", validate50) &&
+  required(value, "source", validate8) &&
+  required(value, "message", validate2099);
 const validate2099 = (value: unknown): boolean =>
-  typeof value === "string" && value === "call.completed";
-const validate2101 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "id", validate2102) &&
-  required(value, "namespaceId", validate1583) &&
-  required(value, "agentId", validate2106) &&
-  required(value, "contactId", validate2107) &&
-  required(value, "direction", validate2110) &&
-  required(value, "phoneNumberId", validate2111) &&
-  required(value, "from", validate2112) &&
-  required(value, "to", validate2112) &&
-  required(value, "status", validate2114) &&
-  required(value, "outcome", validate2115) &&
-  required(value, "summary", validate9) &&
-  required(value, "variables", validate13) &&
-  required(value, "outcomes", validate2122) &&
-  required(value, "window", validate2126) &&
-  required(value, "maxAttempts", validate1180) &&
-  required(value, "attempts", validate1180) &&
-  required(value, "nextAttemptAt", validate9) &&
-  required(value, "answeredAt", validate9) &&
-  required(value, "endedAt", validate9) &&
-  required(value, "durationSeconds", validate1180) &&
-  required(value, "transcript", validate2147) &&
-  required(value, "recorded", validate42) &&
+  required(value, "id", validate4) &&
+  required(value, "from", validate1843) &&
+  required(value, "subject", validate10) &&
+  required(value, "receivedAt", validate2);
+const validate2110 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate2111) &&
+  required(value, "timestamp", validate2) &&
+  required(value, "data", validate2113);
+const validate2111 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.message.discarded";
+const validate2113 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "mailboxId", validate6) &&
+  required(value, "namespaceId", validate1669) &&
+  required(value, "discardedBy", validate1890) &&
+  required(value, "disposition", validate8) &&
+  required(value, "reason", validate8) &&
+  required(value, "message", validate2099);
+const validate2142 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate2143) &&
+  required(value, "timestamp", validate2) &&
+  required(value, "data", validate2145);
+const validate2143 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.thread.deleted";
+const validate2145 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "mailboxId", validate6) &&
+  required(value, "namespaceId", validate1669) &&
+  required(value, "threadId", validate1842);
+const validate2151 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate2152) &&
+  required(value, "timestamp", validate2) &&
+  required(value, "data", validate2154);
+const validate2152 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.message.delivered";
+const validate2154 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "mailboxId", validate6) &&
+  required(value, "namespaceId", validate1669) &&
+  required(value, "threadId", validate1842) &&
+  required(value, "actionId", validate1887) &&
+  required(value, "messageId", validate4) &&
+  required(value, "channel", validate8) &&
+  required(value, "recipient", validate2) &&
+  required(value, "occurredAt", validate2) &&
+  required(value, "status", validate2166);
+const validate2166 = (value: unknown): boolean =>
+  typeof value === "string" && value === "delivered";
+const validate2167 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate2168) &&
+  required(value, "timestamp", validate2) &&
+  required(value, "data", validate2170);
+const validate2168 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.message.read";
+const validate2170 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "mailboxId", validate6) &&
+  required(value, "namespaceId", validate1669) &&
+  required(value, "threadId", validate1842) &&
+  required(value, "actionId", validate1887) &&
+  required(value, "messageId", validate4) &&
+  required(value, "channel", validate8) &&
+  required(value, "recipient", validate2) &&
+  required(value, "occurredAt", validate2) &&
+  required(value, "status", validate2182);
+const validate2182 = (value: unknown): boolean => typeof value === "string" && value === "read";
+const validate2183 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate2184) &&
+  required(value, "timestamp", validate2) &&
+  required(value, "data", validate2186);
+const validate2184 = (value: unknown): boolean =>
+  typeof value === "string" && value === "mailbox.message.failed";
+const validate2186 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "mailboxId", validate6) &&
+  required(value, "namespaceId", validate1669) &&
+  required(value, "threadId", validate1842) &&
+  required(value, "actionId", validate1887) &&
+  required(value, "messageId", validate4) &&
+  required(value, "channel", validate8) &&
+  required(value, "recipient", validate2) &&
+  required(value, "occurredAt", validate2) &&
+  required(value, "status", validate2198) &&
+  required(value, "error", validate2199);
+const validate2198 = (value: unknown): boolean => typeof value === "string" && value === "failed";
+const validate2199 = (value: unknown): boolean =>
+  isObject(value) && required(value, "code", validate10) && required(value, "message", validate10);
+const validate2206 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate2207) &&
+  required(value, "timestamp", validate2) &&
+  required(value, "data", validate2209);
+const validate2207 = (value: unknown): boolean =>
+  typeof value === "string" && value === "journey.webhook";
+const validate2209 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "organizationId", validate1129) &&
+  required(value, "journeyId", validate101) &&
+  required(value, "journeyVersion", validate1232) &&
+  required(value, "runId", validate102) &&
+  required(value, "nodeId", validate2) &&
+  required(value, "contact", validate2215) &&
+  required(value, "data", validate14);
+const validate2215 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "id", validate1252) &&
+  required(value, "externalId", validate10) &&
+  required(value, "email", validate10);
+const validate2224 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "type", validate2225) &&
+  required(value, "timestamp", validate2) &&
+  required(value, "data", validate2227);
+const validate2225 = (value: unknown): boolean =>
+  typeof value === "string" && value === "call.completed";
+const validate2227 = (value: unknown): boolean =>
+  isObject(value) &&
+  required(value, "id", validate2228) &&
+  required(value, "namespaceId", validate1669) &&
+  required(value, "agentId", validate2232) &&
+  required(value, "contactId", validate2233) &&
+  required(value, "direction", validate8) &&
+  required(value, "phoneNumberId", validate2238) &&
+  required(value, "from", validate2239) &&
+  required(value, "to", validate2239) &&
+  required(value, "status", validate8) &&
+  required(value, "outcome", validate2243) &&
+  required(value, "summary", validate10) &&
+  required(value, "variables", validate14) &&
+  required(value, "outcomes", validate2250) &&
+  required(value, "window", validate2254) &&
+  required(value, "maxAttempts", validate1232) &&
+  required(value, "attempts", validate1232) &&
+  required(value, "nextAttemptAt", validate10) &&
+  required(value, "answeredAt", validate10) &&
+  required(value, "endedAt", validate10) &&
+  required(value, "durationSeconds", validate1232) &&
+  required(value, "transcript", validate2276) &&
+  required(value, "recorded", validate45) &&
   required(value, "createdAt", validate2) &&
   required(value, "updatedAt", validate2);
-const validate2102 = (value: unknown): boolean =>
+const validate2228 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^call_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate2106 = (value: unknown): boolean =>
+const validate2232 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^agt_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate2107 = (value: unknown): boolean => validate1198(value) || validate7(value);
-const validate2110 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "outbound" || value === "inbound");
-const validate2111 = (value: unknown): boolean =>
+const validate2233 = (value: unknown): boolean => validate1252(value) || validate7(value);
+const validate2238 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^phone_[0-9a-hjkmnp-tv-z]{16,24}$", "u").test(value);
-const validate2112 = (value: unknown): boolean =>
+const validate2239 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^\\+[1-9]\\d{1,14}$", "u").test(value);
-const validate2114 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "queued" ||
-    value === "dialing" ||
-    value === "in_progress" ||
-    value === "completed" ||
-    value === "canceled");
-const validate2115 = (value: unknown): boolean => validate2116(value) || validate7(value);
-const validate2116 = (value: unknown): boolean =>
+const validate2243 = (value: unknown): boolean => validate2244(value) || validate7(value);
+const validate2244 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^[a-z][a-z0-9_]{0,63}$", "u").test(value);
-const validate2122 = (value: unknown): boolean => Array.isArray(value) && value.every(validate2123);
-const validate2123 = (value: unknown): boolean =>
+const validate2250 = (value: unknown): boolean => Array.isArray(value) && value.every(validate2251);
+const validate2251 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "name", validate2116) &&
-  required(value, "description", validate2125);
-const validate2125 = (value: unknown): boolean =>
+  required(value, "name", validate2244) &&
+  required(value, "description", validate2253);
+const validate2253 = (value: unknown): boolean =>
   typeof value === "string" && Array.from(value).length >= 1 && Array.from(value).length <= 500;
-const validate2126 = (value: unknown): boolean => validate2127(value) || validate7(value);
-const validate2127 = (value: unknown): boolean =>
+const validate2254 = (value: unknown): boolean => validate2255(value) || validate7(value);
+const validate2255 = (value: unknown): boolean =>
   isObject(value) &&
   required(value, "timeZone", validate2) &&
-  required(value, "ranges", validate2129);
-const validate2129 = (value: unknown): boolean =>
-  Array.isArray(value) && value.length >= 1 && value.length <= 28 && value.every(validate2130);
-const validate2130 = (value: unknown): boolean =>
+  required(value, "ranges", validate2257);
+const validate2257 = (value: unknown): boolean =>
+  Array.isArray(value) && value.length >= 1 && value.length <= 28 && value.every(validate2258);
+const validate2258 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "day", validate2131) &&
-  required(value, "opens", validate2132) &&
-  required(value, "closes", validate2132);
-const validate2131 = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (value === "monday" ||
-    value === "tuesday" ||
-    value === "wednesday" ||
-    value === "thursday" ||
-    value === "friday" ||
-    value === "saturday" ||
-    value === "sunday");
-const validate2132 = (value: unknown): boolean =>
+  required(value, "day", validate8) &&
+  required(value, "opens", validate2261) &&
+  required(value, "closes", validate2261);
+const validate2261 = (value: unknown): boolean =>
   typeof value === "string" && new RegExp("^(?:[01]\\d|2[0-3]):[0-5]\\d$", "u").test(value);
-const validate2147 = (value: unknown): boolean => validate2148(value) || validate7(value);
-const validate2148 = (value: unknown): boolean =>
-  Array.isArray(value) && value.length <= 2000 && value.every(validate2149);
-const validate2149 = (value: unknown): boolean =>
+const validate2276 = (value: unknown): boolean => validate2277(value) || validate7(value);
+const validate2277 = (value: unknown): boolean =>
+  Array.isArray(value) && value.length <= 2000 && value.every(validate2278);
+const validate2278 = (value: unknown): boolean =>
   isObject(value) &&
-  required(value, "speaker", validate2150) &&
-  required(value, "text", validate2151) &&
-  required(value, "offsetMs", validate1863) &&
-  optional(value, "interrupted", validate42);
-const validate2150 = (value: unknown): boolean =>
-  typeof value === "string" && (value === "agent" || value === "contact");
-const validate2151 = (value: unknown): boolean =>
+  required(value, "speaker", validate8) &&
+  required(value, "text", validate2281) &&
+  required(value, "offsetMs", validate1970) &&
+  optional(value, "interrupted", validate45);
+const validate2281 = (value: unknown): boolean =>
   typeof value === "string" && Array.from(value).length <= 4000;
 /** The predicate for an event type this package knows, so both entry points share one table. */
 const predicateFor = (type: string): Predicate | undefined => {
@@ -1771,95 +1514,95 @@ const predicateFor = (type: string): Predicate | undefined => {
     case "message.sent":
       return validate0;
     case "message.delivered":
-      return validate104;
+      return validate109;
     case "message.read":
-      return validate208;
+      return validate218;
     case "message.failed":
-      return validate312;
+      return validate327;
     case "message.bounced":
-      return validate519;
+      return validate544;
     case "message.complained":
-      return validate619;
+      return validate649;
     case "message.received":
-      return validate719;
+      return validate754;
     case "message.opened":
-      return validate1074;
+      return validate1124;
     case "message.clicked":
-      return validate1122;
+      return validate1173;
     case "message.outcome":
-      return validate1174;
+      return validate1226;
     case "contact.created":
-      return validate1194;
+      return validate1248;
     case "contact.updated":
-      return validate1218;
+      return validate1274;
     case "contact.deleted":
-      return validate1242;
+      return validate1300;
     case "contact.subscribed":
-      return validate1266;
+      return validate1326;
     case "contact.unsubscribed":
-      return validate1304;
+      return validate1365;
     case "contact.resubscribed":
-      return validate1342;
+      return validate1404;
     case "contact.consent_changed":
-      return validate1380;
+      return validate1443;
     case "conversation.created":
-      return validate1397;
+      return validate1464;
     case "conversation.updated":
-      return validate1417;
+      return validate1487;
     case "conversation.archived":
-      return validate1437;
+      return validate1510;
     case "webhook.created":
-      return validate1457;
+      return validate1533;
     case "webhook.updated":
-      return validate1474;
+      return validate1551;
     case "webhook.deleted":
-      return validate1491;
+      return validate1569;
     case "webhook.test":
-      return validate1508;
+      return validate1587;
     case "domain.updated":
-      return validate1512;
+      return validate1591;
     case "domain.warming.updated":
-      return validate1554;
+      return validate1638;
     case "email.sending.paused":
-      return validate1578;
+      return validate1664;
     case "email.sending.resumed":
-      return validate1588;
+      return validate1674;
     case "template.registration.updated":
-      return validate1598;
+      return validate1684;
     case "flow.registration.updated":
-      return validate1639;
+      return validate1729;
     case "whatsapp.account.connected":
-      return validate1681;
+      return validate1773;
     case "whatsapp.account.updated":
-      return validate1688;
-    case "whatsapp.number.connected":
-      return validate1695;
-    case "whatsapp.number.updated":
-      return validate1714;
-    case "mailbox.message.received":
-      return validate1727;
-    case "mailbox.message.sent":
       return validate1781;
+    case "whatsapp.number.connected":
+      return validate1789;
+    case "whatsapp.number.updated":
+      return validate1809;
+    case "mailbox.message.received":
+      return validate1823;
+    case "mailbox.message.sent":
+      return validate1879;
     case "mailbox.action.pending_approval":
-      return validate1834;
+      return validate1935;
     case "mailbox.action.resolved":
-      return validate1928;
+      return validate2038;
     case "mailbox.message.spam":
-      return validate1964;
-    case "mailbox.message.discarded":
-      return validate1991;
-    case "mailbox.thread.deleted":
-      return validate2019;
-    case "mailbox.message.delivered":
-      return validate2028;
-    case "mailbox.message.read":
-      return validate2043;
-    case "mailbox.message.failed":
-      return validate2058;
-    case "journey.webhook":
       return validate2080;
+    case "mailbox.message.discarded":
+      return validate2110;
+    case "mailbox.thread.deleted":
+      return validate2142;
+    case "mailbox.message.delivered":
+      return validate2151;
+    case "mailbox.message.read":
+      return validate2167;
+    case "mailbox.message.failed":
+      return validate2183;
+    case "journey.webhook":
+      return validate2206;
     case "call.completed":
-      return validate2098;
+      return validate2224;
     default:
       return undefined;
   }

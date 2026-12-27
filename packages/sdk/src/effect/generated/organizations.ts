@@ -161,7 +161,6 @@ export type OrganizationsUpdateRequestJson = {
   readonly avatarUrl?: string | null | null;
   readonly defaultRegion?: PhoneRegion | null;
   readonly timezone?: IanaTimezone | null;
-  readonly isActive?: boolean | null;
   readonly metadata?: { readonly [x: string]: JsonValue } | null;
   readonly replyToDefault?: globalThis.ReadonlyArray<string> | null;
   readonly emailFooterEnabledDefault?: boolean | null;
@@ -192,7 +191,6 @@ export const OrganizationsUpdateRequestJson = /* @__PURE__ */ (() =>
     ),
     defaultRegion: Schema.optionalKey(Schema.Union([PhoneRegion, Schema.Null])),
     timezone: Schema.optionalKey(Schema.Union([IanaTimezone, Schema.Null])),
-    isActive: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     metadata: Schema.optionalKey(
       Schema.Union([Schema.Record(Schema.String, JsonValue), Schema.Null]),
     ),
@@ -786,7 +784,7 @@ export const OrganizationsDeleteEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Delete the current organization")
     .annotate(
       OpenApi.Description,
-      "Starts an owner-authorized organization deletion operation, confirming the organization name in the request. Repeating the same request with the same Idempotency-Key returns the existing organization-scoped operation.",
+      "Starts an owner-authorized organization deletion operation, confirming the organization name in the request. Deleting the last organization on a billing account ends its paid plan at the close of the current billing period. Repeating the same request with the same Idempotency-Key returns the existing organization-scoped operation.",
     ))();
 export const OrganizationsAssignPersonalMailboxEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post(
@@ -815,7 +813,7 @@ export const OrganizationsAssignPersonalMailboxEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Assign a personal mailbox")
     .annotate(
       OpenApi.Description,
-      "Assigns a personal address to an existing member. Only organization owners and admins may assign it; the member receives the sole user grant. Returns the mailbox ID without granting the assigner access.",
+      "Assigns a personal address to an existing member. Only organization owners and admins may assign it; the member receives the sole user grant. On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Returns the mailbox ID without granting the assigner access.",
     ))();
 export const OrganizationsInviteMemberEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("organizationsInviteMember", "/v1/organizations/members/invitations", {

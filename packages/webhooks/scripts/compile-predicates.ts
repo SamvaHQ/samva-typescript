@@ -129,10 +129,15 @@ export const compilePredicates = () => {
       tests.add(`new RegExp(${JSON.stringify(pattern)}, "u").test(value)`);
     }
     if (schema.anyOf !== undefined) {
+      let members = schemas(schema.anyOf);
+      // A bare string member accepts whatever the other string members do, so they are not emitted.
+      const anyString = members.find(
+        (member) => member.type === "string" && Object.keys(member).length === 1,
+      );
+      if (anyString !== undefined)
+        members = members.filter((member) => member === anyString || member.type !== "string");
       tests.add(
-        `(${schemas(schema.anyOf)
-          .map((member) => `${compile(member, definitions)}(value)`)
-          .join(" || ")})`,
+        `(${members.map((member) => `${compile(member, definitions)}(value)`).join(" || ")})`,
       );
     }
     if (schema.items !== undefined) {

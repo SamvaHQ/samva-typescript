@@ -13,7 +13,7 @@ import {
   agentsPublish,
   agentsPublishVersion,
   agentsListVersions,
-  agentsContinueOnStandard,
+  agentsContinueOnAuto,
   agentsListProcedures,
   agentsGetProcedure,
   agentsStartProcedureRun,
@@ -34,7 +34,7 @@ import {
   AgentsPublishEndpoint,
   AgentsPublishVersionEndpoint,
   AgentsListVersionsEndpoint,
-  AgentsContinueOnStandardEndpoint,
+  AgentsContinueOnAutoEndpoint,
   AgentsListProceduresEndpoint,
   AgentsGetProcedureEndpoint,
   AgentsStartProcedureRunEndpoint,
@@ -88,10 +88,10 @@ export const listVersions = /* @__PURE__ */ operation(
   AgentsListVersionsEndpoint,
   agentsListVersions,
 );
-export const continueOnStandard = /* @__PURE__ */ operation(
-  "agentsContinueOnStandard",
-  AgentsContinueOnStandardEndpoint,
-  agentsContinueOnStandard,
+export const continueOnAuto = /* @__PURE__ */ operation(
+  "agentsContinueOnAuto",
+  AgentsContinueOnAutoEndpoint,
+  agentsContinueOnAuto,
 );
 export const listProcedures = /* @__PURE__ */ operation(
   "agentsListProcedures",

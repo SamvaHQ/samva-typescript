@@ -37,6 +37,7 @@ import type {
   DeliveryUnavailableError,
 } from "./errors";
 import { SamvaErrorMetadata } from "./generated-metadata";
+import { adviseRetry } from "./internal/retry-advice";
 
 export type ErrorCategory =
   | "auth"
@@ -74,8 +75,6 @@ export const categoriesOf = (error: unknown): ReadonlyArray<ErrorCategory> =>
 
 export const hasCategory = (error: unknown, category: ErrorCategory): boolean =>
   categoriesOf(error).includes(category);
-
-const isRetryableError = (error: unknown): boolean => outcomeOf(error)?.retryable ?? false;
 
 // Category → error-class map for classes whose membership is TOTAL (every
 // instance belongs). Only these may be `Exclude`d from the error channel by the
@@ -155,9 +154,16 @@ const isAttemptTimeout = (error: unknown): boolean =>
 export const isTransient = (error: unknown): boolean =>
   hasCategory(error, "transient") || isRequestTransportError(error) || isAttemptTimeout(error);
 
-/** True when an error is declared safe to retry (throttling / transient / transport / timeout). */
+/**
+ * True when a failure is worth retrying: an error declared retryable, a transport failure or attempt
+ * timeout, or a `429`, `500`, `502`, `503` or `504` whose body is not a Samva error. It says nothing
+ * about the operation: repeat a write only if it is idempotent.
+ */
 export const isRetryable = (error: unknown): boolean =>
-  isRetryableError(error) || isRequestTransportError(error) || isAttemptTimeout(error);
+  adviseRetry(
+    error,
+    isRequestTransportError(error) || isAttemptTimeout(error) ? true : outcomeOf(error)?.retryable,
+  ).retry;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Catch combinators — narrow the caught category out of the error channel
