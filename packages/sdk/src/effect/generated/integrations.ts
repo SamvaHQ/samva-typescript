@@ -210,7 +210,9 @@ export const IntegrationsListQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({
+          description: "Items per page: 10 by default. A larger value also returns at most 10.",
+        })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -376,7 +378,10 @@ export const IntegrationsListToolsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        Schema.Finite.annotate({
+          description: "Items per page. The default and maximum are both 50.",
+        })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isGreaterThanOrEqualTo(1).annotate({
               expected: "a value greater than or equal to 1",
@@ -546,7 +551,7 @@ export const IntegrationsListEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List integrations")
     .annotate(
       OpenApi.Description,
-      "Returns a bounded page of installed integrations, newest first, with compact tool summaries. Follow nextCursor and each integration's toolPage.nextCursor for the complete inventory.",
+      "Returns a bounded page of installed integrations, newest first, with compact tool summaries. Use nextCursor to request the next page. A short page can still have more results. Stop when nextCursor is null. Follow each integration's toolPage.nextCursor for the rest of its tools.",
     ))();
 export const IntegrationsInstallEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("integrationsInstall", "/v1/integrations", {
@@ -676,7 +681,7 @@ export const IntegrationsListToolsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List integration tools")
     .annotate(
       OpenApi.Description,
-      "Returns a page of the tools an integration gives agents. Pass nextCursor back as cursor. If the integration's tools change during pagination, the request returns 409. Restart without a cursor.",
+      "Returns a page of the tools an integration gives agents, in catalog order. Pass nextCursor back as cursor. If the integration's tools change during pagination, the request returns 409. Restart without a cursor.",
     ))();
 export const IntegrationsReadToolEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("integrationsReadTool", "/v1/integrations/:integrationId/tools/:tool", {

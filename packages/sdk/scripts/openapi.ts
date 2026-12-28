@@ -1,6 +1,6 @@
 /**
  * Write the OpenAPI document the SDK is generated from: the public document built from the API
- * contracts (`@samva/openapi/document`) plus the one generator-specific transform below.
+ * contracts (`@samva/openapi/document`) plus the generator-specific transforms below.
  */
 
 import fs from "node:fs";
@@ -54,9 +54,53 @@ const inlineRequestBodies = (input: OpenApiDocument): void => {
   }
 };
 
+const withoutKey = (value: Schema.Json | undefined, key: string): void => {
+  if (isObject(value)) Reflect.deleteProperty(value, key);
+};
+
+/**
+ * Drop what the document says only to readers. The SDK's types come from the schemas, so examples
+ * and response headers would add nothing to them. Its one client carries the caller's credential
+ * for every operation, so an operation's own accepted credentials do not become per-method options.
+ */
+const dropReaderMetadata = (input: OpenApiDocument): void => {
+  const { components, paths } = input;
+  if (!isObject(components) || !isObject(components.schemas) || !isObject(paths)) return;
+
+  for (const [name, schema] of Object.entries(components.schemas)) {
+    if (name.endsWith("Error")) withoutKey(schema, "examples");
+  }
+  withoutKey(components, "headers");
+  const { securitySchemes } = components;
+  if (isObject(securitySchemes) && securitySchemes.apiKey !== undefined) {
+    Object.assign(components, { securitySchemes: { apiKey: securitySchemes.apiKey } });
+  }
+
+  for (const pathItem of Object.values(paths)) {
+    if (!isObject(pathItem)) continue;
+    for (const [method, operation] of Object.entries(pathItem)) {
+      if (!HTTP_METHODS.includes(method) || !isObject(operation)) continue;
+      Object.assign(operation, { security: [{ apiKey: [] }] });
+      const { parameters, requestBody, responses } = operation;
+      if (Array.isArray(parameters)) {
+        for (const parameter of parameters) withoutKey(parameter, "example");
+      }
+      for (const message of [requestBody, ...Object.values(isObject(responses) ? responses : {})]) {
+        if (!isObject(message)) continue;
+        withoutKey(message, "headers");
+        const { content } = message;
+        for (const media of Object.values(isObject(content) ? content : {})) {
+          withoutKey(media, "example");
+        }
+      }
+    }
+  }
+};
+
 /** Build the SDK's generator input from the published document. */
 export const buildSpec = (published: OpenApiDocument): OpenApiDocument => {
   const document = structuredClone(published);
+  dropReaderMetadata(document);
   inlineRequestBodies(document);
   return document;
 };

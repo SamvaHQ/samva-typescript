@@ -2,10 +2,10 @@
 
 The source of Samva's TypeScript packages on npm:
 
-| Package                                                            | Directory           | What it is                                                                                                           |
-| ------------------------------------------------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [`samva`](https://www.npmjs.com/package/samva)                     | `packages/sdk`      | TypeScript SDK for the Samva email and WhatsApp API, with Promise and Effect clients and mailbox extension authoring |
-| [`@samva/webhooks`](https://www.npmjs.com/package/@samva/webhooks) | `packages/webhooks` | Runtime-neutral verification for Samva webhook deliveries                                                            |
+| Package                                                            | Directory           | What it is                                                                                                    |
+| ------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [`samva`](https://www.npmjs.com/package/samva)                     | `packages/sdk`      | TypeScript SDK for the Samva email and WhatsApp API, with Promise and Effect clients and hosted agent modules |
+| [`@samva/webhooks`](https://www.npmjs.com/package/@samva/webhooks) | `packages/webhooks` | Runtime-neutral verification for Samva webhook deliveries                                                     |
 
 ## Quick start
 
@@ -28,10 +28,21 @@ const { id } = await samva.email.send({
 console.log("Accepted:", id);
 ```
 
-`from` must be an address on a domain your organization has verified. Run the file with
+Use an authorized hosted address or one on a verified domain. Run the file with
 `node send.ts` on Node.js 24 or newer. [Send your first email](https://samva.dev/docs/developers)
 continues with delivery status, webhooks, and replies, and each package's README covers the rest of
 its API.
+
+## Migrate from `@samva/mailbox`
+
+Replace a hosted mailbox extension with an [agent module](https://samva.dev/docs/agents/code).
+Install `samva` and `effect`, import `defineAgent` from `samva/agent` and move the handler
+into `events["mailbox.message.received"]`. Select the intended mailbox endpoint in the manifest.
+For local tests import `runAgent` and `runEval` from `samva/agent/test` and supply a fake context.
+
+For a handler on your own server, install `@samva/webhooks` and import `verifyRequest`
+and `isKnownEvent` there. [Verify the raw request](https://samva.dev/docs/platform/webhooks)
+before dispatch. Current SDK releases do not export the old `samva/mailbox` subpaths.
 
 ## This repository
 

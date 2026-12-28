@@ -10704,7 +10704,7 @@ export class IntegrationCatalog {
   /**
    * Search the integrations catalog
    *
-   * Searches the providers this organization can connect, by key, text or category. Each entry carries its connection requirements and whether it can connect. Pass nextCursor back as cursor until it is null.
+   * Searches the providers this organization can connect, by key, text or category. Featured providers come first, then the most popular, then by name. Each entry carries its connection requirements and whether it can connect. Pass nextCursor back as cursor until it is null.
    */
   public static search<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -10805,7 +10805,7 @@ export class Integrations {
   /**
    * List integrations
    *
-   * Returns a bounded page of installed integrations, newest first, with compact tool summaries. Follow nextCursor and each integration's toolPage.nextCursor for the complete inventory.
+   * Returns a bounded page of installed integrations, newest first, with compact tool summaries. Use nextCursor to request the next page. A short page can still have more results. Stop when nextCursor is null. Follow each integration's toolPage.nextCursor for the rest of its tools.
    */
   public static list<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -10894,7 +10894,7 @@ export class Integrations {
   /**
    * List integration tools
    *
-   * Returns a page of the tools an integration gives agents. Pass nextCursor back as cursor. If the integration's tools change during pagination, the request returns 409. Restart without a cursor.
+   * Returns a page of the tools an integration gives agents, in catalog order. Pass nextCursor back as cursor. If the integration's tools change during pagination, the request returns 409. Restart without a cursor.
    */
   public static listTools<ThrowOnError extends boolean = false>(
     parameters: {
@@ -18505,7 +18505,7 @@ export class Mailboxes {
   /**
    * List mailbox decisions awaiting you
    *
-   * Returns held actions this caller can approve across their visible mailboxes. Counts cover all actionable items across pages. The queue excludes the caller’s own proposals. Read Spam through the thread list and use the held-mail endpoint for malware metadata.
+   * Returns held actions this caller can approve across their visible mailboxes, newest first. Counts cover all actionable items across pages. The queue excludes the caller’s own proposals. Read Spam through the thread list and use the held-mail endpoint for malware metadata.
    */
   public static getNeedsYou<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -19966,7 +19966,7 @@ export class Mailboxes {
   /**
    * Answer a meeting invite
    *
-   * Answers the meeting invite an email carries (its `invite`) by sending the organizer an iTIP REPLY (RFC 5546) from the mailbox address the invite names as an attendee, in the same thread. It is an ordinary send, so approval rules and outbound screening apply, and the answer is recorded on the invite once the reply is accepted. It answers the message's `invite` unless `occurrence` names another of the message's invites, such as the series or one changed occurrence `listInvites` lists. A message whose invite is cancelled or superseded, that carries no invite for the named occurrence, or that names none of the mailbox's addresses, is refused (400, `ValidationError`).
+   * Answers the meeting invite an email carries (its `invite`) by sending the organizer an iTIP REPLY (RFC 5546) from the mailbox address the invite names as an attendee, in the same thread. It is an ordinary send, so approval rules and outbound screening apply, and the answer is recorded on the invite once the reply is accepted. It answers the message's `invite` unless `occurrence` names another of the message's invites, such as the series or one changed occurrence `listInvites` lists. A message whose invite is cancelled or superseded, that carries no invite for the named occurrence, or that names none of the mailbox's addresses, is refused (422, `ValidationError`). Fetch the current invitation before responding again.
    */
   public static rsvp<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20361,7 +20361,7 @@ export class Mailboxes {
   /**
    * List scheduled mailbox sends
    *
-   * Lists the caller's private scheduled sends in this mailbox. Items leave this list when sent, held, failed, or returned to Drafts.
+   * Lists the caller's private scheduled sends in this mailbox, in the order they were scheduled. Items leave this list when sent, held, failed, or returned to Drafts.
    */
   public static listScheduledSends<ThrowOnError extends boolean = false>(
     parameters: {
@@ -23682,7 +23682,7 @@ export class Whatsapp {
   /**
    * List WhatsApp accounts
    *
-   * Lists connected WhatsApp accounts in the organization. Pass nextCursor back as cursor to continue.
+   * Lists connected WhatsApp accounts in the organization, newest first. Pass nextCursor back as cursor to continue.
    */
   public static listAccounts<ThrowOnError extends boolean = false>(
     parameters?: {

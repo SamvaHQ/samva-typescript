@@ -5382,7 +5382,7 @@ export const MailboxesListQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -5575,7 +5575,7 @@ export const MailboxesListActionsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -6037,7 +6037,7 @@ export const MailboxesListAutomatedSendsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -6160,7 +6160,7 @@ export const MailboxesListDraftsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -6644,7 +6644,7 @@ export const MailboxesListEventsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -6702,7 +6702,7 @@ export const MailboxesListGrantsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -7199,7 +7199,7 @@ export const MailboxesListInvitesQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -7741,7 +7741,7 @@ export const MailboxesRsvpRequestJson = /* @__PURE__ */ (() =>
     occurrence: Schema.optionalKey(
       Schema.Union([Schema.String, Schema.Null]).annotate({
         description:
-          "Which of the message's invites to answer, as an invite's `occurrence`: null answers the whole series (or a single event), a date-time answers the one occurrence whose RECURRENCE-ID is that instant. Omitted, the message's `invite` is answered. An occurrence the message carries no invite for is refused (400, `ValidationError`).",
+          "Which of the message's invites to answer, as an invite's `occurrence`: null answers the whole series (or a single event), a date-time answers the one occurrence whose RECURRENCE-ID is that instant. Omitted, the message's `invite` is answered. An occurrence the message carries no invite for is refused (422, `ValidationError`).",
       }),
     ),
   }))();
@@ -7826,7 +7826,7 @@ export const MailboxesListScheduledSendsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -8091,7 +8091,7 @@ export const MailboxesListSpamHeldQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -8174,7 +8174,7 @@ export const MailboxesListThreadsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -8362,7 +8362,7 @@ export const MailboxesGetThreadContentQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -8487,7 +8487,7 @@ export const MailboxesListThreadMessagesQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -8530,7 +8530,7 @@ export const MailboxesListThreadNotesQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -8751,7 +8751,7 @@ export const MailboxesListOrganizationDraftsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -10106,7 +10106,7 @@ export const MailboxesGetNeedsYouQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -10549,7 +10549,7 @@ export const MailboxesListOrganizationThreadsQuery = /* @__PURE__ */ (() =>
     includeReplyEvidence: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -12007,7 +12007,7 @@ export const MailboxesRsvpEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Answer a meeting invite")
     .annotate(
       OpenApi.Description,
-      "Answers the meeting invite an email carries (its `invite`) by sending the organizer an iTIP REPLY (RFC 5546) from the mailbox address the invite names as an attendee, in the same thread. It is an ordinary send, so approval rules and outbound screening apply, and the answer is recorded on the invite once the reply is accepted. It answers the message's `invite` unless `occurrence` names another of the message's invites, such as the series or one changed occurrence `listInvites` lists. A message whose invite is cancelled or superseded, that carries no invite for the named occurrence, or that names none of the mailbox's addresses, is refused (400, `ValidationError`).",
+      "Answers the meeting invite an email carries (its `invite`) by sending the organizer an iTIP REPLY (RFC 5546) from the mailbox address the invite names as an attendee, in the same thread. It is an ordinary send, so approval rules and outbound screening apply, and the answer is recorded on the invite once the reply is accepted. It answers the message's `invite` unless `occurrence` names another of the message's invites, such as the series or one changed occurrence `listInvites` lists. A message whose invite is cancelled or superseded, that carries no invite for the named occurrence, or that names none of the mailbox's addresses, is refused (422, `ValidationError`). Fetch the current invitation before responding again.",
     ))();
 export const MailboxesPauseEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesPause", "/v1/mailboxes/:id/pause", {
@@ -12068,7 +12068,7 @@ export const MailboxesListScheduledSendsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List scheduled mailbox sends")
     .annotate(
       OpenApi.Description,
-      "Lists the caller's private scheduled sends in this mailbox. Items leave this list when sent, held, failed, or returned to Drafts.",
+      "Lists the caller's private scheduled sends in this mailbox, in the order they were scheduled. Items leave this list when sent, held, failed, or returned to Drafts.",
     ))();
 export const MailboxesUnscheduleSendEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.delete("mailboxesUnscheduleSend", "/v1/mailboxes/:id/scheduled/:outboxId", {
@@ -13184,7 +13184,7 @@ export const MailboxesGetNeedsYouEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List mailbox decisions awaiting you")
     .annotate(
       OpenApi.Description,
-      "Returns held actions this caller can approve across their visible mailboxes. Counts cover all actionable items across pages. The queue excludes the caller’s own proposals. Read Spam through the thread list and use the held-mail endpoint for malware metadata.",
+      "Returns held actions this caller can approve across their visible mailboxes, newest first. Counts cover all actionable items across pages. The queue excludes the caller’s own proposals. Read Spam through the thread list and use the held-mail endpoint for malware metadata.",
     ))();
 export const MailboxesListSplitsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesListSplits", "/v1/mailboxes/splits", {

@@ -5,8 +5,9 @@ import { Predicate } from "effect";
 import { buildSpec } from "../scripts/openapi";
 
 /**
- * The SDK is generated from the public document with one generator-specific
- * change: request bodies are inlined so the Promise client keeps flat parameters.
+ * The SDK is generated from the public document with two generator-specific changes: request bodies
+ * are inlined so the Promise client keeps flat parameters, and what the document says only to
+ * readers (examples, response headers, per-operation credentials) is dropped.
  */
 
 const published = readPublicOpenApi();
@@ -41,8 +42,27 @@ describe("SDK generator input", () => {
     expect(JSON.stringify(spec)).not.toContain("newsletterIssueAgent.");
   });
 
+  it("reads one client credential and no reader-only metadata", () => {
+    const text = JSON.stringify(spec.paths);
+    // The published document carries these examples; a template variable's own `example` field stays.
+    expect(JSON.stringify(published.paths)).toContain('"example":"msg_');
+    expect(text).not.toContain('"example":"msg_');
+    expect(text).not.toContain('"session":[]');
+    expect(spec.components).toMatchObject({ securitySchemes: { apiKey: { in: "header" } } });
+    expect(spec.components).not.toHaveProperty("securitySchemes.session");
+  });
+
   it("otherwise matches the published document", () => {
-    expect(spec.components).toEqual(published.components);
+    const schemas = (document: typeof spec) =>
+      Predicate.isObject(document.components) && Predicate.isObject(document.components.schemas)
+        ? document.components.schemas
+        : {};
+    const withoutExamples = Object.entries(schemas(published)).map(([name, schema]) => {
+      if (!name.endsWith("Error") || !Predicate.isObject(schema)) return [name, schema];
+      const { examples: _, ...rest } = schema;
+      return [name, rest];
+    });
+    expect(schemas(spec)).toEqual(Object.fromEntries(withoutExamples));
     expect(Object.keys(spec.paths ?? {})).toEqual(Object.keys(published.paths ?? {}));
   });
 });

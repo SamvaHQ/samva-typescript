@@ -2186,7 +2186,7 @@ export const EmailListBlocksQuery = /* @__PURE__ */ (() =>
     isActive: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -2390,7 +2390,7 @@ export const EmailGetBlockLogsQuery = /* @__PURE__ */ (() =>
     before: Schema.optionalKey(Schema.String),
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -2588,7 +2588,7 @@ export const EmailListDomainsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -3882,7 +3882,7 @@ export const EmailGetForwardingLogQuery = /* @__PURE__ */ (() =>
     before: Schema.optionalKey(Schema.String),
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -4011,7 +4011,7 @@ export const EmailListSendersQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -4446,7 +4446,7 @@ export const EmailListSuppressionsQuery = /* @__PURE__ */ (() =>
     ),
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({

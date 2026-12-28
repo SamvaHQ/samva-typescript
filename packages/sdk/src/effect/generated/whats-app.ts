@@ -394,7 +394,7 @@ export const WhatsappListAccountsQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -618,7 +618,7 @@ export const WhatsappListNumbersQuery = /* @__PURE__ */ (() =>
   Schema.Struct({
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -1990,7 +1990,7 @@ export const WhatsappListAccountsEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List WhatsApp accounts")
     .annotate(
       OpenApi.Description,
-      "Lists connected WhatsApp accounts in the organization. Pass nextCursor back as cursor to continue.",
+      "Lists connected WhatsApp accounts in the organization, newest first. Pass nextCursor back as cursor to continue.",
     ))();
 export const WhatsappGetAccountEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("whatsappGetAccount", "/v1/whatsapp/accounts/:accountId", {

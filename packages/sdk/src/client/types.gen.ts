@@ -2503,7 +2503,7 @@ export type CampaignRunId = string;
 export type RsvpMailboxMessagePayload = {
   response: MailboxRsvpResponse;
   /**
-   * Which of the message's invites to answer, as an invite's `occurrence`: null answers the whole series (or a single event), a date-time answers the one occurrence whose RECURRENCE-ID is that instant. Omitted, the message's `invite` is answered. An occurrence the message carries no invite for is refused (400, `ValidationError`).
+   * Which of the message's invites to answer, as an invite's `occurrence`: null answers the whole series (or a single event), a date-time answers the one occurrence whose RECURRENCE-ID is that instant. Omitted, the message's `invite` is answered. An occurrence the message carries no invite for is refused (422, `ValidationError`).
    */
   occurrence?: string | null | undefined;
 };
@@ -40139,7 +40139,7 @@ export type MailboxesRsvpData = {
   body: {
     response: MailboxRsvpResponse;
     /**
-     * Which of the message's invites to answer, as an invite's `occurrence`: null answers the whole series (or a single event), a date-time answers the one occurrence whose RECURRENCE-ID is that instant. Omitted, the message's `invite` is answered. An occurrence the message carries no invite for is refused (400, `ValidationError`).
+     * Which of the message's invites to answer, as an invite's `occurrence`: null answers the whole series (or a single event), a date-time answers the one occurrence whose RECURRENCE-ID is that instant. Omitted, the message's `invite` is answered. An occurrence the message carries no invite for is refused (422, `ValidationError`).
      */
     occurrence?: string | null | undefined;
   };

@@ -8,10 +8,20 @@ import { isKnownEvent, verifyRequest } from "@samva/webhooks";
 
 const verified = await verifyRequest(request, process.env.SAMVA_WEBHOOK_SECRET!);
 if (isKnownEvent(verified.event) && verified.event.type === "message.bounced") {
-  await suppressRecipient(verified.event.data.recipient, verified.event.data.occurredAt);
+  const { channel, organizationId, messageId, recipient, occurredAt } = verified.event.data;
+  if (channel === "email") {
+    await transaction(async (tx) => {
+      if (await tx.insertIfAbsent(organizationId, verified.id)) {
+        await tx.suppressRecipient({ organizationId, messageId, recipient, occurredAt });
+      }
+    });
+  }
 }
-await persistAndHandleOnce(verified.id, verified.event);
 ```
+
+Use your own transaction and a unique event ID. Roll back the insert and the local effect
+together on failure. For an external effect, commit a pending job and resume with that ID.
+Never suppress other addresses listed in `toEmails`.
 
 Verification reads the exact request body, validates the Standard Webhooks signature and replay
 window and the event-specific payload, and returns `{ id, event }`. `verified.id` matches the `webhook-id` header. Preserve the raw

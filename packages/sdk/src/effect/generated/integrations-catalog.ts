@@ -505,7 +505,7 @@ export const IntegrationCatalogSearchQuery = /* @__PURE__ */ (() =>
     ),
     limit: Schema.optionalKey(
       Schema.Union([
-        Schema.Finite.annotate({ description: "Items per page, at most 100." })
+        Schema.Finite.annotate({ description: "Items per page: 30 by default, at most 100." })
           .check(Schema.isInt().annotate({ expected: "an integer" }))
           .check(
             Schema.isLessThanOrEqualTo(100).annotate({
@@ -590,5 +590,5 @@ export const IntegrationCatalogSearchEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Search the integrations catalog")
     .annotate(
       OpenApi.Description,
-      "Searches the providers this organization can connect, by key, text or category. Each entry carries its connection requirements and whether it can connect. Pass nextCursor back as cursor until it is null.",
+      "Searches the providers this organization can connect, by key, text or category. Featured providers come first, then the most popular, then by name. Each entry carries its connection requirements and whether it can connect. Pass nextCursor back as cursor until it is null.",
     ))();

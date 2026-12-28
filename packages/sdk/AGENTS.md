@@ -56,8 +56,7 @@ endpoint; it has no `from` or template fields. `mailboxes.create` takes a full a
 
 A thread id is not a message id: `mailboxes.getThread` returns no messages, so read a thread's
 `msg_` ids from `listThreadMessages.page({ id, threadId })` (or `getThreadContent.page`) and pass
-an item's `id` as `messageId` to `reply`, `replyAll`, and `forward`. A thread a send
-started is in `sent` until someone replies, which moves it to `inbox`, so
+an item's `id` as `messageId` to `reply`, `replyAll`, and `forward`. Replies appear in `inbox` and the thread remains in `sent`, so
 `listThreads.page({ folder: "inbox", unread: true })` finds new replies.
 To confirm a send landed, poll `getAction` until `state` is `completed`, `notSent`, or `uncertain`
 within `executeUntil`, then read `action.send.messageId` and `action.send.threadId`.

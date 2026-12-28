@@ -102,18 +102,25 @@ Assertions thrown by an eval reject `runEval`. The runner also exposes `schedule
 
 ## Give an agent a mailbox
 
-Create a mailbox, send from it, and read what comes back. A hosted `samva.email` address needs no DNS setup.
+Choose an existing active mailbox in the dashboard. A hosted `samva.email` address needs
+no DNS setup. Ask an authorized operator to create one if needed. Keep setup credentials
+separate from the runtime key, which needs read and send access to this mailbox.
 
 ```typescript
 import { createClient } from "samva";
 
 const samva = createClient({ apiKey: process.env.SAMVA_API_KEY! });
-
-const { organization } = await samva.whoami.get();
-const mailbox = await samva.mailboxes.create({
-  endpoint: { channel: "email", address: `support@${organization.hostedMailDomain}` },
-  name: "Support",
-});
+const id = process.env.SAMVA_MAILBOX_ID;
+if (!id) throw new Error("Choose a mailbox first.");
+const mailbox = await samva.mailboxes.get({ id });
+if (
+  mailbox.status !== "active" ||
+  mailbox.sendingStatus !== "ready" ||
+  !mailbox.primaryAddress ||
+  mailbox.primaryAddress !== process.env.SAMVA_FROM
+) {
+  throw new Error("Check the mailbox, its setup and the address in SAMVA_FROM.");
+}
 
 const receipt = await samva.mailboxes.sendMessage({
   id: mailbox.id,
@@ -290,6 +297,10 @@ const samva = createClient({
 - Organization context is derived from the API key, so do not send `x-org-slug`.
 
 ### OAuth bearer (interactive, multi-org)
+
+`SAMVA_AUTH_TOKEN` is an application variable for a separately authorized person session.
+For interactive work, unset `SAMVA_API_KEY`, run `samva login` and check `samva org current`.
+Use the signed-in CLI directly. Never export its credential or reuse an MCP token.
 
 ```typescript
 import { createClient } from "samva";
@@ -536,6 +547,12 @@ await samva.email.send(
 );
 ```
 
+Store the original key, input fingerprint and accepted ID. For an identical in-progress
+send within the replay window, a `409` with `Retry-After` allows one application retry after
+the indicated seconds. Neither client retries conflicts automatically. If the header is missing
+or inaccessible, input changed or the window expired, reconcile by reading the original
+message before considering another send. Never parse error text.
+
 For sends, reusing a key with identical content replays the original response; different content fails with `ConflictError`. Other operations retain their documented replay and conflict behavior. The only override is `{ idempotencyKey }` in the second options argument; it is never part of params or request headers.
 
 The Promise client accepts `maxRetries` in `createClient` and per-call options (zero disables retries). A client-level `idempotency: (operation) => key` hook supplies stable keys when needed; explicit options take precedence.
@@ -692,25 +709,25 @@ const domain = await samva.email.addDomain({ domain: "mail.example.com" });
 // until `phase` is "ready".
 await samva.email.getDomainVerification({ id: domain.id });
 const verification = await samva.email.advanceDomainVerification({ id: domain.id });
-console.log(verification.phase);
+if (verification.phase !== "ready") throw new Error("Publish DNS and verify again.");
 
 // Receive mail on a verified domain.
 await samva.email.enableReceiving({ id: domain.id, catchAll: true });
 const receiving = await samva.email.getReceivingStatus({ id: domain.id });
 console.log(receiving.ready, receiving.mx.expected);
-
-// Delete the domain. It is refused while any mailbox, paused ones included, has an address on it.
-// Removal finishes in the background: the domain reads `deleting: true`
-// until teardown completes, then reads as not found.
-await samva.email.removeDomain({ id: domain.id });
 ```
 
-`enableReceiving` on a domain that is not verified returns a `ValidationError`; check verification
-first. The MX record `getReceivingStatus` reports is the one to publish for inbound mail. The same
-steps over REST are `POST /v1/email/domains`, `GET /v1/email/domains/{id}/verification`,
-`POST /v1/email/domains/{id}/verify`, `POST /v1/email/domains/{id}/enable-receiving`,
-`GET /v1/email/domains/{id}/receiving-status`, and `DELETE /v1/email/domains/{id}`; authenticate
-with the `X-API-Key` header.
+Publish the MX record from `getReceivingStatus` for inbound mail. Keep the domain ID
+and retry verification alone after DNS propagates. Over REST use `POST /v1/email/domains`,
+`GET /v1/email/domains/{id}/verification`, `POST /v1/email/domains/{id}/verify`,
+`POST /v1/email/domains/{id}/enable-receiving` and `GET /v1/email/domains/{id}/receiving-status`.
+
+#### Optional cleanup for a test domain only
+
+Check the domain ID and all references first. Only after an explicit decision to remove it,
+use `samva.email.removeDomain({ id })` or `DELETE /v1/email/domains/{id}`. Any mailbox address,
+including a paused mailbox's, prevents deletion. The domain shows `deleting: true` during
+background removal. A read returns 404 when removal finishes.
 
 ### Schedule a Message
 
@@ -725,7 +742,7 @@ const scheduled = await samva.scheduledMessages.create({
     channel: "email",
     email: { subject: "Reminder", html: "<p>See you tomorrow.</p>" },
   },
-  scheduledFor: "2026-08-01T09:00:00Z",
+  scheduledFor: new Date(Date.now() + 86_400_000).toISOString(),
 });
 
 // Later, cancel it before it dispatches
@@ -753,15 +770,27 @@ const campaign = await samva.campaigns.create({
   },
 });
 
-const run = await samva.campaigns.scheduleRun({
-  id: campaign.id,
-  scheduledFor: "2026-08-01T09:00:00Z",
-});
+console.log(campaign.id);
+```
 
-const recipients = await samva.campaigns.listRecipients.page({
-  id: campaign.id,
-  runId: run.id,
-});
+Save `CAMPAIGN_ID`. Review the preview and audience estimate, then save a future ISO 8601
+instant as `SCHEDULED_FOR` and a unique `RUN_KEY`. Schedule separately. If the response is
+lost, inspect the campaign's runs before retrying with the same ID, time and key.
+
+```typescript
+import { createClient } from "samva";
+
+const samva = createClient({ apiKey: process.env.SAMVA_API_KEY! });
+const id = process.env.CAMPAIGN_ID!;
+const run = await samva.campaigns.scheduleRun(
+  {
+    id,
+    scheduledFor: process.env.SCHEDULED_FOR!,
+  },
+  { idempotencyKey: process.env.RUN_KEY! },
+);
+
+const recipients = await samva.campaigns.listRecipients.page({ id, runId: run.id });
 ```
 
 ### Follow a Mailbox Send

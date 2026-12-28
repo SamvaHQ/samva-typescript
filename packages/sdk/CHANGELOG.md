@@ -1,3 +1,10 @@
+## samva@0.73.1
+
+### Check the page size before listing records
+
+The SDK’s pagination descriptions now include the default page size and the maximum for each list.
+You can keep using the same calls and cursors.
+
 ## samva@0.73.0
 
 ### Send a service announcement
