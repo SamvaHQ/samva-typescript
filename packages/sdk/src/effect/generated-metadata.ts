@@ -345,58 +345,58 @@ const operationMetadata19 = {
 } as const;
 
 const operationMetadata20 = {
-  group: "Approval requests",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata21 = {
-  group: "Approval requests",
+  group: "Attachments",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata22 = {
+const operationMetadata21 = {
   group: "Attachments",
+  method: "DELETE",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata22 = {
+  group: "Brands",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata23 = {
-  group: "Attachments",
-  method: "DELETE",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata24 = {
-  group: "Brands",
-  method: "GET",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata25 = {
   group: "Brands",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata26 = {
+const operationMetadata24 = {
   group: "Brands",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata27 = {
+const operationMetadata25 = {
   group: "Brands",
   method: "PATCH",
   idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata26 = {
+  group: "Calls",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+} as const;
+
+const operationMetadata27 = {
+  group: "Calls",
+  method: "POST",
+  idempotent: true,
   paginated: false,
 } as const;
 
@@ -404,150 +404,171 @@ const operationMetadata28 = {
   group: "Calls",
   method: "GET",
   idempotent: false,
-  paginated: true,
+  paginated: false,
 } as const;
 
 const operationMetadata29 = {
   group: "Calls",
   method: "POST",
-  idempotent: true,
+  idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata30 = {
-  group: "Calls",
-  method: "GET",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata31 = {
-  group: "Calls",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata32 = {
-  group: "Campaigns",
+  group: "Campaign drafts",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata33 = {
-  group: "Campaigns",
+const operationMetadata31 = {
+  group: "Campaign drafts",
   method: "POST",
+  idempotent: true,
+  paginated: false,
+} as const;
+
+const operationMetadata32 = {
+  group: "Campaign drafts",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata33 = {
+  group: "Campaign drafts",
+  method: "PUT",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata34 = {
-  group: "Campaigns",
-  method: "GET",
+  group: "Campaign drafts",
+  method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata35 = {
   group: "Campaigns",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+} as const;
+
+const operationMetadata36 = {
+  group: "Campaigns",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata37 = {
+  group: "Campaigns",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata38 = {
+  group: "Campaigns",
   method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata36 = {
+const operationMetadata39 = {
   group: "Campaigns",
   method: "POST",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata37 = {
+const operationMetadata40 = {
   group: "Contact Groups",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata38 = {
+const operationMetadata41 = {
   group: "Contact Groups",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata39 = {
+const operationMetadata42 = {
   group: "Contact Groups",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata40 = {
+const operationMetadata43 = {
   group: "Contact Groups",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata41 = {
+const operationMetadata44 = {
   group: "Contact Groups",
   method: "PATCH",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata42 = {
-  group: "Contacts",
-  method: "GET",
-  idempotent: false,
-  paginated: true,
-} as const;
-
-const operationMetadata43 = {
-  group: "Contacts",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata44 = {
-  group: "Contacts",
-  method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata45 = {
   group: "Contacts",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+} as const;
+
+const operationMetadata46 = {
+  group: "Contacts",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata47 = {
+  group: "Contacts",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata48 = {
+  group: "Contacts",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata46 = {
+const operationMetadata49 = {
   group: "Contacts",
   method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata47 = {
+const operationMetadata50 = {
   group: "Contact events",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata48 = {
+const operationMetadata51 = {
   group: "Contacts",
   method: "PUT",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata49 = {
+const operationMetadata52 = {
   group: "Contacts",
   method: "POST",
   idempotent: true,
@@ -555,57 +576,36 @@ const operationMetadata49 = {
   paginated: false,
 } as const;
 
-const operationMetadata50 = {
+const operationMetadata53 = {
   group: "Conversations",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata51 = {
+const operationMetadata54 = {
   group: "Conversations",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata52 = {
-  group: "Conversations",
-  method: "GET",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata53 = {
-  group: "Conversations",
-  method: "PATCH",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata54 = {
-  group: "Conversations",
-  method: "DELETE",
-  idempotent: false,
-  paginated: false,
-} as const;
-
 const operationMetadata55 = {
-  group: "Custom Fields",
+  group: "Conversations",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata56 = {
-  group: "Custom Fields",
-  method: "POST",
+  group: "Conversations",
+  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata57 = {
-  group: "Custom Fields",
+  group: "Conversations",
   method: "DELETE",
   idempotent: false,
   paginated: false,
@@ -613,195 +613,195 @@ const operationMetadata57 = {
 
 const operationMetadata58 = {
   group: "Custom Fields",
-  method: "PATCH",
+  method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata59 = {
-  group: "Email",
-  method: "GET",
-  idempotent: false,
-  paginated: true,
-} as const;
-
-const operationMetadata60 = {
-  group: "Email",
+  group: "Custom Fields",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata61 = {
-  group: "Email",
+const operationMetadata60 = {
+  group: "Custom Fields",
   method: "DELETE",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata61 = {
+  group: "Custom Fields",
+  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata62 = {
   group: "Email",
-  method: "PATCH",
+  method: "GET",
   idempotent: false,
-  paginated: false,
+  paginated: true,
 } as const;
 
 const operationMetadata63 = {
   group: "Email",
-  method: "GET",
+  method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata64 = {
   group: "Email",
+  method: "DELETE",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata65 = {
+  group: "Email",
+  method: "PATCH",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata66 = {
+  group: "Email",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata67 = {
+  group: "Email",
   method: "POST",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata65 = {
+const operationMetadata68 = {
   group: "Events",
   method: "POST",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata66 = {
+const operationMetadata69 = {
   group: "Feedback",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata67 = {
+const operationMetadata70 = {
   group: "Integrations",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata68 = {
+const operationMetadata71 = {
   group: "Integrations",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata69 = {
-  group: "Integrations",
-  method: "GET",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata70 = {
-  group: "Integrations",
-  method: "DELETE",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata71 = {
-  group: "Integrations",
-  method: "PATCH",
-  idempotent: false,
-  paginated: false,
-} as const;
-
 const operationMetadata72 = {
-  group: "Integrations catalog",
+  group: "Integrations",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata73 = {
-  group: "Integrations catalog",
-  method: "POST",
+  group: "Integrations",
+  method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata74 = {
-  group: "Integrations catalog",
-  method: "GET",
+  group: "Integrations",
+  method: "PATCH",
   idempotent: false,
-  paginated: true,
+  paginated: false,
 } as const;
 
 const operationMetadata75 = {
-  group: "Journeys",
+  group: "Integrations catalog",
   method: "GET",
   idempotent: false,
-  paginated: true,
+  paginated: false,
 } as const;
 
 const operationMetadata76 = {
-  group: "Journeys",
+  group: "Integrations catalog",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata77 = {
-  group: "Journeys",
+  group: "Integrations catalog",
   method: "GET",
   idempotent: false,
-  paginated: false,
+  paginated: true,
 } as const;
 
 const operationMetadata78 = {
   group: "Journeys",
-  method: "DELETE",
+  method: "GET",
   idempotent: false,
-  paginated: false,
+  paginated: true,
 } as const;
 
 const operationMetadata79 = {
   group: "Journeys",
-  method: "PATCH",
+  method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata80 = {
   group: "Journeys",
-  method: "PUT",
+  method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata81 = {
-  group: "Logs",
-  method: "GET",
+  group: "Journeys",
+  method: "DELETE",
   idempotent: false,
-  paginated: true,
+  paginated: false,
 } as const;
 
 const operationMetadata82 = {
-  group: "Logs",
-  method: "GET",
+  group: "Journeys",
+  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata83 = {
-  group: "Mailboxes",
+  group: "Journeys",
+  method: "PUT",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata84 = {
+  group: "Logs",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata84 = {
-  group: "Mailboxes",
-  method: "POST",
-  idempotent: true,
-  paginated: false,
-} as const;
-
 const operationMetadata85 = {
-  group: "Mailboxes",
+  group: "Logs",
   method: "GET",
   idempotent: false,
   paginated: false,
@@ -809,266 +809,266 @@ const operationMetadata85 = {
 
 const operationMetadata86 = {
   group: "Mailboxes",
-  method: "DELETE",
+  method: "GET",
   idempotent: false,
-  paginated: false,
+  paginated: true,
 } as const;
 
 const operationMetadata87 = {
   group: "Mailboxes",
-  method: "PATCH",
-  idempotent: false,
+  method: "POST",
+  idempotent: true,
   paginated: false,
 } as const;
 
 const operationMetadata88 = {
   group: "Mailboxes",
-  method: "POST",
+  method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata89 = {
   group: "Mailboxes",
-  method: "PUT",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata90 = {
-  group: "Media",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata91 = {
-  group: "Media",
-  method: "GET",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata92 = {
-  group: "Media",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata93 = {
-  group: "Messages",
-  method: "GET",
+const operationMetadata90 = {
+  group: "Mailboxes",
+  method: "PATCH",
   idempotent: false,
-  paginated: true,
+  paginated: false,
+} as const;
+
+const operationMetadata91 = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata92 = {
+  group: "Mailboxes",
+  method: "PUT",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata93 = {
+  group: "Media",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
 } as const;
 
 const operationMetadata94 = {
-  group: "Messages",
-  method: "POST",
-  idempotent: true,
+  group: "Media",
+  method: "GET",
+  idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata95 = {
-  group: "Messages",
-  method: "GET",
+  group: "Media",
+  method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata96 = {
   group: "Messages",
-  method: "DELETE",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata97 = {
-  group: "Scheduled Messages",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata98 = {
-  group: "Scheduled Messages",
+const operationMetadata97 = {
+  group: "Messages",
   method: "POST",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata99 = {
-  group: "Scheduled Messages",
+const operationMetadata98 = {
+  group: "Messages",
   method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata99 = {
+  group: "Messages",
+  method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata100 = {
   group: "Scheduled Messages",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata101 = {
-  group: "Messages",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata102 = {
-  group: "Namespaces",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
+const operationMetadata101 = {
+  group: "Scheduled Messages",
+  method: "POST",
+  idempotent: true,
+  paginated: false,
+} as const;
+
+const operationMetadata102 = {
+  group: "Scheduled Messages",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
 const operationMetadata103 = {
-  group: "Namespaces",
+  group: "Scheduled Messages",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata104 = {
-  group: "Namespaces",
-  method: "GET",
+  group: "Messages",
+  method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata105 = {
   group: "Namespaces",
-  method: "DELETE",
+  method: "GET",
   idempotent: false,
-  paginated: false,
+  paginated: true,
 } as const;
 
 const operationMetadata106 = {
   group: "Namespaces",
-  method: "PATCH",
+  method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata107 = {
-  group: "Newsletters",
+  group: "Namespaces",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata108 = {
-  group: "Newsletters",
-  method: "POST",
-  idempotent: true,
+  group: "Namespaces",
+  method: "DELETE",
+  idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata109 = {
-  group: "Newsletters",
-  method: "DELETE",
-  idempotent: true,
+  group: "Namespaces",
+  method: "PATCH",
+  idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata110 = {
   group: "Newsletters",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata111 = {
+  group: "Newsletters",
+  method: "POST",
+  idempotent: true,
+  paginated: false,
+} as const;
+
+const operationMetadata112 = {
+  group: "Newsletters",
+  method: "DELETE",
+  idempotent: true,
+  paginated: false,
+} as const;
+
+const operationMetadata113 = {
+  group: "Newsletters",
   method: "PATCH",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata111 = {
+const operationMetadata114 = {
   group: "Newsletter domains",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata112 = {
+const operationMetadata115 = {
   group: "Newsletter domains",
   method: "POST",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata113 = {
+const operationMetadata116 = {
   group: "Newsletter domains",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata114 = {
+const operationMetadata117 = {
   group: "Newsletter domains",
   method: "DELETE",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata115 = {
+const operationMetadata118 = {
   group: "Newsletter issues",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata116 = {
+const operationMetadata119 = {
   group: "Newsletter issues",
   method: "POST",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata117 = {
+const operationMetadata120 = {
   group: "Newsletter issues",
   method: "PATCH",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata118 = {
+const operationMetadata121 = {
   group: "Operations",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata119 = {
-  group: "Operations",
-  method: "GET",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata120 = {
-  group: "Operations",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata121 = {
-  group: "Organizations",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
 const operationMetadata122 = {
-  group: "Organizations",
+  group: "Operations",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata123 = {
-  group: "Organizations",
-  method: "PATCH",
+  group: "Operations",
+  method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
@@ -1076,347 +1076,368 @@ const operationMetadata123 = {
 const operationMetadata124 = {
   group: "Organizations",
   method: "POST",
-  idempotent: true,
+  idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata125 = {
-  group: "Phone numbers",
+  group: "Organizations",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata126 = {
+  group: "Organizations",
+  method: "PATCH",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata127 = {
+  group: "Organizations",
+  method: "POST",
+  idempotent: true,
+  paginated: false,
+} as const;
+
+const operationMetadata128 = {
+  group: "Phone numbers",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata129 = {
   group: "Phone numbers",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata127 = {
+const operationMetadata130 = {
   group: "Phone numbers",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata128 = {
+const operationMetadata131 = {
   group: "Phone numbers",
   method: "PUT",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata129 = {
+const operationMetadata132 = {
   group: "Policies",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata130 = {
+const operationMetadata133 = {
   group: "Policies",
   method: "PUT",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata131 = {
+const operationMetadata134 = {
   group: "Policies",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata132 = {
+const operationMetadata135 = {
   group: "Subscriptions",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata133 = {
+const operationMetadata136 = {
   group: "Template share links",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata134 = {
+const operationMetadata137 = {
   group: "Template share links",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata135 = {
+const operationMetadata138 = {
   group: "Template share links",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata136 = {
+const operationMetadata139 = {
   group: "Template share links",
   method: "PATCH",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata137 = {
-  group: "Templates",
-  method: "GET",
-  idempotent: false,
-  paginated: true,
-} as const;
-
-const operationMetadata138 = {
-  group: "Templates",
-  method: "POST",
-  idempotent: true,
-  paginated: false,
-} as const;
-
-const operationMetadata139 = {
-  group: "Templates",
-  method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata140 = {
   group: "Templates",
-  method: "DELETE",
+  method: "GET",
   idempotent: false,
-  paginated: false,
+  paginated: true,
 } as const;
 
 const operationMetadata141 = {
   group: "Templates",
-  method: "PATCH",
-  idempotent: false,
+  method: "POST",
+  idempotent: true,
   paginated: false,
 } as const;
 
 const operationMetadata142 = {
   group: "Templates",
-  method: "POST",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata143 = {
-  group: "Template registrations",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
+const operationMetadata143 = {
+  group: "Templates",
+  method: "DELETE",
+  idempotent: false,
+  paginated: false,
+} as const;
+
 const operationMetadata144 = {
-  group: "Template registrations",
-  method: "POST",
+  group: "Templates",
+  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata145 = {
   group: "Templates",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata146 = {
+  group: "Template registrations",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata147 = {
+  group: "Template registrations",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata148 = {
+  group: "Templates",
   method: "PATCH",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata146 = {
+const operationMetadata149 = {
   group: "Templates",
   method: "PUT",
   idempotent: true,
   paginated: false,
 } as const;
 
-const operationMetadata147 = {
+const operationMetadata150 = {
   group: "Topics",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata148 = {
+const operationMetadata151 = {
   group: "Topics",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata149 = {
-  group: "Topics",
-  method: "GET",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata150 = {
-  group: "Topics",
-  method: "DELETE",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata151 = {
-  group: "Topics",
-  method: "PATCH",
-  idempotent: false,
-  paginated: false,
-} as const;
-
 const operationMetadata152 = {
-  group: "Topic forms",
+  group: "Topics",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata153 = {
-  group: "Topic forms",
-  method: "POST",
+  group: "Topics",
+  method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata154 = {
-  group: "Topic forms",
-  method: "DELETE",
+  group: "Topics",
+  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata155 = {
   group: "Topic forms",
-  method: "PATCH",
+  method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata156 = {
-  group: "Webhooks",
-  method: "GET",
-  idempotent: false,
-  paginated: true,
-} as const;
-
-const operationMetadata157 = {
-  group: "Webhooks",
+  group: "Topic forms",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
+const operationMetadata157 = {
+  group: "Topic forms",
+  method: "DELETE",
+  idempotent: false,
+  paginated: false,
+} as const;
+
 const operationMetadata158 = {
-  group: "Webhooks",
-  method: "GET",
+  group: "Topic forms",
+  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata159 = {
   group: "Webhooks",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+} as const;
+
+const operationMetadata160 = {
+  group: "Webhooks",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata161 = {
+  group: "Webhooks",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata162 = {
+  group: "Webhooks",
   method: "DELETE",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata160 = {
+const operationMetadata163 = {
   group: "Webhooks",
   method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata161 = {
+const operationMetadata164 = {
   group: "WhatsApp",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata162 = {
+const operationMetadata165 = {
   group: "WhatsApp",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata163 = {
+const operationMetadata166 = {
   group: "WhatsApp flows",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata164 = {
+const operationMetadata167 = {
   group: "WhatsApp flows",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata165 = {
+const operationMetadata168 = {
   group: "WhatsApp flows",
   method: "PUT",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata166 = {
-  group: "WhatsApp",
-  method: "PUT",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata167 = {
-  group: "WhatsApp",
-  method: "DELETE",
-  idempotent: false,
-  paginated: false,
-} as const;
-
-const operationMetadata168 = {
-  group: "WhatsApp",
-  method: "PATCH",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata169 = {
   group: "WhatsApp",
-  method: "POST",
+  method: "PUT",
   idempotent: false,
   paginated: false,
 } as const;
 
 const operationMetadata170 = {
+  group: "WhatsApp",
+  method: "DELETE",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata171 = {
+  group: "WhatsApp",
+  method: "PATCH",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata172 = {
+  group: "WhatsApp",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+} as const;
+
+const operationMetadata173 = {
   group: "WhatsApp setup links",
   method: "GET",
   idempotent: false,
   paginated: true,
 } as const;
 
-const operationMetadata171 = {
+const operationMetadata174 = {
   group: "WhatsApp setup links",
   method: "POST",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata172 = {
+const operationMetadata175 = {
   group: "WhatsApp setup links",
   method: "GET",
   idempotent: false,
   paginated: false,
 } as const;
 
-const operationMetadata173 = {
+const operationMetadata176 = {
   group: "Whoami",
   method: "GET",
   idempotent: false,
@@ -1470,490 +1491,497 @@ export const SamvaOperations = {
   apiKeysRevoke: operationMetadata17,
   apiKeysRotate: operationMetadata17,
   apiKeysGetStats: operationMetadata18,
-  approvalRequestsCreate: operationMetadata20,
-  approvalRequestsGet: operationMetadata21,
-  approvalRequestsApprove: operationMetadata20,
-  approvalRequestsReject: operationMetadata20,
-  approvalRequestsReview: operationMetadata21,
-  approvalRequestsApproveAll: operationMetadata20,
-  approvalRequestsPropose: operationMetadata20,
-  attachmentsList: operationMetadata22,
-  attachmentsGetById: operationMetadata22,
-  attachmentsRemove: operationMetadata23,
-  attachmentsDownloadUrl: operationMetadata22,
-  brandsList: operationMetadata24,
-  brandsCreate: operationMetadata25,
-  brandsGet: operationMetadata24,
-  brandsRemove: operationMetadata26,
-  brandsUpdate: operationMetadata27,
-  brandsSetDefault: operationMetadata25,
-  callsList: operationMetadata28,
-  callsPlace: operationMetadata29,
-  callsGet: operationMetadata30,
-  callsCancel: operationMetadata31,
-  callsGetRecording: operationMetadata30,
-  callsListHistory: operationMetadata28,
-  callsGetHistory: operationMetadata30,
-  campaignsList: operationMetadata32,
-  campaignsCreate: operationMetadata33,
-  campaignsGet: operationMetadata34,
-  campaignsUpdate: operationMetadata35,
-  campaignsArchive: operationMetadata33,
-  campaignsExcludeRecipients: operationMetadata33,
-  campaignsListRuns: operationMetadata32,
-  campaignsScheduleRun: operationMetadata36,
-  campaignsGetRun: operationMetadata34,
-  campaignsCancelRun: operationMetadata33,
-  campaignsPauseRun: operationMetadata33,
-  campaignsListRecipients: operationMetadata32,
-  campaignsGetRunReport: operationMetadata34,
-  campaignsResumeRun: operationMetadata33,
-  campaignsEstimateAudience: operationMetadata33,
-  campaignsPreview: operationMetadata33,
-  campaignsSendTest: operationMetadata33,
-  contactGroupsList: operationMetadata37,
-  contactGroupsCreate: operationMetadata38,
-  contactGroupsGetById: operationMetadata39,
-  contactGroupsRemove: operationMetadata40,
-  contactGroupsUpdate: operationMetadata41,
-  contactGroupsEvaluateDynamic: operationMetadata38,
-  contactGroupsGetMembers: operationMetadata37,
-  contactGroupsAddMembers: operationMetadata38,
-  contactGroupsRemoveMembers: operationMetadata40,
-  contactGroupsPreview: operationMetadata38,
-  contactsList: operationMetadata42,
-  contactsCreate: operationMetadata43,
-  contactsGet: operationMetadata44,
-  contactsRemove: operationMetadata45,
-  contactsUpdate: operationMetadata46,
-  contactsGetActivityTimeline: operationMetadata42,
-  contactsGetEngagement: operationMetadata44,
-  contactEventsListEvents: operationMetadata47,
-  contactsGetGroupMemberships: operationMetadata42,
-  contactsAddIdentity: operationMetadata43,
-  contactsRemoveIdentity: operationMetadata45,
-  contactsSetConsent: operationMetadata48,
-  contactsMerge: operationMetadata43,
-  contactsMergeByConnection: operationMetadata43,
-  contactsAddTags: operationMetadata43,
-  contactsRemoveTags: operationMetadata45,
-  contactsBulkDelete: operationMetadata43,
-  contactsBulkUpdateStatus: operationMetadata43,
-  contactsBulkUpdateTags: operationMetadata43,
-  contactsExport: operationMetadata43,
-  contactsFind: operationMetadata43,
-  contactsFindOrCreate: operationMetadata43,
-  contactsStartImport: operationMetadata49,
-  contactsGetImportJob: operationMetadata44,
-  contactsPlanImport: operationMetadata43,
-  conversationsList: operationMetadata50,
-  conversationsCreate: operationMetadata51,
-  conversationsGetById: operationMetadata52,
-  conversationsUpdate: operationMetadata53,
-  conversationsAddCategories: operationMetadata51,
-  conversationsRemoveCategories: operationMetadata54,
-  conversationsAddChannels: operationMetadata51,
-  conversationsRemoveChannels: operationMetadata54,
-  conversationsAddContacts: operationMetadata51,
-  conversationsRemoveContacts: operationMetadata54,
-  conversationsListMessages: operationMetadata50,
-  conversationsAddTags: operationMetadata51,
-  conversationsRemoveTags: operationMetadata54,
-  customFieldsList: operationMetadata55,
-  customFieldsCreate: operationMetadata56,
-  customFieldsRemove: operationMetadata57,
-  customFieldsUpdate: operationMetadata58,
-  emailListBlocks: operationMetadata59,
-  emailAddBlock: operationMetadata60,
-  emailRemoveBlock: operationMetadata61,
-  emailUpdateBlock: operationMetadata62,
-  emailCheckBlocked: operationMetadata60,
-  emailGetBlockLogs: operationMetadata59,
-  emailGetCatchAllConfig: operationMetadata63,
-  emailUpdateCatchAllConfig: operationMetadata62,
-  emailGetCatchAllStats: operationMetadata63,
-  emailListDomains: operationMetadata59,
-  emailAddDomain: operationMetadata60,
-  emailGetDomainById: operationMetadata63,
-  emailRemoveDomain: operationMetadata61,
-  emailUpdateDomainConfig: operationMetadata62,
-  emailGetCustomTracking: operationMetadata63,
-  emailEnableCustomTracking: operationMetadata60,
-  emailDisableCustomTracking: operationMetadata61,
-  emailGetCustomTrackingDomainConnect: operationMetadata63,
-  emailBuildCustomTrackingDomainConnectApplyUrl: operationMetadata60,
-  emailCompleteCustomTrackingDomainConnect: operationMetadata60,
-  emailRecheckCustomTracking: operationMetadata60,
-  emailSetDefaultDomain: operationMetadata60,
-  emailGetDeliverabilityInsights: operationMetadata63,
-  emailDisableCatchAll: operationMetadata60,
-  emailGetDomainConnect: operationMetadata63,
-  emailBuildDomainConnectApplyUrl: operationMetadata60,
-  emailCompleteDomainConnect: operationMetadata60,
-  emailEnableCatchAll: operationMetadata60,
-  emailEnableReceiving: operationMetadata60,
-  emailGetReceivingStatus: operationMetadata63,
-  emailDetectRegistrar: operationMetadata60,
-  emailRotateDomainDkim: operationMetadata64,
-  emailGetDomainVerification: operationMetadata63,
-  emailAdvanceDomainVerification: operationMetadata60,
-  emailGetDomainWarming: operationMetadata63,
-  emailCreateDomainWarmingPlan: operationMetadata60,
-  emailCancelDomainWarmingBatch: operationMetadata61,
-  emailCompleteDomainWarming: operationMetadata60,
-  emailPauseDomainWarming: operationMetadata60,
-  emailUpdateDomainWarmingPolicy: operationMetadata62,
-  emailResumeDomainWarming: operationMetadata60,
-  emailListForwardingRules: operationMetadata63,
-  emailCreateForwardingRule: operationMetadata60,
-  emailDeleteForwardingRule: operationMetadata61,
-  emailUpdateForwardingRule: operationMetadata62,
-  emailGetForwardingLog: operationMetadata59,
-  emailGetOnboardingReview: operationMetadata63,
-  emailReapplyOnboardingReview: operationMetadata60,
-  emailRespondToOnboardingInformationRequest: operationMetadata60,
-  emailListSenders: operationMetadata59,
-  emailAddSender: operationMetadata64,
-  emailGetSender: operationMetadata63,
-  emailRemoveSender: operationMetadata61,
-  emailUpdateSender: operationMetadata62,
-  emailSetDefaultSender: operationMetadata60,
-  emailCheckSenderVerification: operationMetadata63,
-  emailGetStats: operationMetadata63,
-  emailListSuppressions: operationMetadata59,
-  emailRemoveSuppression: operationMetadata61,
-  emailCountSuppressions: operationMetadata63,
-  emailGetTrackingDefaults: operationMetadata63,
-  emailUpdateTrackingDefaults: operationMetadata62,
-  emailGetRecipientTrackingPreference: operationMetadata63,
-  emailUpdateRecipientTrackingPreference: operationMetadata62,
-  eventsCreate: operationMetadata65,
-  eventsBatch: operationMetadata65,
-  feedbackSend: operationMetadata66,
-  integrationsList: operationMetadata67,
-  integrationsInstall: operationMetadata68,
-  integrationsGet: operationMetadata69,
-  integrationsRemove: operationMetadata70,
-  integrationsUpdate: operationMetadata71,
-  integrationsListCalendars: operationMetadata69,
-  integrationsListTools: operationMetadata67,
-  integrationsReadTool: operationMetadata69,
-  integrationCatalogList: operationMetadata72,
-  integrationCatalogPrepare: operationMetadata73,
-  integrationCatalogSearch: operationMetadata74,
-  journeysList: operationMetadata75,
-  journeysCreate: operationMetadata76,
-  journeysGet: operationMetadata77,
-  journeysRemove: operationMetadata78,
-  journeysUpdate: operationMetadata79,
-  journeysArchive: operationMetadata76,
-  journeysReplaceDraft: operationMetadata80,
-  journeysPause: operationMetadata76,
-  journeysPublish: operationMetadata76,
-  journeysResume: operationMetadata76,
-  journeysListRuns: operationMetadata75,
-  journeysGetRun: operationMetadata77,
-  journeysStats: operationMetadata77,
-  journeysGetVersion: operationMetadata77,
-  logsList: operationMetadata81,
-  logsGet: operationMetadata82,
-  mailboxesList: operationMetadata83,
-  mailboxesCreate: operationMetadata84,
-  mailboxesGet: operationMetadata85,
-  mailboxesRemove: operationMetadata86,
-  mailboxesUpdate: operationMetadata87,
-  mailboxesListActions: operationMetadata83,
-  mailboxesGetAction: operationMetadata85,
-  mailboxesApproveAction: operationMetadata88,
-  mailboxesCancelAction: operationMetadata88,
-  mailboxesDenyAction: operationMetadata88,
-  mailboxesRetryAction: operationMetadata88,
-  mailboxesPreviewSendReview: operationMetadata85,
-  mailboxesRequestSendReview: operationMetadata88,
-  mailboxesDismissStoppedSend: operationMetadata88,
-  mailboxesEditStoppedSend: operationMetadata88,
-  mailboxesWithdrawSendReview: operationMetadata88,
-  mailboxesListAddresses: operationMetadata85,
-  mailboxesGetAgentActivity: operationMetadata85,
-  mailboxesListAutomatedSends: operationMetadata83,
-  mailboxesGetAutomatedSend: operationMetadata85,
-  mailboxesListDrafts: operationMetadata83,
-  mailboxesCreateDraft: operationMetadata88,
-  mailboxesGetDraft: operationMetadata85,
-  mailboxesDeleteDraft: operationMetadata86,
-  mailboxesUpdateDraft: operationMetadata87,
-  mailboxesScheduleDraft: operationMetadata88,
-  mailboxesSendDraft: operationMetadata84,
-  mailboxesChangeDraftSender: operationMetadata88,
-  mailboxesCreateEndpoint: operationMetadata88,
-  mailboxesRemoveEndpoint: operationMetadata86,
-  mailboxesUpdateEndpoint: operationMetadata87,
-  mailboxesListEvents: operationMetadata83,
-  mailboxesListFolders: operationMetadata85,
-  mailboxesListGrants: operationMetadata83,
-  mailboxesCreateGrant: operationMetadata88,
-  mailboxesRevokeGrant: operationMetadata86,
-  mailboxesUpdateGrant: operationMetadata87,
-  mailboxesListImports: operationMetadata85,
-  mailboxesGetImport: operationMetadata85,
-  mailboxesDiscardImport: operationMetadata86,
-  mailboxesStartImport: operationMetadata88,
-  mailboxesDiscardImportUpload: operationMetadata86,
-  mailboxesCompleteImportUpload: operationMetadata88,
-  mailboxesSignImportUploadParts: operationMetadata88,
-  mailboxesCreateImportUpload: operationMetadata88,
-  mailboxesListInvites: operationMetadata85,
-  mailboxesListLabels: operationMetadata85,
-  mailboxesCreateLabel: operationMetadata88,
-  mailboxesDeleteLabel: operationMetadata86,
-  mailboxesUpdateLabel: operationMetadata87,
-  mailboxesSendMessage: operationMetadata84,
-  mailboxesGetMessage: operationMetadata85,
-  mailboxesGetMessageAttachment: operationMetadata85,
-  mailboxesCopyMessageAttachment: operationMetadata88,
-  mailboxesForward: operationMetadata84,
-  mailboxesGetMessageRaw: operationMetadata85,
-  mailboxesReply: operationMetadata84,
-  mailboxesReplyAll: operationMetadata84,
-  mailboxesRsvp: operationMetadata84,
-  mailboxesPause: operationMetadata88,
-  mailboxesResume: operationMetadata88,
-  mailboxesListScheduledSends: operationMetadata83,
-  mailboxesUnscheduleSend: operationMetadata86,
-  mailboxesRescheduleSend: operationMetadata87,
-  mailboxesSendScheduledNow: operationMetadata88,
-  mailboxesGetSendingStatus: operationMetadata85,
-  mailboxesEmptySpam: operationMetadata88,
-  mailboxesListSpamHeld: operationMetadata83,
-  mailboxesDiscardSpamHeld: operationMetadata88,
-  mailboxesListThreads: operationMetadata83,
-  mailboxesGetThread: operationMetadata85,
-  mailboxesDeleteThread: operationMetadata86,
-  mailboxesUpdateThread: operationMetadata87,
-  mailboxesGetThreadContent: operationMetadata83,
-  mailboxesListThreadFilterApplications: operationMetadata85,
-  mailboxesAddThreadLabels: operationMetadata88,
-  mailboxesRemoveThreadLabels: operationMetadata86,
-  mailboxesListThreadMessages: operationMetadata83,
-  mailboxesListThreadNotes: operationMetadata83,
-  mailboxesCreateNote: operationMetadata88,
-  mailboxesDeleteNote: operationMetadata86,
-  mailboxesUpdateNote: operationMetadata87,
-  mailboxesGetThreadReader: operationMetadata85,
-  mailboxesUnsubscribeThread: operationMetadata88,
-  mailboxesEmptyTrash: operationMetadata88,
-  mailboxesListOrganizationDrafts: operationMetadata83,
-  mailboxesListFilters: operationMetadata85,
-  mailboxesCreateFilter: operationMetadata88,
-  mailboxesUpdateFilter: operationMetadata89,
-  mailboxesDeleteFilter: operationMetadata86,
-  mailboxesApplyFilter: operationMetadata88,
-  mailboxesListFilterCatches: operationMetadata85,
-  mailboxesCorrectFilterApplication: operationMetadata88,
-  mailboxesUndoFilterCorrection: operationMetadata88,
-  mailboxesPreviewSavedFilter: operationMetadata88,
-  mailboxesTurnOnFilter: operationMetadata88,
-  mailboxesListBundles: operationMetadata85,
-  mailboxesOpenBundle: operationMetadata88,
-  mailboxesDraftFilter: operationMetadata88,
-  mailboxesImportGmailFilters: operationMetadata88,
-  mailboxesPreviewGmailFilterImport: operationMetadata88,
-  mailboxesListFilterHealth: operationMetadata85,
-  mailboxesReorderFilters: operationMetadata89,
-  mailboxesPreviewFilter: operationMetadata88,
-  mailboxesGetFilterRun: operationMetadata85,
-  mailboxesUndoFilterRun: operationMetadata88,
-  mailboxesListFilterSuggestions: operationMetadata85,
-  mailboxesProposeFilter: operationMetadata88,
-  mailboxesAcceptFilterSuggestion: operationMetadata88,
-  mailboxesDismissFilterSuggestion: operationMetadata88,
-  mailboxesGetNeedsYou: operationMetadata83,
-  mailboxesListSplits: operationMetadata85,
-  mailboxesCreateSplit: operationMetadata88,
-  mailboxesUpdateSplit: operationMetadata89,
-  mailboxesDeleteSplit: operationMetadata86,
-  mailboxesCountSplits: operationMetadata85,
-  mailboxesListOrganizationThreads: operationMetadata83,
-  mediaCreate: operationMetadata90,
-  mediaGetById: operationMetadata91,
-  mediaRemove: operationMetadata92,
-  mediaComplete: operationMetadata90,
-  mediaDownloadUrl: operationMetadata91,
-  messagesList: operationMetadata93,
-  messagesSend: operationMetadata94,
-  messagesGet: operationMetadata95,
-  messagesRemove: operationMetadata96,
-  messagesGetContent: operationMetadata95,
-  messagesListDeliveries: operationMetadata95,
-  messagesGetEmail: operationMetadata95,
-  messagesGetEvents: operationMetadata93,
-  messagesGetStatus: operationMetadata95,
-  scheduledMessagesList: operationMetadata97,
-  scheduledMessagesCreate: operationMetadata98,
-  scheduledMessagesGet: operationMetadata99,
-  scheduledMessagesCancel: operationMetadata100,
-  scheduledMessagesResume: operationMetadata100,
-  messagesValidateEmail: operationMetadata101,
-  namespacesList: operationMetadata102,
-  namespacesCreate: operationMetadata103,
-  namespacesGet: operationMetadata104,
-  namespacesRemove: operationMetadata105,
-  namespacesUpdate: operationMetadata106,
-  namespacesListPortalLinks: operationMetadata102,
-  namespacesCreatePortalLink: operationMetadata103,
-  namespacesRevokePortalLink: operationMetadata105,
-  namespacesAssignResource: operationMetadata103,
-  namespacesRemoveResource: operationMetadata105,
-  namespacesGetUsage: operationMetadata104,
-  newslettersList: operationMetadata107,
-  newslettersCreate: operationMetadata108,
-  newslettersGet: operationMetadata107,
-  newslettersRemove: operationMetadata109,
-  newslettersUpdate: operationMetadata110,
-  newsletterDomainsList: operationMetadata111,
-  newsletterDomainsAdd: operationMetadata112,
-  newsletterDomainsGet: operationMetadata113,
-  newsletterDomainsRemove: operationMetadata114,
-  newsletterIssuesList: operationMetadata115,
-  newsletterIssuesCreate: operationMetadata116,
-  newsletterIssuesUpdate: operationMetadata117,
-  newsletterIssuesCheck: operationMetadata116,
-  newsletterIssuesGet: operationMetadata115,
-  newsletterIssuesHead: operationMetadata115,
-  newsletterIssuesHistory: operationMetadata115,
-  newsletterIssuesRemove: operationMetadata116,
-  newsletterIssuesRender: operationMetadata116,
-  newsletterIssuesSave: operationMetadata116,
-  newsletterIssuesOpen: operationMetadata115,
-  operationsList: operationMetadata118,
-  operationsGet: operationMetadata119,
-  operationsRetry: operationMetadata120,
-  organizationsCreate: operationMetadata121,
-  organizationsGet: operationMetadata122,
-  organizationsUpdate: operationMetadata123,
-  organizationsCreateAvatarUpload: operationMetadata121,
-  organizationsGetProfile: operationMetadata122,
-  organizationsDelete: operationMetadata124,
-  organizationsAssignPersonalMailbox: operationMetadata121,
-  organizationsInviteMember: operationMetadata121,
-  organizationsGetPersonalMailboxAddressOptions: operationMetadata122,
-  organizationsListPersonalMailboxAssignments: operationMetadata122,
-  organizationsGetTrustTier: operationMetadata122,
-  organizationsGetUsage: operationMetadata122,
-  phoneNumbersListPhoneNumbers: operationMetadata125,
-  phoneNumbersPurchaseNumber: operationMetadata126,
-  phoneNumbersGetPhoneNumber: operationMetadata125,
-  phoneNumbersReleasePhoneNumber: operationMetadata127,
-  phoneNumbersGetPhoneNumberAnswering: operationMetadata125,
-  phoneNumbersSetPhoneNumberVoice: operationMetadata128,
-  phoneNumbersSearchAvailableNumbers: operationMetadata125,
-  policiesGetPolicy: operationMetadata129,
-  policiesSetPolicy: operationMetadata130,
-  policiesDeletePolicy: operationMetadata131,
-  subscriptionsSubscribe: operationMetadata132,
-  templateShareLinksGet: operationMetadata133,
-  templateShareLinksCreate: operationMetadata134,
-  templateShareLinksDelete: operationMetadata135,
-  templateShareLinksRename: operationMetadata136,
-  templateShareLinksUpdate: operationMetadata134,
-  templatesList: operationMetadata137,
-  templatesCreate: operationMetadata138,
-  templatesGetById: operationMetadata139,
-  templatesDelete: operationMetadata140,
-  templatesUpdate: operationMetadata141,
-  templatesListInputContracts: operationMetadata137,
-  templatesGetInputContract: operationMetadata139,
-  templatesPublish: operationMetadata138,
-  templatesGetPublication: operationMetadata139,
-  templatesRenderPublication: operationMetadata142,
-  templateRegistrationsList: operationMetadata143,
-  templateRegistrationsSubmit: operationMetadata144,
-  templateRegistrationsGet: operationMetadata143,
-  templatesGetGitRepository: operationMetadata139,
-  templatesIssueGitCredential: operationMetadata142,
-  templatesOpenWorkspace: operationMetadata142,
-  templatesPatchWorkspace: operationMetadata145,
-  templatesPutWorkspaceAsset: operationMetadata146,
-  templatesCheckWorkspace: operationMetadata142,
-  templatesResolveWorkspaceConflict: operationMetadata138,
-  templatesDiffWorkspace: operationMetadata142,
-  templatesRenderWorkspaceFixture: operationMetadata142,
-  templatesWorkspaceHistory: operationMetadata139,
-  templatesAttachWorkspaceResource: operationMetadata138,
-  templatesRemoveWorkspaceResource: operationMetadata138,
-  templatesRestoreWorkspace: operationMetadata138,
-  templatesSaveWorkspace: operationMetadata138,
-  templatesListFamilies: operationMetadata137,
-  templatesCreateFamily: operationMetadata142,
-  templatesGetFamily: operationMetadata139,
-  templatesDeleteFamily: operationMetadata140,
-  templatesRenameFamily: operationMetadata141,
-  templatesAttachFamilyMember: operationMetadata142,
-  templatesDetachFamilyMember: operationMetadata140,
-  templatesCreateFamilyFromTemplate: operationMetadata142,
-  templatesCreateFromBrief: operationMetadata138,
-  templatesCreateFromWebsite: operationMetadata138,
-  templatesDeleteProject: operationMetadata140,
-  templatesAddEntry: operationMetadata142,
-  templatesSuggestStarters: operationMetadata142,
-  topicsList: operationMetadata147,
-  topicsCreate: operationMetadata148,
-  topicsGet: operationMetadata149,
-  topicsRemove: operationMetadata150,
-  topicsUpdate: operationMetadata151,
-  topicsSetDefault: operationMetadata148,
-  topicFormsList: operationMetadata152,
-  topicFormsCreate: operationMetadata153,
-  topicFormsGet: operationMetadata152,
-  topicFormsRemove: operationMetadata154,
-  topicFormsUpdate: operationMetadata155,
-  topicsListSubscriptions: operationMetadata147,
-  topicsSetSubscriptions: operationMetadata148,
-  topicsCheckSubscription: operationMetadata149,
-  webhooksList: operationMetadata156,
-  webhooksCreate: operationMetadata157,
-  webhooksGet: operationMetadata158,
-  webhooksRemove: operationMetadata159,
-  webhooksUpdate: operationMetadata160,
-  webhooksRetryDelivery: operationMetadata157,
-  webhooksGetLogs: operationMetadata156,
-  webhooksRegenerateSecret: operationMetadata157,
-  webhooksGetSecret: operationMetadata158,
-  webhooksGetStats: operationMetadata158,
-  webhooksTest: operationMetadata157,
-  whatsappListAccounts: operationMetadata161,
-  whatsappGetAccount: operationMetadata162,
-  whatsappFlowsList: operationMetadata163,
-  whatsappFlowsCreate: operationMetadata164,
-  whatsappFlowsGet: operationMetadata163,
-  whatsappFlowsSetEndpoint: operationMetadata165,
-  whatsappFlowsRotateEndpointSecret: operationMetadata164,
-  whatsappFlowsListRegistrations: operationMetadata163,
-  whatsappFlowsRegister: operationMetadata164,
-  whatsappFlowsListVersions: operationMetadata163,
-  whatsappFlowsRecordVersion: operationMetadata164,
-  whatsappFlowsRotateEncryptionKey: operationMetadata164,
-  whatsappGetMarketingLimit: operationMetadata162,
-  whatsappUpdateMarketingLimit: operationMetadata166,
-  whatsappGetMediaDownloadUrl: operationMetadata162,
-  whatsappListNumbers: operationMetadata161,
-  whatsappGetNumber: operationMetadata162,
-  whatsappDisconnectNumber: operationMetadata167,
-  whatsappUpdateNumber: operationMetadata168,
-  whatsappGetNumberAnswering: operationMetadata162,
-  whatsappReleaseNumber: operationMetadata169,
-  whatsappSetDefaultNumber: operationMetadata169,
-  whatsappSyncNumberStatus: operationMetadata169,
-  whatsappGetServiceWindowBilling: operationMetadata162,
-  whatsappGetServiceWindowStatus: operationMetadata162,
-  whatsappSetupLinksList: operationMetadata170,
-  whatsappSetupLinksCreate: operationMetadata171,
-  whatsappSetupLinksGet: operationMetadata172,
-  whatsappSetupLinksRevoke: operationMetadata171,
-  whatsappCreateSignupSession: operationMetadata169,
-  whatsappGetSignupSessionStatus: operationMetadata162,
-  whatsappCompleteSignupSession: operationMetadata169,
-  whatsappGetStats: operationMetadata162,
-  whatsappGetTemplateStats: operationMetadata162,
-  whoamiGet: operationMetadata173,
+  attachmentsList: operationMetadata20,
+  attachmentsGetById: operationMetadata20,
+  attachmentsRemove: operationMetadata21,
+  attachmentsDownloadUrl: operationMetadata20,
+  brandsList: operationMetadata22,
+  brandsCreate: operationMetadata23,
+  brandsGet: operationMetadata22,
+  brandsRemove: operationMetadata24,
+  brandsUpdate: operationMetadata25,
+  brandsSetDefault: operationMetadata23,
+  callsList: operationMetadata26,
+  callsPlace: operationMetadata27,
+  callsGet: operationMetadata28,
+  callsCancel: operationMetadata29,
+  callsGetRecording: operationMetadata28,
+  callsListHistory: operationMetadata26,
+  callsGetHistory: operationMetadata28,
+  campaignDraftsList: operationMetadata30,
+  campaignDraftsCreate: operationMetadata31,
+  campaignDraftsGet: operationMetadata32,
+  campaignDraftsReplace: operationMetadata33,
+  campaignDraftsDiscard: operationMetadata34,
+  campaignDraftsPrepare: operationMetadata34,
+  campaignsList: operationMetadata35,
+  campaignsCreate: operationMetadata36,
+  campaignsGet: operationMetadata37,
+  campaignsUpdate: operationMetadata38,
+  campaignsArchive: operationMetadata36,
+  campaignsExcludeRecipients: operationMetadata36,
+  campaignsReviewRun: operationMetadata36,
+  campaignsListRuns: operationMetadata35,
+  campaignsScheduleRun: operationMetadata39,
+  campaignsGetRun: operationMetadata37,
+  campaignsCancelRun: operationMetadata36,
+  campaignsPauseRun: operationMetadata36,
+  campaignsListRecipients: operationMetadata35,
+  campaignsGetRunReport: operationMetadata37,
+  campaignsResumeRun: operationMetadata36,
+  campaignsEstimateAudience: operationMetadata36,
+  campaignsPreview: operationMetadata36,
+  campaignsSendTest: operationMetadata39,
+  contactGroupsList: operationMetadata40,
+  contactGroupsCreate: operationMetadata41,
+  contactGroupsGetById: operationMetadata42,
+  contactGroupsRemove: operationMetadata43,
+  contactGroupsUpdate: operationMetadata44,
+  contactGroupsEvaluateDynamic: operationMetadata41,
+  contactGroupsGetMembers: operationMetadata40,
+  contactGroupsAddMembers: operationMetadata41,
+  contactGroupsRemoveMembers: operationMetadata43,
+  contactGroupsPreview: operationMetadata41,
+  contactsList: operationMetadata45,
+  contactsCreate: operationMetadata46,
+  contactsGet: operationMetadata47,
+  contactsRemove: operationMetadata48,
+  contactsUpdate: operationMetadata49,
+  contactsGetActivityTimeline: operationMetadata45,
+  contactsGetEngagement: operationMetadata47,
+  contactEventsListEvents: operationMetadata50,
+  contactsGetGroupMemberships: operationMetadata45,
+  contactsAddIdentity: operationMetadata46,
+  contactsRemoveIdentity: operationMetadata48,
+  contactsSetConsent: operationMetadata51,
+  contactsMerge: operationMetadata46,
+  contactsMergeByConnection: operationMetadata46,
+  contactsAddTags: operationMetadata46,
+  contactsRemoveTags: operationMetadata48,
+  contactsBulkDelete: operationMetadata46,
+  contactsBulkUpdateStatus: operationMetadata46,
+  contactsBulkUpdateTags: operationMetadata46,
+  contactsExport: operationMetadata46,
+  contactsFind: operationMetadata46,
+  contactsFindOrCreate: operationMetadata46,
+  contactsStartImport: operationMetadata52,
+  contactsGetImportJob: operationMetadata47,
+  contactsPlanImport: operationMetadata46,
+  conversationsList: operationMetadata53,
+  conversationsCreate: operationMetadata54,
+  conversationsGetById: operationMetadata55,
+  conversationsUpdate: operationMetadata56,
+  conversationsAddCategories: operationMetadata54,
+  conversationsRemoveCategories: operationMetadata57,
+  conversationsAddChannels: operationMetadata54,
+  conversationsRemoveChannels: operationMetadata57,
+  conversationsAddContacts: operationMetadata54,
+  conversationsRemoveContacts: operationMetadata57,
+  conversationsListMessages: operationMetadata53,
+  conversationsAddTags: operationMetadata54,
+  conversationsRemoveTags: operationMetadata57,
+  customFieldsList: operationMetadata58,
+  customFieldsCreate: operationMetadata59,
+  customFieldsRemove: operationMetadata60,
+  customFieldsUpdate: operationMetadata61,
+  emailListBlocks: operationMetadata62,
+  emailAddBlock: operationMetadata63,
+  emailRemoveBlock: operationMetadata64,
+  emailUpdateBlock: operationMetadata65,
+  emailCheckBlocked: operationMetadata63,
+  emailGetBlockLogs: operationMetadata62,
+  emailGetCatchAllConfig: operationMetadata66,
+  emailUpdateCatchAllConfig: operationMetadata65,
+  emailGetCatchAllStats: operationMetadata66,
+  emailListDomains: operationMetadata62,
+  emailAddDomain: operationMetadata63,
+  emailGetDomainById: operationMetadata66,
+  emailRemoveDomain: operationMetadata64,
+  emailUpdateDomainConfig: operationMetadata65,
+  emailGetCustomTracking: operationMetadata66,
+  emailEnableCustomTracking: operationMetadata63,
+  emailDisableCustomTracking: operationMetadata64,
+  emailGetCustomTrackingDomainConnect: operationMetadata66,
+  emailBuildCustomTrackingDomainConnectApplyUrl: operationMetadata63,
+  emailCompleteCustomTrackingDomainConnect: operationMetadata63,
+  emailRecheckCustomTracking: operationMetadata63,
+  emailSetDefaultDomain: operationMetadata63,
+  emailGetDeliverabilityInsights: operationMetadata66,
+  emailDisableCatchAll: operationMetadata63,
+  emailGetDomainConnect: operationMetadata66,
+  emailBuildDomainConnectApplyUrl: operationMetadata63,
+  emailCompleteDomainConnect: operationMetadata63,
+  emailEnableCatchAll: operationMetadata63,
+  emailEnableReceiving: operationMetadata63,
+  emailGetReceivingStatus: operationMetadata66,
+  emailDetectRegistrar: operationMetadata63,
+  emailRotateDomainDkim: operationMetadata67,
+  emailGetDomainVerification: operationMetadata66,
+  emailAdvanceDomainVerification: operationMetadata63,
+  emailGetDomainWarming: operationMetadata66,
+  emailCreateDomainWarmingPlan: operationMetadata63,
+  emailCancelDomainWarmingBatch: operationMetadata64,
+  emailCompleteDomainWarming: operationMetadata63,
+  emailPauseDomainWarming: operationMetadata63,
+  emailUpdateDomainWarmingPolicy: operationMetadata65,
+  emailResumeDomainWarming: operationMetadata63,
+  emailListForwardingRules: operationMetadata66,
+  emailCreateForwardingRule: operationMetadata63,
+  emailDeleteForwardingRule: operationMetadata64,
+  emailUpdateForwardingRule: operationMetadata65,
+  emailGetForwardingLog: operationMetadata62,
+  emailGetOnboardingReview: operationMetadata66,
+  emailReapplyOnboardingReview: operationMetadata63,
+  emailRespondToOnboardingInformationRequest: operationMetadata63,
+  emailListSenders: operationMetadata62,
+  emailAddSender: operationMetadata67,
+  emailGetSender: operationMetadata66,
+  emailRemoveSender: operationMetadata64,
+  emailUpdateSender: operationMetadata65,
+  emailSetDefaultSender: operationMetadata63,
+  emailCheckSenderVerification: operationMetadata66,
+  emailGetStats: operationMetadata66,
+  emailListSuppressions: operationMetadata62,
+  emailRemoveSuppression: operationMetadata64,
+  emailCountSuppressions: operationMetadata66,
+  emailGetTrackingDefaults: operationMetadata66,
+  emailUpdateTrackingDefaults: operationMetadata65,
+  emailGetRecipientTrackingPreference: operationMetadata66,
+  emailUpdateRecipientTrackingPreference: operationMetadata65,
+  eventsCreate: operationMetadata68,
+  eventsBatch: operationMetadata68,
+  feedbackSend: operationMetadata69,
+  integrationsList: operationMetadata70,
+  integrationsInstall: operationMetadata71,
+  integrationsGet: operationMetadata72,
+  integrationsRemove: operationMetadata73,
+  integrationsUpdate: operationMetadata74,
+  integrationsListCalendars: operationMetadata72,
+  integrationsListTools: operationMetadata70,
+  integrationsReadTool: operationMetadata72,
+  integrationCatalogList: operationMetadata75,
+  integrationCatalogPrepare: operationMetadata76,
+  integrationCatalogSearch: operationMetadata77,
+  journeysList: operationMetadata78,
+  journeysCreate: operationMetadata79,
+  journeysGet: operationMetadata80,
+  journeysRemove: operationMetadata81,
+  journeysUpdate: operationMetadata82,
+  journeysArchive: operationMetadata79,
+  journeysReplaceDraft: operationMetadata83,
+  journeysPause: operationMetadata79,
+  journeysPublish: operationMetadata79,
+  journeysResume: operationMetadata79,
+  journeysListRuns: operationMetadata78,
+  journeysGetRun: operationMetadata80,
+  journeysSimulate: operationMetadata79,
+  journeysStats: operationMetadata80,
+  journeysGetVersion: operationMetadata80,
+  logsList: operationMetadata84,
+  logsGet: operationMetadata85,
+  mailboxesList: operationMetadata86,
+  mailboxesCreate: operationMetadata87,
+  mailboxesGet: operationMetadata88,
+  mailboxesRemove: operationMetadata89,
+  mailboxesUpdate: operationMetadata90,
+  mailboxesListActions: operationMetadata86,
+  mailboxesGetAction: operationMetadata88,
+  mailboxesApproveAction: operationMetadata91,
+  mailboxesCancelAction: operationMetadata91,
+  mailboxesDenyAction: operationMetadata91,
+  mailboxesRetryAction: operationMetadata91,
+  mailboxesPreviewSendReview: operationMetadata88,
+  mailboxesRequestSendReview: operationMetadata91,
+  mailboxesDismissStoppedSend: operationMetadata91,
+  mailboxesEditStoppedSend: operationMetadata91,
+  mailboxesWithdrawSendReview: operationMetadata91,
+  mailboxesListAddresses: operationMetadata88,
+  mailboxesGetAgentActivity: operationMetadata88,
+  mailboxesListAutomatedSends: operationMetadata86,
+  mailboxesGetAutomatedSend: operationMetadata88,
+  mailboxesListDrafts: operationMetadata86,
+  mailboxesCreateDraft: operationMetadata91,
+  mailboxesGetDraft: operationMetadata88,
+  mailboxesDeleteDraft: operationMetadata89,
+  mailboxesUpdateDraft: operationMetadata90,
+  mailboxesScheduleDraft: operationMetadata91,
+  mailboxesSendDraft: operationMetadata87,
+  mailboxesChangeDraftSender: operationMetadata91,
+  mailboxesCreateEndpoint: operationMetadata91,
+  mailboxesRemoveEndpoint: operationMetadata89,
+  mailboxesUpdateEndpoint: operationMetadata90,
+  mailboxesListEvents: operationMetadata86,
+  mailboxesListFolders: operationMetadata88,
+  mailboxesListGrants: operationMetadata86,
+  mailboxesCreateGrant: operationMetadata91,
+  mailboxesRevokeGrant: operationMetadata89,
+  mailboxesUpdateGrant: operationMetadata90,
+  mailboxesListImports: operationMetadata88,
+  mailboxesGetImport: operationMetadata88,
+  mailboxesDiscardImport: operationMetadata89,
+  mailboxesStartImport: operationMetadata91,
+  mailboxesDiscardImportUpload: operationMetadata89,
+  mailboxesCompleteImportUpload: operationMetadata91,
+  mailboxesSignImportUploadParts: operationMetadata91,
+  mailboxesCreateImportUpload: operationMetadata91,
+  mailboxesListInvites: operationMetadata88,
+  mailboxesListLabels: operationMetadata88,
+  mailboxesCreateLabel: operationMetadata91,
+  mailboxesDeleteLabel: operationMetadata89,
+  mailboxesUpdateLabel: operationMetadata90,
+  mailboxesSendMessage: operationMetadata87,
+  mailboxesGetMessage: operationMetadata88,
+  mailboxesGetMessageAttachment: operationMetadata88,
+  mailboxesCopyMessageAttachment: operationMetadata91,
+  mailboxesForward: operationMetadata87,
+  mailboxesGetMessageRaw: operationMetadata88,
+  mailboxesReply: operationMetadata87,
+  mailboxesReplyAll: operationMetadata87,
+  mailboxesRsvp: operationMetadata87,
+  mailboxesPause: operationMetadata91,
+  mailboxesResume: operationMetadata91,
+  mailboxesListScheduledSends: operationMetadata86,
+  mailboxesUnscheduleSend: operationMetadata89,
+  mailboxesRescheduleSend: operationMetadata90,
+  mailboxesSendScheduledNow: operationMetadata91,
+  mailboxesGetSendingStatus: operationMetadata88,
+  mailboxesEmptySpam: operationMetadata91,
+  mailboxesListSpamHeld: operationMetadata86,
+  mailboxesDiscardSpamHeld: operationMetadata91,
+  mailboxesListThreads: operationMetadata86,
+  mailboxesGetThread: operationMetadata88,
+  mailboxesDeleteThread: operationMetadata89,
+  mailboxesUpdateThread: operationMetadata90,
+  mailboxesGetThreadContent: operationMetadata86,
+  mailboxesListThreadFilterApplications: operationMetadata88,
+  mailboxesAddThreadLabels: operationMetadata91,
+  mailboxesRemoveThreadLabels: operationMetadata89,
+  mailboxesListThreadMessages: operationMetadata86,
+  mailboxesListThreadNotes: operationMetadata86,
+  mailboxesCreateNote: operationMetadata91,
+  mailboxesDeleteNote: operationMetadata89,
+  mailboxesUpdateNote: operationMetadata90,
+  mailboxesGetThreadReader: operationMetadata88,
+  mailboxesUnsubscribeThread: operationMetadata91,
+  mailboxesEmptyTrash: operationMetadata91,
+  mailboxesListOrganizationDrafts: operationMetadata86,
+  mailboxesListFilters: operationMetadata88,
+  mailboxesCreateFilter: operationMetadata91,
+  mailboxesUpdateFilter: operationMetadata92,
+  mailboxesDeleteFilter: operationMetadata89,
+  mailboxesApplyFilter: operationMetadata91,
+  mailboxesListFilterCatches: operationMetadata88,
+  mailboxesCorrectFilterApplication: operationMetadata91,
+  mailboxesUndoFilterCorrection: operationMetadata91,
+  mailboxesPreviewSavedFilter: operationMetadata91,
+  mailboxesTurnOnFilter: operationMetadata91,
+  mailboxesListBundles: operationMetadata88,
+  mailboxesOpenBundle: operationMetadata91,
+  mailboxesDraftFilter: operationMetadata91,
+  mailboxesImportGmailFilters: operationMetadata91,
+  mailboxesPreviewGmailFilterImport: operationMetadata91,
+  mailboxesListFilterHealth: operationMetadata88,
+  mailboxesReorderFilters: operationMetadata92,
+  mailboxesPreviewFilter: operationMetadata91,
+  mailboxesGetFilterRun: operationMetadata88,
+  mailboxesUndoFilterRun: operationMetadata91,
+  mailboxesListFilterSuggestions: operationMetadata88,
+  mailboxesProposeFilter: operationMetadata91,
+  mailboxesAcceptFilterSuggestion: operationMetadata91,
+  mailboxesDismissFilterSuggestion: operationMetadata91,
+  mailboxesListIdentities: operationMetadata86,
+  mailboxesGetNeedsYou: operationMetadata86,
+  mailboxesListSplits: operationMetadata88,
+  mailboxesCreateSplit: operationMetadata91,
+  mailboxesUpdateSplit: operationMetadata92,
+  mailboxesDeleteSplit: operationMetadata89,
+  mailboxesCountSplits: operationMetadata88,
+  mailboxesListOrganizationThreads: operationMetadata86,
+  mailboxesBatchGetThreads: operationMetadata88,
+  mediaCreate: operationMetadata93,
+  mediaGetById: operationMetadata94,
+  mediaRemove: operationMetadata95,
+  mediaComplete: operationMetadata93,
+  mediaDownloadUrl: operationMetadata94,
+  messagesList: operationMetadata96,
+  messagesSend: operationMetadata97,
+  messagesGet: operationMetadata98,
+  messagesRemove: operationMetadata99,
+  messagesGetContent: operationMetadata98,
+  messagesListDeliveries: operationMetadata98,
+  messagesGetEmail: operationMetadata98,
+  messagesGetEvents: operationMetadata96,
+  messagesGetStatus: operationMetadata98,
+  scheduledMessagesList: operationMetadata100,
+  scheduledMessagesCreate: operationMetadata101,
+  scheduledMessagesGet: operationMetadata102,
+  scheduledMessagesCancel: operationMetadata103,
+  scheduledMessagesResume: operationMetadata103,
+  messagesValidateEmail: operationMetadata104,
+  namespacesList: operationMetadata105,
+  namespacesCreate: operationMetadata106,
+  namespacesGet: operationMetadata107,
+  namespacesRemove: operationMetadata108,
+  namespacesUpdate: operationMetadata109,
+  namespacesListPortalLinks: operationMetadata105,
+  namespacesCreatePortalLink: operationMetadata106,
+  namespacesRevokePortalLink: operationMetadata108,
+  namespacesAssignResource: operationMetadata106,
+  namespacesRemoveResource: operationMetadata108,
+  namespacesGetUsage: operationMetadata107,
+  newslettersList: operationMetadata110,
+  newslettersCreate: operationMetadata111,
+  newslettersGet: operationMetadata110,
+  newslettersRemove: operationMetadata112,
+  newslettersUpdate: operationMetadata113,
+  newsletterDomainsList: operationMetadata114,
+  newsletterDomainsAdd: operationMetadata115,
+  newsletterDomainsGet: operationMetadata116,
+  newsletterDomainsRemove: operationMetadata117,
+  newsletterIssuesList: operationMetadata118,
+  newsletterIssuesCreate: operationMetadata119,
+  newsletterIssuesUpdate: operationMetadata120,
+  newsletterIssuesCheck: operationMetadata119,
+  newsletterIssuesGet: operationMetadata118,
+  newsletterIssuesHead: operationMetadata118,
+  newsletterIssuesHistory: operationMetadata118,
+  newsletterIssuesRemove: operationMetadata119,
+  newsletterIssuesRender: operationMetadata119,
+  newsletterIssuesRestore: operationMetadata119,
+  newsletterIssuesSave: operationMetadata119,
+  newsletterIssuesVersion: operationMetadata118,
+  newsletterIssuesVersions: operationMetadata118,
+  newsletterIssuesRenderVersion: operationMetadata119,
+  newsletterIssuesOpen: operationMetadata118,
+  operationsList: operationMetadata121,
+  operationsGet: operationMetadata122,
+  operationsRetry: operationMetadata123,
+  organizationsCreate: operationMetadata124,
+  organizationsGet: operationMetadata125,
+  organizationsUpdate: operationMetadata126,
+  organizationsCreateAvatarUpload: operationMetadata124,
+  organizationsGetProfile: operationMetadata125,
+  organizationsDelete: operationMetadata127,
+  organizationsAssignPersonalMailbox: operationMetadata124,
+  organizationsInviteMember: operationMetadata124,
+  organizationsGetPersonalMailboxAddressOptions: operationMetadata125,
+  organizationsListPersonalMailboxAssignments: operationMetadata125,
+  organizationsGetTrustTier: operationMetadata125,
+  organizationsGetUsage: operationMetadata125,
+  phoneNumbersListPhoneNumbers: operationMetadata128,
+  phoneNumbersPurchaseNumber: operationMetadata129,
+  phoneNumbersGetPhoneNumber: operationMetadata128,
+  phoneNumbersReleasePhoneNumber: operationMetadata130,
+  phoneNumbersGetPhoneNumberAnswering: operationMetadata128,
+  phoneNumbersSetPhoneNumberVoice: operationMetadata131,
+  phoneNumbersSearchAvailableNumbers: operationMetadata128,
+  policiesGetPolicy: operationMetadata132,
+  policiesSetPolicy: operationMetadata133,
+  policiesDeletePolicy: operationMetadata134,
+  subscriptionsSubscribe: operationMetadata135,
+  templateShareLinksGet: operationMetadata136,
+  templateShareLinksCreate: operationMetadata137,
+  templateShareLinksDelete: operationMetadata138,
+  templateShareLinksRename: operationMetadata139,
+  templateShareLinksUpdate: operationMetadata137,
+  templatesList: operationMetadata140,
+  templatesCreate: operationMetadata141,
+  templatesGetById: operationMetadata142,
+  templatesDelete: operationMetadata143,
+  templatesUpdate: operationMetadata144,
+  templatesListInputContracts: operationMetadata140,
+  templatesGetInputContract: operationMetadata142,
+  templatesPublish: operationMetadata141,
+  templatesGetPublication: operationMetadata142,
+  templatesRenderPublication: operationMetadata145,
+  templateRegistrationsList: operationMetadata146,
+  templateRegistrationsSubmit: operationMetadata147,
+  templateRegistrationsGet: operationMetadata146,
+  templatesGetGitRepository: operationMetadata142,
+  templatesIssueGitCredential: operationMetadata145,
+  templatesOpenWorkspace: operationMetadata145,
+  templatesPatchWorkspace: operationMetadata148,
+  templatesPutWorkspaceAsset: operationMetadata149,
+  templatesCheckWorkspace: operationMetadata145,
+  templatesResolveWorkspaceConflict: operationMetadata141,
+  templatesDiffWorkspace: operationMetadata145,
+  templatesRenderWorkspaceFixture: operationMetadata145,
+  templatesWorkspaceHistory: operationMetadata142,
+  templatesAttachWorkspaceResource: operationMetadata141,
+  templatesRemoveWorkspaceResource: operationMetadata141,
+  templatesRestoreWorkspace: operationMetadata141,
+  templatesSaveWorkspace: operationMetadata141,
+  templatesListFamilies: operationMetadata140,
+  templatesCreateFamily: operationMetadata145,
+  templatesGetFamily: operationMetadata142,
+  templatesDeleteFamily: operationMetadata143,
+  templatesRenameFamily: operationMetadata144,
+  templatesAttachFamilyMember: operationMetadata145,
+  templatesDetachFamilyMember: operationMetadata143,
+  templatesCreateFamilyFromTemplate: operationMetadata145,
+  templatesCreateFromBrief: operationMetadata141,
+  templatesCreateFromWebsite: operationMetadata141,
+  templatesDeleteProject: operationMetadata143,
+  templatesAddEntry: operationMetadata145,
+  templatesSuggestStarters: operationMetadata145,
+  topicsList: operationMetadata150,
+  topicsCreate: operationMetadata151,
+  topicsGet: operationMetadata152,
+  topicsRemove: operationMetadata153,
+  topicsUpdate: operationMetadata154,
+  topicsSetDefault: operationMetadata151,
+  topicFormsList: operationMetadata155,
+  topicFormsCreate: operationMetadata156,
+  topicFormsGet: operationMetadata155,
+  topicFormsRemove: operationMetadata157,
+  topicFormsUpdate: operationMetadata158,
+  topicsListSubscriptions: operationMetadata150,
+  topicsSetSubscriptions: operationMetadata151,
+  topicsCheckSubscription: operationMetadata152,
+  webhooksList: operationMetadata159,
+  webhooksCreate: operationMetadata160,
+  webhooksGet: operationMetadata161,
+  webhooksRemove: operationMetadata162,
+  webhooksUpdate: operationMetadata163,
+  webhooksRetryDelivery: operationMetadata160,
+  webhooksGetLogs: operationMetadata159,
+  webhooksRegenerateSecret: operationMetadata160,
+  webhooksGetSecret: operationMetadata161,
+  webhooksGetStats: operationMetadata161,
+  webhooksTest: operationMetadata160,
+  whatsappListAccounts: operationMetadata164,
+  whatsappGetAccount: operationMetadata165,
+  whatsappFlowsList: operationMetadata166,
+  whatsappFlowsCreate: operationMetadata167,
+  whatsappFlowsGet: operationMetadata166,
+  whatsappFlowsSetEndpoint: operationMetadata168,
+  whatsappFlowsRotateEndpointSecret: operationMetadata167,
+  whatsappFlowsListRegistrations: operationMetadata166,
+  whatsappFlowsRegister: operationMetadata167,
+  whatsappFlowsListVersions: operationMetadata166,
+  whatsappFlowsRecordVersion: operationMetadata167,
+  whatsappFlowsRotateEncryptionKey: operationMetadata167,
+  whatsappGetMarketingLimit: operationMetadata165,
+  whatsappUpdateMarketingLimit: operationMetadata169,
+  whatsappGetMediaDownloadUrl: operationMetadata165,
+  whatsappListNumbers: operationMetadata164,
+  whatsappGetNumber: operationMetadata165,
+  whatsappDisconnectNumber: operationMetadata170,
+  whatsappUpdateNumber: operationMetadata171,
+  whatsappGetNumberAnswering: operationMetadata165,
+  whatsappReleaseNumber: operationMetadata172,
+  whatsappSetDefaultNumber: operationMetadata172,
+  whatsappSyncNumberStatus: operationMetadata172,
+  whatsappGetServiceWindowBilling: operationMetadata165,
+  whatsappGetServiceWindowStatus: operationMetadata165,
+  whatsappSetupLinksList: operationMetadata173,
+  whatsappSetupLinksCreate: operationMetadata174,
+  whatsappSetupLinksGet: operationMetadata175,
+  whatsappSetupLinksRevoke: operationMetadata174,
+  whatsappCreateSignupSession: operationMetadata172,
+  whatsappGetSignupSessionStatus: operationMetadata165,
+  whatsappCompleteSignupSession: operationMetadata172,
+  whatsappGetStats: operationMetadata165,
+  whatsappGetTemplateStats: operationMetadata165,
+  whoamiGet: operationMetadata176,
 } as const;

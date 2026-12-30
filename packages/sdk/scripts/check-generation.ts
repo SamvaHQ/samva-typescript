@@ -1,13 +1,15 @@
 import { readdir, readFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative, resolve } from "node:path";
 
 import { generateRegistry } from "../codegen/registry";
 import { assertRegistrySurface } from "../codegen/registry-surface";
 import { createClient } from "../src/promises/client";
 import buildConfig from "../tsdown.config";
 
-const sdkRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const sdkRoot = Bun.argv[2];
+if (!sdkRoot || resolve(sdkRoot) === resolve(import.meta.dirname, "..")) {
+  throw new Error("Run bun run test:generation to check a disposable SDK copy");
+}
 const generatedRoots = async () => [
   resolve(sdkRoot, "src/client"),
   resolve(sdkRoot, "src/service-map.ts"),
@@ -54,13 +56,13 @@ const snapshot = async (): Promise<ReadonlyMap<string, string>> => {
 
 const runGenerate = (): void => {
   const result = Bun.spawnSync({
-    cmd: ["bun", "run", "generate"],
+    cmd: ["bun", "run", "client:generate"],
     cwd: sdkRoot,
     env: process.env,
     stdout: "inherit",
     stderr: "inherit",
   });
-  if (result.exitCode !== 0) process.exit(result.exitCode);
+  if (result.exitCode !== 0) throw new Error("SDK generation failed");
 };
 
 const assertEqual = (
@@ -73,7 +75,7 @@ const assertEqual = (
   );
   if (changed.length > 0) {
     process.stderr.write(`${message}:\n${changed.map((path) => `- ${path}`).join("\n")}\n`);
-    process.exit(1);
+    throw new Error(message);
   }
 };
 

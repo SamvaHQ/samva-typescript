@@ -36,12 +36,12 @@ describe("generated API Unicode validation", () => {
   });
 
   it.each([
-    ["a".repeat(1010), true],
-    ["a".repeat(1011), false],
-    ["😀".repeat(505), true],
-    ["😀".repeat(505) + "a", false],
+    ["a".repeat(1003), true],
+    ["a".repeat(1004), false],
+    ["😀".repeat(501) + "a", true],
+    ["😀".repeat(501) + "aa", false],
   ])("retains entry path bounds: %s", (name, accepted) => {
-    const path = "templates/" + name + ".tsx";
+    const path = "templates/" + name + "/email.html";
     expect(Schema.is(AddTemplateEntryPayload.fields.entryPath)(path)).toBe(accepted);
   });
 

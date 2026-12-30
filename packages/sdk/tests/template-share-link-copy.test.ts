@@ -16,7 +16,7 @@ const template = Schema.decodeSync(TemplatesCreate201)({
   projectId: "tproj_1234567890abcdef",
   namespaceId: null,
   shared: false,
-  entryPath: "templates/welcome.tsx",
+  entryPath: "templates/welcome/email.html",
   name: "Welcome",
   slug: "welcome",
   familyId: null,

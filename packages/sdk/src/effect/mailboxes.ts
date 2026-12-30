@@ -10,6 +10,7 @@ import {
   mailboxesListImports,
   mailboxesList,
   mailboxesCreate,
+  mailboxesListIdentities,
   mailboxesGet,
   mailboxesUpdate,
   mailboxesRemove,
@@ -31,6 +32,7 @@ import {
   mailboxesGetNeedsYou,
   mailboxesListOrganizationDrafts,
   mailboxesListOrganizationThreads,
+  mailboxesBatchGetThreads,
   mailboxesListThreads,
   mailboxesGetThread,
   mailboxesUpdateThread,
@@ -129,6 +131,7 @@ import {
   MailboxesListImportsEndpoint,
   MailboxesListEndpoint,
   MailboxesCreateEndpoint,
+  MailboxesListIdentitiesEndpoint,
   MailboxesGetEndpoint,
   MailboxesUpdateEndpoint,
   MailboxesRemoveEndpoint,
@@ -150,6 +153,7 @@ import {
   MailboxesGetNeedsYouEndpoint,
   MailboxesListOrganizationDraftsEndpoint,
   MailboxesListOrganizationThreadsEndpoint,
+  MailboxesBatchGetThreadsEndpoint,
   MailboxesListThreadsEndpoint,
   MailboxesGetThreadEndpoint,
   MailboxesUpdateThreadEndpoint,
@@ -301,6 +305,11 @@ export const create = /* @__PURE__ */ operation(
   MailboxesCreateEndpoint,
   mailboxesCreate,
 );
+export const listIdentities = /* @__PURE__ */ operation(
+  "mailboxesListIdentities",
+  MailboxesListIdentitiesEndpoint,
+  mailboxesListIdentities,
+);
 export const get = /* @__PURE__ */ operation("mailboxesGet", MailboxesGetEndpoint, mailboxesGet);
 export const update = /* @__PURE__ */ operation(
   "mailboxesUpdate",
@@ -401,6 +410,11 @@ export const listOrganizationThreads = /* @__PURE__ */ operation(
   "mailboxesListOrganizationThreads",
   MailboxesListOrganizationThreadsEndpoint,
   mailboxesListOrganizationThreads,
+);
+export const batchGetThreads = /* @__PURE__ */ operation(
+  "mailboxesBatchGetThreads",
+  MailboxesBatchGetThreadsEndpoint,
+  mailboxesBatchGetThreads,
 );
 export const listThreads = /* @__PURE__ */ operation(
   "mailboxesListThreads",

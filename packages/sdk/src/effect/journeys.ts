@@ -6,6 +6,7 @@ import {
   journeysUpdate,
   journeysRemove,
   journeysReplaceDraft,
+  journeysSimulate,
   journeysPublish,
   journeysPause,
   journeysResume,
@@ -22,6 +23,7 @@ import {
   JourneysUpdateEndpoint,
   JourneysRemoveEndpoint,
   JourneysReplaceDraftEndpoint,
+  JourneysSimulateEndpoint,
   JourneysPublishEndpoint,
   JourneysPauseEndpoint,
   JourneysResumeEndpoint,
@@ -54,6 +56,11 @@ export const replaceDraft = /* @__PURE__ */ operation(
   "journeysReplaceDraft",
   JourneysReplaceDraftEndpoint,
   journeysReplaceDraft,
+);
+export const simulate = /* @__PURE__ */ operation(
+  "journeysSimulate",
+  JourneysSimulateEndpoint,
+  journeysSimulate,
 );
 export const publish = /* @__PURE__ */ operation(
   "journeysPublish",

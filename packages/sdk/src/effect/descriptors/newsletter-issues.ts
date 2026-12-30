@@ -76,3 +76,31 @@ export const newsletterIssuesHistory = {
   paginated: false,
   call: { kind: "pathParams", paths: ["id"] },
 } as const;
+export const newsletterIssuesVersions = {
+  group: "Newsletter issues",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathParams", paths: ["id"] },
+} as const;
+export const newsletterIssuesVersion = {
+  group: "Newsletter issues",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathParams", paths: ["id"] },
+} as const;
+export const newsletterIssuesRenderVersion = {
+  group: "Newsletter issues",
+  method: "POST",
+  idempotent: true,
+  paginated: false,
+  call: { kind: "optionalIdempotentPathPayload", paths: ["id"] },
+} as const;
+export const newsletterIssuesRestore = {
+  group: "Newsletter issues",
+  method: "POST",
+  idempotent: true,
+  paginated: false,
+  call: { kind: "optionalIdempotentPathPayload", paths: ["id"] },
+} as const;

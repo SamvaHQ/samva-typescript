@@ -59,15 +59,6 @@ import {
   ApiKeysGetStatsEndpoint,
 } from "./api-keys";
 import {
-  ApprovalRequestsCreateEndpoint,
-  ApprovalRequestsGetEndpoint,
-  ApprovalRequestsApproveEndpoint,
-  ApprovalRequestsRejectEndpoint,
-  ApprovalRequestsReviewEndpoint,
-  ApprovalRequestsApproveAllEndpoint,
-  ApprovalRequestsProposeEndpoint,
-} from "./approval-requests";
-import {
   AttachmentsListEndpoint,
   AttachmentsGetByIdEndpoint,
   AttachmentsRemoveEndpoint,
@@ -91,12 +82,21 @@ import {
   CallsGetHistoryEndpoint,
 } from "./calls";
 import {
+  CampaignDraftsListEndpoint,
+  CampaignDraftsCreateEndpoint,
+  CampaignDraftsGetEndpoint,
+  CampaignDraftsReplaceEndpoint,
+  CampaignDraftsDiscardEndpoint,
+  CampaignDraftsPrepareEndpoint,
+} from "./campaign-drafts";
+import {
   CampaignsListEndpoint,
   CampaignsCreateEndpoint,
   CampaignsGetEndpoint,
   CampaignsUpdateEndpoint,
   CampaignsArchiveEndpoint,
   CampaignsExcludeRecipientsEndpoint,
+  CampaignsReviewRunEndpoint,
   CampaignsListRunsEndpoint,
   CampaignsScheduleRunEndpoint,
   CampaignsGetRunEndpoint,
@@ -265,6 +265,7 @@ import {
   JourneysResumeEndpoint,
   JourneysListRunsEndpoint,
   JourneysGetRunEndpoint,
+  JourneysSimulateEndpoint,
   JourneysStatsEndpoint,
   JourneysGetVersionEndpoint,
 } from "./journeys";
@@ -380,6 +381,7 @@ import {
   MailboxesProposeFilterEndpoint,
   MailboxesAcceptFilterSuggestionEndpoint,
   MailboxesDismissFilterSuggestionEndpoint,
+  MailboxesListIdentitiesEndpoint,
   MailboxesGetNeedsYouEndpoint,
   MailboxesListSplitsEndpoint,
   MailboxesCreateSplitEndpoint,
@@ -387,6 +389,7 @@ import {
   MailboxesDeleteSplitEndpoint,
   MailboxesCountSplitsEndpoint,
   MailboxesListOrganizationThreadsEndpoint,
+  MailboxesBatchGetThreadsEndpoint,
 } from "./mailboxes";
 import {
   MediaCreateEndpoint,
@@ -436,7 +439,11 @@ import {
   NewsletterIssuesHistoryEndpoint,
   NewsletterIssuesRemoveEndpoint,
   NewsletterIssuesRenderEndpoint,
+  NewsletterIssuesRestoreEndpoint,
   NewsletterIssuesSaveEndpoint,
+  NewsletterIssuesVersionEndpoint,
+  NewsletterIssuesVersionsEndpoint,
+  NewsletterIssuesRenderVersionEndpoint,
   NewsletterIssuesOpenEndpoint,
 } from "./newsletter-issues";
 import {
@@ -623,13 +630,13 @@ export * from "./answering";
 
 export * from "./api-keys";
 
-export * from "./approval-requests";
-
 export * from "./attachments";
 
 export * from "./brands";
 
 export * from "./calls";
+
+export * from "./campaign-drafts";
 
 export * from "./campaigns";
 
@@ -841,31 +848,6 @@ const APIKeysGroupBase: HttpApiGroup.HttpApiGroup<
   .annotate(OpenApi.Description, "API key management, rotation, and usage statistics");
 export class APIKeysGroup extends APIKeysGroupBase {}
 
-const ApprovalRequestsGroupBase: HttpApiGroup.HttpApiGroup<
-  "Approval requests",
-  | typeof ApprovalRequestsCreateEndpoint
-  | typeof ApprovalRequestsGetEndpoint
-  | typeof ApprovalRequestsApproveEndpoint
-  | typeof ApprovalRequestsRejectEndpoint
-  | typeof ApprovalRequestsReviewEndpoint
-  | typeof ApprovalRequestsApproveAllEndpoint
-  | typeof ApprovalRequestsProposeEndpoint
-> = HttpApiGroup.make("Approval requests")
-  .add(
-    ApprovalRequestsCreateEndpoint,
-    ApprovalRequestsGetEndpoint,
-    ApprovalRequestsApproveEndpoint,
-    ApprovalRequestsRejectEndpoint,
-    ApprovalRequestsReviewEndpoint,
-    ApprovalRequestsApproveAllEndpoint,
-    ApprovalRequestsProposeEndpoint,
-  )
-  .annotate(
-    OpenApi.Description,
-    "Immutable tool intents requested by OAuth clients and decided by eligible organization owners or admins in their signed-in sessions.",
-  );
-export class ApprovalRequestsGroup extends ApprovalRequestsGroupBase {}
-
 const AttachmentsGroupBase: HttpApiGroup.HttpApiGroup<
   "Attachments",
   | typeof AttachmentsListEndpoint
@@ -927,6 +909,29 @@ const CallsGroupBase: HttpApiGroup.HttpApiGroup<
   .annotate(OpenApi.Description, "Place phone calls held by your agents, and read how they ended.");
 export class CallsGroup extends CallsGroupBase {}
 
+const CampaignDraftsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Campaign drafts",
+  | typeof CampaignDraftsListEndpoint
+  | typeof CampaignDraftsCreateEndpoint
+  | typeof CampaignDraftsGetEndpoint
+  | typeof CampaignDraftsReplaceEndpoint
+  | typeof CampaignDraftsDiscardEndpoint
+  | typeof CampaignDraftsPrepareEndpoint
+> = HttpApiGroup.make("Campaign drafts")
+  .add(
+    CampaignDraftsListEndpoint,
+    CampaignDraftsCreateEndpoint,
+    CampaignDraftsGetEndpoint,
+    CampaignDraftsReplaceEndpoint,
+    CampaignDraftsDiscardEndpoint,
+    CampaignDraftsPrepareEndpoint,
+  )
+  .annotate(
+    OpenApi.Description,
+    "Email campaigns being written, before they are ready to schedule",
+  );
+export class CampaignDraftsGroup extends CampaignDraftsGroupBase {}
+
 const CampaignsGroupBase: HttpApiGroup.HttpApiGroup<
   "Campaigns",
   | typeof CampaignsListEndpoint
@@ -935,6 +940,7 @@ const CampaignsGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof CampaignsUpdateEndpoint
   | typeof CampaignsArchiveEndpoint
   | typeof CampaignsExcludeRecipientsEndpoint
+  | typeof CampaignsReviewRunEndpoint
   | typeof CampaignsListRunsEndpoint
   | typeof CampaignsScheduleRunEndpoint
   | typeof CampaignsGetRunEndpoint
@@ -954,6 +960,7 @@ const CampaignsGroupBase: HttpApiGroup.HttpApiGroup<
     CampaignsUpdateEndpoint,
     CampaignsArchiveEndpoint,
     CampaignsExcludeRecipientsEndpoint,
+    CampaignsReviewRunEndpoint,
     CampaignsListRunsEndpoint,
     CampaignsScheduleRunEndpoint,
     CampaignsGetRunEndpoint,
@@ -1322,6 +1329,7 @@ const JourneysGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof JourneysResumeEndpoint
   | typeof JourneysListRunsEndpoint
   | typeof JourneysGetRunEndpoint
+  | typeof JourneysSimulateEndpoint
   | typeof JourneysStatsEndpoint
   | typeof JourneysGetVersionEndpoint
 > = HttpApiGroup.make("Journeys")
@@ -1338,6 +1346,7 @@ const JourneysGroupBase: HttpApiGroup.HttpApiGroup<
     JourneysResumeEndpoint,
     JourneysListRunsEndpoint,
     JourneysGetRunEndpoint,
+    JourneysSimulateEndpoint,
     JourneysStatsEndpoint,
     JourneysGetVersionEndpoint,
   )
@@ -1467,6 +1476,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesProposeFilterEndpoint
   | typeof MailboxesAcceptFilterSuggestionEndpoint
   | typeof MailboxesDismissFilterSuggestionEndpoint
+  | typeof MailboxesListIdentitiesEndpoint
   | typeof MailboxesGetNeedsYouEndpoint
   | typeof MailboxesListSplitsEndpoint
   | typeof MailboxesCreateSplitEndpoint
@@ -1474,6 +1484,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesDeleteSplitEndpoint
   | typeof MailboxesCountSplitsEndpoint
   | typeof MailboxesListOrganizationThreadsEndpoint
+  | typeof MailboxesBatchGetThreadsEndpoint
 > = HttpApiGroup.make("Mailboxes")
   .add(
     MailboxesListEndpoint,
@@ -1586,6 +1597,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesProposeFilterEndpoint,
     MailboxesAcceptFilterSuggestionEndpoint,
     MailboxesDismissFilterSuggestionEndpoint,
+    MailboxesListIdentitiesEndpoint,
     MailboxesGetNeedsYouEndpoint,
     MailboxesListSplitsEndpoint,
     MailboxesCreateSplitEndpoint,
@@ -1593,6 +1605,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesDeleteSplitEndpoint,
     MailboxesCountSplitsEndpoint,
     MailboxesListOrganizationThreadsEndpoint,
+    MailboxesBatchGetThreadsEndpoint,
   )
   .annotate(
     OpenApi.Description,
@@ -1745,7 +1758,11 @@ const NewsletterIssuesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof NewsletterIssuesHistoryEndpoint
   | typeof NewsletterIssuesRemoveEndpoint
   | typeof NewsletterIssuesRenderEndpoint
+  | typeof NewsletterIssuesRestoreEndpoint
   | typeof NewsletterIssuesSaveEndpoint
+  | typeof NewsletterIssuesVersionEndpoint
+  | typeof NewsletterIssuesVersionsEndpoint
+  | typeof NewsletterIssuesRenderVersionEndpoint
   | typeof NewsletterIssuesOpenEndpoint
 > = HttpApiGroup.make("Newsletter issues")
   .add(
@@ -1758,7 +1775,11 @@ const NewsletterIssuesGroupBase: HttpApiGroup.HttpApiGroup<
     NewsletterIssuesHistoryEndpoint,
     NewsletterIssuesRemoveEndpoint,
     NewsletterIssuesRenderEndpoint,
+    NewsletterIssuesRestoreEndpoint,
     NewsletterIssuesSaveEndpoint,
+    NewsletterIssuesVersionEndpoint,
+    NewsletterIssuesVersionsEndpoint,
+    NewsletterIssuesRenderVersionEndpoint,
     NewsletterIssuesOpenEndpoint,
   )
   .annotate(
@@ -2159,10 +2180,10 @@ export class SamvaApi extends HttpApi.make("SamvaApi")
     AnalyticsGroup,
     AnsweringGroup,
     APIKeysGroup,
-    ApprovalRequestsGroup,
     AttachmentsGroup,
     BrandsGroup,
     CallsGroup,
+    CampaignDraftsGroup,
     CampaignsGroup,
     ContactGroupsGroup,
     ContactsGroup,

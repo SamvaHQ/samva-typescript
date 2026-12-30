@@ -27,14 +27,14 @@ const sourceError = {
       severity: "error",
       message: "Type 'number' is not assignable to type 'string'.",
       origins: [
-        { fileName: "emails/welcome.tsx", lineNumber: 12, columnNumber: 7 },
-        { fileName: "components/header.tsx", lineNumber: 4, columnNumber: 3 },
+        { fileName: "emails/welcome/email.html", lineNumber: 12, columnNumber: 7 },
+        { fileName: "components/site-header.html", lineNumber: 4, columnNumber: 3 },
       ],
       clients: ["gmail"],
       notes: "Check the heading prop",
       provenance: "typescript",
       fixtures: ["welcome"],
-      occurrences: [[{ fileName: "emails/welcome.tsx", lineNumber: 12, columnNumber: 7 }]],
+      occurrences: [[{ fileName: "emails/welcome/email.html", lineNumber: 12, columnNumber: 7 }]],
       compatibility: { assessment: "unverified", title: "Compilation failed" },
     },
     {

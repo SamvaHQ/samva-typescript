@@ -156,6 +156,7 @@ export type ConflictError = {
     | "request_reused"
     | "answering_rules"
     | "review_changed"
+    | "campaign_changed"
     | undefined;
 };
 
@@ -3157,9 +3158,140 @@ export type MailboxThreadSummary = {
   lastActivityAt: string;
 };
 
+export type MailboxThreadBatch = {
+  items: Array<MailboxThreadBatchItem>;
+};
+
+export type MailboxThreadBatchItem =
+  | {
+      status: "found";
+      threadId: MailboxThreadId;
+      thread: MailboxThreadBatchThread;
+      messages: Array<MailboxThreadBatchMessage>;
+      /**
+       * Whether the thread holds messages older than the ones returned.
+       */
+      earlierMessages: boolean;
+    }
+  | {
+      status: "notFound";
+      threadId: MailboxThreadId;
+    };
+
+export type MailboxThreadBatchMessage = {
+  id: MessageId;
+  channel: MailboxChannel;
+  direction: "inbound" | "outbound";
+  from: MailboxMessageSender;
+  recipients: Array<MailboxMessageRecipient>;
+  subject: string | null;
+  /**
+   * What the sender wrote, without quoted history. Null when the message carries no text.
+   */
+  text: string | null;
+  /**
+   * Whether `text` stops at 8000 characters. Get the message to read all of it.
+   */
+  textTruncated: boolean;
+  /**
+   * How carefully to treat a received email: `warning` or `protected` when screening found a lure or impersonation. Absent reads as `normal`.
+   */
+  safety?: "normal" | "warning" | "protected" | undefined;
+  attachments: Array<{
+    id: AttachmentId;
+    filename: string;
+    contentType: string;
+    size: number;
+    /**
+     * The MIME Content-ID without angle brackets. Match cid: URLs within this message only.
+     */
+    contentId?: string | undefined;
+    /**
+     * True when the body references this file as an embedded image.
+     */
+    isInline: boolean;
+  }>;
+  /**
+   * Files on a WhatsApp message. Absent when it carries none.
+   */
+  media?: Array<MailboxChatMedia> | undefined;
+  template?: MailboxChatMessageTemplate | undefined;
+  /**
+   * Why a message to a phone number failed to send, as a sentence for the sender. Absent unless it did.
+   */
+  failureReason?: string | undefined;
+  occurredAt: string;
+};
+
+export type MailboxThreadBatchThread = {
+  id: MailboxThreadId;
+  folder: MailboxThreadFolder;
+  priority: MailboxThreadPriority;
+  labels: Array<MailboxLabelId>;
+  read: boolean;
+  starred: boolean;
+  snoozedUntil: string | null;
+  reminderSetAt?: string | null | undefined;
+  reminderInboxAt?: string | null | undefined;
+  doneAt: string | null;
+  closedAt: string | null;
+  closedBy: {
+    kind: "user" | "apiKey" | "extension" | "externalAgent" | "samvaAgent" | "system";
+    id: string;
+    displayName?: string | null | undefined;
+  } | null;
+  mailbox: MailboxThreadMailbox;
+  channel: MailboxChannel;
+  subject: string | null;
+  messageCount: number;
+  hasDraft: boolean;
+  lastActivityAt: string;
+  replyEvidence?: MailboxReplyEvidence | undefined;
+  pendingReply?: MailboxPendingReply | undefined;
+};
+
+export type MailboxPendingReply = {
+  /**
+   * approvalRequired: a person must approve it. queued: Samva is sending it. uncertain: Samva can't confirm whether it was sent.
+   */
+  state: "approvalRequired" | "queued" | "uncertain";
+};
+
+export type MailboxReplyEvidence = {
+  waitingOn: "them" | "us" | "review";
+  reason: "outbound" | "inbound" | "automatic" | "unknown";
+  outboundMessageId: MessageId | null;
+  latestMessageId: MessageId | null;
+  authoredByCaller: boolean | null;
+  version: string;
+};
+
+export type MailboxThreadMailbox = {
+  id: MailboxId;
+  address: string | null;
+  kind: "personal" | "shared";
+};
+
 export type OrganizationMailboxThreadPage = {
   items: Array<OrganizationMailboxThreadSummary>;
   nextCursor: string | null;
+  coverage?: MailboxThreadCoverage | undefined;
+};
+
+export type MailboxThreadCoverage = {
+  /**
+   * The mailboxes the list covered, at most 100.
+   */
+  mailboxes: Array<MailboxThreadMailbox>;
+  mailboxCount: number;
+  /**
+   * Requested mailbox IDs the list left out: they do not exist, or the caller cannot read their threads.
+   */
+  unreadable: Array<MailboxId>;
+  /**
+   * Whether a search stopped at its ranking limit, so weaker matches may be missing. Other filters apply after ranking and do not bring them in. Search fewer mailboxes, make `q` more specific or list without `q`.
+   */
+  rankLimitReached: boolean;
 };
 
 export type OrganizationMailboxThreadSummary = {
@@ -3208,28 +3340,6 @@ export type OrganizationMailboxThreadSummary = {
   } | null;
   lastActivityAt: string;
   mailbox: MailboxThreadMailbox;
-};
-
-export type MailboxThreadMailbox = {
-  id: MailboxId;
-  address: string | null;
-  kind: "personal" | "shared";
-};
-
-export type MailboxPendingReply = {
-  /**
-   * approvalRequired: a person must approve it. queued: Samva is sending it. uncertain: Samva can't confirm whether it was sent.
-   */
-  state: "approvalRequired" | "queued" | "uncertain";
-};
-
-export type MailboxReplyEvidence = {
-  waitingOn: "them" | "us" | "review";
-  reason: "outbound" | "inbound" | "automatic" | "unknown";
-  outboundMessageId: MessageId | null;
-  latestMessageId: MessageId | null;
-  authoredByCaller: boolean | null;
-  version: string;
 };
 
 export type OrganizationMailboxDraftPage = {
@@ -3689,6 +3799,45 @@ export type CreateMailboxPayload = {
   name: string;
   slug?: string | null | undefined;
   metadata?: MailboxMetadata | null | undefined;
+};
+
+export type MailboxIdentityPage = {
+  items: Array<MailboxIdentity>;
+  nextCursor: string | null;
+};
+
+export type MailboxIdentity = {
+  id: MailboxId;
+  kind: MailboxKind;
+  owner: UserId | null;
+  namespaceId: NamespaceId | null;
+  slug: string;
+  name: string;
+  status: MailboxStatus;
+  primaryAddress: string | null;
+  sendingStatus: "pending" | "ready" | "failed" | null;
+  createdAt: string;
+  endpoints: Array<MailboxEndpoint>;
+  access: MailboxCallerAccess;
+};
+
+export type MailboxCallerAccess = {
+  /**
+   * Whether the caller can read and search threads.
+   */
+  read: boolean;
+  /**
+   * Whether the caller can file, mark, star and snooze threads.
+   */
+  organize: boolean;
+  /**
+   * Whether the caller can write drafts.
+   */
+  draft: boolean;
+  /**
+   * Whether the caller can ask to send. Policies can still hold or refuse a send.
+   */
+  send: boolean;
 };
 
 export type MailboxPage = {
@@ -4449,6 +4598,16 @@ export type TemplateSourceError = {
         }
       | null
       | undefined;
+    path?: string | null | undefined;
+    fix?: string | null | undefined;
+    span?:
+      | {
+          start: number;
+          end: number;
+        }
+      | null
+      | undefined;
+    upgrade?: string | null | undefined;
   }>;
   revision?: string | null | undefined;
 };
@@ -4529,7 +4688,7 @@ export type Template = {
    */
   shared: boolean;
   /**
-   * A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.
+   * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
    */
   entryPath: string;
   status: "draft" | "pending" | "approved" | "published" | "rejected" | "archived";
@@ -4711,13 +4870,13 @@ export type TemplateFromDefaultInput = {
 
 export type AddTemplateEntryPayload = {
   /**
-   * A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.
+   * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.
    */
   entryPath: string;
   name: string;
   slug: string;
   /**
-   * Channel to register when the source is local, or to select from an entry that declares both.
+   * The channel you expect. The entry's file name states it, and a request that names another is refused.
    */
   channel?: "email" | "whatsapp" | undefined;
   description?: string | null | undefined;
@@ -4743,7 +4902,7 @@ export type TemplateFromWebsite = {
     host: string;
   };
   /**
-   * The request to send the template assistant in the editor. The assistant reads the site, rebuilds the project's theme and blocks to match it, and proposes a brand that changes nothing until the customer applies it.
+   * The request to send the template assistant in the editor. The assistant reads the site, rebuilds the project's theme and components to match it, and proposes a brand that changes nothing until the customer applies it.
    */
   ask: string;
 };
@@ -4974,7 +5133,7 @@ export type TemplateSummary = {
    */
   shared: boolean;
   /**
-   * A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.
+   * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
    */
   entryPath: string;
   status: "draft" | "pending" | "approved" | "published" | "rejected" | "archived";
@@ -5017,6 +5176,86 @@ export type PublicationDomainPage = {
     verificationErrors: Array<string>;
   }>;
   nextCursor: string | null;
+};
+
+export type NewsletterIssueRestorePayload = {
+  /**
+   * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+   */
+  path: string;
+  commit: string;
+  expectedRevision: string;
+  expectedHead: string;
+};
+
+export type NewsletterIssueVersionRenderPayload = {
+  /**
+   * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+   */
+  path: string;
+  commit: string;
+  fixture?: string | null | undefined;
+  target: "email" | "web";
+};
+
+export type NewsletterIssueVersionDocument = {
+  projectId: TemplateProjectId;
+  /**
+   * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+   */
+  path: string;
+  commit: string;
+  content: string;
+};
+
+export type NewsletterIssueVersions = {
+  projectId: TemplateProjectId;
+  /**
+   * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+   */
+  path: string;
+  head: string;
+  total: number;
+  items: Array<NewsletterIssueVersion>;
+  /**
+   * Every run of the issue, newest first, whichever versions this page lists. At most 100: runs that reached someone or still may are kept ahead of those that ended with nobody.
+   */
+  sends: Array<NewsletterIssueVersionSend>;
+};
+
+export type NewsletterIssueVersionSend = {
+  campaignId: CampaignId;
+  run: CampaignLatestRun;
+  commit: string;
+  version: number | null;
+};
+
+export type CampaignLatestRun = {
+  id: CampaignRunId;
+  status:
+    | "scheduled"
+    | "resolving"
+    | "dispatching"
+    | "paused"
+    | "completed"
+    | "cancelled"
+    | "failed";
+  scheduledFor: string;
+  completedAt: string | null;
+  totalRecipients: number;
+  dispatchedCount: number;
+  failedCount: number;
+  skippedCount: number;
+  pendingCount: number;
+  estimatedCompletionAt: string | null;
+  holdReason: string | null;
+};
+
+export type NewsletterIssueVersion = {
+  number: number;
+  commit: string;
+  message: string;
+  committedAt: string;
 };
 
 export type NewsletterIssueRenderPayload = {
@@ -5097,27 +5336,6 @@ export type NewsletterIssueListItem = {
 export type NewsletterIssueSend = {
   campaignId: CampaignId;
   run: CampaignLatestRun;
-};
-
-export type CampaignLatestRun = {
-  id: CampaignRunId;
-  status:
-    | "scheduled"
-    | "resolving"
-    | "dispatching"
-    | "paused"
-    | "completed"
-    | "cancelled"
-    | "failed";
-  scheduledFor: string;
-  completedAt: string | null;
-  totalRecipients: number;
-  dispatchedCount: number;
-  failedCount: number;
-  skippedCount: number;
-  pendingCount: number;
-  estimatedCompletionAt: string | null;
-  holdReason: string | null;
 };
 
 export type Newsletter = {
@@ -6976,7 +7194,44 @@ export type JourneyVersion = {
   journeyId: JourneyId;
   version: number;
   definition: JourneyDefinition;
+  presentation: JourneyPresentation | null;
   publishedAt: string;
+};
+
+/**
+ * Names for steps and their paths, keyed by node ID. They label the journey in the dashboard and in simulations and never change how it runs.
+ */
+export type JourneyPresentation = {
+  steps: {
+    [key: string]: {
+      name?: string | undefined;
+      paths?:
+        | Array<{
+            id: string;
+            name?: string | undefined;
+          }>
+        | undefined;
+    };
+  };
+};
+
+/**
+ * Names for steps and their paths, keyed by node ID. They label the journey in the dashboard and in simulations and never change how it runs.
+ */
+export type JourneyPresentationWritable = {
+  steps: {
+    [key: string]:
+      | {
+          name?: string | undefined;
+          paths?:
+            | Array<{
+                id: string;
+                name?: string | undefined;
+              }>
+            | undefined;
+        }
+      | undefined;
+  };
 };
 
 export type JourneyDefinition = {
@@ -7020,6 +7275,7 @@ export type JourneyEventName =
   | "contact.created"
   | "contact.tag_added"
   | "contact.joined_group"
+  | "contact.subscribed"
   | "contact.connection_completed";
 
 export type JourneyCustomEventName = string;
@@ -7377,12 +7633,13 @@ export type JourneySendEmailNodeWritable = {
 };
 
 export type JourneySendEmailConfig = {
-  template: TemplateId | string;
+  template?: TemplateId | string | undefined;
+  document?: EmailDocument | undefined;
   publicationId?: TemplatePublicationId | undefined;
   senderId?: EmailSenderId | undefined;
   tracking?: EmailTrackingOverrideV1 | undefined;
   /**
-   * Topic name in the run's namespace. Omit to use the template topic or namespace default.
+   * Topic name in the run's namespace. Omit to use the template topic, then the topic whose signup started the run, then the namespace default.
    */
   topicName?: string | undefined;
   templateData?: JsonObject | undefined;
@@ -7394,12 +7651,13 @@ export type JourneySendEmailConfig = {
 };
 
 export type JourneySendEmailConfigWritable = {
-  template: TemplateId | string;
+  template?: TemplateId | string | undefined;
+  document?: EmailDocumentWritable | undefined;
   publicationId?: TemplatePublicationId | undefined;
   senderId?: EmailSenderId | undefined;
   tracking?: EmailTrackingOverrideV1 | undefined;
   /**
-   * Topic name in the run's namespace. Omit to use the template topic or namespace default.
+   * Topic name in the run's namespace. Omit to use the template topic, then the topic whose signup started the run, then the namespace default.
    */
   topicName?: string | undefined;
   templateData?: JsonObjectWritable | undefined;
@@ -7408,6 +7666,63 @@ export type JourneySendEmailConfigWritable = {
         [key: string]: string | undefined;
       }
     | undefined;
+};
+
+export type EmailFieldName = string;
+
+export type EmailDividerBlock = {
+  id: EmailBlockId;
+  type: "divider";
+};
+
+/**
+ * Stable while the block exists, and unique in its document.
+ */
+export type EmailBlockId = string;
+
+export type EmailArtworkBlock = {
+  id: EmailBlockId;
+  type: "artwork";
+  artwork: "blue-hour" | "morning-trail" | "orchard" | "river-path";
+  compact: boolean;
+  alt: string | null;
+};
+
+export type EmailButtonBlock = {
+  id: EmailBlockId;
+  type: "button";
+  label: string;
+  href: string;
+};
+
+export type EmailInline = EmailTextRun | EmailFieldRun;
+
+export type EmailFieldRun = {
+  type: "field";
+  field: EmailFieldName;
+  bold?: boolean | undefined;
+  italic?: boolean | undefined;
+  href?: string | undefined;
+};
+
+export type EmailTextRun = {
+  type: "text";
+  text: string;
+  bold?: boolean | undefined;
+  italic?: boolean | undefined;
+  href?: string | undefined;
+};
+
+export type EmailLinePart = EmailLineText | EmailLineField;
+
+export type EmailLineField = {
+  type: "field";
+  field: EmailFieldName;
+};
+
+export type EmailLineText = {
+  type: "text";
+  text: string;
 };
 
 export type JourneySendNode = {
@@ -7450,7 +7765,7 @@ export type JourneySendConfig = {
   flowActionDataBinding?: string | undefined;
   tracking?: EmailTrackingOverrideV1 | undefined;
   /**
-   * Topic name in the run's namespace for the email attempt. Omit to use the email template's topic, or the namespace default when the family is shared into the namespace.
+   * Topic name in the run's namespace for the email attempt. Omit to use the email template's topic, or the namespace default when the family is shared into the namespace. A run started by a topic signup uses that topic before the namespace default, and when the template has none.
    */
   topicName?: string | undefined;
   identityBindings?: JourneySendIdentityBindings | undefined;
@@ -7483,7 +7798,7 @@ export type JourneySendConfigWritable = {
   flowActionDataBinding?: string | undefined;
   tracking?: EmailTrackingOverrideV1 | undefined;
   /**
-   * Topic name in the run's namespace for the email attempt. Omit to use the email template's topic, or the namespace default when the family is shared into the namespace.
+   * Topic name in the run's namespace for the email attempt. Omit to use the email template's topic, or the namespace default when the family is shared into the namespace. A run started by a topic signup uses that topic before the namespace default, and when the template has none.
    */
   topicName?: string | undefined;
   identityBindings?: JourneySendIdentityBindings | undefined;
@@ -7515,7 +7830,16 @@ export type JourneyTrigger =
   | JourneyCustomEventTrigger
   | JourneyContactCreatedTrigger
   | JourneyTagAddedTrigger
-  | JourneyGroupJoinedTrigger;
+  | JourneyGroupJoinedTrigger
+  | JourneyTopicSubscribedTrigger;
+
+/**
+ * A contact confirms a signup to this email topic. Pending signups, repeated confirmations, imports and other topics do not start a run.
+ */
+export type JourneyTopicSubscribedTrigger = {
+  type: "contact.subscribed";
+  topicId: TopicId;
+};
 
 export type JourneyGroupJoinedTrigger = {
   type: "contact.joined_group";
@@ -7543,6 +7867,7 @@ export type Journey = {
   status: JourneyStatus;
   revision: string;
   draft: JourneyDefinition;
+  presentation: JourneyPresentation | null;
   publishedVersion: number | null;
   publishedAt: string | null;
   createdAt: string;
@@ -7555,9 +7880,610 @@ export type PublishJourneyPayload = {
   revision: string;
 };
 
+export type JourneySimulation = {
+  fingerprint: string;
+  source:
+    | {
+        type: "draft";
+        revision: string;
+      }
+    | {
+        type: "version";
+        version: number;
+      }
+    | {
+        type: "working_copy";
+        baseRevision: string;
+      };
+  startsAt: string;
+  traces: Array<JourneySimulationTrace>;
+  coverage: Array<JourneySimulationCoverage>;
+};
+
+export type JourneySimulationCoverage = {
+  nodeId: JourneyNodeId;
+  path: number;
+  caseIds: Array<string>;
+  suggestion: JourneySimulationSuggestion | null;
+};
+
+export type JourneySimulationSuggestion = {
+  basedOn: string;
+  case: JourneySimulationCase;
+};
+
+export type JourneySimulationTrace = {
+  caseId: string;
+  ending: JourneySimulationEnding;
+  reason: JourneySimulationReason;
+  endedAfterSeconds: number;
+  tags: Array<string>;
+  steps: Array<JourneySimulationStep>;
+};
+
+export type JourneySimulationStep = {
+  nodeId: JourneyNodeId;
+  type: string;
+  enteredAfterSeconds: number;
+  leftAfterSeconds: number;
+  status: "passed" | "stopped" | "unknown";
+  reason: JourneySimulationReason;
+  detail: string | null;
+  path: number | null;
+  conditions?:
+    | Array<{
+        path: number;
+        matched: boolean | null;
+        predicates: Array<boolean | null>;
+      }>
+    | undefined;
+  message?: JourneySimulationMessage | undefined;
+};
+
+export type JourneySimulationMessage = {
+  channel: "email" | "whatsapp";
+  from: string | null;
+  /**
+   * Where replies to an email go: its reply-to addresses, or the sender's own address when it has none. Empty for WhatsApp, where replies return to the sending number.
+   */
+  replyTo: Array<JourneySimulationReplyTo>;
+  subject: string | null;
+  text: string;
+  action: string | null;
+  truncated: boolean;
+};
+
+export type JourneySimulationReplyTo = {
+  address: string;
+  /**
+   * The mailbox a reply arrives in. Null unless the caller can read the mailbox and Samva has confirmed that it receives mail at this address.
+   */
+  mailbox: {
+    id: MailboxId;
+    name: string;
+  } | null;
+};
+
+export type JourneySimulationReason =
+  | "entered"
+  | "reentry_off"
+  | "enrollment_value_missing"
+  | "enrollment_value_repeated"
+  | "condition_matched"
+  | "no_condition_matched"
+  | "waited"
+  | "event_matched"
+  | "event_missing"
+  | "event_before_wait"
+  | "event_too_late"
+  | "event_not_correlated"
+  | "correlation_value_missing"
+  | "would_send"
+  | "delivered"
+  | "fallback_delivered"
+  | "no_receipt"
+  | "recipient_unreachable"
+  | "delivery_failed"
+  | "no_permission"
+  | "no_address"
+  | "input_missing"
+  | "tags_updated"
+  | "would_call_webhook"
+  | "call_ended"
+  | "call_timed_out"
+  | "call_failed"
+  | "goal_reached"
+  | "ended"
+  | "permission_unknown"
+  | "delivery_unknown"
+  | "call_outcome_unknown"
+  | "call_end_unknown"
+  | "resource_unavailable"
+  | "step_unfinished"
+  | "path_open";
+
+export type JourneySimulationEnding =
+  | "completed"
+  | "goal"
+  | "not_entered"
+  | "failed"
+  | "unknown"
+  | "unfinished";
+
+export type SimulateJourneyPayload = {
+  /**
+   * The draft revision to simulate. A stale revision returns 409.
+   */
+  revision?: string | undefined;
+  /**
+   * The published version to simulate instead of the draft.
+   */
+  version?: number | undefined;
+  graph?: JourneyWorkingGraph | undefined;
+  startsAt?: string | undefined;
+  cases: Array<JourneySimulationCase>;
+};
+
+export type JourneySimulationCase = {
+  id: string;
+  name: string;
+  contact: JourneySimulationContact;
+  enteredBefore?: boolean | undefined;
+  entryProperties?: JsonObject | undefined;
+  events?: Array<JourneySimulationEvent> | undefined;
+  /**
+   * Permission on each channel. An omitted channel is unknown.
+   */
+  consent?:
+    | {
+        email?: "allowed" | "blocked" | undefined;
+        whatsapp?: "allowed" | "blocked" | undefined;
+      }
+    | undefined;
+  /**
+   * Results outside the journey's control, assumed for this case. An omitted result is unknown.
+   */
+  outcomes?:
+    | {
+        email?: "delivered" | "failed" | "unconfirmed" | undefined;
+        whatsapp?: "delivered" | "unreachable" | "failed" | "unconfirmed" | undefined;
+        call?:
+          | {
+              outcome: string;
+              /**
+               * Seconds from when the phone rings until the call ends. Defaults to 0. Every attempt at a call nobody answers takes this long.
+               */
+              afterSeconds?: number | undefined;
+            }
+          | undefined;
+      }
+    | undefined;
+};
+
+export type JourneySimulationCaseWritable = {
+  id: string;
+  name: string;
+  contact: JourneySimulationContactWritable;
+  enteredBefore?: boolean | undefined;
+  entryProperties?: JsonObjectWritable | undefined;
+  events?: Array<JourneySimulationEventWritable> | undefined;
+  /**
+   * Permission on each channel. An omitted channel is unknown.
+   */
+  consent?:
+    | {
+        email?: "allowed" | "blocked" | undefined;
+        whatsapp?: "allowed" | "blocked" | undefined;
+      }
+    | undefined;
+  /**
+   * Results outside the journey's control, assumed for this case. An omitted result is unknown.
+   */
+  outcomes?:
+    | {
+        email?: "delivered" | "failed" | "unconfirmed" | undefined;
+        whatsapp?: "delivered" | "unreachable" | "failed" | "unconfirmed" | undefined;
+        call?:
+          | {
+              outcome: string;
+              /**
+               * Seconds from when the phone rings until the call ends. Defaults to 0. Every attempt at a call nobody answers takes this long.
+               */
+              afterSeconds?: number | undefined;
+            }
+          | undefined;
+      }
+    | undefined;
+};
+
+export type JourneySimulationEvent = {
+  name: string;
+  /**
+   * Seconds after entry that the event is recorded. An event at or before zero happened before the journey and never counts.
+   */
+  afterSeconds: number;
+  properties?: JsonObject | undefined;
+};
+
+export type JourneySimulationEventWritable = {
+  name: string;
+  /**
+   * Seconds after entry that the event is recorded. An event at or before zero happened before the journey and never counts.
+   */
+  afterSeconds: number;
+  properties?: JsonObjectWritable | undefined;
+};
+
+export type JourneySimulationContact = {
+  name?: string | undefined;
+  displayName?: string | undefined;
+  externalId?: string | undefined;
+  status?: "active" | "paused" | "blocked" | "archived" | undefined;
+  email?: string | undefined;
+  phone?: string | undefined;
+  tags?: Array<string> | undefined;
+  profile?:
+    | {
+        firstName?: string | undefined;
+        lastName?: string | undefined;
+        company?: string | undefined;
+        jobTitle?: string | undefined;
+        source?: "api" | "import" | "manual" | "form" | undefined;
+        location?:
+          | {
+              country?: string | undefined;
+              state?: string | undefined;
+              city?: string | undefined;
+              timezone?: string | undefined;
+            }
+          | undefined;
+        customFields?:
+          | {
+              [key: string]: string | number | boolean | null;
+            }
+          | undefined;
+      }
+    | undefined;
+};
+
+export type JourneySimulationContactWritable = {
+  name?: string | undefined;
+  displayName?: string | undefined;
+  externalId?: string | undefined;
+  status?: "active" | "paused" | "blocked" | "archived" | undefined;
+  email?: string | undefined;
+  phone?: string | undefined;
+  tags?: Array<string> | undefined;
+  profile?:
+    | {
+        firstName?: string | undefined;
+        lastName?: string | undefined;
+        company?: string | undefined;
+        jobTitle?: string | undefined;
+        source?: "api" | "import" | "manual" | "form" | undefined;
+        location?:
+          | {
+              country?: string | undefined;
+              state?: string | undefined;
+              city?: string | undefined;
+              timezone?: string | undefined;
+            }
+          | undefined;
+        customFields?:
+          | {
+              [key: string]: string | number | boolean | null | undefined;
+            }
+          | undefined;
+      }
+    | undefined;
+};
+
+export type JourneyWorkingGraph = {
+  format: 1;
+  trigger: JourneyWorkingTrigger;
+  rootNodeId: string;
+  nodes: {
+    [key: string]: JourneyWorkingNode | undefined;
+  };
+  goal?:
+    | {
+        eventName: string;
+      }
+    | undefined;
+  reentry?: boolean | undefined;
+  enrollment?:
+    | {
+        type: "event_property";
+        property: string;
+      }
+    | undefined;
+};
+
+export type JourneyWorkingNode =
+  | {
+      type: "send_email";
+      /**
+       * The author's name for this step, such as the question a decision answers.
+       */
+      name?: string | undefined;
+      config: {
+        template?: string | undefined;
+        document?: EmailDocumentWritable | undefined;
+        publicationId?: string | undefined;
+        senderId?: string | undefined;
+        tracking?: EmailTrackingOverrideV1 | undefined;
+        topicName?: string | undefined;
+        templateData?: JsonObjectWritable | undefined;
+        eventBindings?:
+          | {
+              [key: string]: string | undefined;
+            }
+          | undefined;
+      };
+      next: Array<JourneyWorkingEdge>;
+    }
+  | WhatsAppJourneyWorkingSendNode
+  | {
+      type: "send";
+      /**
+       * The author's name for this step, such as the question a decision answers.
+       */
+      name?: string | undefined;
+      config: {
+        templateFamilyId: string;
+        delivery: OrderedDelivery;
+        timeoutSeconds: number;
+        publicationId?: string | undefined;
+        pinnedRegistration?:
+          | {
+              registrationId: string;
+              templateChannelVariantId: string;
+            }
+          | undefined;
+        templateData?: JsonObjectWritable | undefined;
+        eventBindings?:
+          | {
+              [key: string]: string | undefined;
+            }
+          | undefined;
+        flowActionDataBinding?: string | undefined;
+        tracking?: EmailTrackingOverrideV1 | undefined;
+        topicName?: string | undefined;
+        identityBindings?:
+          | {
+              email: string;
+              phone: string;
+            }
+          | undefined;
+        requestedAlertBinding?: string | undefined;
+      };
+      next: Array<JourneyWorkingEdge>;
+    }
+  | {
+      type: "wait";
+      /**
+       * The author's name for this step, such as the question a decision answers.
+       */
+      name?: string | undefined;
+      config: {
+        durationSeconds: number;
+      };
+      next: Array<JourneyWorkingEdge>;
+    }
+  | {
+      type: "wait_for_event";
+      /**
+       * The author's name for this step, such as the question a decision answers.
+       */
+      name?: string | undefined;
+      config: {
+        eventName: string;
+        correlation?:
+          | {
+              eventProperty: string;
+              entryProperty: string;
+            }
+          | undefined;
+        timeoutSeconds: number;
+      };
+      next: Array<JourneyWorkingEdge>;
+    }
+  | {
+      type: "place_call";
+      /**
+       * The author's name for this step, such as the question a decision answers.
+       */
+      name?: string | undefined;
+      config: {
+        agentId: string;
+        from: string;
+        outcomes: Array<{
+          name: string;
+          description: string;
+        }>;
+        variables?: JsonObjectWritable | undefined;
+        eventBindings?:
+          | {
+              [key: string]: string | undefined;
+            }
+          | undefined;
+        window?:
+          | {
+              timeZone: string;
+              ranges: Array<{
+                day: Weekday;
+                opens: string;
+                closes: string;
+              }>;
+            }
+          | undefined;
+        maxAttempts?: number | undefined;
+        timeoutSeconds: number;
+      };
+      next: Array<JourneyWorkingEdge>;
+    }
+  | {
+      type: "branch";
+      /**
+       * The author's name for this step, such as the question a decision answers.
+       */
+      name?: string | undefined;
+      config: JourneyEmptyConfig;
+      next: Array<JourneyWorkingEdge>;
+    }
+  | {
+      type: "update_tags";
+      /**
+       * The author's name for this step, such as the question a decision answers.
+       */
+      name?: string | undefined;
+      config: {
+        add: Array<string>;
+        remove: Array<string>;
+      };
+      next: Array<JourneyWorkingEdge>;
+    }
+  | {
+      type: "webhook";
+      /**
+       * The author's name for this step, such as the question a decision answers.
+       */
+      name?: string | undefined;
+      config: {
+        data?: JsonObjectWritable | undefined;
+        eventBindings?:
+          | {
+              [key: string]: string | undefined;
+            }
+          | undefined;
+      };
+      next: Array<JourneyWorkingEdge>;
+    }
+  | {
+      type: "exit";
+      /**
+       * The author's name for this step, such as the question a decision answers.
+       */
+      name?: string | undefined;
+      config: JourneyEmptyConfig;
+      next: Array<JourneyWorkingEdge>;
+    };
+
+export type JourneyWorkingEdge = {
+  id: string;
+  nodeId: string;
+  name?: string | undefined;
+  outcome?: string | undefined;
+  condition?: JourneyWorkingCondition | undefined;
+};
+
+export type JourneyWorkingCondition = {
+  match: "all" | "any";
+  predicates: [JourneyWorkingPredicate, ...Array<JourneyWorkingPredicate>];
+};
+
+export type JourneyWorkingPredicate =
+  | {
+      type: "tag";
+      tag: string;
+      present: boolean;
+    }
+  | {
+      type: "property";
+      field: JourneyContactProperty;
+      comparison: JourneyComparison;
+    }
+  | {
+      type: "custom_field";
+      key: string;
+      comparison: JourneyComparison;
+    }
+  | {
+      type: "event";
+      eventName: string;
+      occurred: boolean;
+    }
+  | {
+      type: "entry_event_property";
+      property: string;
+      comparison: JourneyComparison;
+    };
+
+export type WhatsAppJourneyWorkingSendNode = {
+  type: "send_whatsapp";
+  /**
+   * The author's name for this step, such as the question a decision answers.
+   */
+  name?: string | undefined;
+  config: {
+    template: string;
+    templateData?: JsonObjectWritable | undefined;
+    bindings?:
+      | {
+          [key: string]:
+            | {
+                contact:
+                  | "id"
+                  | "name"
+                  | "displayName"
+                  | "externalId"
+                  | "phone"
+                  | "email"
+                  | "firstName"
+                  | "lastName"
+                  | "company"
+                  | "jobTitle";
+              }
+            | {
+                customField: string;
+              }
+            | undefined;
+        }
+      | undefined;
+    numberId?: string | undefined;
+    expectedCategory?: "marketing" | "utility" | "authentication" | undefined;
+    pinnedRegistration?:
+      | {
+          registrationId: string;
+          templateChannelVariantId: string;
+        }
+      | undefined;
+    eventBindings?:
+      | {
+          [key: string]: string | undefined;
+        }
+      | undefined;
+    flowActionDataBinding?: string | undefined;
+    requestedAlertBinding?: string | undefined;
+  };
+  next: Array<JourneyWorkingEdge>;
+};
+
+export type JourneyWorkingTrigger =
+  | {
+      type: "event";
+      eventName: string;
+    }
+  | {
+      type: "contact.created";
+    }
+  | {
+      type: "contact.tag_added";
+      tag: string;
+    }
+  | {
+      type: "contact.joined_group";
+      groupId: string;
+    }
+  | {
+      type: "contact.subscribed";
+      topicId: string;
+    };
+
 export type ReplaceJourneyDraftPayload = {
   revision: string;
   definition: JourneyDefinition;
+  presentation?: JourneyPresentation | undefined;
 };
 
 export type DeleteJourneyResponse = {
@@ -8982,6 +9908,306 @@ export type DeliverabilityRecommendation = {
   lastUpdated: string | null;
 };
 
+export type PreparedCampaignDraft = {
+  draft: CampaignDraftReceipt;
+  campaignId: CampaignId;
+};
+
+export type CampaignDraftReceipt = {
+  id: CampaignDraftId;
+  namespaceId: NamespaceId | null;
+  revision: CampaignDraftRevision;
+  state: CampaignDraftState;
+  /**
+   * The campaign it was last prepared into; null before then.
+   */
+  campaignId: CampaignId | null;
+  createdBy: CampaignDraftMember;
+  updatedBy: CampaignDraftMember;
+  createdAt: string;
+  updatedAt: string;
+  /**
+   * What the draft still needs. An `error` stops prepare; a `warning` does not. The sender, reply address and brand are checked by prepare and reviewRun.
+   */
+  problems: Array<CampaignDraftProblem>;
+  lastTest: CampaignTestReceipt | null;
+};
+
+export type CampaignTestReceipt = {
+  messageId: string;
+  /**
+   * The user id of the member it was sent to.
+   */
+  sentBy: string;
+  sentAt: string;
+};
+
+export type CampaignDraftProblem = EmailDocumentProblem | CampaignDraftSettingProblem;
+
+export type CampaignDraftSettingProblem = {
+  code: "topic_missing" | "audience_missing" | "issue_not_saved";
+  severity: "error";
+  message: string;
+};
+
+export type EmailDocumentProblem = {
+  code:
+    | "subject_missing"
+    | "preheader_missing"
+    | "body_missing"
+    | "block_empty"
+    | "link_invalid"
+    | "button_label_missing"
+    | "alt_missing"
+    | "fallback_missing";
+  severity: "error" | "warning";
+  message: string;
+  blockId?: string | undefined;
+  field?: string | undefined;
+};
+
+/**
+ * A member's user id. Never an email address.
+ */
+export type CampaignDraftMember = string | null;
+
+/**
+ * `frozen`: a run of its campaign uses this draft, so it can't change. It doesn't mean anything was sent. Read the campaign's runs for that.
+ */
+export type CampaignDraftState = "editing" | "frozen";
+
+/**
+ * Changes with every saved edit. Send the one you read; if someone has saved since, the call fails with ConflictError code stale_revision.
+ */
+export type CampaignDraftRevision = string;
+
+export type CampaignDraftId = string;
+
+export type CampaignDraftDocument = {
+  version: 1;
+  name: string;
+  topicId: TopicId | null;
+  from?: CampaignDraftFrom | undefined;
+  /**
+   * Omit to answer replies in the topic's mailbox. Null sends replies to the sender instead.
+   */
+  replyMailboxId?: MailboxId | null | undefined;
+  audience: CampaignDraftAudience;
+  source: CampaignDraftSource;
+};
+
+export type CampaignDraftDocumentWritable = {
+  version: 1;
+  name: string;
+  topicId: TopicId | null;
+  from?: CampaignDraftFrom | undefined;
+  /**
+   * Omit to answer replies in the topic's mailbox. Null sends replies to the sender instead.
+   */
+  replyMailboxId?: MailboxId | null | undefined;
+  audience: CampaignDraftAudience;
+  source: CampaignDraftSourceWritable;
+};
+
+export type CampaignDraftSource = CampaignDraftDocumentSource | CampaignDraftIssueSource;
+
+export type CampaignDraftSourceWritable =
+  | CampaignDraftDocumentSourceWritable
+  | CampaignDraftIssueSourceWritable;
+
+export type CampaignDraftIssueSource = {
+  kind: "issue";
+  newsletterId: NewsletterId;
+  projectId: TemplateProjectId;
+  /**
+   * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+   */
+  path: string;
+  pin: {
+    /**
+     * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+     */
+    path: string;
+    commit: string;
+  } | null;
+  fallbacks: {
+    [key: string]: string;
+  };
+};
+
+export type CampaignDraftIssueSourceWritable = {
+  kind: "issue";
+  newsletterId: NewsletterId;
+  projectId: TemplateProjectId;
+  /**
+   * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+   */
+  path: string;
+  pin: {
+    /**
+     * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+     */
+    path: string;
+    commit: string;
+  } | null;
+  fallbacks: {
+    [key: string]: string | undefined;
+  };
+};
+
+export type CampaignDraftDocumentSource = {
+  kind: "document";
+  document: EmailDocument;
+};
+
+export type CampaignDraftDocumentSourceWritable = {
+  kind: "document";
+  document: EmailDocumentWritable;
+};
+
+export type EmailDocument = {
+  version: 1;
+  subject: EmailLine;
+  preheader: EmailLine;
+  look: "modern" | "editorial" | "simple";
+  accent: "ocean" | "pine" | "plum" | "cobalt";
+  blocks: Array<EmailBlock>;
+  fallbacks: {
+    [key: string]: string;
+  };
+};
+
+export type EmailDocumentWritable = {
+  version: 1;
+  subject: EmailLine;
+  preheader: EmailLine;
+  look: "modern" | "editorial" | "simple";
+  accent: "ocean" | "pine" | "plum" | "cobalt";
+  blocks: Array<EmailBlock>;
+  fallbacks: {
+    [key: string]: string | undefined;
+  };
+};
+
+export type EmailBlock =
+  | EmailHeadingBlock
+  | EmailParagraphBlock
+  | EmailQuoteBlock
+  | EmailListBlock
+  | EmailButtonBlock
+  | EmailArtworkBlock
+  | EmailDividerBlock;
+
+export type EmailListBlock = {
+  id: EmailBlockId;
+  type: "list";
+  ordered: boolean;
+  items: Array<EmailInlineContent>;
+};
+
+export type EmailInlineContent = Array<EmailInline>;
+
+export type EmailQuoteBlock = {
+  id: EmailBlockId;
+  type: "quote";
+  content: EmailInlineContent;
+};
+
+export type EmailParagraphBlock = {
+  id: EmailBlockId;
+  type: "paragraph";
+  content: EmailInlineContent;
+};
+
+export type EmailHeadingBlock = {
+  id: EmailBlockId;
+  type: "heading";
+  level: 1 | 2 | 3;
+  content: EmailInlineContent;
+};
+
+export type EmailLine = Array<EmailLinePart>;
+
+export type CampaignDraftAudience = {
+  /**
+   * `unselected`: nobody chosen yet. `topic`: everyone eligible for the topic. `selected`: the groups, tags and contacts named here.
+   */
+  scope: "unselected" | "topic" | "selected";
+  includeTags: CampaignDraftTags;
+  groupIds: Array<ContactGroupId>;
+  contactIds: Array<ContactId>;
+  excludeTags: CampaignDraftTags;
+};
+
+export type CampaignDraftTags = Array<string>;
+
+/**
+ * Omit to send from the topic's sender, or the organization's.
+ */
+export type CampaignDraftFrom = {
+  email: string;
+  name?: string | undefined;
+};
+
+export type CampaignDraft = {
+  id: CampaignDraftId;
+  namespaceId: NamespaceId | null;
+  revision: CampaignDraftRevision;
+  state: CampaignDraftState;
+  /**
+   * The campaign it was last prepared into; null before then.
+   */
+  campaignId: CampaignId | null;
+  createdBy: CampaignDraftMember;
+  updatedBy: CampaignDraftMember;
+  createdAt: string;
+  updatedAt: string;
+  /**
+   * What the draft still needs. An `error` stops prepare; a `warning` does not. The sender, reply address and brand are checked by prepare and reviewRun.
+   */
+  problems: Array<CampaignDraftProblem>;
+  lastTest: CampaignTestReceipt | null;
+  document: CampaignDraftDocument;
+};
+
+export type CampaignDraftPage = {
+  items: Array<CampaignDraftSummary>;
+  nextCursor: string | null;
+};
+
+export type CampaignDraftSummary = {
+  id: CampaignDraftId;
+  namespaceId: NamespaceId | null;
+  revision: CampaignDraftRevision;
+  state: CampaignDraftState;
+  /**
+   * The campaign it was last prepared into; null before then.
+   */
+  campaignId: CampaignId | null;
+  createdBy: CampaignDraftMember;
+  updatedBy: CampaignDraftMember;
+  createdAt: string;
+  updatedAt: string;
+  /**
+   * Its name, else its subject. Empty when it has neither.
+   */
+  title: string;
+  artwork: CampaignDraftArtwork;
+  topicId: TopicId | null;
+  source: CampaignDraftSourceKind;
+  /**
+   * Whether nothing in the draft stops prepare.
+   */
+  ready: boolean;
+};
+
+export type CampaignDraftSourceKind = "document" | "issue";
+
+/**
+ * The first Samva picture in the email, to show beside its title.
+ */
+export type CampaignDraftArtwork = "blue-hour" | "morning-trail" | "orchard" | "river-path" | null;
+
 export type CampaignRecipientPage = {
   items: Array<{
     id: CampaignRecipientId;
@@ -9264,6 +10490,10 @@ export type EmailCampaignContent = {
       }
     | null
     | undefined;
+  /**
+   * An email written in blocks. It supplies the subject, preheader and body, and its own fallbacks for contact fields, so omit every other content field.
+   */
+  document?: EmailDocument | null | undefined;
   from?: CampaignFrom | undefined;
   replyMailboxId?: CampaignReplyMailbox | undefined;
   conversationId?: CampaignConversationRef | undefined;
@@ -9428,6 +10658,149 @@ export type ExcludeCampaignRecipients = {
  */
 export type CampaignServiceRecipientReference = string;
 
+export type CampaignRunReview = {
+  /**
+   * Identifies the message, sender, audience rule, policy and time reviewed. How many contacts match is not part of it.
+   */
+  digest: string;
+  campaign: {
+    id: CampaignId;
+    name: string;
+  };
+  /**
+   * Null when the run starts as soon as it is scheduled.
+   */
+  startsAt: string | null;
+  message: ApprovalReviewEmail | ApprovalReviewText;
+  audience: ApprovalReviewAudience;
+  countedAt: string;
+  /**
+   * The last test sent from this campaign's draft. Null without a draft, or before a test.
+   */
+  test: {
+    messageId: string;
+    /**
+     * The user id of the member it was sent to.
+     */
+    sentBy: string;
+    sentAt: string;
+    /**
+     * Whether the test had this same message, sender and reply address.
+     */
+    current: boolean;
+  } | null;
+};
+
+export type ApprovalReviewAudience = ApprovalReviewTopicAudience | ApprovalReviewServiceAudience;
+
+export type ApprovalReviewServiceAudience = {
+  kind: "service";
+  revision: string;
+  inputs: number;
+  destinations: number;
+  duplicates: number;
+  invalid: number;
+  pilotSize: number | null;
+  writesContacts: boolean;
+  estimate: CampaignAudienceEstimate | null;
+};
+
+export type CampaignAudienceEstimate = {
+  total: number;
+  eligible: number;
+  excluded: Array<CampaignAudienceExclusion>;
+};
+
+export type CampaignAudienceExclusion = {
+  reason:
+    | "unsubscribed"
+    | "not_added"
+    | "blocked"
+    | "suppressed"
+    | "opted_out"
+    | "consent_required"
+    | "unreachable"
+    | "no_identity"
+    | "inactive"
+    | "run_cancelled"
+    | "run_failed"
+    | "missing_merge_field"
+    | "duplicate"
+    | "invalid_address"
+    | "excluded";
+  count: number;
+};
+
+export type ApprovalReviewTopicAudience = {
+  kind: "topic";
+  topic: {
+    id: TopicId;
+    name: string;
+  };
+  everyone: boolean;
+  groups: Array<{
+    id: ContactGroupId;
+    name: string | null;
+  }>;
+  includeTags: Array<string>;
+  excludeTags: Array<string>;
+  contacts: number;
+  estimate: CampaignAudienceEstimate | null;
+};
+
+export type ApprovalReviewText = {
+  channel: "whatsapp" | "sms";
+  from: string | null;
+  text: string | null;
+  buttons: Array<{
+    text: string;
+    value: string | null;
+  }>;
+  template: ApprovalReviewTemplate | null;
+  placeholders: ApprovalReviewPlaceholders;
+  problem: ApprovalReviewProblem;
+};
+
+/**
+ * Why the body can't be shown without a recipient, when it can't. The rest of the review still holds.
+ */
+export type ApprovalReviewProblem = string | null;
+
+/**
+ * Contact fields the message needs and nothing in the request supplies. Each appears in the message as its name in square brackets and is filled in for every recipient.
+ */
+export type ApprovalReviewPlaceholders = Array<string>;
+
+export type ApprovalReviewTemplate = {
+  id: TemplateId;
+  name: string;
+};
+
+export type ApprovalReviewEmail = {
+  channel: "email";
+  from: {
+    email: string;
+    name: string | null;
+  };
+  replyTo: Array<string>;
+  subject: string | null;
+  preheader: string | null;
+  html: string | null;
+  text: string | null;
+  /**
+   * Attachment file names.
+   */
+  attachments: Array<string>;
+  template: ApprovalReviewTemplate | null;
+  issue: string | null;
+  placeholders: ApprovalReviewPlaceholders;
+  /**
+   * Contact fields that change the message for the contacts that have them. The message shows what every other contact gets.
+   */
+  contactOverrides: Array<string>;
+  problem: ApprovalReviewProblem;
+};
+
 export type Campaign = {
   id: CampaignId;
   name: string;
@@ -9492,6 +10865,10 @@ export type EmailCampaignContentInput = {
       }
     | null
     | undefined;
+  /**
+   * An email written in blocks. It supplies the subject, preheader and body, and its own fallbacks for contact fields, so omit every other content field.
+   */
+  document?: EmailDocumentWritable | null | undefined;
   from?: CampaignFromInput | undefined;
   replyMailboxId?: CampaignReplyMailbox | undefined;
   conversationId?: CampaignConversationRef | undefined;
@@ -9531,6 +10908,27 @@ export type ReplyToAddresses = Array<string> | null;
 
 export type EmailAttachments = Array<EmailAttachment> | null;
 
+export type CampaignDetail = {
+  id: CampaignId;
+  name: string;
+  channel: "sms" | "whatsapp" | "email";
+  content: CampaignContent;
+  audience: CampaignAudience;
+  policy: CampaignPolicy;
+  definition: CampaignDefinitionSummary;
+  latestRun: CampaignLatestRun | null;
+  /**
+   * The user id of the member who created it; for an API key, the key owner's user id. Never an email address.
+   */
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /**
+   * The draft this campaign was prepared from; null when it was created directly. Edit the draft until the campaign is frozen.
+   */
+  draftId: CampaignDraftId | null;
+};
+
 export type CampaignPage = {
   items: Array<CampaignListItem>;
   nextCursor: string | null;
@@ -9551,6 +10949,10 @@ export type CampaignListItem = {
   createdBy: string | null;
   createdAt: string;
   updatedAt: string;
+  /**
+   * The draft this campaign was prepared from; null when it was created directly. Edit the draft until the campaign is frozen.
+   */
+  draftId: CampaignDraftId | null;
   series: SendsSeries;
 };
 
@@ -9583,32 +10985,6 @@ export type RecipientContactProfile = {
 
 export type RecipientExternalId = string;
 
-export type CampaignAudienceEstimate = {
-  total: number;
-  eligible: number;
-  excluded: Array<CampaignAudienceExclusion>;
-};
-
-export type CampaignAudienceExclusion = {
-  reason:
-    | "unsubscribed"
-    | "not_added"
-    | "blocked"
-    | "suppressed"
-    | "opted_out"
-    | "consent_required"
-    | "unreachable"
-    | "no_identity"
-    | "inactive"
-    | "run_cancelled"
-    | "run_failed"
-    | "missing_merge_field"
-    | "duplicate"
-    | "invalid_address"
-    | "excluded";
-  count: number;
-};
-
 export type CampaignEstimateAudience = CampaignTopicAudience | CampaignServiceEstimate;
 
 export type CampaignServiceEstimate = {
@@ -9620,7 +10996,16 @@ export type CampaignTestSend = {
   id: MessageId;
 };
 
-export type CampaignCompositionInput = CampaignComposition | SavedCampaignComposition;
+export type CampaignCompositionInput =
+  | CampaignComposition
+  | SavedCampaignComposition
+  | DraftCampaignComposition;
+
+export type DraftCampaignComposition = {
+  draftId: CampaignDraftId;
+  revision: string;
+  contactId?: ContactId | null | undefined;
+};
 
 export type SavedCampaignComposition = {
   campaignId: CampaignId;
@@ -11830,273 +13215,6 @@ export type UnifiedMessagePage = {
 
 export type UnifiedMessageSummary = OrderedMessageResponse | MessageSummary;
 
-export type ApprovalRequest = {
-  id: ApprovalRequestId;
-  organizationId: OrganizationId;
-  namespaceId: NamespaceId | null;
-  clientId: string;
-  connectionId: PolicyConnectionId;
-  requestedBy: UserId;
-  intent: string;
-  calls: Array<ApprovalRequestCall>;
-  status: "pending" | "executing" | "executed" | "rejected" | "failed" | "expired";
-  outcome: ApprovalOutcome;
-  expiresAt: string;
-  createdAt: string;
-  decidedAt: string | null;
-  decidedBy: UserId | null;
-  reason: string | null;
-  results: Array<unknown> | null;
-  error: string | null;
-  approvalUrl: string;
-};
-
-export type ApprovalOutcome =
-  | {
-      kind: "completed";
-      recovery: string;
-    }
-  | {
-      kind: "approval_required";
-      approvalUrl: string;
-      connectionId: PolicyConnectionId;
-      approvers: Array<"owner" | "admin">;
-      recovery: string;
-    }
-  | {
-      kind: "denied";
-      reason: string;
-      recovery: string;
-    }
-  | {
-      kind: "unavailable";
-      reason: "expired" | "answered" | "ended" | "context_changed";
-      recovery: string;
-    }
-  | {
-      kind: "failed";
-      partial: boolean;
-      recovery: string;
-    };
-
-/**
- * Opaque OAuth connection ID. Pass it unchanged to the connection policy endpoint.
- */
-export type PolicyConnectionId = string;
-
-export type ApprovalRequestCall = {
-  toolName: string;
-  arguments: JsonObject;
-  /**
-   * The public API operation behind this tool call, when available.
-   */
-  operation?:
-    | {
-        id: string;
-        summary?: string | undefined;
-        effect: PolicyEffect;
-      }
-    | undefined;
-};
-
-export type ApprovalRequestId = string;
-
-export type ApprovalConnectionResult = {
-  items: Array<{
-    id: ApprovalRequestId;
-    outcome: ApprovalOutcome;
-    calls?: Array<ApprovalRequestCall> | undefined;
-  }>;
-};
-
-export type ApprovalReview = {
-  /**
-   * Identifies this version of what would be sent. Pass it as reviewDigest to approve exactly this version.
-   */
-  digest: string;
-  items: Array<ApprovalReviewItem>;
-};
-
-export type ApprovalReviewItem = ApprovalReviewCampaign | ApprovalReviewMailboxMessage;
-
-export type ApprovalReviewMailboxMessage = {
-  kind: "mailbox_message";
-  callIndex: number;
-  action: "draft" | "reply" | "forward";
-  message: ApprovalReviewMailboxEmail | ApprovalReviewMailboxText;
-  /**
-   * Whether you can open the mailbox this sends from. When false, the review shows only the message.
-   */
-  mailboxReadable: boolean;
-  /**
-   * When someone last answered the conversation after this request was made. Null when nobody has, and always null when `mailboxReadable` is false.
-   */
-  answeredAt: string | null;
-};
-
-export type ApprovalReviewMailboxText = {
-  channel: "whatsapp" | "sms";
-  from: string;
-  to: string;
-  text: string;
-  buttons: Array<{
-    text: string;
-    value: string | null;
-  }>;
-  template: ApprovalReviewTemplate | null;
-};
-
-export type ApprovalReviewTemplate = {
-  id: TemplateId;
-  name: string;
-};
-
-export type ApprovalReviewMailboxEmail = {
-  channel: "email";
-  from: {
-    email: string;
-    name: string | null;
-  };
-  to: Array<string>;
-  cc: Array<string>;
-  bcc: Array<string>;
-  replyTo: Array<string>;
-  subject: string;
-  html: string | null;
-  text: string | null;
-  attachments: Array<{
-    filename: string;
-    contentType: string;
-    size: number;
-  }>;
-  /**
-   * The earlier email the message quotes or forwards, if any. When `shown` is false, you can't open its mailbox, so `html` and `text` leave it out. It is still sent.
-   */
-  earlierEmail: {
-    kind: "quoted" | "forwarded";
-    shown: boolean;
-  } | null;
-};
-
-export type ApprovalReviewCampaign = {
-  kind: "campaign";
-  callIndex: number;
-  campaign: {
-    id: CampaignId;
-    name: string;
-  };
-  startsAt: string | null;
-  message: ApprovalReviewEmail | ApprovalReviewText;
-  audience: ApprovalReviewAudience;
-};
-
-export type ApprovalReviewAudience = ApprovalReviewTopicAudience | ApprovalReviewServiceAudience;
-
-export type ApprovalReviewServiceAudience = {
-  kind: "service";
-  revision: string;
-  inputs: number;
-  destinations: number;
-  duplicates: number;
-  invalid: number;
-  pilotSize: number | null;
-  writesContacts: boolean;
-  estimate: CampaignAudienceEstimate | null;
-};
-
-export type ApprovalReviewTopicAudience = {
-  kind: "topic";
-  topic: {
-    id: TopicId;
-    name: string;
-  };
-  everyone: boolean;
-  groups: Array<{
-    id: ContactGroupId;
-    name: string | null;
-  }>;
-  includeTags: Array<string>;
-  excludeTags: Array<string>;
-  contacts: number;
-  estimate: CampaignAudienceEstimate | null;
-};
-
-export type ApprovalReviewText = {
-  channel: "whatsapp" | "sms";
-  from: string | null;
-  text: string | null;
-  buttons: Array<{
-    text: string;
-    value: string | null;
-  }>;
-  template: ApprovalReviewTemplate | null;
-  placeholders: ApprovalReviewPlaceholders;
-  problem: ApprovalReviewProblem;
-};
-
-/**
- * Why the body can't be shown without a recipient, when it can't. The rest of the review still holds.
- */
-export type ApprovalReviewProblem = string | null;
-
-/**
- * Contact fields the message needs and nothing in the request supplies. Each appears in the message as its name in square brackets and is filled in for every recipient.
- */
-export type ApprovalReviewPlaceholders = Array<string>;
-
-export type ApprovalReviewEmail = {
-  channel: "email";
-  from: {
-    email: string;
-    name: string | null;
-  };
-  replyTo: Array<string>;
-  subject: string | null;
-  preheader: string | null;
-  html: string | null;
-  text: string | null;
-  /**
-   * Attachment file names.
-   */
-  attachments: Array<string>;
-  template: ApprovalReviewTemplate | null;
-  issue: string | null;
-  placeholders: ApprovalReviewPlaceholders;
-  /**
-   * Contact fields that change the message for the contacts that have them. The message shows what every other contact gets.
-   */
-  contactOverrides: Array<string>;
-  problem: ApprovalReviewProblem;
-};
-
-export type ApprovalProposal =
-  | {
-      kind: "allow";
-      decisionIds: Array<PolicyDecisionId>;
-    }
-  | {
-      kind: "hold";
-      request: ApprovalRequest;
-    }
-  | {
-      kind: "refuse";
-      outcome: {
-        kind: "denied";
-        reason: string;
-        recovery: string;
-      };
-    };
-
-export type ApprovalCall = {
-  toolName: string;
-  arguments: JsonObject;
-};
-
-export type ApprovalCallWritable = {
-  toolName: string;
-  arguments: JsonObjectWritable;
-};
-
 export type JsonValue =
   | string
   | number
@@ -12116,410 +13234,6 @@ export type JsonValueWritable =
   | {
       [key: string]: JsonValueWritable | undefined;
     };
-
-export type ApprovalRequestsCreateData = {
-  body: {
-    intent: string;
-    calls: Array<ApprovalCallWritable>;
-    idempotencyKey: string;
-  };
-  path?: never;
-  query?: never;
-  url: "/v1/approval-requests";
-};
-
-export type ApprovalRequestsCreateErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type ApprovalRequestsCreateError =
-  ApprovalRequestsCreateErrors[keyof ApprovalRequestsCreateErrors];
-
-export type ApprovalRequestsCreateResponses = {
-  /**
-   * ApprovalRequest
-   */
-  201: ApprovalRequest;
-};
-
-export type ApprovalRequestsCreateResponse =
-  ApprovalRequestsCreateResponses[keyof ApprovalRequestsCreateResponses];
-
-export type ApprovalRequestsProposeData = {
-  body: {
-    calls: Array<ApprovalCallWritable>;
-    intent?: string | null | undefined;
-    idempotencyKey?: string | null | undefined;
-    review?: "always" | null | undefined;
-  };
-  path?: never;
-  query?: never;
-  url: "/v1/approval-requests/propose";
-};
-
-export type ApprovalRequestsProposeErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type ApprovalRequestsProposeError =
-  ApprovalRequestsProposeErrors[keyof ApprovalRequestsProposeErrors];
-
-export type ApprovalRequestsProposeResponses = {
-  /**
-   * ApprovalProposal
-   */
-  200: ApprovalProposal;
-};
-
-export type ApprovalRequestsProposeResponse =
-  ApprovalRequestsProposeResponses[keyof ApprovalRequestsProposeResponses];
-
-export type ApprovalRequestsGetData = {
-  body?: never;
-  path: {
-    id: ApprovalRequestId;
-  };
-  query?: never;
-  url: "/v1/approval-requests/{id}";
-};
-
-export type ApprovalRequestsGetErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type ApprovalRequestsGetError = ApprovalRequestsGetErrors[keyof ApprovalRequestsGetErrors];
-
-export type ApprovalRequestsGetResponses = {
-  /**
-   * ApprovalRequest
-   */
-  200: ApprovalRequest;
-};
-
-export type ApprovalRequestsGetResponse =
-  ApprovalRequestsGetResponses[keyof ApprovalRequestsGetResponses];
-
-export type ApprovalRequestsReviewData = {
-  body?: never;
-  path: {
-    id: ApprovalRequestId;
-  };
-  query?: never;
-  url: "/v1/approval-requests/{id}/review";
-};
-
-export type ApprovalRequestsReviewErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * PaymentRequiredError
-   */
-  402: PaymentRequiredError;
-  /**
-   * ForbiddenError | FlagDisabledError
-   */
-  403: ForbiddenError | FlagDisabledError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
-   * ValidationError | TemplateSourceError | FromAddressRequiredError | BrandAddressRequiredError | CampaignFooterRequiredError | WhatsAppServiceWindowClosedError
-   */
-  422:
-    | ValidationError
-    | TemplateSourceError
-    | FromAddressRequiredError
-    | BrandAddressRequiredError
-    | CampaignFooterRequiredError
-    | WhatsAppServiceWindowClosedError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * ExternalServiceError | BillingProviderError
-   */
-  502: ExternalServiceError | BillingProviderError;
-  /**
-   * SenderNotReadyError | ServiceUnavailableError
-   */
-  503: SenderNotReadyError | ServiceUnavailableError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type ApprovalRequestsReviewError =
-  ApprovalRequestsReviewErrors[keyof ApprovalRequestsReviewErrors];
-
-export type ApprovalRequestsReviewResponses = {
-  /**
-   * ApprovalReview
-   */
-  200: ApprovalReview;
-};
-
-export type ApprovalRequestsReviewResponse =
-  ApprovalRequestsReviewResponses[keyof ApprovalRequestsReviewResponses];
-
-export type ApprovalRequestsApproveData = {
-  body?: {
-    /**
-     * The digest of the review the approver read. Required when the review has items.
-     */
-    reviewDigest?: string | null | undefined;
-  };
-  path: {
-    id: ApprovalRequestId;
-  };
-  query?: never;
-  url: "/v1/approval-requests/{id}/approve";
-};
-
-export type ApprovalRequestsApproveErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ConflictError
-   */
-  409: ConflictError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type ApprovalRequestsApproveError =
-  ApprovalRequestsApproveErrors[keyof ApprovalRequestsApproveErrors];
-
-export type ApprovalRequestsApproveResponses = {
-  /**
-   * ApprovalRequest
-   */
-  200: ApprovalRequest;
-};
-
-export type ApprovalRequestsApproveResponse =
-  ApprovalRequestsApproveResponses[keyof ApprovalRequestsApproveResponses];
-
-export type ApprovalRequestsApproveAllData = {
-  body?: never;
-  path: {
-    connectionId: PolicyConnectionId;
-  };
-  query?: never;
-  url: "/v1/approval-requests/connections/{connectionId}/approve-all";
-};
-
-export type ApprovalRequestsApproveAllErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type ApprovalRequestsApproveAllError =
-  ApprovalRequestsApproveAllErrors[keyof ApprovalRequestsApproveAllErrors];
-
-export type ApprovalRequestsApproveAllResponses = {
-  /**
-   * ApprovalConnectionResult
-   */
-  200: ApprovalConnectionResult;
-};
-
-export type ApprovalRequestsApproveAllResponse =
-  ApprovalRequestsApproveAllResponses[keyof ApprovalRequestsApproveAllResponses];
-
-export type ApprovalRequestsRejectData = {
-  body: {
-    reason?: string | null | undefined;
-  };
-  path: {
-    id: ApprovalRequestId;
-  };
-  query?: never;
-  url: "/v1/approval-requests/{id}/reject";
-};
-
-export type ApprovalRequestsRejectErrors = {
-  /**
-   * MalformedRequestError
-   */
-  400: MalformedRequestError;
-  /**
-   * UnauthorizedError
-   */
-  401: UnauthorizedError;
-  /**
-   * ForbiddenError
-   */
-  403: ForbiddenError;
-  /**
-   * ResourceNotFoundError
-   */
-  404: ResourceNotFoundError;
-  /**
-   * ValidationError
-   */
-  422: ValidationError;
-  /**
-   * InternalError
-   */
-  500: InternalError;
-  /**
-   * GatewayTimeoutError
-   */
-  504: GatewayTimeoutError;
-};
-
-export type ApprovalRequestsRejectError =
-  ApprovalRequestsRejectErrors[keyof ApprovalRequestsRejectErrors];
-
-export type ApprovalRequestsRejectResponses = {
-  /**
-   * ApprovalRequest
-   */
-  200: ApprovalRequest;
-};
-
-export type ApprovalRequestsRejectResponse =
-  ApprovalRequestsRejectResponses[keyof ApprovalRequestsRejectResponses];
 
 export type MessagesListData = {
   body?: never;
@@ -15273,7 +15987,7 @@ export type ScheduledMessagesResumeResponse =
   ScheduledMessagesResumeResponses[keyof ScheduledMessagesResumeResponses];
 
 export type CampaignsPreviewData = {
-  body: CampaignComposition | SavedCampaignComposition;
+  body: CampaignComposition | SavedCampaignComposition | DraftCampaignComposition;
   path?: never;
   query?: never;
   url: "/v1/campaigns/preview";
@@ -15339,7 +16053,10 @@ export type CampaignsPreviewResponses = {
 export type CampaignsPreviewResponse = CampaignsPreviewResponses[keyof CampaignsPreviewResponses];
 
 export type CampaignsSendTestData = {
-  body: CampaignComposition | SavedCampaignComposition;
+  body: CampaignComposition | SavedCampaignComposition | DraftCampaignComposition;
+  headers?: {
+    "idempotency-key"?: string | undefined;
+  };
   path?: never;
   query?: never;
   url: "/v1/campaigns/test-send";
@@ -15417,6 +16134,10 @@ export type CampaignsEstimateAudienceData = {
   body: {
     audience: CampaignEstimateAudience;
     channel: "email";
+    /**
+     * Set to true to count everyone the topic reaches. Without it, a topic audience that names no group, tag or contact is refused.
+     */
+    wholeTopic?: boolean | null | undefined;
   };
   path?: never;
   query?: never;
@@ -15480,6 +16201,14 @@ export type CampaignsListData = {
      * Only service announcements in this namespace.
      */
     namespaceId?: NamespaceId | undefined;
+    /**
+     * Only campaigns with these words in their name, or in a subject written in the campaign. A subject that comes from a template or a newsletter issue isn't searched.
+     */
+    search?: string | undefined;
+    /**
+     * Leave out campaigns that were prepared from a draft and have never had a run. campaignDrafts.list returns those drafts.
+     */
+    omitPrepared?: boolean | null | undefined;
     limit?: number | null | undefined;
     cursor?: string | undefined;
   };
@@ -15639,9 +16368,9 @@ export type CampaignsGetError = CampaignsGetErrors[keyof CampaignsGetErrors];
 
 export type CampaignsGetResponses = {
   /**
-   * Campaign
+   * CampaignDetail
    */
-  200: Campaign;
+  200: CampaignDetail;
 };
 
 export type CampaignsGetResponse = CampaignsGetResponses[keyof CampaignsGetResponses];
@@ -15761,6 +16490,81 @@ export type CampaignsArchiveResponses = {
 
 export type CampaignsArchiveResponse = CampaignsArchiveResponses[keyof CampaignsArchiveResponses];
 
+export type CampaignsReviewRunData = {
+  body: {
+    scheduledFor?: string | null | undefined;
+  };
+  path: {
+    id: CampaignId;
+  };
+  query?: never;
+  url: "/v1/campaigns/{id}/review";
+};
+
+export type CampaignsReviewRunErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * PaymentRequiredError
+   */
+  402: PaymentRequiredError;
+  /**
+   * FlagDisabledError | ForbiddenError
+   */
+  403: FlagDisabledError | ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | FromAddressRequiredError | ValidationError | BrandAddressRequiredError | CampaignFooterRequiredError
+   */
+  422:
+    | TemplateSourceError
+    | FromAddressRequiredError
+    | ValidationError
+    | BrandAddressRequiredError
+    | CampaignFooterRequiredError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ExternalServiceError | BillingProviderError
+   */
+  502: ExternalServiceError | BillingProviderError;
+  /**
+   * SenderNotReadyError | ServiceUnavailableError
+   */
+  503: SenderNotReadyError | ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CampaignsReviewRunError = CampaignsReviewRunErrors[keyof CampaignsReviewRunErrors];
+
+export type CampaignsReviewRunResponses = {
+  /**
+   * CampaignRunReview
+   */
+  200: CampaignRunReview;
+};
+
+export type CampaignsReviewRunResponse =
+  CampaignsReviewRunResponses[keyof CampaignsReviewRunResponses];
+
 export type CampaignsListRunsData = {
   body?: never;
   path: {
@@ -15828,6 +16632,10 @@ export type CampaignsListRunsResponse =
 export type CampaignsScheduleRunData = {
   body: {
     scheduledFor?: string | null | undefined;
+    /**
+     * The digest of the review you confirmed. If anything it covers has changed since, the call fails with ConflictError code review_changed and schedules nothing.
+     */
+    reviewDigest?: string | null | undefined;
   };
   headers?: {
     "idempotency-key"?: string | undefined;
@@ -16315,6 +17123,374 @@ export type CampaignsListRecipientsResponses = {
 
 export type CampaignsListRecipientsResponse =
   CampaignsListRecipientsResponses[keyof CampaignsListRecipientsResponses];
+
+export type CampaignDraftsListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Only drafts that send this newsletter's issues.
+     */
+    newsletterId?: NewsletterId | undefined;
+    /**
+     * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+     */
+    path?: string | undefined;
+    /**
+     * Only drafts with these words in their name or subject. A newsletter issue's own subject isn't searched.
+     */
+    search?: string | undefined;
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+  };
+  url: "/v1/campaign-drafts";
+};
+
+export type CampaignDraftsListErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CampaignDraftsListError = CampaignDraftsListErrors[keyof CampaignDraftsListErrors];
+
+export type CampaignDraftsListResponses = {
+  /**
+   * CampaignDraftPage
+   */
+  200: CampaignDraftPage;
+};
+
+export type CampaignDraftsListResponse =
+  CampaignDraftsListResponses[keyof CampaignDraftsListResponses];
+
+export type CampaignDraftsCreateData = {
+  body: {
+    document: CampaignDraftDocumentWritable;
+    namespaceId?: NamespaceId | null | undefined;
+  };
+  headers?: {
+    "idempotency-key"?: string | undefined;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/campaign-drafts";
+};
+
+export type CampaignDraftsCreateErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CampaignDraftsCreateError =
+  CampaignDraftsCreateErrors[keyof CampaignDraftsCreateErrors];
+
+export type CampaignDraftsCreateResponses = {
+  /**
+   * Success
+   */
+  201: CampaignDraftReceipt;
+};
+
+export type CampaignDraftsCreateResponse =
+  CampaignDraftsCreateResponses[keyof CampaignDraftsCreateResponses];
+
+export type CampaignDraftsGetData = {
+  body?: never;
+  path: {
+    id: CampaignDraftId;
+  };
+  query?: never;
+  url: "/v1/campaign-drafts/{id}";
+};
+
+export type CampaignDraftsGetErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CampaignDraftsGetError = CampaignDraftsGetErrors[keyof CampaignDraftsGetErrors];
+
+export type CampaignDraftsGetResponses = {
+  /**
+   * CampaignDraft
+   */
+  200: CampaignDraft;
+};
+
+export type CampaignDraftsGetResponse =
+  CampaignDraftsGetResponses[keyof CampaignDraftsGetResponses];
+
+export type CampaignDraftsReplaceData = {
+  body: {
+    expectedRevision: CampaignDraftRevision;
+    document: CampaignDraftDocumentWritable;
+  };
+  path: {
+    id: CampaignDraftId;
+  };
+  query?: never;
+  url: "/v1/campaign-drafts/{id}";
+};
+
+export type CampaignDraftsReplaceErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CampaignDraftsReplaceError =
+  CampaignDraftsReplaceErrors[keyof CampaignDraftsReplaceErrors];
+
+export type CampaignDraftsReplaceResponses = {
+  /**
+   * CampaignDraftReceipt
+   */
+  200: CampaignDraftReceipt;
+};
+
+export type CampaignDraftsReplaceResponse =
+  CampaignDraftsReplaceResponses[keyof CampaignDraftsReplaceResponses];
+
+export type CampaignDraftsDiscardData = {
+  body: {
+    expectedRevision: CampaignDraftRevision;
+  };
+  path: {
+    id: CampaignDraftId;
+  };
+  query?: never;
+  url: "/v1/campaign-drafts/{id}/discard";
+};
+
+export type CampaignDraftsDiscardErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CampaignDraftsDiscardError =
+  CampaignDraftsDiscardErrors[keyof CampaignDraftsDiscardErrors];
+
+export type CampaignDraftsDiscardResponses = {
+  /**
+   * SuccessResponse
+   */
+  200: SuccessResponse;
+};
+
+export type CampaignDraftsDiscardResponse =
+  CampaignDraftsDiscardResponses[keyof CampaignDraftsDiscardResponses];
+
+export type CampaignDraftsPrepareData = {
+  body: {
+    expectedRevision: CampaignDraftRevision;
+    /**
+     * If someone has edited the campaign itself since it was last prepared, prepare a separate campaign and leave theirs as it is. Without it, that fails with ConflictError code campaign_changed. It does nothing when the campaign is unchanged.
+     */
+    separate?: boolean | null | undefined;
+  };
+  path: {
+    id: CampaignDraftId;
+  };
+  query?: never;
+  url: "/v1/campaign-drafts/{id}/prepare";
+};
+
+export type CampaignDraftsPrepareErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * PaymentRequiredError
+   */
+  402: PaymentRequiredError;
+  /**
+   * ForbiddenError | FlagDisabledError
+   */
+  403: ForbiddenError | FlagDisabledError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError | FromAddressRequiredError
+   */
+  422: ValidationError | FromAddressRequiredError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * BillingProviderError
+   */
+  502: BillingProviderError;
+  /**
+   * SenderNotReadyError
+   */
+  503: SenderNotReadyError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type CampaignDraftsPrepareError =
+  CampaignDraftsPrepareErrors[keyof CampaignDraftsPrepareErrors];
+
+export type CampaignDraftsPrepareResponses = {
+  /**
+   * PreparedCampaignDraft
+   */
+  200: PreparedCampaignDraft;
+};
+
+export type CampaignDraftsPrepareResponse =
+  CampaignDraftsPrepareResponses[keyof CampaignDraftsPrepareResponses];
 
 export type EmailGetDeliverabilityInsightsData = {
   body?: never;
@@ -23421,6 +24597,7 @@ export type JourneysReplaceDraftData = {
   body: {
     revision: string;
     definition: JourneyDefinitionWritable;
+    presentation?: JourneyPresentationWritable | undefined;
   };
   path: {
     id: JourneyId;
@@ -23484,6 +24661,73 @@ export type JourneysReplaceDraftResponses = {
 
 export type JourneysReplaceDraftResponse =
   JourneysReplaceDraftResponses[keyof JourneysReplaceDraftResponses];
+
+export type JourneysSimulateData = {
+  body: {
+    /**
+     * The draft revision to simulate. A stale revision returns 409.
+     */
+    revision?: string | undefined;
+    /**
+     * The published version to simulate instead of the draft.
+     */
+    version?: number | undefined;
+    graph?: JourneyWorkingGraph | undefined;
+    startsAt?: string | undefined;
+    cases: Array<JourneySimulationCaseWritable>;
+  };
+  path: {
+    id: JourneyId;
+  };
+  query?: never;
+  url: "/v1/journeys/{id}/simulate";
+};
+
+export type JourneysSimulateErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type JourneysSimulateError = JourneysSimulateErrors[keyof JourneysSimulateErrors];
+
+export type JourneysSimulateResponses = {
+  /**
+   * JourneySimulation
+   */
+  200: JourneySimulation;
+};
+
+export type JourneysSimulateResponse = JourneysSimulateResponses[keyof JourneysSimulateResponses];
 
 export type JourneysPublishData = {
   body: {
@@ -28912,6 +30156,16 @@ export type NewsletterIssuesSaveResponses = {
           }
         | null
         | undefined;
+      path?: string | null | undefined;
+      fix?: string | null | undefined;
+      span?:
+        | {
+            start: number;
+            end: number;
+          }
+        | null
+        | undefined;
+      upgrade?: string | null | undefined;
     }>;
     incompatibilities: Array<{
       code: string;
@@ -29087,6 +30341,16 @@ export type NewsletterIssuesCheckResponses = {
           }
         | null
         | undefined;
+      path?: string | null | undefined;
+      fix?: string | null | undefined;
+      span?:
+        | {
+            start: number;
+            end: number;
+          }
+        | null
+        | undefined;
+      upgrade?: string | null | undefined;
     }>;
     incompatibilities: Array<{
       code: string;
@@ -29264,6 +30528,16 @@ export type NewsletterIssuesRenderResponses = {
           }
         | null
         | undefined;
+      path?: string | null | undefined;
+      fix?: string | null | undefined;
+      span?:
+        | {
+            start: number;
+            end: number;
+          }
+        | null
+        | undefined;
+      upgrade?: string | null | undefined;
     }>;
     incompatibilities: Array<{
       code: string;
@@ -29316,6 +30590,13 @@ export type NewsletterIssuesRenderResponses = {
         parentPath?: string | undefined;
         start: number;
         end: number;
+        node?: number | undefined;
+        row?:
+          | {
+              key?: string | null | undefined;
+              input?: string | null | undefined;
+            }
+          | undefined;
       }>;
       sentBytes: number;
       previewBytes: number;
@@ -29377,6 +30658,13 @@ export type NewsletterIssuesRenderResponses = {
             parentPath?: string | undefined;
             start: number;
             end: number;
+            node?: number | undefined;
+            row?:
+              | {
+                  key?: string | null | undefined;
+                  input?: string | null | undefined;
+                }
+              | undefined;
           }>;
         }
       | null
@@ -29524,6 +30812,559 @@ export type NewsletterIssuesHistoryResponses = {
 
 export type NewsletterIssuesHistoryResponse =
   NewsletterIssuesHistoryResponses[keyof NewsletterIssuesHistoryResponses];
+
+export type NewsletterIssuesVersionsData = {
+  body?: never;
+  path: {
+    id: NewsletterId;
+  };
+  query: {
+    /**
+     * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+     */
+    path: string;
+    limit?: number | null | undefined;
+    before?: number | null | undefined;
+  };
+  url: "/v1/newsletters/{id}/issues/versions";
+};
+
+export type NewsletterIssuesVersionsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type NewsletterIssuesVersionsError =
+  NewsletterIssuesVersionsErrors[keyof NewsletterIssuesVersionsErrors];
+
+export type NewsletterIssuesVersionsResponses = {
+  /**
+   * NewsletterIssueVersions
+   */
+  200: NewsletterIssueVersions;
+};
+
+export type NewsletterIssuesVersionsResponse =
+  NewsletterIssuesVersionsResponses[keyof NewsletterIssuesVersionsResponses];
+
+export type NewsletterIssuesVersionData = {
+  body?: never;
+  path: {
+    id: NewsletterId;
+  };
+  query: {
+    /**
+     * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+     */
+    path: string;
+    commit: string;
+  };
+  url: "/v1/newsletters/{id}/issues/version";
+};
+
+export type NewsletterIssuesVersionErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type NewsletterIssuesVersionError =
+  NewsletterIssuesVersionErrors[keyof NewsletterIssuesVersionErrors];
+
+export type NewsletterIssuesVersionResponses = {
+  /**
+   * NewsletterIssueVersionDocument
+   */
+  200: NewsletterIssueVersionDocument;
+};
+
+export type NewsletterIssuesVersionResponse =
+  NewsletterIssuesVersionResponses[keyof NewsletterIssuesVersionResponses];
+
+export type NewsletterIssuesRenderVersionData = {
+  body: {
+    /**
+     * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+     */
+    path: string;
+    commit: string;
+    fixture?: string | null | undefined;
+    target: "email" | "web";
+  };
+  headers?: {
+    "idempotency-key"?: string | undefined;
+  };
+  path: {
+    id: NewsletterId;
+  };
+  query?: never;
+  url: "/v1/newsletters/{id}/issues/versions/render";
+};
+
+export type NewsletterIssuesRenderVersionErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type NewsletterIssuesRenderVersionError =
+  NewsletterIssuesRenderVersionErrors[keyof NewsletterIssuesRenderVersionErrors];
+
+export type NewsletterIssuesRenderVersionResponses = {
+  /**
+   * Success
+   */
+  200: {
+    projectId: TemplateProjectId;
+    entryPath: string;
+    declaration: {
+      codeDigest: string;
+      templateId: string;
+      input: {
+        schema: {
+          [key: string]: JsonValue;
+        };
+        schemaDigest: string;
+        contractDigest: string;
+      };
+      fixtures: Array<string>;
+    } | null;
+    issue?:
+      | {
+          /**
+           * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+           */
+          path: string;
+          frontmatter: {
+            title: string;
+            date?: string | undefined;
+            slug: string;
+            topic: string;
+            preheader?: string | undefined;
+            seo?:
+              | {
+                  title?: string | undefined;
+                  description?: string | undefined;
+                  image?: string | undefined;
+                }
+              | undefined;
+            gate?:
+              | {
+                  leadIn: number;
+                }
+              | undefined;
+          };
+        }
+      | undefined;
+    diagnostics: Array<{
+      code: string;
+      severity: "error" | "warning" | "info";
+      message: string;
+      origins: Array<{
+        fileName: string;
+        lineNumber: number;
+        columnNumber: number;
+      }>;
+      clients?: Array<string> | null | undefined;
+      notes?: string | null | undefined;
+      provenance?: string | null | undefined;
+      fixtures?: Array<string> | null | undefined;
+      occurrences?:
+        | Array<
+            Array<{
+              fileName: string;
+              lineNumber: number;
+              columnNumber: number;
+            }>
+          >
+        | null
+        | undefined;
+      compatibility?:
+        | {
+            assessment: "risk" | "degradation" | "unverified" | "not-applicable";
+            title: string;
+          }
+        | null
+        | undefined;
+      path?: string | null | undefined;
+      fix?: string | null | undefined;
+      span?:
+        | {
+            start: number;
+            end: number;
+          }
+        | null
+        | undefined;
+      upgrade?: string | null | undefined;
+    }>;
+    incompatibilities: Array<{
+      code: string;
+      severity: "error" | "warning" | "info";
+      message: string;
+      origins: Array<{
+        fileName: string;
+        lineNumber: number;
+        columnNumber: number;
+      }>;
+      clients?: Array<string> | null | undefined;
+      notes?: string | null | undefined;
+      provenance?: string | null | undefined;
+      fixtures?: Array<string> | null | undefined;
+      occurrences?:
+        | Array<
+            Array<{
+              fileName: string;
+              lineNumber: number;
+              columnNumber: number;
+            }>
+          >
+        | null
+        | undefined;
+      compatibility?:
+        | {
+            assessment: "risk" | "degradation" | "unverified" | "not-applicable";
+            title: string;
+          }
+        | null
+        | undefined;
+    }>;
+    rendered: {
+      subject: string;
+      preheader?: string | undefined;
+      html: string;
+      text: string;
+      selections: Array<{
+        instancePath: string;
+        tag: string;
+        origins: Array<{
+          fileName: string;
+          lineNumber: number;
+          columnNumber: number;
+        }>;
+        authored: boolean;
+        occurrence: number;
+        occurrences: number;
+        parentPath?: string | undefined;
+        start: number;
+        end: number;
+        node?: number | undefined;
+        row?:
+          | {
+              key?: string | null | undefined;
+              input?: string | null | undefined;
+            }
+          | undefined;
+      }>;
+      sentBytes: number;
+      previewBytes: number;
+    } | null;
+    page?:
+      | {
+          kind: "page";
+          html: string;
+          selections: Array<{
+            instancePath: string;
+            tag: string;
+            origins: Array<{
+              fileName: string;
+              lineNumber: number;
+              columnNumber: number;
+            }>;
+            authored: boolean;
+            occurrence: number;
+            occurrences: number;
+            parentPath?: string | undefined;
+            start: number;
+            end: number;
+            node?: number | undefined;
+            row?:
+              | {
+                  key?: string | null | undefined;
+                  input?: string | null | undefined;
+                }
+              | undefined;
+          }>;
+        }
+      | null
+      | undefined;
+    commitSha: string;
+    fixture: string | null;
+    sharedChanges: Array<string>;
+  };
+};
+
+export type NewsletterIssuesRenderVersionResponse =
+  NewsletterIssuesRenderVersionResponses[keyof NewsletterIssuesRenderVersionResponses];
+
+export type NewsletterIssuesRestoreData = {
+  body: {
+    /**
+     * A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.
+     */
+    path: string;
+    commit: string;
+    expectedRevision: string;
+    expectedHead: string;
+  };
+  headers?: {
+    "idempotency-key"?: string | undefined;
+  };
+  path: {
+    id: NewsletterId;
+  };
+  query?: never;
+  url: "/v1/newsletters/{id}/issues/restore";
+};
+
+export type NewsletterIssuesRestoreErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type NewsletterIssuesRestoreError =
+  NewsletterIssuesRestoreErrors[keyof NewsletterIssuesRestoreErrors];
+
+export type NewsletterIssuesRestoreResponses = {
+  /**
+   * Success
+   */
+  200: {
+    workspace: {
+      projectId: TemplateProjectId;
+      organizationId: OrganizationId | null;
+      ownerEpoch: number;
+      repositoryName: string;
+      defaultBranch: string;
+      baseCommit: string;
+      remoteHead: string;
+      pendingRemoteHead: string | null;
+      revision: string;
+      overlay: {
+        [key: string]: string | null;
+      };
+      assetDigest?: string | undefined;
+      assetChanges: Array<{
+        path: string;
+        status: "added" | "modified" | "deleted";
+      }>;
+      conflicts: Array<{
+        /**
+         * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+         */
+        path: string;
+        base: string | null;
+        draft: string | null;
+        main: string | null;
+      }>;
+      provenance: {
+        references: Array<{
+          kind: string;
+          digest: string;
+          locator?: string | undefined;
+        }>;
+      };
+      mounts: Array<
+        | {
+            kind: "project";
+            root: "/project";
+            access: "read-write";
+          }
+        | {
+            /**
+             * An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.
+             */
+            root: string;
+            digest: string;
+            fileCount: number;
+            byteSize: number;
+            kind: "started-from";
+            access: "read-only";
+            templateId: string;
+            slug: string;
+            name: string;
+          }
+        | {
+            /**
+             * An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.
+             */
+            root: string;
+            digest: string;
+            fileCount: number;
+            byteSize: number;
+            kind: "resource";
+            access: "read-only";
+            resourceId: string;
+            name: string;
+          }
+        | {
+            /**
+             * An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.
+             */
+            root: string;
+            digest: string;
+            fileCount: number;
+            byteSize: number;
+            kind: "library-template";
+            access: "read-only";
+            templateId: string;
+            slug: string;
+            name: string;
+          }
+      >;
+      libraryManifestDigest: string;
+      createdAt: string;
+      updatedAt: string;
+      createdBy: {
+        userId: UserId;
+        via: "api" | "mcp" | "agent";
+      };
+      updatedBy: {
+        userId: UserId;
+        via: "api" | "mcp" | "agent";
+      };
+    };
+    files: {
+      [key: string]: string;
+    };
+  };
+};
+
+export type NewsletterIssuesRestoreResponse =
+  NewsletterIssuesRestoreResponses[keyof NewsletterIssuesRestoreResponses];
 
 export type NewsletterDomainsListData = {
   body?: never;
@@ -31215,13 +33056,13 @@ export type TemplatesCreateFromWebsiteResponse =
 export type TemplatesAddEntryData = {
   body: {
     /**
-     * A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.
+     * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.
      */
     entryPath: string;
     name: string;
     slug: string;
     /**
-     * Channel to register when the source is local, or to select from an entry that declares both.
+     * The channel you expect. The entry's file name states it, and a request that names another is refused.
      */
     channel?: "email" | "whatsapp" | undefined;
     description?: string | null | undefined;
@@ -32206,6 +34047,16 @@ export type TemplatesSaveWorkspaceResponses = {
           }
         | null
         | undefined;
+      path?: string | null | undefined;
+      fix?: string | null | undefined;
+      span?:
+        | {
+            start: number;
+            end: number;
+          }
+        | null
+        | undefined;
+      upgrade?: string | null | undefined;
     }>;
     incompatibilities: Array<{
       code: string;
@@ -32622,6 +34473,16 @@ export type TemplatesCheckWorkspaceResponses = {
           }
         | null
         | undefined;
+      path?: string | null | undefined;
+      fix?: string | null | undefined;
+      span?:
+        | {
+            start: number;
+            end: number;
+          }
+        | null
+        | undefined;
+      upgrade?: string | null | undefined;
     }>;
     incompatibilities: Array<{
       code: string;
@@ -32791,6 +34652,16 @@ export type TemplatesRenderWorkspaceFixtureResponses = {
           }
         | null
         | undefined;
+      path?: string | null | undefined;
+      fix?: string | null | undefined;
+      span?:
+        | {
+            start: number;
+            end: number;
+          }
+        | null
+        | undefined;
+      upgrade?: string | null | undefined;
     }>;
     incompatibilities: Array<{
       code: string;
@@ -32843,6 +34714,13 @@ export type TemplatesRenderWorkspaceFixtureResponses = {
         parentPath?: string | undefined;
         start: number;
         end: number;
+        node?: number | undefined;
+        row?:
+          | {
+              key?: string | null | undefined;
+              input?: string | null | undefined;
+            }
+          | undefined;
       }>;
       sentBytes: number;
       previewBytes: number;
@@ -32904,6 +34782,13 @@ export type TemplatesRenderWorkspaceFixtureResponses = {
             parentPath?: string | undefined;
             start: number;
             end: number;
+            node?: number | undefined;
+            row?:
+              | {
+                  key?: string | null | undefined;
+                  input?: string | null | undefined;
+                }
+              | undefined;
           }>;
         }
       | null
@@ -32919,7 +34804,7 @@ export type TemplatesPublishData = {
     projectId: TemplateProjectId;
     commitSha: string;
     /**
-     * A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.
+     * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.
      */
     entryPath: string;
     expectedWorkspaceRevision: string;
@@ -32989,17 +34874,12 @@ export type TemplatesPublishResponses = {
     commitSha: string;
     treeSha: string;
     /**
-     * A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.
+     * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
      */
     entryPath: string;
     buildIdentity: string;
     manifest: {
       templateKey: string;
-      compiled: {
-        version: number;
-        digest: string;
-        bytes: number;
-      };
       compiler: string;
       input: {
         schemaDigest: string;
@@ -33016,12 +34896,6 @@ export type TemplatesPublishResponses = {
           url: string;
         }>;
       };
-      source: {
-        commitSha: string;
-        treeSha: string;
-        entryPath: string;
-        treeDigest: string;
-      };
       brand?:
         | {
             id?: BrandId | undefined;
@@ -33035,6 +34909,22 @@ export type TemplatesPublishResponses = {
             rendersFooter: "every" | "some" | "none";
           }
         | undefined;
+      compiled?:
+        | {
+            /**
+             * Absent on a publication made before compiled formats were recorded.
+             */
+            version?: number | undefined;
+            digest: string;
+            bytes: number;
+          }
+        | undefined;
+      source: {
+        commitSha: string;
+        treeSha: string;
+        treeDigest: string;
+        entryPath: string;
+      };
     };
     compiled: {
       key: string;
@@ -33078,6 +34968,16 @@ export type TemplatesPublishResponses = {
           }
         | null
         | undefined;
+      path?: string | null | undefined;
+      fix?: string | null | undefined;
+      span?:
+        | {
+            start: number;
+            end: number;
+          }
+        | null
+        | undefined;
+      upgrade?: string | null | undefined;
     }>;
     incompatibilities: Array<{
       code: string;
@@ -33176,17 +35076,12 @@ export type TemplatesGetPublicationResponses = {
     commitSha: string;
     treeSha: string;
     /**
-     * A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.
+     * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
      */
     entryPath: string;
     buildIdentity: string;
     manifest: {
       templateKey: string;
-      compiled: {
-        version: number;
-        digest: string;
-        bytes: number;
-      };
       compiler: string;
       input: {
         schemaDigest: string;
@@ -33203,12 +35098,6 @@ export type TemplatesGetPublicationResponses = {
           url: string;
         }>;
       };
-      source: {
-        commitSha: string;
-        treeSha: string;
-        entryPath: string;
-        treeDigest: string;
-      };
       brand?:
         | {
             id?: BrandId | undefined;
@@ -33222,6 +35111,22 @@ export type TemplatesGetPublicationResponses = {
             rendersFooter: "every" | "some" | "none";
           }
         | undefined;
+      compiled?:
+        | {
+            /**
+             * Absent on a publication made before compiled formats were recorded.
+             */
+            version?: number | undefined;
+            digest: string;
+            bytes: number;
+          }
+        | undefined;
+      source: {
+        commitSha: string;
+        treeSha: string;
+        treeDigest: string;
+        entryPath: string;
+      };
     };
     compiled: {
       key: string;
@@ -33265,6 +35170,16 @@ export type TemplatesGetPublicationResponses = {
           }
         | null
         | undefined;
+      path?: string | null | undefined;
+      fix?: string | null | undefined;
+      span?:
+        | {
+            start: number;
+            end: number;
+          }
+        | null
+        | undefined;
+      upgrade?: string | null | undefined;
     }>;
     incompatibilities: Array<{
       code: string;
@@ -37285,6 +39200,57 @@ export type MailboxesCreateResponses = {
 
 export type MailboxesCreateResponse = MailboxesCreateResponses[keyof MailboxesCreateResponses];
 
+export type MailboxesListIdentitiesData = {
+  body?: never;
+  path?: never;
+  query?: {
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+    address?: string | Array<string> | undefined;
+  };
+  url: "/v1/mailboxes/identities";
+};
+
+export type MailboxesListIdentitiesErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListIdentitiesError =
+  MailboxesListIdentitiesErrors[keyof MailboxesListIdentitiesErrors];
+
+export type MailboxesListIdentitiesResponses = {
+  /**
+   * MailboxIdentityPage
+   */
+  200: MailboxIdentityPage;
+};
+
+export type MailboxesListIdentitiesResponse =
+  MailboxesListIdentitiesResponses[keyof MailboxesListIdentitiesResponses];
+
 export type MailboxesRemoveData = {
   body?: never;
   path: {
@@ -38397,6 +40363,7 @@ export type MailboxesListOrganizationThreadsData = {
   path?: never;
   query?: {
     includeReplyEvidence?: boolean | null | undefined;
+    includeCoverage?: boolean | null | undefined;
     limit?: number | null | undefined;
     cursor?: string | undefined;
     after?: string | undefined;
@@ -38484,6 +40451,56 @@ export type MailboxesListOrganizationThreadsResponses = {
 
 export type MailboxesListOrganizationThreadsResponse =
   MailboxesListOrganizationThreadsResponses[keyof MailboxesListOrganizationThreadsResponses];
+
+export type MailboxesBatchGetThreadsData = {
+  body?: never;
+  path?: never;
+  query: {
+    threadId: MailboxThreadId | Array<MailboxThreadId>;
+    messages?: number | null | undefined;
+  };
+  url: "/v1/mailboxes/threads/batch";
+};
+
+export type MailboxesBatchGetThreadsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesBatchGetThreadsError =
+  MailboxesBatchGetThreadsErrors[keyof MailboxesBatchGetThreadsErrors];
+
+export type MailboxesBatchGetThreadsResponses = {
+  /**
+   * MailboxThreadBatch
+   */
+  200: MailboxThreadBatch;
+};
+
+export type MailboxesBatchGetThreadsResponse =
+  MailboxesBatchGetThreadsResponses[keyof MailboxesBatchGetThreadsResponses];
 
 export type MailboxesListThreadsData = {
   body?: never;

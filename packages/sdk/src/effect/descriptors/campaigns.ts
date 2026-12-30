@@ -9,7 +9,7 @@ export const campaignsPreview = {
 export const campaignsSendTest = {
   group: "Campaigns",
   method: "POST",
-  idempotent: false,
+  idempotent: true,
   paginated: false,
   call: { kind: "payload" },
 } as const;
@@ -54,6 +54,13 @@ export const campaignsArchive = {
   idempotent: false,
   paginated: false,
   call: { kind: "path", paths: ["id"] },
+} as const;
+export const campaignsReviewRun = {
+  group: "Campaigns",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
 } as const;
 export const campaignsScheduleRun = {
   group: "Campaigns",

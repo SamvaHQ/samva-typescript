@@ -13,10 +13,10 @@ import {
   Analytics,
   Answering,
   ApiKeys,
-  ApprovalRequests,
   Attachments,
   Brands,
   Calls,
+  CampaignDrafts,
   Campaigns,
   ContactGroups,
   Contacts,
@@ -67,10 +67,10 @@ type EffectModules = {
   readonly analytics: typeof Analytics;
   readonly answering: typeof Answering;
   readonly apiKeys: typeof ApiKeys;
-  readonly approvalRequests: typeof ApprovalRequests;
   readonly attachments: typeof Attachments;
   readonly brands: typeof Brands;
   readonly calls: typeof Calls;
+  readonly campaignDrafts: typeof CampaignDrafts;
   readonly campaigns: typeof Campaigns;
   readonly contactGroups: typeof ContactGroups;
   readonly contacts: typeof Contacts;

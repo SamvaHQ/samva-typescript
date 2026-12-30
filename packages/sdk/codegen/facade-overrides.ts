@@ -35,6 +35,8 @@ const callKindOverrides: Readonly<Record<string, string>> = {
   newsletterIssuesSave: "optionalIdempotentPathPayload",
   newsletterIssuesCheck: "optionalIdempotentPathPayload",
   newsletterIssuesRender: "optionalIdempotentPathPayload",
+  newsletterIssuesRenderVersion: "optionalIdempotentPathPayload",
+  newsletterIssuesRestore: "optionalIdempotentPathPayload",
   newsletterDomainsAdd: "optionalIdempotentPathPayload",
   newsletterDomainsRemove: "optionalIdempotentPath",
 };

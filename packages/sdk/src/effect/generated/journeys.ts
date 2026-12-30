@@ -18,7 +18,11 @@ import {
   JourneyId,
   JourneyName,
   JourneyNodeId,
+  JourneyPresentation,
+  JourneySimulationCase,
+  JourneyWorkingGraph,
   JsonObject,
+  MailboxId,
   MalformedRequestError,
   MessageId,
   NamespaceId,
@@ -84,6 +88,98 @@ export const JourneyRunStepOutcome = /* @__PURE__ */ (() =>
     Schema.Literal("merged"),
     Schema.Literal("failed"),
   ]).annotate({ identifier: "JourneyRunStepOutcome" }))();
+export type JourneySimulationEnding =
+  | "completed"
+  | "goal"
+  | "not_entered"
+  | "failed"
+  | "unknown"
+  | "unfinished";
+export const JourneySimulationEnding = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("completed"),
+    Schema.Literal("goal"),
+    Schema.Literal("not_entered"),
+    Schema.Literal("failed"),
+    Schema.Literal("unknown"),
+    Schema.Literal("unfinished"),
+  ]).annotate({ identifier: "JourneySimulationEnding" }))();
+export type JourneySimulationReason =
+  | "entered"
+  | "reentry_off"
+  | "enrollment_value_missing"
+  | "enrollment_value_repeated"
+  | "condition_matched"
+  | "no_condition_matched"
+  | "waited"
+  | "event_matched"
+  | "event_missing"
+  | "event_before_wait"
+  | "event_too_late"
+  | "event_not_correlated"
+  | "correlation_value_missing"
+  | "would_send"
+  | "delivered"
+  | "fallback_delivered"
+  | "no_receipt"
+  | "recipient_unreachable"
+  | "delivery_failed"
+  | "no_permission"
+  | "no_address"
+  | "input_missing"
+  | "tags_updated"
+  | "would_call_webhook"
+  | "call_ended"
+  | "call_timed_out"
+  | "call_failed"
+  | "goal_reached"
+  | "ended"
+  | "permission_unknown"
+  | "delivery_unknown"
+  | "call_outcome_unknown"
+  | "call_end_unknown"
+  | "resource_unavailable"
+  | "step_unfinished"
+  | "path_open";
+export const JourneySimulationReason = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("entered"),
+    Schema.Literal("reentry_off"),
+    Schema.Literal("enrollment_value_missing"),
+    Schema.Literal("enrollment_value_repeated"),
+    Schema.Literal("condition_matched"),
+    Schema.Literal("no_condition_matched"),
+    Schema.Literal("waited"),
+    Schema.Literal("event_matched"),
+    Schema.Literal("event_missing"),
+    Schema.Literal("event_before_wait"),
+    Schema.Literal("event_too_late"),
+    Schema.Literal("event_not_correlated"),
+    Schema.Literal("correlation_value_missing"),
+    Schema.Literal("would_send"),
+    Schema.Literal("delivered"),
+    Schema.Literal("fallback_delivered"),
+    Schema.Literal("no_receipt"),
+    Schema.Literal("recipient_unreachable"),
+    Schema.Literal("delivery_failed"),
+    Schema.Literal("no_permission"),
+    Schema.Literal("no_address"),
+    Schema.Literal("input_missing"),
+    Schema.Literal("tags_updated"),
+    Schema.Literal("would_call_webhook"),
+    Schema.Literal("call_ended"),
+    Schema.Literal("call_timed_out"),
+    Schema.Literal("call_failed"),
+    Schema.Literal("goal_reached"),
+    Schema.Literal("ended"),
+    Schema.Literal("permission_unknown"),
+    Schema.Literal("delivery_unknown"),
+    Schema.Literal("call_outcome_unknown"),
+    Schema.Literal("call_end_unknown"),
+    Schema.Literal("resource_unavailable"),
+    Schema.Literal("step_unfinished"),
+    Schema.Literal("path_open"),
+  ]).annotate({ identifier: "JourneySimulationReason" }))();
 export type JourneyRunCounts = {
   readonly active: number;
   readonly paused: number;
@@ -137,6 +233,21 @@ export const JourneyRunCounts = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "JourneyRunCounts" }))();
+export type JourneySimulationReplyTo = {
+  readonly address: string;
+  readonly mailbox: { readonly id: MailboxId; readonly name: string } | null;
+};
+export const JourneySimulationReplyTo = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    address: Schema.String,
+    mailbox: Schema.Union([
+      Schema.Struct({ id: MailboxId, name: Schema.String }),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "The mailbox a reply arrives in. Null unless the caller can read the mailbox and Samva has confirmed that it receives mail at this address.",
+    }),
+  }).annotate({ identifier: "JourneySimulationReplyTo" }))();
 export type JourneyRunTrigger = {
   readonly eventId: string;
   readonly eventName: string;
@@ -241,6 +352,28 @@ export const JourneyRunStep = /* @__PURE__ */ (() =>
     messageId: Schema.Union([MessageId, Schema.Null]),
     error: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "JourneyRunStep" }))();
+export type JourneySimulationMessage = {
+  readonly channel: "email" | "whatsapp";
+  readonly from: string | null;
+  readonly replyTo: globalThis.ReadonlyArray<JourneySimulationReplyTo>;
+  readonly subject: string | null;
+  readonly text: string;
+  readonly action: string | null;
+  readonly truncated: boolean;
+};
+export const JourneySimulationMessage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Union([Schema.Literal("email"), Schema.Literal("whatsapp")]),
+    from: Schema.Union([Schema.String, Schema.Null]),
+    replyTo: Schema.Array(JourneySimulationReplyTo).annotate({
+      description:
+        "Where replies to an email go: its reply-to addresses, or the sender's own address when it has none. Empty for WhatsApp, where replies return to the sending number.",
+    }),
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    text: Schema.String,
+    action: Schema.Union([Schema.String, Schema.Null]),
+    truncated: Schema.Boolean,
+  }).annotate({ identifier: "JourneySimulationMessage" }))();
 export type JourneyRun = {
   readonly id: JourneyRunId;
   readonly namespaceId?: NamespaceId | null;
@@ -365,6 +498,98 @@ export const JourneyRunDetail = /* @__PURE__ */ (() =>
     endedAt: Schema.Union([Schema.String, Schema.Null]),
     steps: Schema.Array(JourneyRunStep),
   }).annotate({ identifier: "JourneyRunDetail" }))();
+export type JourneySimulationSuggestion = {
+  readonly basedOn: string;
+  readonly case: JourneySimulationCase;
+};
+export const JourneySimulationSuggestion = /* @__PURE__ */ (() =>
+  Schema.Struct({ basedOn: Schema.String, case: JourneySimulationCase }).annotate({
+    identifier: "JourneySimulationSuggestion",
+  }))();
+export type JourneySimulationStep = {
+  readonly nodeId: JourneyNodeId;
+  readonly type: string;
+  readonly enteredAfterSeconds: number;
+  readonly leftAfterSeconds: number;
+  readonly status: "passed" | "stopped" | "unknown";
+  readonly reason: JourneySimulationReason;
+  readonly detail: string | null;
+  readonly path: number | null;
+  readonly conditions?: globalThis.ReadonlyArray<{
+    readonly path: number;
+    readonly matched: boolean | null;
+    readonly predicates: globalThis.ReadonlyArray<boolean | null>;
+  }>;
+  readonly message?: JourneySimulationMessage;
+};
+export const JourneySimulationStep = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    nodeId: JourneyNodeId,
+    type: Schema.String,
+    enteredAfterSeconds: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    leftAfterSeconds: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    status: Schema.Union([
+      Schema.Literal("passed"),
+      Schema.Literal("stopped"),
+      Schema.Literal("unknown"),
+    ]),
+    reason: JourneySimulationReason,
+    detail: Schema.Union([Schema.String, Schema.Null]),
+    path: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]),
+    conditions: Schema.optionalKey(
+      Schema.Array(
+        Schema.Struct({
+          path: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                expected: "a value greater than or equal to -9007199254740991",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+          matched: Schema.Union([Schema.Boolean, Schema.Null]),
+          predicates: Schema.Array(Schema.Union([Schema.Boolean, Schema.Null])),
+        }),
+      ),
+    ),
+    message: Schema.optionalKey(JourneySimulationMessage),
+  }).annotate({ identifier: "JourneySimulationStep" }))();
 export type JourneyRunPage = {
   readonly items: globalThis.ReadonlyArray<JourneyRun>;
   readonly nextCursor: string | null;
@@ -374,6 +599,91 @@ export const JourneyRunPage = /* @__PURE__ */ (() =>
     items: Schema.Array(JourneyRun),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "JourneyRunPage" }))();
+export type JourneySimulationCoverage = {
+  readonly nodeId: JourneyNodeId;
+  readonly path: number;
+  readonly caseIds: globalThis.ReadonlyArray<string>;
+  readonly suggestion: JourneySimulationSuggestion | null;
+};
+export const JourneySimulationCoverage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    nodeId: JourneyNodeId,
+    path: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    caseIds: Schema.Array(Schema.String),
+    suggestion: Schema.Union([JourneySimulationSuggestion, Schema.Null]),
+  }).annotate({ identifier: "JourneySimulationCoverage" }))();
+export type JourneySimulationTrace = {
+  readonly caseId: string;
+  readonly ending: JourneySimulationEnding;
+  readonly reason: JourneySimulationReason;
+  readonly endedAfterSeconds: number;
+  readonly tags: globalThis.ReadonlyArray<string>;
+  readonly steps: globalThis.ReadonlyArray<JourneySimulationStep>;
+};
+export const JourneySimulationTrace = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    caseId: Schema.String,
+    ending: JourneySimulationEnding,
+    reason: JourneySimulationReason,
+    endedAfterSeconds: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    tags: Schema.Array(Schema.String),
+    steps: Schema.Array(JourneySimulationStep),
+  }).annotate({ identifier: "JourneySimulationTrace" }))();
+export type JourneySimulation = {
+  readonly fingerprint: string;
+  readonly source:
+    | { readonly type: "draft"; readonly revision: string }
+    | { readonly type: "version"; readonly version: number }
+    | { readonly type: "working_copy"; readonly baseRevision: string };
+  readonly startsAt: string;
+  readonly traces: globalThis.ReadonlyArray<JourneySimulationTrace>;
+  readonly coverage: globalThis.ReadonlyArray<JourneySimulationCoverage>;
+};
+export const JourneySimulation = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    fingerprint: Schema.String,
+    source: Schema.Union([
+      Schema.Struct({ type: Schema.Literal("draft"), revision: Schema.String }),
+      Schema.Struct({
+        type: Schema.Literal("version"),
+        version: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+              expected: "a value greater than or equal to -9007199254740991",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+      }),
+      Schema.Struct({ type: Schema.Literal("working_copy"), baseRevision: Schema.String }),
+    ]),
+    startsAt: Schema.String,
+    traces: Schema.Array(JourneySimulationTrace),
+    coverage: Schema.Array(JourneySimulationCoverage),
+  }).annotate({ identifier: "JourneySimulation" }))();
 export type Journey = {
   readonly id: JourneyId;
   readonly namespaceId?: NamespaceId | null;
@@ -381,6 +691,7 @@ export type Journey = {
   readonly status: JourneyStatus;
   readonly revision: string;
   readonly draft: JourneyDefinition;
+  readonly presentation: JourneyPresentation | null;
   readonly publishedVersion: number | null;
   readonly publishedAt: string | null;
   readonly createdAt: string;
@@ -394,6 +705,7 @@ export const Journey = /* @__PURE__ */ (() =>
     status: JourneyStatus,
     revision: Schema.String,
     draft: JourneyDefinition,
+    presentation: Schema.Union([JourneyPresentation, Schema.Null]),
     publishedVersion: Schema.Union([
       Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
         .check(
@@ -416,6 +728,7 @@ export type JourneyVersion = {
   readonly journeyId: JourneyId;
   readonly version: number;
   readonly definition: JourneyDefinition;
+  readonly presentation: JourneyPresentation | null;
   readonly publishedAt: string;
 };
 export const JourneyVersion = /* @__PURE__ */ (() =>
@@ -433,6 +746,7 @@ export const JourneyVersion = /* @__PURE__ */ (() =>
         }),
       ),
     definition: JourneyDefinition,
+    presentation: Schema.Union([JourneyPresentation, Schema.Null]),
     publishedAt: Schema.String,
   }).annotate({ identifier: "JourneyVersion" }))();
 export type JourneysListQuery = {
@@ -592,6 +906,7 @@ export const JourneysReplaceDraftPathParams = /* @__PURE__ */ (() =>
 export type JourneysReplaceDraftRequestJson = {
   readonly revision: string;
   readonly definition: JourneyDefinition;
+  readonly presentation?: JourneyPresentation;
 };
 export const JourneysReplaceDraftRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -599,6 +914,7 @@ export const JourneysReplaceDraftRequestJson = /* @__PURE__ */ (() =>
       Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
     ),
     definition: JourneyDefinition,
+    presentation: Schema.optionalKey(JourneyPresentation),
   }))();
 export type JourneysReplaceDraft200 = Journey;
 export const JourneysReplaceDraft200 = Journey;
@@ -760,6 +1076,59 @@ export type JourneysGetRun500 = InternalError;
 export const JourneysGetRun500 = InternalError;
 export type JourneysGetRun504 = GatewayTimeoutError;
 export const JourneysGetRun504 = GatewayTimeoutError;
+export type JourneysSimulatePathParams = { readonly id: JourneyId };
+export const JourneysSimulatePathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: JourneyId }))();
+export type JourneysSimulateRequestJson = {
+  readonly revision?: string;
+  readonly version?: number;
+  readonly graph?: JourneyWorkingGraph;
+  readonly startsAt?: string;
+  readonly cases: globalThis.ReadonlyArray<JourneySimulationCase>;
+};
+export const JourneysSimulateRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    revision: Schema.optionalKey(
+      Schema.String.annotate({
+        description: "The draft revision to simulate. A stale revision returns 409.",
+      }).check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" })),
+    ),
+    version: Schema.optionalKey(
+      Schema.Finite.annotate({
+        description: "The published version to simulate instead of the draft.",
+      })
+        .check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        )
+        .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+    ),
+    graph: Schema.optionalKey(JourneyWorkingGraph),
+    startsAt: Schema.optionalKey(Schema.String),
+    cases: Schema.Array(JourneySimulationCase)
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(Schema.isMaxLength(20).annotate({ expected: "a value with a length of at most 20" })),
+  }))();
+export type JourneysSimulate200 = JourneySimulation;
+export const JourneysSimulate200 = JourneySimulation;
+export type JourneysSimulate400 = MalformedRequestError;
+export const JourneysSimulate400 = MalformedRequestError;
+export type JourneysSimulate401 = UnauthorizedError;
+export const JourneysSimulate401 = UnauthorizedError;
+export type JourneysSimulate403 = ForbiddenError;
+export const JourneysSimulate403 = ForbiddenError;
+export type JourneysSimulate404 = ResourceNotFoundError;
+export const JourneysSimulate404 = ResourceNotFoundError;
+export type JourneysSimulate409 = ConflictError;
+export const JourneysSimulate409 = ConflictError;
+export type JourneysSimulate422 = ValidationError;
+export const JourneysSimulate422 = ValidationError;
+export type JourneysSimulate500 = InternalError;
+export const JourneysSimulate500 = InternalError;
+export type JourneysSimulate504 = GatewayTimeoutError;
+export const JourneysSimulate504 = GatewayTimeoutError;
 export type JourneysStatsPathParams = { readonly id: JourneyId };
 export const JourneysStatsPathParams = /* @__PURE__ */ (() => Schema.Struct({ id: JourneyId }))();
 export type JourneysStatsQuery = { readonly version?: number | null };
@@ -1080,6 +1449,29 @@ export const JourneysGetRunEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Returns one run with every node it entered, in order: when it entered and left, how it left, and the message a send node created.",
+    ))();
+export const JourneysSimulateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("journeysSimulate", "/v1/journeys/:id/simulate", {
+    params: JourneysSimulatePathParams,
+    payload: JourneysSimulateRequestJson,
+    success: JourneysSimulate200,
+    error: [
+      JourneysSimulate400.pipe(HttpApiSchema.status(400)),
+      JourneysSimulate401.pipe(HttpApiSchema.status(401)),
+      JourneysSimulate403.pipe(HttpApiSchema.status(403)),
+      JourneysSimulate404.pipe(HttpApiSchema.status(404)),
+      JourneysSimulate409.pipe(HttpApiSchema.status(409)),
+      JourneysSimulate422.pipe(HttpApiSchema.status(422)),
+      JourneysSimulate500,
+      JourneysSimulate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "journeys.simulate")
+    .annotate(OpenApi.Summary, "Simulate a journey")
+    .annotate(
+      OpenApi.Description,
+      "Walks synthetic contacts through the draft or a published version and returns the path each takes, why, the messages it would send, and the paths no contact took. It sends nothing, places no calls, notifies no webhooks, and changes no contact, tag, or run. Each case states the facts the walk may read. A step that depends on a fact the case omits, such as permission or a delivery result, ends the case as unknown. A journey with a step that sends a template requires a key with templates:read; without it the request returns 403.",
     ))();
 export const JourneysStatsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("journeysStats", "/v1/journeys/:id/stats", {

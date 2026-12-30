@@ -1097,10 +1097,6 @@ export const generatePromiseClientSources = (document: unknown): PromiseClientSo
   if (!isRecord(document)) throw new Error("The OpenAPI document must be an object");
   const parsed = parseDocument(document);
   const responseSchemas = parsed.operations.flatMap(({ responses }) => Object.values(responses));
-  // Keep the public ApprovalCall and ApprovalCallWritable types stable as receipts use ApprovalRequestCall.
-  if (parsed.schemas.some(([name]) => name === "ApprovalCall")) {
-    responseSchemas.push({ $ref: "#/components/schemas/ApprovalCall" });
-  }
   const split = splitReadWrite(
     parsed.schemas,
     parsed.operations.flatMap(requestSchemas),

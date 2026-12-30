@@ -11,6 +11,10 @@ import {
   newsletterIssuesRender,
   newsletterIssuesHead,
   newsletterIssuesHistory,
+  newsletterIssuesVersions,
+  newsletterIssuesVersion,
+  newsletterIssuesRenderVersion,
+  newsletterIssuesRestore,
 } from "./descriptors/newsletter-issues";
 import {
   NewsletterIssuesListEndpoint,
@@ -24,6 +28,10 @@ import {
   NewsletterIssuesRenderEndpoint,
   NewsletterIssuesHeadEndpoint,
   NewsletterIssuesHistoryEndpoint,
+  NewsletterIssuesVersionsEndpoint,
+  NewsletterIssuesVersionEndpoint,
+  NewsletterIssuesRenderVersionEndpoint,
+  NewsletterIssuesRestoreEndpoint,
 } from "./generated/newsletter-issues";
 import { operation } from "./internal/operation";
 
@@ -81,4 +89,24 @@ export const history = /* @__PURE__ */ operation(
   "newsletterIssuesHistory",
   NewsletterIssuesHistoryEndpoint,
   newsletterIssuesHistory,
+);
+export const versions = /* @__PURE__ */ operation(
+  "newsletterIssuesVersions",
+  NewsletterIssuesVersionsEndpoint,
+  newsletterIssuesVersions,
+);
+export const version = /* @__PURE__ */ operation(
+  "newsletterIssuesVersion",
+  NewsletterIssuesVersionEndpoint,
+  newsletterIssuesVersion,
+);
+export const renderVersion = /* @__PURE__ */ operation(
+  "newsletterIssuesRenderVersion",
+  NewsletterIssuesRenderVersionEndpoint,
+  newsletterIssuesRenderVersion,
+);
+export const restore = /* @__PURE__ */ operation(
+  "newsletterIssuesRestore",
+  NewsletterIssuesRestoreEndpoint,
+  newsletterIssuesRestore,
 );

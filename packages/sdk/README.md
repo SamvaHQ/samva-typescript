@@ -324,11 +324,12 @@ advisory `x-samva-client` request header. Supply your own value in `headers`, or
 
 ## Send a Published Template
 
-Author a template as TSX with `samva templates init`, then publish an exact commit with
+Author a template in HTML and text with `samva templates init`, then publish an exact commit with
 `samva templates publish --commit HEAD` (see [`@samva/cli`](https://www.npmjs.com/package/@samva/cli)).
-A published template is addressed by its slug, which is the `id` in its `defineTemplate` unless
-`samva templates add --slug` chose another handle. `templateSlug` takes that slug; `templateId` takes
-the template's `tmpl_...` id. A send names exactly one of them:
+A published template is addressed by its slug. `samva templates add` defaults the slug to the entry's
+local id, such as `order-shipped-email` for `templates/order-shipped/email.html`, and `--slug` chooses
+another. `templateSlug` takes that slug; `templateId` takes the template's `tmpl_...` id. A send names
+exactly one of them:
 
 ```typescript
 import { createClient } from "samva";
@@ -362,6 +363,10 @@ The SDK and CLI flatten `templateSlug`, `templateData`, `templateId`, `publicati
 }
 ```
 
+When reading a publication, use `publication.manifest.compiled?.version`. An older publication can
+omit the version or the whole manifest entry. The top-level `publication.compiled` still points to
+the build.
+
 To create, save, and publish a template without Git or the CLI, see
 [Create and publish a template from code](https://samva.dev/docs/sml/create-and-publish-from-code?utm_source=readme&utm_medium=sdk).
 
@@ -388,7 +393,7 @@ The CLI accepts `samva templates create --data '{"shareLinkSlug":"for-context-de
 
 Each method is named for its API operation. A REST `DELETE` is `remove`: `mailboxes.remove`,
 `namespaces.remove`, `webhooks.remove`, `email.removeDomain`, `newsletters.domains.remove`. The
-exceptions are `apiKeys.revoke`, `whatsappSetupLinks.revoke`, `campaigns.archive`,
+exceptions are `apiKeys.revoke`, `whatsappSetupLinks.revoke`, `campaigns.archive`, `campaignDrafts.discard`,
 `templates.delete`, `templates.deleteProject`, and `templateShareLinks.delete`. The identity call is `samva.whoami.get()`, listing sent mail is
 `messages.list`, and sending from a mailbox is `mailboxes.sendMessage`. Hosted MCP tool names are
 `<group>_<operation>` and can use a different verb for the same operation, such as
@@ -403,10 +408,10 @@ The Promise client exposes:
 - `analytics`
 - `answering`
 - `apiKeys`
-- `approvalRequests`
 - `attachments`
 - `brands`
 - `calls`
+- `campaignDrafts`
 - `campaigns`
 - `contactGroups`
 - `contacts`

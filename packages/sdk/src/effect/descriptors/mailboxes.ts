@@ -69,6 +69,13 @@ export const mailboxesCreate = {
   paginated: false,
   call: { kind: "payload" },
 } as const;
+export const mailboxesListIdentities = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+  call: { kind: "params" },
+} as const;
 export const mailboxesGet = {
   group: "Mailboxes",
   method: "GET",
@@ -214,6 +221,13 @@ export const mailboxesListOrganizationThreads = {
   method: "GET",
   idempotent: false,
   paginated: true,
+  call: { kind: "params" },
+} as const;
+export const mailboxesBatchGetThreads = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
   call: { kind: "params" },
 } as const;
 export const mailboxesListThreads = {

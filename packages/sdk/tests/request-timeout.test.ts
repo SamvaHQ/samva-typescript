@@ -380,7 +380,7 @@ describe("Effect request timeouts", () => {
     Effect.gen(function* () {
       const id = "tmpl_1234567890123456";
       const projectId = "tproj_1234567890123456";
-      const entryPath = "templates/welcome.tsx";
+      const entryPath = "templates/welcome/email.html";
       const commitSha = "a".repeat(40);
       const digest = "b".repeat(64);
       const publicationId = "tpub_1234567890123456";

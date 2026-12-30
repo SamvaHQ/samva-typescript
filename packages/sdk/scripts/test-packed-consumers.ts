@@ -643,7 +643,7 @@ const effectFixture = await Effect.runPromise(Templates.renderWorkspaceFixture(f
 
 for (const publication of [promisePublication, effectPublication]) {
   const artifactKey: string = publication.compiled.key;
-  const compiledVersion: number = publication.manifest.compiled.version;
+  const compiledVersion: number | undefined = publication.manifest.compiled?.version;
   const footerCss: string | undefined = publication.manifest.brand?.renderedFooter.headCss;
   if (artifactKey !== templateResponses.publication.compiled.key || compiledVersion !== 1 || footerCss !== templateResponses.publication.manifest.brand.renderedFooter.headCss) {
     throw new Error("Packed template publication response proof failed");

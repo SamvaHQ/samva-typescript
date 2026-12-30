@@ -222,7 +222,8 @@ type ConflictErrorPayload = {
     | "publication_changed"
     | "request_reused"
     | "answering_rules"
-    | "review_changed";
+    | "review_changed"
+    | "campaign_changed";
   readonly id?: string | null;
   readonly message: string;
   readonly resource: string;
@@ -238,7 +239,8 @@ export class ConflictError extends SamvaApiError<"ConflictError"> {
     | "publication_changed"
     | "request_reused"
     | "answering_rules"
-    | "review_changed";
+    | "review_changed"
+    | "campaign_changed";
   declare readonly "id"?: string | null;
   declare readonly "resource": string;
 
@@ -729,6 +731,10 @@ type TemplateSourceErrorPayload = {
       readonly assessment: "risk" | "degradation" | "unverified" | "not-applicable";
       readonly title: string;
     } | null;
+    readonly path?: string | null;
+    readonly fix?: string | null;
+    readonly span?: { readonly start: number; readonly end: number } | null;
+    readonly upgrade?: string | null;
   }>;
   readonly message: string;
   readonly revision?: string | null;
@@ -760,6 +766,10 @@ export class TemplateSourceError extends SamvaApiError<"TemplateSourceError"> {
       readonly assessment: "risk" | "degradation" | "unverified" | "not-applicable";
       readonly title: string;
     } | null;
+    readonly path?: string | null;
+    readonly fix?: string | null;
+    readonly span?: { readonly start: number; readonly end: number } | null;
+    readonly upgrade?: string | null;
   }>;
   declare readonly "revision"?: string | null;
 
@@ -1176,6 +1186,7 @@ const payloadSchemas = {
           "request_reused",
           "answering_rules",
           "review_changed",
+          "campaign_changed",
         ],
       },
     },
@@ -2530,6 +2541,27 @@ const payloadSchemas = {
                 { type: "null" },
               ],
             },
+            path: { anyOf: [{ type: "string" }, { type: "null" }] },
+            fix: { anyOf: [{ type: "string" }, { type: "null" }] },
+            span: {
+              anyOf: [
+                {
+                  type: "object",
+                  properties: {
+                    start: {
+                      type: "integer",
+                      minimum: -9007199254740991,
+                      maximum: 9007199254740991,
+                    },
+                    end: { type: "integer", minimum: -9007199254740991, maximum: 9007199254740991 },
+                  },
+                  required: ["start", "end"],
+                  additionalProperties: false,
+                },
+                { type: "null" },
+              ],
+            },
+            upgrade: { anyOf: [{ type: "string" }, { type: "null" }] },
           },
           required: ["code", "severity", "message", "origins"],
           additionalProperties: false,

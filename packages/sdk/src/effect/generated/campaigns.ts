@@ -8,11 +8,11 @@ import {
   ApiKeySecurityMiddleware,
   BillingProviderError,
   BrandAddressRequiredError,
-  CampaignAudienceEstimate,
   CampaignComposition,
   CampaignContentInput,
   CampaignContentMetadata,
   CampaignConversationRef,
+  CampaignDraftId,
   CampaignFooterRequiredError,
   CampaignId,
   CampaignLatestRun,
@@ -21,10 +21,13 @@ import {
   CampaignServiceRecipientReference,
   CampaignTopicAudience,
   ConflictError,
+  ContactGroupId,
   ContactId,
   ContactReferenceSummary,
   DeliveryUnavailableError,
+  DraftCampaignComposition,
   EmailCustomHeaders,
+  EmailDocument,
   EmailDomainId,
   EmailFooterOverride,
   EmailTrackingOverrideV1,
@@ -195,6 +198,70 @@ export const CampaignExclusionResult = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "CampaignExclusionResult" }))();
+export type ApprovalReviewPlaceholders = globalThis.ReadonlyArray<string>;
+export const ApprovalReviewPlaceholders = /* @__PURE__ */ (() =>
+  Schema.Array(Schema.String).annotate({
+    description:
+      "Contact fields the message needs and nothing in the request supplies. Each appears in the message as its name in square brackets and is filled in for every recipient.",
+    identifier: "ApprovalReviewPlaceholders",
+  }))();
+export type ApprovalReviewProblem = string | null;
+export const ApprovalReviewProblem = /* @__PURE__ */ (() =>
+  Schema.Union([Schema.String, Schema.Null]).annotate({
+    description:
+      "Why the body can't be shown without a recipient, when it can't. The rest of the review still holds.",
+    identifier: "ApprovalReviewProblem",
+  }))();
+export type CampaignAudienceExclusion = {
+  readonly reason:
+    | "unsubscribed"
+    | "not_added"
+    | "blocked"
+    | "suppressed"
+    | "opted_out"
+    | "consent_required"
+    | "unreachable"
+    | "no_identity"
+    | "inactive"
+    | "run_cancelled"
+    | "run_failed"
+    | "missing_merge_field"
+    | "duplicate"
+    | "invalid_address"
+    | "excluded";
+  readonly count: number;
+};
+export const CampaignAudienceExclusion = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    reason: Schema.Union([
+      Schema.Literal("unsubscribed"),
+      Schema.Literal("not_added"),
+      Schema.Literal("blocked"),
+      Schema.Literal("suppressed"),
+      Schema.Literal("opted_out"),
+      Schema.Literal("consent_required"),
+      Schema.Literal("unreachable"),
+      Schema.Literal("no_identity"),
+      Schema.Literal("inactive"),
+      Schema.Literal("run_cancelled"),
+      Schema.Literal("run_failed"),
+      Schema.Literal("missing_merge_field"),
+      Schema.Literal("duplicate"),
+      Schema.Literal("invalid_address"),
+      Schema.Literal("excluded"),
+    ]),
+    count: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "CampaignAudienceExclusion" }))();
 export type CampaignRunSkippedReason = {
   readonly reason:
     | "unsubscribed"
@@ -400,6 +467,14 @@ export const CampaignPreview = /* @__PURE__ */ (() =>
       }),
     ),
   }).annotate({ identifier: "CampaignPreview" }))();
+export type ApprovalReviewTemplate = { readonly id: TemplateId; readonly name: string };
+export const ApprovalReviewTemplate = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateId, name: Schema.String }).annotate({
+    identifier: "ApprovalReviewTemplate",
+  }))();
+export type CampaignTestSend = { readonly id: MessageId };
+export const CampaignTestSend = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MessageId }).annotate({ identifier: "CampaignTestSend" }))();
 export type CampaignServiceEstimate = { readonly kind: "service"; readonly campaignId: CampaignId };
 export const CampaignServiceEstimate = /* @__PURE__ */ (() =>
   Schema.Struct({ kind: Schema.Literal("service"), campaignId: CampaignId }).annotate({
@@ -424,9 +499,6 @@ export const CampaignRunReportTopicUnsubscribes = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "CampaignRunReportTopicUnsubscribes" }))();
-export type CampaignTestSend = { readonly id: MessageId };
-export const CampaignTestSend = /* @__PURE__ */ (() =>
-  Schema.Struct({ id: MessageId }).annotate({ identifier: "CampaignTestSend" }))();
 export type CampaignServiceAudience = {
   readonly kind: "service";
   readonly revision: CampaignServiceRevision;
@@ -494,6 +566,37 @@ export const CampaignServiceAudience = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "CampaignServiceAudience" }))();
+export type CampaignAudienceEstimate = {
+  readonly total: number;
+  readonly eligible: number;
+  readonly excluded: globalThis.ReadonlyArray<CampaignAudienceExclusion>;
+};
+export const CampaignAudienceEstimate = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    total: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    eligible: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    excluded: Schema.Array(CampaignAudienceExclusion),
+  }).annotate({ identifier: "CampaignAudienceEstimate" }))();
 export type CampaignRecipientPage = {
   readonly items: globalThis.ReadonlyArray<{
     readonly id: CampaignRecipientId;
@@ -576,6 +679,64 @@ export const CampaignRecipientPage = /* @__PURE__ */ (() =>
     ),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "CampaignRecipientPage" }))();
+export type ApprovalReviewEmail = {
+  readonly channel: "email";
+  readonly from: { readonly email: string; readonly name: string | null };
+  readonly replyTo: globalThis.ReadonlyArray<string>;
+  readonly subject: string | null;
+  readonly preheader: string | null;
+  readonly html: string | null;
+  readonly text: string | null;
+  readonly attachments: globalThis.ReadonlyArray<string>;
+  readonly template: ApprovalReviewTemplate | null;
+  readonly issue: string | null;
+  readonly placeholders: ApprovalReviewPlaceholders;
+  readonly contactOverrides: globalThis.ReadonlyArray<string>;
+  readonly problem: ApprovalReviewProblem;
+};
+export const ApprovalReviewEmail = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Literal("email"),
+    from: Schema.Struct({ email: Schema.String, name: Schema.Union([Schema.String, Schema.Null]) }),
+    replyTo: Schema.Array(Schema.String),
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    preheader: Schema.Union([Schema.String, Schema.Null]),
+    html: Schema.Union([Schema.String, Schema.Null]),
+    text: Schema.Union([Schema.String, Schema.Null]),
+    attachments: Schema.Array(Schema.String).annotate({ description: "Attachment file names." }),
+    template: Schema.Union([ApprovalReviewTemplate, Schema.Null]),
+    issue: Schema.Union([Schema.String, Schema.Null]),
+    placeholders: ApprovalReviewPlaceholders,
+    contactOverrides: Schema.Array(Schema.String).annotate({
+      description:
+        "Contact fields that change the message for the contacts that have them. The message shows what every other contact gets.",
+    }),
+    problem: ApprovalReviewProblem,
+  }).annotate({ identifier: "ApprovalReviewEmail" }))();
+export type ApprovalReviewText = {
+  readonly channel: "whatsapp" | "sms";
+  readonly from: string | null;
+  readonly text: string | null;
+  readonly buttons: globalThis.ReadonlyArray<{
+    readonly text: string;
+    readonly value: string | null;
+  }>;
+  readonly template: ApprovalReviewTemplate | null;
+  readonly placeholders: ApprovalReviewPlaceholders;
+  readonly problem: ApprovalReviewProblem;
+};
+export const ApprovalReviewText = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Union([Schema.Literal("whatsapp"), Schema.Literal("sms")]),
+    from: Schema.Union([Schema.String, Schema.Null]),
+    text: Schema.Union([Schema.String, Schema.Null]),
+    buttons: Schema.Array(
+      Schema.Struct({ text: Schema.String, value: Schema.Union([Schema.String, Schema.Null]) }),
+    ),
+    template: Schema.Union([ApprovalReviewTemplate, Schema.Null]),
+    placeholders: ApprovalReviewPlaceholders,
+    problem: ApprovalReviewProblem,
+  }).annotate({ identifier: "ApprovalReviewText" }))();
 export type CampaignRunReport = {
   readonly campaignId: CampaignId;
   readonly runId: CampaignRunId;
@@ -739,6 +900,118 @@ export const CampaignServiceRecipient = /* @__PURE__ */ (() =>
     profile: Schema.optionalKey(Schema.Union([RecipientContactProfile, Schema.Null])),
     metadata: Schema.optionalKey(Schema.Union([JsonObject, Schema.Null])),
   }).annotate({ identifier: "CampaignServiceRecipient" }))();
+export type ApprovalReviewTopicAudience = {
+  readonly kind: "topic";
+  readonly topic: { readonly id: TopicId; readonly name: string };
+  readonly everyone: boolean;
+  readonly groups: globalThis.ReadonlyArray<{
+    readonly id: ContactGroupId;
+    readonly name: string | null;
+  }>;
+  readonly includeTags: globalThis.ReadonlyArray<string>;
+  readonly excludeTags: globalThis.ReadonlyArray<string>;
+  readonly contacts: number;
+  readonly estimate: CampaignAudienceEstimate | null;
+};
+export const ApprovalReviewTopicAudience = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("topic"),
+    topic: Schema.Struct({ id: TopicId, name: Schema.String }),
+    everyone: Schema.Boolean,
+    groups: Schema.Array(
+      Schema.Struct({ id: ContactGroupId, name: Schema.Union([Schema.String, Schema.Null]) }),
+    ),
+    includeTags: Schema.Array(Schema.String),
+    excludeTags: Schema.Array(Schema.String),
+    contacts: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    estimate: Schema.Union([CampaignAudienceEstimate, Schema.Null]),
+  }).annotate({ identifier: "ApprovalReviewTopicAudience" }))();
+export type ApprovalReviewServiceAudience = {
+  readonly kind: "service";
+  readonly revision: string;
+  readonly inputs: number;
+  readonly destinations: number;
+  readonly duplicates: number;
+  readonly invalid: number;
+  readonly pilotSize: number | null;
+  readonly writesContacts: boolean;
+  readonly estimate: CampaignAudienceEstimate | null;
+};
+export const ApprovalReviewServiceAudience = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Literal("service"),
+    revision: Schema.String,
+    inputs: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    destinations: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    duplicates: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    invalid: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    pilotSize: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]),
+    writesContacts: Schema.Boolean,
+    estimate: Schema.Union([CampaignAudienceEstimate, Schema.Null]),
+  }).annotate({ identifier: "ApprovalReviewServiceAudience" }))();
 export type SmsCampaignContent = {
   readonly channel: "sms";
   readonly sms: SmsContent;
@@ -824,10 +1097,78 @@ export const CampaignServiceAudienceInput = /* @__PURE__ */ (() =>
         Schema.isMaxLength(25000).annotate({ expected: "a value with a length of at most 25000" }),
       ),
   }).annotate({ identifier: "CampaignServiceAudienceInput" }))();
+export type ApprovalReviewAudience = ApprovalReviewTopicAudience | ApprovalReviewServiceAudience;
+export const ApprovalReviewAudience = /* @__PURE__ */ (() =>
+  Schema.Union([ApprovalReviewTopicAudience, ApprovalReviewServiceAudience]).annotate({
+    identifier: "ApprovalReviewAudience",
+  }))();
+export type WhatsAppCampaignContent = {
+  readonly channel: "whatsapp";
+  readonly whatsapp: WhatsAppTemplateDispatch;
+  readonly conversationId?: CampaignConversationRef;
+  readonly metadata?: CampaignContentMetadata;
+};
+export const WhatsAppCampaignContent = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    channel: Schema.Literal("whatsapp"),
+    whatsapp: WhatsAppTemplateDispatch,
+    conversationId: Schema.optionalKey(CampaignConversationRef),
+    metadata: Schema.optionalKey(CampaignContentMetadata),
+  }).annotate({ identifier: "WhatsAppCampaignContent" }))();
+export type CampaignAudienceInput = CampaignTopicAudience | CampaignServiceAudienceInput;
+export const CampaignAudienceInput = /* @__PURE__ */ (() =>
+  Schema.Union([CampaignTopicAudience, CampaignServiceAudienceInput]).annotate({
+    identifier: "CampaignAudienceInput",
+  }))();
+export type CampaignRunReview = {
+  readonly digest: string;
+  readonly campaign: { readonly id: CampaignId; readonly name: string };
+  readonly startsAt: string | null;
+  readonly message: ApprovalReviewEmail | ApprovalReviewText;
+  readonly audience: ApprovalReviewAudience;
+  readonly countedAt: string;
+  readonly test: {
+    readonly messageId: string;
+    readonly sentBy: string;
+    readonly sentAt: string;
+    readonly current: boolean;
+  } | null;
+};
+export const CampaignRunReview = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    digest: Schema.String.annotate({
+      description:
+        "Identifies the message, sender, audience rule, policy and time reviewed. How many contacts match is not part of it.",
+    }),
+    campaign: Schema.Struct({ id: CampaignId, name: Schema.String }),
+    startsAt: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description: "Null when the run starts as soon as it is scheduled.",
+    }),
+    message: Schema.Union([ApprovalReviewEmail, ApprovalReviewText]),
+    audience: ApprovalReviewAudience,
+    countedAt: Schema.String,
+    test: Schema.Union([
+      Schema.Struct({
+        messageId: Schema.String,
+        sentBy: Schema.String.annotate({
+          description: "The user id of the member it was sent to.",
+        }),
+        sentAt: Schema.String,
+        current: Schema.Boolean.annotate({
+          description: "Whether the test had this same message, sender and reply address.",
+        }),
+      }),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "The last test sent from this campaign's draft. Null without a draft, or before a test.",
+    }),
+  }).annotate({ identifier: "CampaignRunReview" }))();
 export type EmailCampaignContent = {
   readonly channel: "email";
   readonly email: CampaignEmailContent;
   readonly issue?: { readonly path: string; readonly commit: string } | null;
+  readonly document?: EmailDocument | null;
   readonly from?: CampaignFrom;
   readonly replyMailboxId?: CampaignReplyMailbox;
   readonly conversationId?: CampaignConversationRef;
@@ -866,29 +1207,17 @@ export const EmailCampaignContent = /* @__PURE__ */ (() =>
           "Render a saved Markdown issue from the audience topic's repository. Its saved title and preheader supply the email content; templateData supplies recipient fallbacks.",
       }),
     ),
+    document: Schema.optionalKey(
+      Schema.Union([EmailDocument, Schema.Null]).annotate({
+        description:
+          "An email written in blocks. It supplies the subject, preheader and body, and its own fallbacks for contact fields, so omit every other content field.",
+      }),
+    ),
     from: Schema.optionalKey(CampaignFrom),
     replyMailboxId: Schema.optionalKey(CampaignReplyMailbox),
     conversationId: Schema.optionalKey(CampaignConversationRef),
     metadata: Schema.optionalKey(CampaignContentMetadata),
   }).annotate({ identifier: "EmailCampaignContent" }))();
-export type WhatsAppCampaignContent = {
-  readonly channel: "whatsapp";
-  readonly whatsapp: WhatsAppTemplateDispatch;
-  readonly conversationId?: CampaignConversationRef;
-  readonly metadata?: CampaignContentMetadata;
-};
-export const WhatsAppCampaignContent = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    channel: Schema.Literal("whatsapp"),
-    whatsapp: WhatsAppTemplateDispatch,
-    conversationId: Schema.optionalKey(CampaignConversationRef),
-    metadata: Schema.optionalKey(CampaignContentMetadata),
-  }).annotate({ identifier: "WhatsAppCampaignContent" }))();
-export type CampaignAudienceInput = CampaignTopicAudience | CampaignServiceAudienceInput;
-export const CampaignAudienceInput = /* @__PURE__ */ (() =>
-  Schema.Union([CampaignTopicAudience, CampaignServiceAudienceInput]).annotate({
-    identifier: "CampaignAudienceInput",
-  }))();
 export type CampaignContent = EmailCampaignContent | SmsCampaignContent | WhatsAppCampaignContent;
 export const CampaignContent = /* @__PURE__ */ (() =>
   Schema.Union([EmailCampaignContent, SmsCampaignContent, WhatsAppCampaignContent]).annotate({
@@ -906,6 +1235,7 @@ export type CampaignListItem = {
   readonly createdBy: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
+  readonly draftId: CampaignDraftId | null;
   readonly series: SendsSeries;
 };
 export const CampaignListItem = /* @__PURE__ */ (() =>
@@ -928,6 +1258,10 @@ export const CampaignListItem = /* @__PURE__ */ (() =>
     }),
     createdAt: Schema.String,
     updatedAt: Schema.String,
+    draftId: Schema.Union([CampaignDraftId, Schema.Null]).annotate({
+      description:
+        "The draft this campaign was prepared from; null when it was created directly. Edit the draft until the campaign is frozen.",
+    }),
     series: SendsSeries,
   }).annotate({ identifier: "CampaignListItem" }))();
 export type Campaign = {
@@ -964,6 +1298,45 @@ export const Campaign = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "Campaign" }))();
+export type CampaignDetail = {
+  readonly id: CampaignId;
+  readonly name: string;
+  readonly channel: "sms" | "whatsapp" | "email";
+  readonly content: CampaignContent;
+  readonly audience: CampaignAudience;
+  readonly policy: CampaignPolicy;
+  readonly definition: CampaignDefinitionSummary;
+  readonly latestRun: CampaignLatestRun | null;
+  readonly createdBy: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly draftId: CampaignDraftId | null;
+};
+export const CampaignDetail = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: CampaignId,
+    name: Schema.String,
+    channel: Schema.Union([
+      Schema.Literal("sms"),
+      Schema.Literal("whatsapp"),
+      Schema.Literal("email"),
+    ]),
+    content: CampaignContent,
+    audience: CampaignAudience,
+    policy: CampaignPolicy,
+    definition: CampaignDefinitionSummary,
+    latestRun: Schema.Union([CampaignLatestRun, Schema.Null]),
+    createdBy: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description:
+        "The user id of the member who created it; for an API key, the key owner's user id. Never an email address.",
+    }),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+    draftId: Schema.Union([CampaignDraftId, Schema.Null]).annotate({
+      description:
+        "The draft this campaign was prepared from; null when it was created directly. Edit the draft until the campaign is frozen.",
+    }),
+  }).annotate({ identifier: "CampaignDetail" }))();
 export type CampaignRun = {
   readonly id: CampaignRunId;
   readonly campaignId: CampaignId;
@@ -1072,6 +1445,8 @@ export type CampaignsListQuery = {
   readonly status?: "draft" | "archived";
   readonly revision?: CampaignServiceRevision;
   readonly namespaceId?: NamespaceId;
+  readonly search?: string;
+  readonly omitPrepared?: boolean | null;
   readonly limit?: number | null;
   readonly cursor?: string;
 };
@@ -1087,6 +1462,26 @@ export const CampaignsListQuery = /* @__PURE__ */ (() =>
     namespaceId: Schema.optionalKey(
       Schema.Union([NamespaceId]).annotate({
         description: "Only service announcements in this namespace.",
+      }),
+    ),
+    search: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMaxCodePoints(200).annotate({
+            expected: "a string with at most 200 code points",
+          }),
+        ).check(
+          Schema.isMaxLength(200).annotate({ expected: "a value with a length of at most 200" }),
+        ),
+      ]).annotate({
+        description:
+          "Only campaigns with these words in their name, or in a subject written in the campaign. A subject that comes from a template or a newsletter issue isn't searched.",
+      }),
+    ),
+    omitPrepared: Schema.optionalKey(
+      Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+        description:
+          "Leave out campaigns that were prepared from a draft and have never had a run. campaignDrafts.list returns those drafts.",
       }),
     ),
     limit: Schema.optionalKey(
@@ -1168,8 +1563,8 @@ export type CampaignsCreate504 = GatewayTimeoutError;
 export const CampaignsCreate504 = GatewayTimeoutError;
 export type CampaignsGetPathParams = { readonly id: CampaignId };
 export const CampaignsGetPathParams = /* @__PURE__ */ (() => Schema.Struct({ id: CampaignId }))();
-export type CampaignsGet200 = Campaign;
-export const CampaignsGet200 = Campaign;
+export type CampaignsGet200 = CampaignDetail;
+export const CampaignsGet200 = CampaignDetail;
 export type CampaignsGet400 = MalformedRequestError;
 export const CampaignsGet400 = MalformedRequestError;
 export type CampaignsGet401 = UnauthorizedError;
@@ -1301,6 +1696,55 @@ export type CampaignsExcludeRecipients500 = InternalError;
 export const CampaignsExcludeRecipients500 = InternalError;
 export type CampaignsExcludeRecipients504 = GatewayTimeoutError;
 export const CampaignsExcludeRecipients504 = GatewayTimeoutError;
+export type CampaignsReviewRunPathParams = { readonly id: CampaignId };
+export const CampaignsReviewRunPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: CampaignId }))();
+export type CampaignsReviewRunRequestJson = {
+  readonly scheduledFor?: __SamvaRuntimeAbsoluteInstant | null;
+};
+export const CampaignsReviewRunRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    scheduledFor: Schema.optionalKey(Schema.Union([__SamvaRuntimeAbsoluteInstant, Schema.Null])),
+  }))();
+export type CampaignsReviewRun200 = CampaignRunReview;
+export const CampaignsReviewRun200 = CampaignRunReview;
+export type CampaignsReviewRun400 = MalformedRequestError;
+export const CampaignsReviewRun400 = MalformedRequestError;
+export type CampaignsReviewRun401 = UnauthorizedError;
+export const CampaignsReviewRun401 = UnauthorizedError;
+export type CampaignsReviewRun402 = PaymentRequiredError;
+export const CampaignsReviewRun402 = PaymentRequiredError;
+export type CampaignsReviewRun403 = FlagDisabledError | ForbiddenError;
+export const CampaignsReviewRun403 = /* @__PURE__ */ (() =>
+  Schema.Union([FlagDisabledError, ForbiddenError]))();
+export type CampaignsReviewRun404 = ResourceNotFoundError;
+export const CampaignsReviewRun404 = ResourceNotFoundError;
+export type CampaignsReviewRun409 = ConflictError;
+export const CampaignsReviewRun409 = ConflictError;
+export type CampaignsReviewRun422 =
+  | TemplateSourceError
+  | FromAddressRequiredError
+  | ValidationError
+  | BrandAddressRequiredError
+  | CampaignFooterRequiredError;
+export const CampaignsReviewRun422 = /* @__PURE__ */ (() =>
+  Schema.Union([
+    TemplateSourceError,
+    FromAddressRequiredError,
+    ValidationError,
+    BrandAddressRequiredError,
+    CampaignFooterRequiredError,
+  ]))();
+export type CampaignsReviewRun500 = InternalError;
+export const CampaignsReviewRun500 = InternalError;
+export type CampaignsReviewRun502 = ExternalServiceError | BillingProviderError;
+export const CampaignsReviewRun502 = /* @__PURE__ */ (() =>
+  Schema.Union([ExternalServiceError, BillingProviderError]))();
+export type CampaignsReviewRun503 = SenderNotReadyError | ServiceUnavailableError;
+export const CampaignsReviewRun503 = /* @__PURE__ */ (() =>
+  Schema.Union([SenderNotReadyError, ServiceUnavailableError]))();
+export type CampaignsReviewRun504 = GatewayTimeoutError;
+export const CampaignsReviewRun504 = GatewayTimeoutError;
 export type CampaignsListRunsPathParams = { readonly id: CampaignId };
 export const CampaignsListRunsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: CampaignId }))();
@@ -1382,10 +1826,26 @@ export const CampaignsScheduleRunHeaders = /* @__PURE__ */ (() =>
   }))();
 export type CampaignsScheduleRunRequestJson = {
   readonly scheduledFor?: __SamvaRuntimeAbsoluteInstant | null;
+  readonly reviewDigest?: string | null;
 };
 export const CampaignsScheduleRunRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
     scheduledFor: Schema.optionalKey(Schema.Union([__SamvaRuntimeAbsoluteInstant, Schema.Null])),
+    reviewDigest: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMaxCodePoints(128).annotate({
+            expected: "a string with at most 128 code points",
+          }),
+        ).check(
+          Schema.isMaxLength(128).annotate({ expected: "a value with a length of at most 128" }),
+        ),
+        Schema.Null,
+      ]).annotate({
+        description:
+          "The digest of the review you confirmed. If anything it covers has changed since, the call fails with ConflictError code review_changed and schedules nothing.",
+      }),
+    ),
   }))();
 export type CampaignsScheduleRun201 = CampaignRun;
 export const CampaignsScheduleRun201 = CampaignRun;
@@ -1614,9 +2074,19 @@ export const CampaignsResumeRun504 = GatewayTimeoutError;
 export type CampaignsEstimateAudienceRequestJson = {
   readonly audience: CampaignEstimateAudience;
   readonly channel: "email";
+  readonly wholeTopic?: boolean | null;
 };
 export const CampaignsEstimateAudienceRequestJson = /* @__PURE__ */ (() =>
-  Schema.Struct({ audience: CampaignEstimateAudience, channel: Schema.Literal("email") }))();
+  Schema.Struct({
+    audience: CampaignEstimateAudience,
+    channel: Schema.Literal("email"),
+    wholeTopic: Schema.optionalKey(
+      Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+        description:
+          "Set to true to count everyone the topic reaches. Without it, a topic audience that names no group, tag or contact is refused.",
+      }),
+    ),
+  }))();
 export type CampaignsEstimateAudience200 = CampaignAudienceEstimate;
 export const CampaignsEstimateAudience200 = CampaignAudienceEstimate;
 export type CampaignsEstimateAudience400 = MalformedRequestError;
@@ -1633,9 +2103,12 @@ export type CampaignsEstimateAudience500 = InternalError;
 export const CampaignsEstimateAudience500 = InternalError;
 export type CampaignsEstimateAudience504 = GatewayTimeoutError;
 export const CampaignsEstimateAudience504 = GatewayTimeoutError;
-export type CampaignsPreviewRequestJson = CampaignComposition | SavedCampaignComposition;
+export type CampaignsPreviewRequestJson =
+  | CampaignComposition
+  | SavedCampaignComposition
+  | DraftCampaignComposition;
 export const CampaignsPreviewRequestJson = /* @__PURE__ */ (() =>
-  Schema.Union([CampaignComposition, SavedCampaignComposition]))();
+  Schema.Union([CampaignComposition, SavedCampaignComposition, DraftCampaignComposition]))();
 export type CampaignsPreview200 = CampaignPreview;
 export const CampaignsPreview200 = CampaignPreview;
 export type CampaignsPreview400 = MalformedRequestError;
@@ -1671,9 +2144,29 @@ export const CampaignsPreview503 = /* @__PURE__ */ (() =>
   Schema.Union([ServiceUnavailableError, SenderNotReadyError]))();
 export type CampaignsPreview504 = GatewayTimeoutError;
 export const CampaignsPreview504 = GatewayTimeoutError;
-export type CampaignsSendTestRequestJson = CampaignComposition | SavedCampaignComposition;
+export type CampaignsSendTestHeaders = { readonly "idempotency-key"?: string };
+export const CampaignsSendTestHeaders = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    "idempotency-key": Schema.optionalKey(
+      Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      )
+        .check(
+          Schema.isMaxCodePoints(255).annotate({
+            expected: "a string with at most 255 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(255).annotate({ expected: "a value with a length of at most 255" }),
+        ),
+    ),
+  }))();
+export type CampaignsSendTestRequestJson =
+  | CampaignComposition
+  | SavedCampaignComposition
+  | DraftCampaignComposition;
 export const CampaignsSendTestRequestJson = /* @__PURE__ */ (() =>
-  Schema.Union([CampaignComposition, SavedCampaignComposition]))();
+  Schema.Union([CampaignComposition, SavedCampaignComposition, DraftCampaignComposition]))();
 export type CampaignsSendTest200 = CampaignTestSend;
 export const CampaignsSendTest200 = CampaignTestSend;
 export type CampaignsSendTest400 = MalformedRequestError;
@@ -1852,6 +2345,32 @@ export const CampaignsExcludeRecipientsEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Permanently removes recipients from a service announcement, by your reference or by email address. It works before and during the run, and stops every email Samva has not yet accepted. Excluding one of several recipients that share an address excludes the address. Repeating the call is safe, and nobody can be added back.",
     ))();
+export const CampaignsReviewRunEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("campaignsReviewRun", "/v1/campaigns/:id/review", {
+    params: CampaignsReviewRunPathParams,
+    payload: CampaignsReviewRunRequestJson,
+    success: CampaignsReviewRun200,
+    error: [
+      CampaignsReviewRun400.pipe(HttpApiSchema.status(400)),
+      CampaignsReviewRun401.pipe(HttpApiSchema.status(401)),
+      CampaignsReviewRun402.pipe(HttpApiSchema.status(402)),
+      CampaignsReviewRun403.pipe(HttpApiSchema.status(403)),
+      CampaignsReviewRun404.pipe(HttpApiSchema.status(404)),
+      CampaignsReviewRun409.pipe(HttpApiSchema.status(409)),
+      CampaignsReviewRun422.pipe(HttpApiSchema.status(422)),
+      CampaignsReviewRun500,
+      CampaignsReviewRun502.pipe(HttpApiSchema.status(502)),
+      CampaignsReviewRun503.pipe(HttpApiSchema.status(503)),
+      CampaignsReviewRun504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "campaigns.reviewRun")
+    .annotate(OpenApi.Summary, "Review a campaign run")
+    .annotate(
+      OpenApi.Description,
+      "Shows what scheduling this campaign now would send: the message, sender, reply address, audience and time, or the error scheduling would return. Schedules and writes nothing. Pass its digest to scheduleRun as reviewDigest to send exactly this version. The estimate is counted now and can change before the run starts.",
+    ))();
 export const CampaignsListRunsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("campaignsListRuns", "/v1/campaigns/:id/runs", {
     params: CampaignsListRunsPathParams,
@@ -1899,7 +2418,7 @@ export const CampaignsScheduleRunEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Schedule a campaign run")
     .annotate(
       OpenApi.Description,
-      "Schedules an email campaign run at the absolute ISO-8601 instant in scheduledFor, or immediately when omitted. The optional Idempotency-Key header is scoped to the organization and replays return the original run. A service announcement runs once: repeating the call with the same scheduledFor, or again without one, returns that run at any later time and with any key, and a different scheduledFor fails with ConflictError. Scheduling refuses with ValidationError when the sending namespace has no sending setup: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError; retry after setup finishes. An email campaign must carry the brand footer: it is refused with CampaignFooterRequiredError when its footer is off and its template renders no BrandFooter, and with BrandAddressRequiredError when a brand that signs it off has no postal address.",
+      "Schedules an email campaign run at the absolute ISO-8601 instant in scheduledFor, or immediately when omitted. The optional Idempotency-Key header is scoped to the organization and replays return the original run, whatever has changed since. A key first used with a reviewDigest or another scheduledFor is refused with ConflictError code request_reused when the reviewed intent differs. A campaign prepared from a draft that was edited since is refused with code review_changed until it is prepared again. A service announcement runs once: repeating the call with the same scheduledFor, or again without one, returns that run at any later time and with any key, and a different scheduledFor fails with ConflictError. Scheduling refuses with ValidationError when the sending namespace has no sending setup: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError; retry after setup finishes. An email campaign must carry the brand footer: it is refused with CampaignFooterRequiredError when its footer is off and its template renders no BrandFooter, and with BrandAddressRequiredError when a brand that signs it off has no postal address.",
     ))();
 export const CampaignsGetRunEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("campaignsGetRun", "/v1/campaigns/:id/runs/:runId", {
@@ -2076,10 +2595,11 @@ export const CampaignsPreviewEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Preview a campaign email")
     .annotate(
       OpenApi.Description,
-      "Renders email content using the selected contact's fields and declared templateData fallbacks. Pass campaignId to render a saved campaign as a run scheduled now would send it (a scheduled service announcement renders exactly what its run sends), or content and audience to render a draft. Creates no campaign run, message or contact. Omit contactId to preview the fallback data alone. A service audience takes no contactId: everyone gets the same email, shown as it is sent, with its footer.",
+      "Renders email content using the selected contact's fields and declared templateData fallbacks. Pass campaignId to render a saved campaign as a run scheduled now would send it (a scheduled service announcement renders exactly what its run sends), or content and audience to render a draft. Creates no campaign run, message or contact. Omit contactId to preview the fallback data alone. Pass draftId and its revision to render a draft as last saved, which needs no topic yet. A service audience takes no contactId: everyone gets the same email, shown as it is sent, with its footer.",
     ))();
 export const CampaignsSendTestEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("campaignsSendTest", "/v1/campaigns/test-send", {
+    headers: CampaignsSendTestHeaders,
     payload: CampaignsSendTestRequestJson,
     success: CampaignsSendTest200,
     error: [
@@ -2102,5 +2622,5 @@ export const CampaignsSendTestEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Send a campaign test")
     .annotate(
       OpenApi.Description,
-      "Sends one real email to the authenticated actor's email address, using optional contactId only for personalization. Pass campaignId to send a saved campaign's content as a run scheduled now would send it (a scheduled service announcement sends exactly what its run sends), or content and audience to send a draft. Creates no campaign run and reaches none of its recipients. Normal sending permissions, billing, and delivery policies apply. A service audience also needs announcements:send.",
+      "Sends one real email to the authenticated actor's email address, using optional contactId only for personalization. Pass campaignId to send a saved campaign's content as a run scheduled now would send it (a scheduled service announcement sends exactly what its run sends), content and audience to send content you have not saved, or draftId and its revision to send a draft, which keeps a receipt of the test. Creates no campaign run and reaches none of its recipients. Repeat a call with the same Idempotency-Key to get the first message back instead of a second email. Normal sending permissions, billing, and delivery policies apply. A service audience also needs announcements:send.",
     ))();

@@ -43,6 +43,7 @@ const journey = Schema.decodeSync(Api.JourneysReplaceDraft200)({
   status: "draft",
   revision: "rev-1",
   draft: definition,
+  presentation: null,
   publishedVersion: null,
   publishedAt: null,
   createdAt: "2026-10-13T00:00:00.000Z",

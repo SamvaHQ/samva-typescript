@@ -330,7 +330,7 @@ export const TemplateSummary = /* @__PURE__ */ (() =>
     }),
     entryPath: Schema.String.annotate({
       description:
-        "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
+        "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
     })
       .check(
         Schema.isMaxCodePoints(1024).annotate({
@@ -519,7 +519,7 @@ export const Template = /* @__PURE__ */ (() =>
     }),
     entryPath: Schema.String.annotate({
       description:
-        "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
+        "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
     })
       .check(
         Schema.isMaxCodePoints(1024).annotate({
@@ -675,7 +675,7 @@ export const TemplateFromWebsite = /* @__PURE__ */ (() =>
     }),
     ask: Schema.String.annotate({
       description:
-        "The request to send the template assistant in the editor. The assistant reads the site, rebuilds the project's theme and blocks to match it, and proposes a brand that changes nothing until the customer applies it.",
+        "The request to send the template assistant in the editor. The assistant reads the site, rebuilds the project's theme and components to match it, and proposes a brand that changes nothing until the customer applies it.",
     }),
   }).annotate({ identifier: "TemplateFromWebsite" }))();
 export type TemplatesListQuery = {
@@ -1018,7 +1018,7 @@ export const TemplatesUpdateRequestJson = /* @__PURE__ */ (() =>
         Schema.Union([
           Schema.String.annotate({
             description:
-              "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
+              "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.",
           })
             .check(
               Schema.isMaxCodePoints(1024).annotate({
@@ -1218,7 +1218,7 @@ export const TemplatesPublishRequestJson = /* @__PURE__ */ (() =>
     ),
     entryPath: Schema.String.annotate({
       description:
-        "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
+        "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.",
     })
       .check(
         Schema.isMaxCodePoints(1024).annotate({
@@ -1245,11 +1245,6 @@ export type TemplatesPublish201 = {
   readonly buildIdentity: string;
   readonly manifest: {
     readonly templateKey: string;
-    readonly compiled: {
-      readonly version: number;
-      readonly digest: string;
-      readonly bytes: number;
-    };
     readonly compiler: string;
     readonly input: { readonly schemaDigest: string; readonly contractDigest: string };
     readonly assets: {
@@ -1263,12 +1258,6 @@ export type TemplatesPublish201 = {
         readonly url: string;
       }>;
     };
-    readonly source: {
-      readonly commitSha: string;
-      readonly treeSha: string;
-      readonly entryPath: string | string;
-      readonly treeDigest: string;
-    };
     readonly brand?: {
       readonly id?: BrandId;
       readonly binding?: "default" | "named" | "embedded";
@@ -1279,6 +1268,17 @@ export type TemplatesPublish201 = {
       readonly renderedFooter: BrandRenderedFooter;
       readonly digest: string;
       readonly rendersFooter: "every" | "some" | "none";
+    };
+    readonly compiled?: {
+      readonly version?: number;
+      readonly digest: string;
+      readonly bytes: number;
+    };
+    readonly source: {
+      readonly commitSha: string;
+      readonly treeSha: string;
+      readonly treeDigest: string;
+      readonly entryPath: string | string;
     };
   };
   readonly compiled: { readonly key: string; readonly digest: string };
@@ -1314,6 +1314,10 @@ export type TemplatesPublish201 = {
       readonly assessment: "risk" | "degradation" | "unverified" | "not-applicable";
       readonly title: string;
     } | null;
+    readonly path?: string | null;
+    readonly fix?: string | null;
+    readonly span?: { readonly start: number; readonly end: number } | null;
+    readonly upgrade?: string | null;
   }>;
   readonly incompatibilities: globalThis.ReadonlyArray<{
     readonly code: string;
@@ -1364,7 +1368,7 @@ export const TemplatesPublish201 = /* @__PURE__ */ (() =>
     ),
     entryPath: Schema.String.annotate({
       description:
-        "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
+        "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
     })
       .check(
         Schema.isMaxCodePoints(1024).annotate({
@@ -1383,35 +1387,6 @@ export const TemplatesPublish201 = /* @__PURE__ */ (() =>
       templateKey: Schema.String.check(
         Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
       ),
-      compiled: Schema.Struct({
-        version: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-          .check(
-            Schema.isGreaterThanOrEqualTo(1).annotate({
-              expected: "a value greater than or equal to 1",
-            }),
-          )
-          .check(
-            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-              expected: "a value less than or equal to 9007199254740991",
-            }),
-          ),
-        digest: Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
-            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
-          }),
-        ),
-        bytes: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-          .check(
-            Schema.isGreaterThanOrEqualTo(0).annotate({
-              expected: "a value greater than or equal to 0",
-            }),
-          )
-          .check(
-            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-              expected: "a value less than or equal to 9007199254740991",
-            }),
-          ),
-      }),
       compiler: Schema.String.check(
         Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
       ),
@@ -1484,53 +1459,6 @@ export const TemplatesPublish201 = /* @__PURE__ */ (() =>
           Schema.isMaxLength(32).annotate({ expected: "a value with a length of at most 32" }),
         ),
       }),
-      source: Schema.Struct({
-        commitSha: Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
-            expected: "a string matching the RegExp ^[a-f0-9]{40}$",
-          }),
-        ),
-        treeSha: Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
-            expected: "a string matching the RegExp ^[a-f0-9]{40}$",
-          }),
-        ),
-        entryPath: Schema.Union([
-          Schema.String.annotate({
-            description:
-              "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
-          })
-            .check(
-              Schema.isMaxCodePoints(1024).annotate({
-                expected: "a string with at most 1024 code points",
-              }),
-            )
-            .check(
-              Schema.isMaxLength(1024).annotate({
-                expected: "a value with a length of at most 1024",
-              }),
-            ),
-          Schema.String.annotate({
-            description:
-              "A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.",
-          })
-            .check(
-              Schema.isMaxCodePoints(1024).annotate({
-                expected: "a string with at most 1024 code points",
-              }),
-            )
-            .check(
-              Schema.isMaxLength(1024).annotate({
-                expected: "a value with a length of at most 1024",
-              }),
-            ),
-        ]),
-        treeDigest: Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
-            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
-          }),
-        ),
-      }),
       brand: Schema.optionalKey(
         Schema.Struct({
           id: Schema.optionalKey(BrandId),
@@ -1564,6 +1492,89 @@ export const TemplatesPublish201 = /* @__PURE__ */ (() =>
           ]),
         }),
       ),
+      compiled: Schema.optionalKey(
+        Schema.Struct({
+          version: Schema.optionalKey(
+            Schema.Finite.annotate({
+              description: "Absent on a publication made before compiled formats were recorded.",
+            })
+              .check(Schema.isInt().annotate({ expected: "an integer" }))
+              .check(
+                Schema.isGreaterThanOrEqualTo(1).annotate({
+                  expected: "a value greater than or equal to 1",
+                }),
+              )
+              .check(
+                Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                  expected: "a value less than or equal to 9007199254740991",
+                }),
+              ),
+          ),
+          digest: Schema.String.check(
+            Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+              expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+            }),
+          ),
+          bytes: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(0).annotate({
+                expected: "a value greater than or equal to 0",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+        }),
+      ),
+      source: Schema.Struct({
+        commitSha: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{40}$",
+          }),
+        ),
+        treeSha: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{40}$",
+          }),
+        ),
+        treeDigest: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
+        ),
+        entryPath: Schema.Union([
+          Schema.String.annotate({
+            description:
+              "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+          })
+            .check(
+              Schema.isMaxCodePoints(1024).annotate({
+                expected: "a string with at most 1024 code points",
+              }),
+            )
+            .check(
+              Schema.isMaxLength(1024).annotate({
+                expected: "a value with a length of at most 1024",
+              }),
+            ),
+          Schema.String.annotate({
+            description:
+              "A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.",
+          })
+            .check(
+              Schema.isMaxCodePoints(1024).annotate({
+                expected: "a string with at most 1024 code points",
+              }),
+            )
+            .check(
+              Schema.isMaxLength(1024).annotate({
+                expected: "a value with a length of at most 1024",
+              }),
+            ),
+        ]),
+      }),
     }),
     compiled: Schema.Struct({
       key: Schema.String.check(
@@ -1715,6 +1726,38 @@ export const TemplatesPublish201 = /* @__PURE__ */ (() =>
             Schema.Null,
           ]),
         ),
+        path: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        fix: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        span: Schema.optionalKey(
+          Schema.Union([
+            Schema.Struct({
+              start: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+              end: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+            }),
+            Schema.Null,
+          ]),
+        ),
+        upgrade: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
       }),
     ),
     incompatibilities: Schema.Array(
@@ -1854,11 +1897,6 @@ export type TemplatesGetPublication200 = {
   readonly buildIdentity: string;
   readonly manifest: {
     readonly templateKey: string;
-    readonly compiled: {
-      readonly version: number;
-      readonly digest: string;
-      readonly bytes: number;
-    };
     readonly compiler: string;
     readonly input: { readonly schemaDigest: string; readonly contractDigest: string };
     readonly assets: {
@@ -1872,12 +1910,6 @@ export type TemplatesGetPublication200 = {
         readonly url: string;
       }>;
     };
-    readonly source: {
-      readonly commitSha: string;
-      readonly treeSha: string;
-      readonly entryPath: string | string;
-      readonly treeDigest: string;
-    };
     readonly brand?: {
       readonly id?: BrandId;
       readonly binding?: "default" | "named" | "embedded";
@@ -1888,6 +1920,17 @@ export type TemplatesGetPublication200 = {
       readonly renderedFooter: BrandRenderedFooter;
       readonly digest: string;
       readonly rendersFooter: "every" | "some" | "none";
+    };
+    readonly compiled?: {
+      readonly version?: number;
+      readonly digest: string;
+      readonly bytes: number;
+    };
+    readonly source: {
+      readonly commitSha: string;
+      readonly treeSha: string;
+      readonly treeDigest: string;
+      readonly entryPath: string | string;
     };
   };
   readonly compiled: { readonly key: string; readonly digest: string };
@@ -1923,6 +1966,10 @@ export type TemplatesGetPublication200 = {
       readonly assessment: "risk" | "degradation" | "unverified" | "not-applicable";
       readonly title: string;
     } | null;
+    readonly path?: string | null;
+    readonly fix?: string | null;
+    readonly span?: { readonly start: number; readonly end: number } | null;
+    readonly upgrade?: string | null;
   }>;
   readonly incompatibilities: globalThis.ReadonlyArray<{
     readonly code: string;
@@ -1973,7 +2020,7 @@ export const TemplatesGetPublication200 = /* @__PURE__ */ (() =>
     ),
     entryPath: Schema.String.annotate({
       description:
-        "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
+        "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
     })
       .check(
         Schema.isMaxCodePoints(1024).annotate({
@@ -1992,35 +2039,6 @@ export const TemplatesGetPublication200 = /* @__PURE__ */ (() =>
       templateKey: Schema.String.check(
         Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
       ),
-      compiled: Schema.Struct({
-        version: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-          .check(
-            Schema.isGreaterThanOrEqualTo(1).annotate({
-              expected: "a value greater than or equal to 1",
-            }),
-          )
-          .check(
-            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-              expected: "a value less than or equal to 9007199254740991",
-            }),
-          ),
-        digest: Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
-            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
-          }),
-        ),
-        bytes: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-          .check(
-            Schema.isGreaterThanOrEqualTo(0).annotate({
-              expected: "a value greater than or equal to 0",
-            }),
-          )
-          .check(
-            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-              expected: "a value less than or equal to 9007199254740991",
-            }),
-          ),
-      }),
       compiler: Schema.String.check(
         Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
       ),
@@ -2093,53 +2111,6 @@ export const TemplatesGetPublication200 = /* @__PURE__ */ (() =>
           Schema.isMaxLength(32).annotate({ expected: "a value with a length of at most 32" }),
         ),
       }),
-      source: Schema.Struct({
-        commitSha: Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
-            expected: "a string matching the RegExp ^[a-f0-9]{40}$",
-          }),
-        ),
-        treeSha: Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
-            expected: "a string matching the RegExp ^[a-f0-9]{40}$",
-          }),
-        ),
-        entryPath: Schema.Union([
-          Schema.String.annotate({
-            description:
-              "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
-          })
-            .check(
-              Schema.isMaxCodePoints(1024).annotate({
-                expected: "a string with at most 1024 code points",
-              }),
-            )
-            .check(
-              Schema.isMaxLength(1024).annotate({
-                expected: "a value with a length of at most 1024",
-              }),
-            ),
-          Schema.String.annotate({
-            description:
-              "A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.",
-          })
-            .check(
-              Schema.isMaxCodePoints(1024).annotate({
-                expected: "a string with at most 1024 code points",
-              }),
-            )
-            .check(
-              Schema.isMaxLength(1024).annotate({
-                expected: "a value with a length of at most 1024",
-              }),
-            ),
-        ]),
-        treeDigest: Schema.String.check(
-          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
-            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
-          }),
-        ),
-      }),
       brand: Schema.optionalKey(
         Schema.Struct({
           id: Schema.optionalKey(BrandId),
@@ -2173,6 +2144,89 @@ export const TemplatesGetPublication200 = /* @__PURE__ */ (() =>
           ]),
         }),
       ),
+      compiled: Schema.optionalKey(
+        Schema.Struct({
+          version: Schema.optionalKey(
+            Schema.Finite.annotate({
+              description: "Absent on a publication made before compiled formats were recorded.",
+            })
+              .check(Schema.isInt().annotate({ expected: "an integer" }))
+              .check(
+                Schema.isGreaterThanOrEqualTo(1).annotate({
+                  expected: "a value greater than or equal to 1",
+                }),
+              )
+              .check(
+                Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                  expected: "a value less than or equal to 9007199254740991",
+                }),
+              ),
+          ),
+          digest: Schema.String.check(
+            Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+              expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+            }),
+          ),
+          bytes: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(0).annotate({
+                expected: "a value greater than or equal to 0",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+        }),
+      ),
+      source: Schema.Struct({
+        commitSha: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{40}$",
+          }),
+        ),
+        treeSha: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{40}$",
+          }),
+        ),
+        treeDigest: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
+        ),
+        entryPath: Schema.Union([
+          Schema.String.annotate({
+            description:
+              "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+          })
+            .check(
+              Schema.isMaxCodePoints(1024).annotate({
+                expected: "a string with at most 1024 code points",
+              }),
+            )
+            .check(
+              Schema.isMaxLength(1024).annotate({
+                expected: "a value with a length of at most 1024",
+              }),
+            ),
+          Schema.String.annotate({
+            description:
+              "A .md file under issues/, at most 1024 characters, with no backslash, . or .., .git, or control characters.",
+          })
+            .check(
+              Schema.isMaxCodePoints(1024).annotate({
+                expected: "a string with at most 1024 code points",
+              }),
+            )
+            .check(
+              Schema.isMaxLength(1024).annotate({
+                expected: "a value with a length of at most 1024",
+              }),
+            ),
+        ]),
+      }),
     }),
     compiled: Schema.Struct({
       key: Schema.String.check(
@@ -2324,6 +2378,38 @@ export const TemplatesGetPublication200 = /* @__PURE__ */ (() =>
             Schema.Null,
           ]),
         ),
+        path: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        fix: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        span: Schema.optionalKey(
+          Schema.Union([
+            Schema.Struct({
+              start: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+              end: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+            }),
+            Schema.Null,
+          ]),
+        ),
+        upgrade: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
       }),
     ),
     incompatibilities: Schema.Array(
@@ -4058,6 +4144,10 @@ export type TemplatesCheckWorkspace200 = {
       readonly assessment: "risk" | "degradation" | "unverified" | "not-applicable";
       readonly title: string;
     } | null;
+    readonly path?: string | null;
+    readonly fix?: string | null;
+    readonly span?: { readonly start: number; readonly end: number } | null;
+    readonly upgrade?: string | null;
   }>;
   readonly incompatibilities: globalThis.ReadonlyArray<{
     readonly code: string;
@@ -4092,7 +4182,7 @@ export const TemplatesCheckWorkspace200 = /* @__PURE__ */ (() =>
     entryPath: Schema.Union([
       Schema.String.annotate({
         description:
-          "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
+          "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
       })
         .check(
           Schema.isMaxCodePoints(1024).annotate({
@@ -4303,6 +4393,38 @@ export const TemplatesCheckWorkspace200 = /* @__PURE__ */ (() =>
             Schema.Null,
           ]),
         ),
+        path: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        fix: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        span: Schema.optionalKey(
+          Schema.Union([
+            Schema.Struct({
+              start: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+              end: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+            }),
+            Schema.Null,
+          ]),
+        ),
+        upgrade: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
       }),
     ),
     incompatibilities: Schema.Array(
@@ -5096,6 +5218,10 @@ export type TemplatesRenderWorkspaceFixture200 = {
       readonly assessment: "risk" | "degradation" | "unverified" | "not-applicable";
       readonly title: string;
     } | null;
+    readonly path?: string | null;
+    readonly fix?: string | null;
+    readonly span?: { readonly start: number; readonly end: number } | null;
+    readonly upgrade?: string | null;
   }>;
   readonly incompatibilities: globalThis.ReadonlyArray<{
     readonly code: string;
@@ -5142,6 +5268,8 @@ export type TemplatesRenderWorkspaceFixture200 = {
       readonly parentPath?: string;
       readonly start: number;
       readonly end: number;
+      readonly node?: number;
+      readonly row?: { readonly key?: string | null; readonly input?: string | null };
     }>;
     readonly sentBytes: number;
     readonly previewBytes: number;
@@ -5186,6 +5314,8 @@ export type TemplatesRenderWorkspaceFixture200 = {
       readonly parentPath?: string;
       readonly start: number;
       readonly end: number;
+      readonly node?: number;
+      readonly row?: { readonly key?: string | null; readonly input?: string | null };
     }>;
   } | null;
 };
@@ -5196,7 +5326,7 @@ export const TemplatesRenderWorkspaceFixture200 = /* @__PURE__ */ (() =>
     entryPath: Schema.Union([
       Schema.String.annotate({
         description:
-          "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
+          "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
       })
         .check(
           Schema.isMaxCodePoints(1024).annotate({
@@ -5407,6 +5537,38 @@ export const TemplatesRenderWorkspaceFixture200 = /* @__PURE__ */ (() =>
             Schema.Null,
           ]),
         ),
+        path: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        fix: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        span: Schema.optionalKey(
+          Schema.Union([
+            Schema.Struct({
+              start: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+              end: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+            }),
+            Schema.Null,
+          ]),
+        ),
+        upgrade: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
       }),
     ),
     incompatibilities: Schema.Array(
@@ -5617,6 +5779,25 @@ export const TemplatesRenderWorkspaceFixture200 = /* @__PURE__ */ (() =>
                   expected: "a value less than or equal to 9007199254740991",
                 }),
               ),
+            node: Schema.optionalKey(
+              Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+            ),
+            row: Schema.optionalKey(
+              Schema.Struct({
+                key: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+                input: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+              }),
+            ),
           }),
         ),
         sentBytes: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
@@ -5773,6 +5954,25 @@ export const TemplatesRenderWorkspaceFixture200 = /* @__PURE__ */ (() =>
                     expected: "a value less than or equal to 9007199254740991",
                   }),
                 ),
+              node: Schema.optionalKey(
+                Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                  .check(
+                    Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                      expected: "a value greater than or equal to -9007199254740991",
+                    }),
+                  )
+                  .check(
+                    Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                      expected: "a value less than or equal to 9007199254740991",
+                    }),
+                  ),
+              ),
+              row: Schema.optionalKey(
+                Schema.Struct({
+                  key: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+                  input: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+                }),
+              ),
             }),
           ),
         }),
@@ -7453,6 +7653,10 @@ export type TemplatesSaveWorkspace200 = {
       readonly assessment: "risk" | "degradation" | "unverified" | "not-applicable";
       readonly title: string;
     } | null;
+    readonly path?: string | null;
+    readonly fix?: string | null;
+    readonly span?: { readonly start: number; readonly end: number } | null;
+    readonly upgrade?: string | null;
   }>;
   readonly incompatibilities: globalThis.ReadonlyArray<{
     readonly code: string;
@@ -7617,6 +7821,38 @@ export const TemplatesSaveWorkspace200 = /* @__PURE__ */ (() =>
             Schema.Null,
           ]),
         ),
+        path: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        fix: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        span: Schema.optionalKey(
+          Schema.Union([
+            Schema.Struct({
+              start: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+              end: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+            }),
+            Schema.Null,
+          ]),
+        ),
+        upgrade: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
       }),
     ),
     incompatibilities: Schema.Array(
@@ -8199,7 +8435,7 @@ export const TemplatesAddEntryRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
     entryPath: Schema.String.annotate({
       description:
-        "A relative .tsx file under templates or emails/, at most 1024 characters, with no backslash, . or .., or .git segments.",
+        "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.",
     })
       .check(
         Schema.isMaxCodePoints(1024).annotate({
@@ -8226,7 +8462,7 @@ export const TemplatesAddEntryRequestJson = /* @__PURE__ */ (() =>
     channel: Schema.optionalKey(
       Schema.Union([Schema.Literal("email"), Schema.Literal("whatsapp")]).annotate({
         description:
-          "Channel to register when the source is local, or to select from an entry that declares both.",
+          "The channel you expect. The entry's file name states it, and a request that names another is refused.",
       }),
     ),
     description: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
@@ -9123,7 +9359,7 @@ export const TemplatesCreateFromWebsiteEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Create a template from a website")
     .annotate(
       OpenApi.Description,
-      "Checks that the website is a public page Samva can read, creates an email template project from Samva's canonical TSX starter, and returns the template with status 201 and the request that makes the template assistant match the site. The assistant runs when the request is sent in the editor; it rebuilds the project's theme and blocks from the site and proposes a brand that applies only after the customer approves it. A 422 names why the site cannot be matched: not a web address, not public, no answer, a missing page, refused automated visits, or not a web page.",
+      "Checks that the website is a public page Samva can read, creates an email template project from Samva's canonical starter, and returns the template with status 201 and the request that makes the template assistant match the site. The assistant runs when the request is sent in the editor; it rebuilds the project's theme and components from the site and proposes a brand that applies only after the customer approves it. A 422 names why the site cannot be matched: not a web address, not public, no answer, a missing page, refused automated visits, or not a web page.",
     ))();
 export const TemplatesDeleteProjectEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.delete("templatesDeleteProject", "/v1/templates/projects/:id", {
@@ -9169,7 +9405,7 @@ export const TemplatesAddEntryEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Add a template entry")
     .annotate(
       OpenApi.Description,
-      "Registers a `.tsx` file under `templates/` or `emails/` in an existing project as an email or WhatsApp template and returns status 201. The source determines the channel when available. If the entry declares both channels, email is selected unless you pass a channel. For a local or unwritten file, pass its channel or omit it to register email. Publishing checks the channel against the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.",
+      "Registers `templates/<name>/email.html` or `templates/<name>/whatsapp.html` in an existing project as a template and returns status 201. `emails/` works as the first folder too. The file name states the channel, and the file can still be unwritten. Publishing reads it from the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.",
     ))();
 export const TemplatesSuggestStartersEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("templatesSuggestStarters", "/v1/templates/suggestions", {

@@ -118,22 +118,6 @@ import type {
   ApiKeysRotateResponses,
   ApiKeysUpdateErrors,
   ApiKeysUpdateResponses,
-  ApprovalCallWritable,
-  ApprovalRequestId,
-  ApprovalRequestsApproveAllErrors,
-  ApprovalRequestsApproveAllResponses,
-  ApprovalRequestsApproveErrors,
-  ApprovalRequestsApproveResponses,
-  ApprovalRequestsCreateErrors,
-  ApprovalRequestsCreateResponses,
-  ApprovalRequestsGetErrors,
-  ApprovalRequestsGetResponses,
-  ApprovalRequestsProposeErrors,
-  ApprovalRequestsProposeResponses,
-  ApprovalRequestsRejectErrors,
-  ApprovalRequestsRejectResponses,
-  ApprovalRequestsReviewErrors,
-  ApprovalRequestsReviewResponses,
   AttachmentId,
   AttachmentsDownloadUrlErrors,
   AttachmentsDownloadUrlResponses,
@@ -181,6 +165,21 @@ import type {
   CampaignAudienceInput,
   CampaignComposition,
   CampaignContentInput,
+  CampaignDraftDocumentWritable,
+  CampaignDraftId,
+  CampaignDraftRevision,
+  CampaignDraftsCreateErrors,
+  CampaignDraftsCreateResponses,
+  CampaignDraftsDiscardErrors,
+  CampaignDraftsDiscardResponses,
+  CampaignDraftsGetErrors,
+  CampaignDraftsGetResponses,
+  CampaignDraftsListErrors,
+  CampaignDraftsListResponses,
+  CampaignDraftsPrepareErrors,
+  CampaignDraftsPrepareResponses,
+  CampaignDraftsReplaceErrors,
+  CampaignDraftsReplaceResponses,
   CampaignEstimateAudience,
   CampaignId,
   CampaignPolicy,
@@ -215,6 +214,8 @@ import type {
   CampaignsPreviewResponses,
   CampaignsResumeRunErrors,
   CampaignsResumeRunResponses,
+  CampaignsReviewRunErrors,
+  CampaignsReviewRunResponses,
   CampaignsScheduleRunErrors,
   CampaignsScheduleRunResponses,
   CampaignsSendTestErrors,
@@ -347,6 +348,7 @@ import type {
   CustomFieldsUpdateResponses,
   DispatchSendMessagePayload,
   DomainConnectReturnUrl,
+  DraftCampaignComposition,
   EmailAddBlockErrors,
   EmailAddBlockResponses,
   EmailAddDomainErrors,
@@ -525,6 +527,7 @@ import type {
   JourneyDefinitionWritable,
   JourneyId,
   JourneyName,
+  JourneyPresentationWritable,
   JourneyRunId,
   JourneyRunStatus,
   JourneysArchiveErrors,
@@ -537,6 +540,7 @@ import type {
   JourneysGetRunResponses,
   JourneysGetVersionErrors,
   JourneysGetVersionResponses,
+  JourneySimulationCaseWritable,
   JourneysListErrors,
   JourneysListResponses,
   JourneysListRunsErrors,
@@ -551,11 +555,14 @@ import type {
   JourneysReplaceDraftResponses,
   JourneysResumeErrors,
   JourneysResumeResponses,
+  JourneysSimulateErrors,
+  JourneysSimulateResponses,
   JourneysStatsErrors,
   JourneysStatsResponses,
   JourneyStatus,
   JourneysUpdateErrors,
   JourneysUpdateResponses,
+  JourneyWorkingGraph,
   JsonObjectWritable,
   JsonValueWritable,
   LogsGetErrors,
@@ -575,6 +582,8 @@ import type {
   MailboxesApplyFilterResponses,
   MailboxesApproveActionErrors,
   MailboxesApproveActionResponses,
+  MailboxesBatchGetThreadsErrors,
+  MailboxesBatchGetThreadsResponses,
   MailboxesCancelActionErrors,
   MailboxesCancelActionResponses,
   MailboxesChangeDraftSenderErrors,
@@ -696,6 +705,8 @@ import type {
   MailboxesListFoldersResponses,
   MailboxesListGrantsErrors,
   MailboxesListGrantsResponses,
+  MailboxesListIdentitiesErrors,
+  MailboxesListIdentitiesResponses,
   MailboxesListImportsErrors,
   MailboxesListImportsResponses,
   MailboxesListInvitesErrors,
@@ -905,10 +916,18 @@ import type {
   NewsletterIssuesRemoveResponses,
   NewsletterIssuesRenderErrors,
   NewsletterIssuesRenderResponses,
+  NewsletterIssuesRenderVersionErrors,
+  NewsletterIssuesRenderVersionResponses,
+  NewsletterIssuesRestoreErrors,
+  NewsletterIssuesRestoreResponses,
   NewsletterIssuesSaveErrors,
   NewsletterIssuesSaveResponses,
   NewsletterIssuesUpdateErrors,
   NewsletterIssuesUpdateResponses,
+  NewsletterIssuesVersionErrors,
+  NewsletterIssuesVersionResponses,
+  NewsletterIssuesVersionsErrors,
+  NewsletterIssuesVersionsResponses,
   NewslettersCreateErrors,
   NewslettersCreateResponses,
   NewslettersGetErrors,
@@ -973,7 +992,6 @@ import type {
   PoliciesGetPolicyResponses,
   PoliciesSetPolicyErrors,
   PoliciesSetPolicyResponses,
-  PolicyConnectionId,
   PolicyReviewRound,
   PolicyRule,
   PolicyVersion,
@@ -1264,296 +1282,6 @@ export type Options<
    */
   meta?: (keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta) | undefined;
 };
-
-export class ApprovalRequests {
-  /**
-   * Request approval for an OAuth tool intent
-   *
-   * Creates one immutable batch of up to 20 tool calls for one intent. An eligible approver listed in outcome.approvers opens outcome.approvalUrl and decides from a signed-in session within 30 minutes. Policy refusals return 403. Execution requires a live OAuth grant. Reuse idempotencyKey for the same caller and intent to get the existing receipt. Different content conflicts. Approval arguments must be free of credentials.
-   */
-  public static create<ThrowOnError extends boolean = false>(
-    parameters: {
-      intent: string;
-      calls: Array<ApprovalCallWritable>;
-      idempotencyKey: string;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<ApprovalRequestsCreateResponses, ApprovalRequestsCreateErrors, ThrowOnError> {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "body", key: "intent" },
-            { in: "body", key: "calls" },
-            { in: "body", key: "idempotencyKey" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "approvalRequestsCreate",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).post<
-          ApprovalRequestsCreateResponses,
-          ApprovalRequestsCreateErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/approval-requests",
-          ...options,
-          ...params,
-          body: params.body ?? {},
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Decide whether OAuth tool calls need approval
-   *
-   * Evaluates the exact tool calls as a single intent. Allow authorizes the caller to proceed under its existing credential. Hold returns a pending approval request. Refuse returns a denied outcome and no calls run. Use review: always to ask a person even when all calls could run inline.
-   */
-  public static propose<ThrowOnError extends boolean = false>(
-    parameters: {
-      calls: Array<ApprovalCallWritable>;
-      intent?: string | null | undefined;
-      idempotencyKey?: string | null | undefined;
-      review?: "always" | null | undefined;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<ApprovalRequestsProposeResponses, ApprovalRequestsProposeErrors, ThrowOnError> {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "body", key: "calls" },
-            { in: "body", key: "intent" },
-            { in: "body", key: "idempotencyKey" },
-            { in: "body", key: "review" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "approvalRequestsPropose",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).post<
-          ApprovalRequestsProposeResponses,
-          ApprovalRequestsProposeErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/approval-requests/propose",
-          ...options,
-          ...params,
-          body: params.body ?? {},
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Read an approval request
-   *
-   * Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. Results follow the reader's current mailbox access. When the reader can't open every mailbox a call covers, its result leaves out what the mailboxes hold and why the call failed, and says only that it ran or failed, or how a send ended. A member's own answers, such as their filters, stay hidden from everyone else. A hidden result is not a reason to repeat a call: one that failed may still have taken effect. Once a pending request expires, its outcome is unavailable with reason expired.
-   */
-  public static get<ThrowOnError extends boolean = false>(
-    parameters: {
-      id: ApprovalRequestId;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<ApprovalRequestsGetResponses, ApprovalRequestsGetErrors, ThrowOnError> {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
-    return requestWithPolicy(
-      options?.client ?? client,
-      "approvalRequestsGet",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          ApprovalRequestsGetResponses,
-          ApprovalRequestsGetErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/approval-requests/{id}",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Read what an approval request would send
-   *
-   * Shows what a pending request would send as it stands now: a campaign's sender, message, start time and audience, or a mailbox reply, forward or saved draft with its recipients, body and attachments. Items cover only the calls that have a review. Resolved for the original OAuth caller, so it fails for the same reasons the send would. An approver who can't open the mailbox sees only the outgoing message: any earlier email it includes is left out, and a refusal that could reveal the mailbox's content gives no reason. Audience estimates are counted now and can differ when the campaign runs. Pass digest as reviewDigest when approving. Returns 409 once the request is no longer pending.
-   */
-  public static review<ThrowOnError extends boolean = false>(
-    parameters: {
-      id: ApprovalRequestId;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<ApprovalRequestsReviewResponses, ApprovalRequestsReviewErrors, ThrowOnError> {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
-    return requestWithPolicy(
-      options?.client ?? client,
-      "approvalRequestsReview",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).get<
-          ApprovalRequestsReviewResponses,
-          ApprovalRequestsReviewErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/approval-requests/{id}/review",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Approve and execute an OAuth tool intent
-   *
-   * Only an eligible approver in a signed-in session may approve. Claims a pending request once and rechecks the original OAuth grant and membership before executing the exact calls. If the context changed, the outcome is unavailable and nothing ran. A request whose review has items needs reviewDigest. When what it would send is no longer what that digest covers, or the digest is missing, this returns 409 with code review_changed, nothing runs and the request stays pending: read the review again. Repeating a decision returns the existing receipt. Check any partial failure with a safe read before retrying.
-   */
-  public static approve<ThrowOnError extends boolean = false>(
-    parameters: {
-      id: ApprovalRequestId;
-      reviewDigest?: string | null | undefined;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<ApprovalRequestsApproveResponses, ApprovalRequestsApproveErrors, ThrowOnError> {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "path", key: "id" },
-            { in: "body", key: "reviewDigest" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "approvalRequestsApprove",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).post<
-          ApprovalRequestsApproveResponses,
-          ApprovalRequestsApproveErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/approval-requests/{id}/approve",
-          ...options,
-          ...params,
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Approve pending requests from one OAuth connection
-   *
-   * Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending, as do requests with a review to read, such as a campaign or a mailbox reply: open each to approve it. An intent answered in another session during the operation returns unavailable with reason answered.
-   */
-  public static approveAll<ThrowOnError extends boolean = false>(
-    parameters: {
-      connectionId: PolicyConnectionId;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<
-    ApprovalRequestsApproveAllResponses,
-    ApprovalRequestsApproveAllErrors,
-    ThrowOnError
-  > {
-    const params = buildClientParams(
-      [parameters],
-      [{ args: [{ in: "path", key: "connectionId" }] }],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "approvalRequestsApproveAll",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).post<
-          ApprovalRequestsApproveAllResponses,
-          ApprovalRequestsApproveAllErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/approval-requests/connections/{connectionId}/approve-all",
-          ...options,
-          ...params,
-          headers: { ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-
-  /**
-   * Reject an OAuth tool intent
-   *
-   * Only an eligible approver in a signed-in session may reject a pending request. Records the optional reason and returns an unavailable outcome with reason answered. Repeated decisions return the existing receipt.
-   */
-  public static reject<ThrowOnError extends boolean = false>(
-    parameters: {
-      id: ApprovalRequestId;
-      reason?: string | null | undefined;
-    },
-    options?: Options<never, ThrowOnError>,
-  ): RequestResult<ApprovalRequestsRejectResponses, ApprovalRequestsRejectErrors, ThrowOnError> {
-    const params = buildClientParams(
-      [parameters],
-      [
-        {
-          args: [
-            { in: "path", key: "id" },
-            { in: "body", key: "reason" },
-          ],
-        },
-      ],
-    );
-    return requestWithPolicy(
-      options?.client ?? client,
-      "approvalRequestsReject",
-      options,
-      (headers, signal) =>
-        (options?.client ?? client).post<
-          ApprovalRequestsRejectResponses,
-          ApprovalRequestsRejectErrors,
-          ThrowOnError
-        >({
-          security: [{ name: "x-api-key", type: "apiKey" }],
-          url: "/v1/approval-requests/{id}/reject",
-          ...options,
-          ...params,
-          body: params.body ?? {},
-          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
-          signal,
-        }),
-    );
-  }
-}
-
-export class ApprovalRequests2 {
-  static approvalRequests = ApprovalRequests;
-}
 
 export class Messages {
   /**
@@ -3340,10 +3068,10 @@ export class Campaigns {
   /**
    * Preview a campaign email
    *
-   * Renders email content using the selected contact's fields and declared templateData fallbacks. Pass campaignId to render a saved campaign as a run scheduled now would send it (a scheduled service announcement renders exactly what its run sends), or content and audience to render a draft. Creates no campaign run, message or contact. Omit contactId to preview the fallback data alone. A service audience takes no contactId: everyone gets the same email, shown as it is sent, with its footer.
+   * Renders email content using the selected contact's fields and declared templateData fallbacks. Pass campaignId to render a saved campaign as a run scheduled now would send it (a scheduled service announcement renders exactly what its run sends), or content and audience to render a draft. Creates no campaign run, message or contact. Omit contactId to preview the fallback data alone. Pass draftId and its revision to render a draft as last saved, which needs no topic yet. A service audience takes no contactId: everyone gets the same email, shown as it is sent, with its footer.
    */
   public static preview<ThrowOnError extends boolean = false>(
-    parameters: CampaignComposition | SavedCampaignComposition,
+    parameters: CampaignComposition | SavedCampaignComposition | DraftCampaignComposition,
     options?: Options<never, ThrowOnError>,
   ): RequestResult<CampaignsPreviewResponses, CampaignsPreviewErrors, ThrowOnError> {
     const params = { body: parameters };
@@ -3370,10 +3098,10 @@ export class Campaigns {
   /**
    * Send a campaign test
    *
-   * Sends one real email to the authenticated actor's email address, using optional contactId only for personalization. Pass campaignId to send a saved campaign's content as a run scheduled now would send it (a scheduled service announcement sends exactly what its run sends), or content and audience to send a draft. Creates no campaign run and reaches none of its recipients. Normal sending permissions, billing, and delivery policies apply. A service audience also needs announcements:send.
+   * Sends one real email to the authenticated actor's email address, using optional contactId only for personalization. Pass campaignId to send a saved campaign's content as a run scheduled now would send it (a scheduled service announcement sends exactly what its run sends), content and audience to send content you have not saved, or draftId and its revision to send a draft, which keeps a receipt of the test. Creates no campaign run and reaches none of its recipients. Repeat a call with the same Idempotency-Key to get the first message back instead of a second email. Normal sending permissions, billing, and delivery policies apply. A service audience also needs announcements:send.
    */
   public static sendTest<ThrowOnError extends boolean = false>(
-    parameters: CampaignComposition | SavedCampaignComposition,
+    parameters: CampaignComposition | SavedCampaignComposition | DraftCampaignComposition,
     options?: Options<never, ThrowOnError>,
   ): RequestResult<CampaignsSendTestResponses, CampaignsSendTestErrors, ThrowOnError> {
     const params = { body: parameters };
@@ -3406,6 +3134,7 @@ export class Campaigns {
     parameters: {
       audience: CampaignEstimateAudience;
       channel: "email";
+      wholeTopic?: boolean | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
@@ -3420,6 +3149,7 @@ export class Campaigns {
           args: [
             { in: "body", key: "audience" },
             { in: "body", key: "channel" },
+            { in: "body", key: "wholeTopic" },
           ],
         },
       ],
@@ -3455,6 +3185,8 @@ export class Campaigns {
       status?: "draft" | "archived" | undefined;
       revision?: CampaignServiceRevision | undefined;
       namespaceId?: NamespaceId | undefined;
+      search?: string | undefined;
+      omitPrepared?: boolean | null | undefined;
       limit?: number | null | undefined;
       cursor?: string | undefined;
     },
@@ -3468,6 +3200,8 @@ export class Campaigns {
             { in: "query", key: "status" },
             { in: "query", key: "revision" },
             { in: "query", key: "namespaceId" },
+            { in: "query", key: "search" },
+            { in: "query", key: "omitPrepared" },
             { in: "query", key: "limit" },
             { in: "query", key: "cursor" },
           ],
@@ -3651,6 +3385,50 @@ export class Campaigns {
   }
 
   /**
+   * Review a campaign run
+   *
+   * Shows what scheduling this campaign now would send: the message, sender, reply address, audience and time, or the error scheduling would return. Schedules and writes nothing. Pass its digest to scheduleRun as reviewDigest to send exactly this version. The estimate is counted now and can change before the run starts.
+   */
+  public static reviewRun<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: CampaignId;
+      scheduledFor?: string | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CampaignsReviewRunResponses, CampaignsReviewRunErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "scheduledFor" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "campaignsReviewRun",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          CampaignsReviewRunResponses,
+          CampaignsReviewRunErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/campaigns/{id}/review",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * List campaign runs
    *
    * Returns a campaign's runs, newest first, optionally filtered by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
@@ -3708,12 +3486,13 @@ export class Campaigns {
   /**
    * Schedule a campaign run
    *
-   * Schedules an email campaign run at the absolute ISO-8601 instant in scheduledFor, or immediately when omitted. The optional Idempotency-Key header is scoped to the organization and replays return the original run. A service announcement runs once: repeating the call with the same scheduledFor, or again without one, returns that run at any later time and with any key, and a different scheduledFor fails with ConflictError. Scheduling refuses with ValidationError when the sending namespace has no sending setup: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError; retry after setup finishes. An email campaign must carry the brand footer: it is refused with CampaignFooterRequiredError when its footer is off and its template renders no BrandFooter, and with BrandAddressRequiredError when a brand that signs it off has no postal address.
+   * Schedules an email campaign run at the absolute ISO-8601 instant in scheduledFor, or immediately when omitted. The optional Idempotency-Key header is scoped to the organization and replays return the original run, whatever has changed since. A key first used with a reviewDigest or another scheduledFor is refused with ConflictError code request_reused when the reviewed intent differs. A campaign prepared from a draft that was edited since is refused with code review_changed until it is prepared again. A service announcement runs once: repeating the call with the same scheduledFor, or again without one, returns that run at any later time and with any key, and a different scheduledFor fails with ConflictError. Scheduling refuses with ValidationError when the sending namespace has no sending setup: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError; retry after setup finishes. An email campaign must carry the brand footer: it is refused with CampaignFooterRequiredError when its footer is off and its template renders no BrandFooter, and with BrandAddressRequiredError when a brand that signs it off has no postal address.
    */
   public static scheduleRun<ThrowOnError extends boolean = false>(
     parameters: {
       id: CampaignId;
       scheduledFor?: string | null | undefined;
+      reviewDigest?: string | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<CampaignsScheduleRunResponses, CampaignsScheduleRunErrors, ThrowOnError> {
@@ -3724,6 +3503,7 @@ export class Campaigns {
           args: [
             { in: "path", key: "id" },
             { in: "body", key: "scheduledFor" },
+            { in: "body", key: "reviewDigest" },
           ],
         },
       ],
@@ -4068,6 +3848,273 @@ export class Campaigns {
 
 export class Campaigns2 {
   static campaigns = Campaigns;
+}
+
+export class CampaignDrafts {
+  /**
+   * List campaign drafts
+   *
+   * Returns drafts still being written, last edited first. A draft leaves this list once a run uses it. If someone edited the campaign itself before that run, the draft stays here with no campaign. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
+   */
+  public static list<ThrowOnError extends boolean = false>(
+    parameters?: {
+      newsletterId?: NewsletterId | undefined;
+      path?: string | undefined;
+      search?: string | undefined;
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CampaignDraftsListResponses, CampaignDraftsListErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "newsletterId" },
+            { in: "query", key: "path" },
+            { in: "query", key: "search" },
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "campaignDraftsList",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          CampaignDraftsListResponses,
+          CampaignDraftsListErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/campaign-drafts",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Create a campaign draft
+   *
+   * Saves an email campaign someone is still writing. It can miss a topic, an audience or any of its words, and `problems` says what is left. Nothing is sent and no campaign exists until you call prepare. Repeat a call with the same Idempotency-Key to get the same draft back.
+   */
+  public static create<ThrowOnError extends boolean = false>(
+    parameters: {
+      document: CampaignDraftDocumentWritable;
+      namespaceId?: NamespaceId | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CampaignDraftsCreateResponses, CampaignDraftsCreateErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "document" },
+            { in: "body", key: "namespaceId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "campaignDraftsCreate",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          CampaignDraftsCreateResponses,
+          CampaignDraftsCreateErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/campaign-drafts",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get a campaign draft
+   *
+   * Returns a draft with its content, audience, revision and problems.
+   */
+  public static get<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: CampaignDraftId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CampaignDraftsGetResponses, CampaignDraftsGetErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "campaignDraftsGet",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          CampaignDraftsGetResponses,
+          CampaignDraftsGetErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/campaign-drafts/{id}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Save a campaign draft
+   *
+   * Replaces the whole draft document. Name the revision you edited: if someone has saved since, this fails with ConflictError code stale_revision and changes nothing. Saving makes an earlier review out of date.
+   */
+  public static replace<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: CampaignDraftId;
+      expectedRevision: CampaignDraftRevision;
+      document: CampaignDraftDocumentWritable;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CampaignDraftsReplaceResponses, CampaignDraftsReplaceErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "document" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "campaignDraftsReplace",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).put<
+          CampaignDraftsReplaceResponses,
+          CampaignDraftsReplaceErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/campaign-drafts/{id}",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Discard a campaign draft
+   *
+   * Deletes a draft and archives the campaign it was prepared into. It can't be undone. A campaign someone has edited since stays as it is. A draft whose campaign has a run can't be discarded.
+   */
+  public static discard<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: CampaignDraftId;
+      expectedRevision: CampaignDraftRevision;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CampaignDraftsDiscardResponses, CampaignDraftsDiscardErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "expectedRevision" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "campaignDraftsDiscard",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          CampaignDraftsDiscardResponses,
+          CampaignDraftsDiscardErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/campaign-drafts/{id}/discard",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Prepare a campaign draft
+   *
+   * Writes a finished draft into its one campaign, creating it the first time, so you can review and schedule it with campaigns.reviewRun and campaigns.scheduleRun. It never sends or schedules. Preparing the same revision again changes nothing and returns the same campaign.
+   */
+  public static prepare<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: CampaignDraftId;
+      expectedRevision: CampaignDraftRevision;
+      separate?: boolean | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<CampaignDraftsPrepareResponses, CampaignDraftsPrepareErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "separate" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "campaignDraftsPrepare",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          CampaignDraftsPrepareResponses,
+          CampaignDraftsPrepareErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/campaign-drafts/{id}/prepare",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+}
+
+export class CampaignDrafts2 {
+  static campaignDrafts = CampaignDrafts;
 }
 
 export class Email {
@@ -9326,6 +9373,7 @@ export class Journeys {
       id: JourneyId;
       revision: string;
       definition: JourneyDefinitionWritable;
+      presentation?: JourneyPresentationWritable | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<JourneysReplaceDraftResponses, JourneysReplaceDraftErrors, ThrowOnError> {
@@ -9337,6 +9385,7 @@ export class Journeys {
             { in: "path", key: "id" },
             { in: "body", key: "revision" },
             { in: "body", key: "definition" },
+            { in: "body", key: "presentation" },
           ],
         },
       ],
@@ -9353,6 +9402,58 @@ export class Journeys {
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
           url: "/v1/journeys/{id}/draft",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Simulate a journey
+   *
+   * Walks synthetic contacts through the draft or a published version and returns the path each takes, why, the messages it would send, and the paths no contact took. It sends nothing, places no calls, notifies no webhooks, and changes no contact, tag, or run. Each case states the facts the walk may read. A step that depends on a fact the case omits, such as permission or a delivery result, ends the case as unknown. A journey with a step that sends a template requires a key with templates:read; without it the request returns 403.
+   */
+  public static simulate<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: JourneyId;
+      revision?: string | undefined;
+      version?: number | undefined;
+      graph?: JourneyWorkingGraph | undefined;
+      startsAt?: string | undefined;
+      cases: Array<JourneySimulationCaseWritable>;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<JourneysSimulateResponses, JourneysSimulateErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "revision" },
+            { in: "body", key: "version" },
+            { in: "body", key: "graph" },
+            { in: "body", key: "startsAt" },
+            { in: "body", key: "cases" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "journeysSimulate",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          JourneysSimulateResponses,
+          JourneysSimulateErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/journeys/{id}/simulate",
           ...options,
           ...params,
           body: params.body ?? {},
@@ -12925,6 +13026,206 @@ export class Issues {
         }),
     );
   }
+
+  /**
+   * List an issue's saved versions
+   *
+   * Lists the saved commits that changed one issue, newest first, numbered from the first. Pass the lowest number received as before to read older ones. Every page also lists the campaign runs that sent the issue, cancelled runs included, each with the version it sent. Requires newsletters and email.
+   */
+  public static versions<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: NewsletterId;
+      path: string;
+      limit?: number | null | undefined;
+      before?: number | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    NewsletterIssuesVersionsResponses,
+    NewsletterIssuesVersionsErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "path" },
+            { in: "query", key: "limit" },
+            { in: "query", key: "before" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "newsletterIssuesVersions",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          NewsletterIssuesVersionsResponses,
+          NewsletterIssuesVersionsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/newsletters/{id}/issues/versions",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Read a saved version of an issue
+   *
+   * Reads one issue's Markdown at a saved commit. Unsaved draft changes do not affect it. Requires newsletters and email.
+   */
+  public static version<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: NewsletterId;
+      path: string;
+      commit: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<NewsletterIssuesVersionResponses, NewsletterIssuesVersionErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "path" },
+            { in: "query", key: "commit" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "newsletterIssuesVersion",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          NewsletterIssuesVersionResponses,
+          NewsletterIssuesVersionErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/newsletters/{id}/issues/version",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Render a saved version of an issue
+   *
+   * Renders an issue to email or web with the layout and styles saved in the same commit, and lists the shared files the draft now holds differently. Requires newsletters and email.
+   */
+  public static renderVersion<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: NewsletterId;
+      path: string;
+      commit: string;
+      fixture?: string | null | undefined;
+      target: "email" | "web";
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    NewsletterIssuesRenderVersionResponses,
+    NewsletterIssuesRenderVersionErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "path" },
+            { in: "body", key: "commit" },
+            { in: "body", key: "fixture" },
+            { in: "body", key: "target" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "newsletterIssuesRenderVersion",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          NewsletterIssuesRenderVersionResponses,
+          NewsletterIssuesRenderVersionErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/newsletters/{id}/issues/versions/render",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Restore a saved version of an issue
+   *
+   * Replaces one issue's draft with its Markdown at a saved commit, under revision and branch-head fences. Other issues, the shared layout, saved commits and scheduled sends do not change. Save separately to create a Git commit. Requires newsletters and email.
+   */
+  public static restore<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: NewsletterId;
+      path: string;
+      commit: string;
+      expectedRevision: string;
+      expectedHead: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<NewsletterIssuesRestoreResponses, NewsletterIssuesRestoreErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "path" },
+            { in: "body", key: "commit" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "expectedHead" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "newsletterIssuesRestore",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          NewsletterIssuesRestoreResponses,
+          NewsletterIssuesRestoreErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/newsletters/{id}/issues/restore",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
 }
 
 export class Domains {
@@ -14326,7 +14627,7 @@ export class Templates {
   /**
    * Create a template from a website
    *
-   * Checks that the website is a public page Samva can read, creates an email template project from Samva's canonical TSX starter, and returns the template with status 201 and the request that makes the template assistant match the site. The assistant runs when the request is sent in the editor; it rebuilds the project's theme and blocks from the site and proposes a brand that applies only after the customer approves it. A 422 names why the site cannot be matched: not a web address, not public, no answer, a missing page, refused automated visits, or not a web page.
+   * Checks that the website is a public page Samva can read, creates an email template project from Samva's canonical starter, and returns the template with status 201 and the request that makes the template assistant match the site. The assistant runs when the request is sent in the editor; it rebuilds the project's theme and components from the site and proposes a brand that applies only after the customer approves it. A 422 names why the site cannot be matched: not a web address, not public, no answer, a missing page, refused automated visits, or not a web page.
    */
   public static createFromWebsite<ThrowOnError extends boolean = false>(
     parameters: {
@@ -14376,7 +14677,7 @@ export class Templates {
   /**
    * Add a template entry
    *
-   * Registers a `.tsx` file under `templates/` or `emails/` in an existing project as an email or WhatsApp template and returns status 201. The source determines the channel when available. If the entry declares both channels, email is selected unless you pass a channel. For a local or unwritten file, pass its channel or omit it to register email. Publishing checks the channel against the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.
+   * Registers `templates/<name>/email.html` or `templates/<name>/whatsapp.html` in an existing project as a template and returns status 201. `emails/` works as the first folder too. The file name states the channel, and the file can still be unwritten. Publishing reads it from the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.
    */
   public static addEntry<ThrowOnError extends boolean = false>(
     parameters: {
@@ -17746,6 +18047,51 @@ export class Mailboxes {
   }
 
   /**
+   * Find mailboxes by address
+   *
+   * Returns the mailboxes the caller can see with every address each one receives at and what the caller may do there, newest first. Pass `address` to find the mailbox behind an exact address, including an alias. Repeat it to look up several. An address with no match is not in the caller's reach: it may not exist in this organization, or its mailbox is not shared with them. A phone number can match more than one mailbox. Pass `nextCursor` back as `cursor` for the next page.
+   */
+  public static listIdentities<ThrowOnError extends boolean = false>(
+    parameters?: {
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+      address?: string | Array<string> | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesListIdentitiesResponses, MailboxesListIdentitiesErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+            { in: "query", key: "address" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListIdentities",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListIdentitiesResponses,
+          MailboxesListIdentitiesErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/identities",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Delete a mailbox
    *
    * Deletes a mailbox with its endpoints, threads, drafts, and history. The messages it received retain their privacy. The mailbox leaves every API key scope and webhook endpoint filter that named it; a key or endpoint left with no mailbox is disabled. A signed-in organization owner may delete a former member's personal mailbox without reading it.
@@ -18601,11 +18947,12 @@ export class Mailboxes {
   /**
    * List threads across your mailboxes
    *
-   * Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` to see whose turn each email and WhatsApp thread is, who wrote the last outbound message and, in `pendingReply`, whether a reply is already waiting for approval, being sent or unconfirmed. A thread needs your reply when `replyEvidence.waitingOn` is `us` and `pendingReply` is absent. Review ambiguous and automatic mail before acting. For email, the evidence includes the version a guarded follow-up needs. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.
+   * Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` to see whose turn each email and WhatsApp thread is, who wrote the last outbound message and, in `pendingReply`, whether a reply is already waiting for approval, being sent or unconfirmed. A thread needs your reply when `replyEvidence.waitingOn` is `us` and `pendingReply` is absent. Review ambiguous and automatic mail before acting. For email, the evidence includes the version a guarded follow-up needs. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Set `includeCoverage=true` to see which mailboxes the list covered: requested mailboxes the caller cannot read are otherwise left out silently. Other filters and cursor pagination match the per-mailbox list.
    */
   public static listOrganizationThreads<ThrowOnError extends boolean = false>(
     parameters?: {
       includeReplyEvidence?: boolean | null | undefined;
+      includeCoverage?: boolean | null | undefined;
       limit?: number | null | undefined;
       cursor?: string | undefined;
       after?: string | undefined;
@@ -18641,6 +18988,7 @@ export class Mailboxes {
         {
           args: [
             { in: "query", key: "includeReplyEvidence" },
+            { in: "query", key: "includeCoverage" },
             { in: "query", key: "limit" },
             { in: "query", key: "cursor" },
             { in: "query", key: "after" },
@@ -18679,6 +19027,53 @@ export class Mailboxes {
         >({
           security: [{ name: "x-api-key", type: "apiKey" }],
           url: "/v1/mailboxes/threads",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Read several threads
+   *
+   * Reads up to 10 threads from any mailboxes in one call, each with its newest messages as bounded plain text, whose turn it is and any reply already waiting. Items come back in the order you asked for them. A thread that does not exist or that the caller cannot read comes back as `notFound` without failing the others. Reading changes nothing: threads stay unread. Use `GET .../threads/{threadId}/content` for HTML bodies and older messages.
+   */
+  public static batchGetThreads<ThrowOnError extends boolean = false>(
+    parameters: {
+      threadId: MailboxThreadId | Array<MailboxThreadId>;
+      messages?: number | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesBatchGetThreadsResponses,
+    MailboxesBatchGetThreadsErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "threadId" },
+            { in: "query", key: "messages" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesBatchGetThreads",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesBatchGetThreadsResponses,
+          MailboxesBatchGetThreadsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/threads/batch",
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
@@ -22818,7 +23213,7 @@ export class Policies {
   /**
    * Clear decision rules
    *
-   * Clears this scope's rules and instructions only when ifVersion matches, and returns the next version. For a connection, pass the approval request’s connectionId as id. The stored version is retained. Other scopes and subject defaults continue to apply. An API key with organization-wide reach may clear another key's policy; clearing its own key, a mailbox that holds rules, the organization, a connection, or an agent returns 403.
+   * Clears this scope's rules and instructions only when ifVersion matches, and returns the next version. For a connection, pass the connectionId from an approval receipt as id. The stored version is retained. Other scopes and subject defaults continue to apply. An API key with organization-wide reach may clear another key's policy; clearing its own key, a mailbox that holds rules, the organization, a connection, or an agent returns 403.
    */
   public static deletePolicy<ThrowOnError extends boolean = false>(
     parameters: {
@@ -22863,7 +23258,7 @@ export class Policies {
   /**
    * Get decision rules
    *
-   * Returns the rules and instructions for an organization, OAuth connection, mailbox, API key, or agent in the current organization. For a connection, pass the approval request’s opaque connectionId unchanged as id. An agent scope holds the rules added by approving its actions with `always`; they apply on top of the agent's published rules. An unset policy has version 0 and no rules or presets.
+   * Returns the rules and instructions for an organization, OAuth connection, mailbox, API key, or agent in the current organization. For a connection, pass the opaque connectionId from an approval receipt unchanged as id. An agent scope holds the rules added by approving its actions with `always`; they apply on top of the agent's published rules. An unset policy has version 0 and no rules or presets.
    */
   public static getPolicy<ThrowOnError extends boolean = false>(
     parameters: {
@@ -22906,7 +23301,7 @@ export class Policies {
   /**
    * Set decision rules
    *
-   * Replaces this scope's rules and instructions only when ifVersion matches its current version. For a connection, pass the approval request’s connectionId as id. A stale version returns a conflict. More specific scopes replace defaults; atLeast floors remain binding. Identical rule matches in one scope are rejected. Operation rules match exact group.endpoint IDs or group.*. Operations can run, hold for a person, or be refused. A model rule holds for a person. Owners review held operations by default. Set approvers to [owner, admin] to include administrators. An API key changes policy only with organization-wide reach (full access, no namespace, owned by an organization owner or admin): it may set any rule on another key, and on a mailbox it can configure only add atLeast person or never floors or decide: never rules while keeping every existing rule. Its own key, the organization, connections, and agents return 403; a person changes those.
+   * Replaces this scope's rules and instructions only when ifVersion matches its current version. For a connection, pass the connectionId from an approval receipt as id. A stale version returns a conflict. More specific scopes replace defaults; atLeast floors remain binding. Identical rule matches in one scope are rejected. Operation rules match exact group.endpoint IDs or group.*. Operations can run, hold for a person, or be refused. A model rule holds for a person. Owners review held operations by default. Set approvers to [owner, admin] to include administrators. An API key changes policy only with organization-wide reach (full access, no namespace, owned by an organization owner or admin): it may set any rule on another key, and on a mailbox it can configure only add atLeast person or never floors or decide: never rules while keeping every existing rule. Its own key, the organization, connections, and agents return 403; a person changes those.
    */
   public static setPolicy<ThrowOnError extends boolean = false>(
     parameters: {
@@ -25036,20 +25431,6 @@ export class TemplateRegistrations2 {
   static templateRegistrations = TemplateRegistrations;
 }
 
-Object.assign(ApprovalRequests.create, { operation: "approvalRequestsCreate" });
-
-Object.assign(ApprovalRequests.propose, { operation: "approvalRequestsPropose" });
-
-Object.assign(ApprovalRequests.get, { operation: "approvalRequestsGet" });
-
-Object.assign(ApprovalRequests.review, { operation: "approvalRequestsReview" });
-
-Object.assign(ApprovalRequests.approve, { operation: "approvalRequestsApprove" });
-
-Object.assign(ApprovalRequests.approveAll, { operation: "approvalRequestsApproveAll" });
-
-Object.assign(ApprovalRequests.reject, { operation: "approvalRequestsReject" });
-
 Object.assign(Messages.list, { operation: "messagesList" });
 
 Object.assign(Messages.send, { operation: "messagesSend" });
@@ -25152,6 +25533,8 @@ Object.assign(Campaigns.update, { operation: "campaignsUpdate" });
 
 Object.assign(Campaigns.archive, { operation: "campaignsArchive" });
 
+Object.assign(Campaigns.reviewRun, { operation: "campaignsReviewRun" });
+
 Object.assign(Campaigns.listRuns, { operation: "campaignsListRuns" });
 
 Object.assign(Campaigns.scheduleRun, { operation: "campaignsScheduleRun" });
@@ -25169,6 +25552,18 @@ Object.assign(Campaigns.resumeRun, { operation: "campaignsResumeRun" });
 Object.assign(Campaigns.cancelRun, { operation: "campaignsCancelRun" });
 
 Object.assign(Campaigns.listRecipients, { operation: "campaignsListRecipients" });
+
+Object.assign(CampaignDrafts.list, { operation: "campaignDraftsList" });
+
+Object.assign(CampaignDrafts.create, { operation: "campaignDraftsCreate" });
+
+Object.assign(CampaignDrafts.get, { operation: "campaignDraftsGet" });
+
+Object.assign(CampaignDrafts.replace, { operation: "campaignDraftsReplace" });
+
+Object.assign(CampaignDrafts.discard, { operation: "campaignDraftsDiscard" });
+
+Object.assign(CampaignDrafts.prepare, { operation: "campaignDraftsPrepare" });
 
 Object.assign(Email.getDeliverabilityInsights, { operation: "emailGetDeliverabilityInsights" });
 
@@ -25420,6 +25815,8 @@ Object.assign(Journeys.update, { operation: "journeysUpdate" });
 
 Object.assign(Journeys.replaceDraft, { operation: "journeysReplaceDraft" });
 
+Object.assign(Journeys.simulate, { operation: "journeysSimulate" });
+
 Object.assign(Journeys.publish, { operation: "journeysPublish" });
 
 Object.assign(Journeys.pause, { operation: "journeysPause" });
@@ -25587,6 +25984,14 @@ Object.assign(Issues.render, { operation: "newsletterIssuesRender" });
 Object.assign(Issues.head, { operation: "newsletterIssuesHead" });
 
 Object.assign(Issues.history, { operation: "newsletterIssuesHistory" });
+
+Object.assign(Issues.versions, { operation: "newsletterIssuesVersions" });
+
+Object.assign(Issues.version, { operation: "newsletterIssuesVersion" });
+
+Object.assign(Issues.renderVersion, { operation: "newsletterIssuesRenderVersion" });
+
+Object.assign(Issues.restore, { operation: "newsletterIssuesRestore" });
 
 Object.assign(Domains.list, { operation: "newsletterDomainsList" });
 
@@ -25810,6 +26215,8 @@ Object.assign(Mailboxes.list, { operation: "mailboxesList" });
 
 Object.assign(Mailboxes.create, { operation: "mailboxesCreate" });
 
+Object.assign(Mailboxes.listIdentities, { operation: "mailboxesListIdentities" });
+
 Object.assign(Mailboxes.remove, { operation: "mailboxesRemove" });
 
 Object.assign(Mailboxes.get, { operation: "mailboxesGet" });
@@ -25851,6 +26258,8 @@ Object.assign(Mailboxes.getNeedsYou, { operation: "mailboxesGetNeedsYou" });
 Object.assign(Mailboxes.listOrganizationDrafts, { operation: "mailboxesListOrganizationDrafts" });
 
 Object.assign(Mailboxes.listOrganizationThreads, { operation: "mailboxesListOrganizationThreads" });
+
+Object.assign(Mailboxes.batchGetThreads, { operation: "mailboxesBatchGetThreads" });
 
 Object.assign(Mailboxes.listThreads, { operation: "mailboxesListThreads" });
 

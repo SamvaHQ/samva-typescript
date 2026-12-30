@@ -1,6 +1,6 @@
 {
   "name": "samva",
-  "version": "0.73.1",
+  "version": "0.74.0",
   "description": "TypeScript SDK for the Samva email and WhatsApp API",
   "keywords": [
     "api-client",
@@ -88,10 +88,6 @@
       "types": "./dist/effect/api-keys.d.ts",
       "import": "./dist/effect/api-keys.js"
     },
-    "./effect/approval-requests": {
-      "types": "./dist/effect/approval-requests.d.ts",
-      "import": "./dist/effect/approval-requests.js"
-    },
     "./effect/attachments": {
       "types": "./dist/effect/attachments.d.ts",
       "import": "./dist/effect/attachments.js"
@@ -99,6 +95,10 @@
     "./effect/brands": {
       "types": "./dist/effect/brands.d.ts",
       "import": "./dist/effect/brands.js"
+    },
+    "./effect/campaign-drafts": {
+      "types": "./dist/effect/campaign-drafts.d.ts",
+      "import": "./dist/effect/campaign-drafts.js"
     },
     "./effect/campaigns": {
       "types": "./dist/effect/campaigns.d.ts",
@@ -268,12 +268,13 @@
   "scripts": {
     "build": "NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=8192\" stagger run -- tsdown && stagger run -- tsc --project tsconfig.build.json && bun run scripts/rewrite-declaration-specifiers.ts",
     "prepack": "bun run build",
-    "generate:openapi": "bun run scripts/openapi.ts",
-    "generate:promises": "bun run codegen/generate-promises.ts && bun run scripts/generate-promise-errors.ts && oxfmt --config=../../oxfmt.config.ts src/client src/promises/errors.gen.ts src/promises/types.gen.ts",
-    "generate:effect": "bun run codegen/generate-effect.ts && bun run codegen/generate-registry.ts && bun run codegen/normalize-effect.ts",
-    "generate": "bun run --filter @samva/openapi build && bun run generate:openapi && bun run generate:promises && bun run generate:effect",
+    "openapi:generate": "bun run scripts/openapi.ts",
+    "promises:generate": "bun run codegen/generate-promises.ts && bun run scripts/generate-promise-errors.ts && oxfmt --config=../../oxfmt.config.ts src/client src/promises/errors.gen.ts src/promises/types.gen.ts",
+    "effect:generate": "bun run codegen/generate-effect.ts && bun run codegen/generate-registry.ts && bun run codegen/normalize-effect.ts",
+    "generate": "bun run --filter @samva/openapi build && bun run client:generate",
+    "client:generate": "bun run openapi:generate && bun run promises:generate && bun run effect:generate",
     "test": "stagger run -- vitest run --root ../.. --project packages packages/sdk/tests",
-    "test:generation": "stagger run -- bun run scripts/check-generation.ts",
+    "test:generation": "bun run --filter @samva/openapi build && stagger run -- bun run ../../scripts/dev/check-sdk.ts",
     "test:packed": "bun run build && stagger run -- bun run scripts/test-packed-consumers.ts",
     "test:tarball": "bun run build && stagger run -- bun run scripts/check-tarball.ts",
     "test:startup": "bun run build && stagger run -- bun run scripts/check-startup.ts",
@@ -281,7 +282,7 @@
     "typecheck": "stagger run -- effect-tsgo tsrs --noEmit && stagger run -- effect-tsgo tsrs --noEmit -p codegen/tsconfig.json && stagger run -- effect-tsgo tsrs --noEmit -p tests/tsconfig.json && stagger run -- effect-tsgo tsrs --noEmit --project tests/parity/tsconfig.json"
   },
   "dependencies": {
-    "@samva/webhooks": "workspace:0.73.1"
+    "@samva/webhooks": "workspace:0.74.0"
   },
   "devDependencies": {
     "@effect/openapi-generator": "catalog:effect",
@@ -292,7 +293,7 @@
     "@types/node": "catalog:",
     "effect": "catalog:effect",
     "esbuild": "0.28.2",
-    "tsdown": "0.23.11",
+    "tsdown": "0.23.13",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

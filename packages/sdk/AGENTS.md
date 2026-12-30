@@ -68,7 +68,7 @@ A mailbox email endpoint's `sendingStatus` (`mailboxes.get`) reports the address
 Each SDK method is named for its API operation, so a REST `DELETE` is `remove` (`mailboxes.remove`,
 `namespaces.remove`, `webhooks.remove`, `email.removeDomain`, `newsletters.domains.remove`). The
 exceptions include `phoneNumbers.releasePhoneNumber`, `apiKeys.revoke`, `whatsappSetupLinks.revoke`, `campaigns.archive`,
-`templates.delete`, `templates.deleteProject`, and `templateShareLinks.delete`. The identity call is
+`campaignDrafts.discard`, `templates.delete`, `templates.deleteProject`, and `templateShareLinks.delete`. The identity call is
 `whoami.get()`. `apiKeys.create` and `apiKeys.rotate` return the secret in `key`; destructure it and
 keep the response out of logs.
 
@@ -108,6 +108,13 @@ and per-channel subscription preferences. `setSubscriptions` writes explicit `su
 `subscriptions.subscribe` requires `topicId` and requests recipient confirmation; acceptance
 does not create a confirmed contact or subscription. A topic campaign requires `audience.topicId`,
 and email content accepts `topicId`.
+
+Write an email campaign as a draft when a person will finish or check it. `campaignDrafts.create`
+saves unfinished work and `problems` lists what is left. Replace, discard and prepare carry
+`expectedRevision`. On a `stale_revision` conflict read the draft again and merge, never overwrite.
+`campaignDrafts.prepare` returns the `campaignId` and sends nothing. Then call `campaigns.reviewRun`
+and pass its `digest` to `campaigns.scheduleRun` as `reviewDigest`. On `review_changed`, review
+again and show the new result before scheduling.
 
 For a [service announcement](https://samva.dev/docs/channels/email/service-announcements),
 check `campaigns.list.page({ revision, namespaceId })` before creating a draft. Use

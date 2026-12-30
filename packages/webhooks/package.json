@@ -1,6 +1,6 @@
 {
   "name": "@samva/webhooks",
-  "version": "0.73.1",
+  "version": "0.74.0",
   "description": "Runtime-neutral verification for Samva webhook deliveries",
   "keywords": [
     "samva",
@@ -69,10 +69,10 @@
     "@effect/tsgo": "catalog:",
     "@effect/vitest": "catalog:effect",
     "@samva/openapi": "workspace:*",
-    "ajv": "^8.20.0",
+    "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1",
     "effect": "catalog:effect",
-    "tsdown": "0.23.11",
+    "tsdown": "0.23.13",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

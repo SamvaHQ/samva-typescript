@@ -47,9 +47,9 @@ import {
   Analytics as analytics,
   Answering as answering,
   ApiKeys as apiKeys,
-  ApprovalRequests as approvalRequests,
   Attachments as attachments,
   Brands as brands,
+  CampaignDrafts as campaignDrafts,
   Campaigns as campaigns,
   ContactGroups as contactGroups,
   ContactEvents as contactEvents,
@@ -613,6 +613,7 @@ export interface SamvaRawClient {
   readonly templateRegistrations: typeof templateRegistrations;
   readonly templateShareLinks: typeof templateShareLinks;
 
+  readonly campaignDrafts: typeof campaignDrafts;
   readonly campaigns: typeof campaigns;
   readonly email: typeof email;
   readonly media: typeof media;
@@ -623,7 +624,6 @@ export interface SamvaRawClient {
   readonly webhooks: typeof webhooks;
   readonly operations: typeof operations;
   readonly apiKeys: typeof apiKeys;
-  readonly approvalRequests: typeof approvalRequests;
   readonly organizations: typeof organizations;
   readonly policies: typeof policies;
   readonly attachments: typeof attachments;
@@ -671,6 +671,7 @@ export interface SamvaClient {
   readonly templateRegistrations: DirectService<typeof templateRegistrations>;
   readonly templateShareLinks: DirectService<typeof templateShareLinks>;
 
+  readonly campaignDrafts: DirectService<typeof campaignDrafts>;
   readonly campaigns: DirectService<typeof campaigns>;
   readonly email: ReturnType<typeof createPromiseEmailService>;
   readonly media: DirectService<typeof media>;
@@ -681,7 +682,6 @@ export interface SamvaClient {
   readonly webhooks: DirectService<typeof webhooks>;
   readonly operations: DirectService<typeof operations>;
   readonly apiKeys: DirectService<typeof apiKeys>;
-  readonly approvalRequests: DirectService<typeof approvalRequests>;
   readonly organizations: DirectService<typeof organizations>;
   readonly policies: DirectService<typeof policies>;
   readonly attachments: DirectService<typeof attachments>;
@@ -766,6 +766,7 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     templateRegistrations: createBoundService(templateRegistrations, clientInstance),
     templateShareLinks: createBoundService(templateShareLinks, clientInstance),
 
+    campaignDrafts: createBoundService(campaignDrafts, clientInstance),
     campaigns: createBoundService(campaigns, clientInstance),
     email: createBoundService(email, clientInstance),
     media: createBoundService(media, clientInstance),
@@ -779,7 +780,6 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     webhooks: createBoundService(webhooks, clientInstance),
     operations: createBoundService(operations, clientInstance),
     apiKeys: createBoundService(apiKeys, clientInstance),
-    approvalRequests: createBoundService(approvalRequests, clientInstance),
     organizations: createBoundService(organizations, clientInstance),
     policies: createBoundService(policies, clientInstance),
     attachments: createBoundService(attachments, clientInstance),
@@ -828,6 +828,7 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     templateRegistrations: createDirectService(raw.templateRegistrations),
     templateShareLinks: createDirectService(raw.templateShareLinks),
 
+    campaignDrafts: createDirectService(raw.campaignDrafts),
     campaigns: createDirectService(raw.campaigns),
     email: createPromiseEmailService(clientInstance),
     media: createDirectService(raw.media),
@@ -838,7 +839,6 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     webhooks: createDirectService(raw.webhooks),
     operations: createDirectService(raw.operations),
     apiKeys: createDirectService(raw.apiKeys),
-    approvalRequests: createDirectService(raw.approvalRequests),
     organizations: createDirectService(raw.organizations),
     policies: createDirectService(raw.policies),
     attachments: createDirectService(raw.attachments),

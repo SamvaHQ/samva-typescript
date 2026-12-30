@@ -15,10 +15,10 @@ import {
   Analytics,
   Answering,
   ApiKeys,
-  ApprovalRequests,
   Attachments,
   Brands,
   Calls,
+  CampaignDrafts,
   Campaigns,
   ContactGroups,
   Contacts,
@@ -53,10 +53,10 @@ import * as agentsOperations from "../../src/effect/descriptors/agents";
 import * as analyticsOperations from "../../src/effect/descriptors/analytics";
 import * as answeringOperations from "../../src/effect/descriptors/answering";
 import * as apiKeysOperations from "../../src/effect/descriptors/api-keys";
-import * as approvalRequestsOperations from "../../src/effect/descriptors/approval-requests";
 import * as attachmentsOperations from "../../src/effect/descriptors/attachments";
 import * as brandsOperations from "../../src/effect/descriptors/brands";
 import * as callsOperations from "../../src/effect/descriptors/calls";
+import * as campaignDraftsOperations from "../../src/effect/descriptors/campaign-drafts";
 import * as campaignsOperations from "../../src/effect/descriptors/campaigns";
 import * as contactGroupsOperations from "../../src/effect/descriptors/contact-groups";
 import * as contactsOperations from "../../src/effect/descriptors/contacts";
@@ -118,10 +118,10 @@ const effectModules = {
   analytics: Analytics,
   answering: Answering,
   apiKeys: ApiKeys,
-  approvalRequests: ApprovalRequests,
   attachments: Attachments,
   brands: Brands,
   calls: Calls,
+  campaignDrafts: CampaignDrafts,
   campaigns: Campaigns,
   contactGroups: ContactGroups,
   contacts: Contacts,
@@ -166,10 +166,10 @@ const descriptorTables = {
   analytics: analyticsOperations,
   answering: answeringOperations,
   apiKeys: apiKeysOperations,
-  approvalRequests: approvalRequestsOperations,
   attachments: attachmentsOperations,
   brands: brandsOperations,
   calls: callsOperations,
+  campaignDrafts: campaignDraftsOperations,
   campaigns: campaignsOperations,
   contactGroups: contactGroupsOperations,
   contacts: contactsOperations,

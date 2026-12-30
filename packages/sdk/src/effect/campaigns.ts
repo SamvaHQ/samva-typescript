@@ -8,6 +8,7 @@ import {
   campaignsGet,
   campaignsUpdate,
   campaignsArchive,
+  campaignsReviewRun,
   campaignsScheduleRun,
   campaignsListRuns,
   campaignsExcludeRecipients,
@@ -27,6 +28,7 @@ import {
   CampaignsGetEndpoint,
   CampaignsUpdateEndpoint,
   CampaignsArchiveEndpoint,
+  CampaignsReviewRunEndpoint,
   CampaignsScheduleRunEndpoint,
   CampaignsListRunsEndpoint,
   CampaignsExcludeRecipientsEndpoint,
@@ -74,6 +76,11 @@ export const archive = /* @__PURE__ */ operation(
   "campaignsArchive",
   CampaignsArchiveEndpoint,
   campaignsArchive,
+);
+export const reviewRun = /* @__PURE__ */ operation(
+  "campaignsReviewRun",
+  CampaignsReviewRunEndpoint,
+  campaignsReviewRun,
 );
 export const scheduleRun = /* @__PURE__ */ operation(
   "campaignsScheduleRun",

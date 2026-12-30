@@ -41,6 +41,13 @@ export const journeysReplaceDraft = {
   paginated: false,
   call: { kind: "pathPayload", paths: ["id"] },
 } as const;
+export const journeysSimulate = {
+  group: "Journeys",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
+} as const;
 export const journeysPublish = {
   group: "Journeys",
   method: "POST",
