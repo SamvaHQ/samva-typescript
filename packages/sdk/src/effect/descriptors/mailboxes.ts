@@ -797,6 +797,41 @@ export const mailboxesUndoFilterRun = {
   paginated: false,
   call: { kind: "path", paths: ["runId"] },
 } as const;
+export const mailboxesListWaiting = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+  call: { kind: "params" },
+} as const;
+export const mailboxesListFollowUps = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+  call: { kind: "params" },
+} as const;
+export const mailboxesCreateFollowUp = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: true,
+  paginated: false,
+  call: { kind: "payload" },
+} as const;
+export const mailboxesGetFollowUp = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["followUpId"] },
+} as const;
+export const mailboxesUpdateFollowUp = {
+  group: "Mailboxes",
+  method: "PATCH",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["followUpId"] },
+} as const;
 export const mailboxesListSplits = {
   group: "Mailboxes",
   method: "GET",

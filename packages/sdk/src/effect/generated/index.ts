@@ -381,6 +381,10 @@ import {
   MailboxesProposeFilterEndpoint,
   MailboxesAcceptFilterSuggestionEndpoint,
   MailboxesDismissFilterSuggestionEndpoint,
+  MailboxesListFollowUpsEndpoint,
+  MailboxesCreateFollowUpEndpoint,
+  MailboxesGetFollowUpEndpoint,
+  MailboxesUpdateFollowUpEndpoint,
   MailboxesListIdentitiesEndpoint,
   MailboxesGetNeedsYouEndpoint,
   MailboxesListSplitsEndpoint,
@@ -390,6 +394,7 @@ import {
   MailboxesCountSplitsEndpoint,
   MailboxesListOrganizationThreadsEndpoint,
   MailboxesBatchGetThreadsEndpoint,
+  MailboxesListWaitingEndpoint,
 } from "./mailboxes";
 import {
   MediaCreateEndpoint,
@@ -500,6 +505,13 @@ import {
   TemplateRegistrationsGetEndpoint,
 } from "./template-registrations";
 import {
+  TemplateSectionsListEndpoint,
+  TemplateSectionsCreateEndpoint,
+  TemplateSectionsDeleteEndpoint,
+  TemplateSectionsRenameEndpoint,
+  TemplateSectionsInsertEndpoint,
+} from "./template-sections";
+import {
   TemplateShareLinksGetEndpoint,
   TemplateShareLinksCreateEndpoint,
   TemplateShareLinksDeleteEndpoint,
@@ -512,8 +524,10 @@ import {
   TemplatesGetByIdEndpoint,
   TemplatesDeleteEndpoint,
   TemplatesUpdateEndpoint,
+  TemplatesDuplicateEndpoint,
   TemplatesListInputContractsEndpoint,
   TemplatesGetInputContractEndpoint,
+  TemplatesListPublicationsEndpoint,
   TemplatesPublishEndpoint,
   TemplatesGetPublicationEndpoint,
   TemplatesRenderPublicationEndpoint,
@@ -691,6 +705,8 @@ export * from "./policies";
 export * from "./subscriptions";
 
 export * from "./template-share-links";
+
+export * from "./template-sections";
 
 export * from "./templates";
 
@@ -1476,6 +1492,10 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesProposeFilterEndpoint
   | typeof MailboxesAcceptFilterSuggestionEndpoint
   | typeof MailboxesDismissFilterSuggestionEndpoint
+  | typeof MailboxesListFollowUpsEndpoint
+  | typeof MailboxesCreateFollowUpEndpoint
+  | typeof MailboxesGetFollowUpEndpoint
+  | typeof MailboxesUpdateFollowUpEndpoint
   | typeof MailboxesListIdentitiesEndpoint
   | typeof MailboxesGetNeedsYouEndpoint
   | typeof MailboxesListSplitsEndpoint
@@ -1485,6 +1505,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesCountSplitsEndpoint
   | typeof MailboxesListOrganizationThreadsEndpoint
   | typeof MailboxesBatchGetThreadsEndpoint
+  | typeof MailboxesListWaitingEndpoint
 > = HttpApiGroup.make("Mailboxes")
   .add(
     MailboxesListEndpoint,
@@ -1597,6 +1618,10 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesProposeFilterEndpoint,
     MailboxesAcceptFilterSuggestionEndpoint,
     MailboxesDismissFilterSuggestionEndpoint,
+    MailboxesListFollowUpsEndpoint,
+    MailboxesCreateFollowUpEndpoint,
+    MailboxesGetFollowUpEndpoint,
+    MailboxesUpdateFollowUpEndpoint,
     MailboxesListIdentitiesEndpoint,
     MailboxesGetNeedsYouEndpoint,
     MailboxesListSplitsEndpoint,
@@ -1606,6 +1631,7 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesCountSplitsEndpoint,
     MailboxesListOrganizationThreadsEndpoint,
     MailboxesBatchGetThreadsEndpoint,
+    MailboxesListWaitingEndpoint,
   )
   .annotate(
     OpenApi.Description,
@@ -1886,6 +1912,24 @@ const TemplateShareLinksGroupBase: HttpApiGroup.HttpApiGroup<
   .annotate(OpenApi.Description, "Create and maintain share link snapshots.");
 export class TemplateShareLinksGroup extends TemplateShareLinksGroupBase {}
 
+const TemplateSectionsGroupBase: HttpApiGroup.HttpApiGroup<
+  "Template sections",
+  | typeof TemplateSectionsListEndpoint
+  | typeof TemplateSectionsCreateEndpoint
+  | typeof TemplateSectionsDeleteEndpoint
+  | typeof TemplateSectionsRenameEndpoint
+  | typeof TemplateSectionsInsertEndpoint
+> = HttpApiGroup.make("Template sections")
+  .add(
+    TemplateSectionsListEndpoint,
+    TemplateSectionsCreateEndpoint,
+    TemplateSectionsDeleteEndpoint,
+    TemplateSectionsRenameEndpoint,
+    TemplateSectionsInsertEndpoint,
+  )
+  .annotate(OpenApi.Description, "Save parts of a template and insert them into other templates.");
+export class TemplateSectionsGroup extends TemplateSectionsGroupBase {}
+
 const TemplatesGroupBase: HttpApiGroup.HttpApiGroup<
   "Templates",
   | typeof TemplatesListEndpoint
@@ -1893,8 +1937,10 @@ const TemplatesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof TemplatesGetByIdEndpoint
   | typeof TemplatesDeleteEndpoint
   | typeof TemplatesUpdateEndpoint
+  | typeof TemplatesDuplicateEndpoint
   | typeof TemplatesListInputContractsEndpoint
   | typeof TemplatesGetInputContractEndpoint
+  | typeof TemplatesListPublicationsEndpoint
   | typeof TemplatesPublishEndpoint
   | typeof TemplatesGetPublicationEndpoint
   | typeof TemplatesRenderPublicationEndpoint
@@ -1932,8 +1978,10 @@ const TemplatesGroupBase: HttpApiGroup.HttpApiGroup<
     TemplatesGetByIdEndpoint,
     TemplatesDeleteEndpoint,
     TemplatesUpdateEndpoint,
+    TemplatesDuplicateEndpoint,
     TemplatesListInputContractsEndpoint,
     TemplatesGetInputContractEndpoint,
+    TemplatesListPublicationsEndpoint,
     TemplatesPublishEndpoint,
     TemplatesGetPublicationEndpoint,
     TemplatesRenderPublicationEndpoint,
@@ -2211,6 +2259,7 @@ export class SamvaApi extends HttpApi.make("SamvaApi")
     PoliciesGroup,
     SubscriptionsGroup,
     TemplateShareLinksGroup,
+    TemplateSectionsGroup,
     TemplatesGroup,
     TemplateRegistrationsGroup,
     TopicsGroup,

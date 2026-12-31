@@ -327,7 +327,7 @@ export const OrganizationsAssignPersonalMailbox504 = GatewayTimeoutError;
 export type OrganizationsInviteMemberRequestJson = {
   readonly email: string;
   readonly role: "member" | "admin" | "mail_user";
-  readonly mailboxAddress: string;
+  readonly mailboxAddress?: string | null;
   readonly namespaceId?: NamespaceId | null;
 };
 export const OrganizationsInviteMemberRequestJson = /* @__PURE__ */ (() =>
@@ -338,7 +338,15 @@ export const OrganizationsInviteMemberRequestJson = /* @__PURE__ */ (() =>
       Schema.Literal("admin"),
       Schema.Literal("mail_user"),
     ]),
-    mailboxAddress: Schema.String,
+    mailboxAddress: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.annotate({
+          description:
+            "Creates a personal mailbox at this address when the invitation is accepted. It needs a verified receiving domain and mailbox allowance. Omit it to invite the person without a mailbox.",
+        }),
+        Schema.Null,
+      ]),
+    ),
     namespaceId: Schema.optionalKey(Schema.Union([NamespaceId, Schema.Null])),
   }))();
 export type OrganizationsInviteMember200 = {
@@ -346,7 +354,7 @@ export type OrganizationsInviteMember200 = {
   readonly email: string;
   readonly role: "member" | "admin" | "mail_user";
   readonly namespaceId: NamespaceId | null;
-  readonly mailboxAddress: string;
+  readonly mailboxAddress: string | null;
   readonly status: "pending";
 };
 export const OrganizationsInviteMember200 = /* @__PURE__ */ (() =>
@@ -359,7 +367,7 @@ export const OrganizationsInviteMember200 = /* @__PURE__ */ (() =>
       Schema.Literal("mail_user"),
     ]),
     namespaceId: Schema.Union([NamespaceId, Schema.Null]),
-    mailboxAddress: Schema.String,
+    mailboxAddress: Schema.Union([Schema.String, Schema.Null]),
     status: Schema.Literal("pending"),
   }))();
 export type OrganizationsInviteMember400 = MalformedRequestError;
@@ -837,7 +845,7 @@ export const OrganizationsInviteMemberEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Invite an organization member")
     .annotate(
       OpenApi.Description,
-      "Invites a member with a personal mailbox address. A namespace confines the member and their credentials to its resources and requires a verified receiving domain in that namespace.",
+      "Invites a person by email with a role. A namespace confines the member and their credentials to its resources. Pass `mailboxAddress` to also reserve a personal mailbox, or assign one after they join.",
     ))();
 export const OrganizationsGetPersonalMailboxAddressOptionsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get(
@@ -862,7 +870,7 @@ export const OrganizationsGetPersonalMailboxAddressOptionsEndpoint = /* @__PURE_
     .annotate(OpenApi.Summary, "Get personal address domains")
     .annotate(
       OpenApi.Description,
-      "Returns this organization's verified active receiving domains and a default domain. When none are available, returns the organization's hosted mail domain. Only organization owners and admins may read these options.",
+      "Returns this organization's verified active receiving domains and a default domain. Personal addresses need one, so it fails with a validation error when there are none. Only organization owners and admins may read these options.",
     ))();
 export const OrganizationsListPersonalMailboxAssignmentsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get(

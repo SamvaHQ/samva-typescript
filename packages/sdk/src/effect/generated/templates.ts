@@ -291,6 +291,77 @@ export const TemplateInputContractPage = /* @__PURE__ */ (() =>
     ),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "TemplateInputContractPage" }))();
+export type TemplatePublicationSummary = {
+  readonly id: TemplatePublicationId;
+  readonly version: number;
+  readonly commitSha: string;
+  readonly entryPath: string;
+  readonly current: boolean;
+  readonly publishedAt: string;
+  readonly publishedBy: { readonly id: UserId; readonly name: string | null } | null;
+  readonly inputContract: { readonly id: TemplateInputContractId; readonly version: number };
+  readonly brand: {
+    readonly slug: string;
+    readonly digest: string;
+    readonly binding: "default" | "named" | "embedded" | null;
+  } | null;
+};
+export const TemplatePublicationSummary = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: TemplatePublicationId,
+    version: Schema.Finite.annotate({
+      description: "Which publication of the template this is, counting from 1. It never changes.",
+    }).check(Schema.isFinite().annotate({ expected: "a finite number" })),
+    commitSha: Schema.String,
+    entryPath: Schema.String.annotate({
+      description:
+        "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+    })
+      .check(
+        Schema.isMaxCodePoints(1024).annotate({
+          expected: "a string with at most 1024 code points",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(1024).annotate({ expected: "a value with a length of at most 1024" }),
+      ),
+    current: Schema.Boolean.annotate({
+      description: "Whether sends that name only the template use this publication.",
+    }),
+    publishedAt: Schema.String,
+    publishedBy: Schema.Union([
+      Schema.Struct({ id: UserId, name: Schema.Union([Schema.String, Schema.Null]) }),
+      Schema.Null,
+    ]).annotate({ description: "Who published it; null when it was not recorded." }),
+    inputContract: Schema.Struct({
+      id: TemplateInputContractId,
+      version: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+    }),
+    brand: Schema.Union([
+      Schema.Struct({
+        slug: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$",
+          }),
+        ),
+        digest: Schema.String,
+        binding: Schema.Union([
+          Schema.Union([
+            Schema.Literal("default"),
+            Schema.Literal("named"),
+            Schema.Literal("embedded"),
+          ]),
+          Schema.Null,
+        ]),
+      }),
+      Schema.Null,
+    ]).annotate({
+      description:
+        "The brand it was built with. `default` followed the default brand, `named` imported this slug, `embedded` came from the project's own files, and null is an older publication that recorded neither.",
+    }),
+  }).annotate({ identifier: "TemplatePublicationSummary" }))();
 export type TemplateSummary = {
   readonly id: TemplateId;
   readonly slug: string;
@@ -437,6 +508,15 @@ export const TemplateFamily = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "TemplateFamily" }))();
+export type TemplatePublicationPage = {
+  readonly items: globalThis.ReadonlyArray<TemplatePublicationSummary>;
+  readonly nextCursor: string | null;
+};
+export const TemplatePublicationPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(TemplatePublicationSummary),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "TemplatePublicationPage" }))();
 export type TemplatePage = {
   readonly items: globalThis.ReadonlyArray<TemplateSummary>;
   readonly nextCursor: string | null;
@@ -637,6 +717,33 @@ export const TemplateFamilyPage = /* @__PURE__ */ (() =>
     items: Schema.Array(TemplateFamily),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "TemplateFamilyPage" }))();
+export type DuplicatedTemplate = {
+  readonly template: Template;
+  readonly projectId: TemplateProjectId;
+  readonly copied: {
+    readonly files: globalThis.ReadonlyArray<string>;
+    readonly sharedWith: globalThis.ReadonlyArray<{
+      readonly templateId: TemplateId;
+      readonly name: string;
+    }>;
+  };
+};
+export const DuplicatedTemplate = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    template: Template,
+    projectId: TemplateProjectId,
+    copied: Schema.Struct({
+      files: Schema.Array(Schema.String).annotate({
+        description: "The project files the copy started with.",
+      }),
+      sharedWith: Schema.Array(
+        Schema.Struct({ templateId: TemplateId, name: Schema.String }),
+      ).annotate({
+        description:
+          "The source project's other templates that read one of those files. A later edit to that file there no longer reaches the copy.",
+      }),
+    }),
+  }).annotate({ identifier: "DuplicatedTemplate" }))();
 export type TemplateFromBrief = {
   readonly template: Template;
   readonly startedFrom: TemplateStarterSuggestion;
@@ -1088,6 +1195,78 @@ export type TemplatesUpdate500 = InternalError;
 export const TemplatesUpdate500 = InternalError;
 export type TemplatesUpdate504 = GatewayTimeoutError;
 export const TemplatesUpdate504 = GatewayTimeoutError;
+export type TemplatesDuplicatePathParams = { readonly id: TemplateId };
+export const TemplatesDuplicatePathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateId }))();
+export type TemplatesDuplicateHeaders = { readonly "idempotency-key": string };
+export const TemplatesDuplicateHeaders = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    "idempotency-key": Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(255).annotate({ expected: "a string with at most 255 code points" }),
+      )
+      .check(
+        Schema.isMaxLength(255).annotate({ expected: "a value with a length of at most 255" }),
+      ),
+  }))();
+export type TemplatesDuplicateRequestJson = {
+  readonly name: string;
+  readonly expectedRevision?: string | null;
+  readonly namespaceId?: NamespaceId | null;
+};
+export const TemplatesDuplicateRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    name: Schema.String.annotate({
+      description: "The name of the copy and of its project. The copy's slug is made from it.",
+    })
+      .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+      .check(
+        Schema.isMaxCodePoints(256).annotate({ expected: "a string with at most 256 code points" }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(256).annotate({ expected: "a value with a length of at most 256" }),
+      ),
+    expectedRevision: Schema.optionalKey(
+      Schema.Union([Schema.String, Schema.Null]).annotate({
+        description:
+          "The workspace revision to copy, unsaved edits included. A draft that has moved on answers 409. Omit to copy the current published version.",
+      }),
+    ),
+    namespaceId: Schema.optionalKey(
+      Schema.Union([NamespaceId, Schema.Null]).annotate({
+        description:
+          "The namespace the copy belongs to. Omit for the source's namespace, or pass null for organization level. A namespace-scoped key always creates in its own namespace.",
+      }),
+    ),
+  }))();
+export type TemplatesDuplicate201 = DuplicatedTemplate;
+export const TemplatesDuplicate201 = DuplicatedTemplate;
+export type TemplatesDuplicate400 = MalformedRequestError;
+export const TemplatesDuplicate400 = MalformedRequestError;
+export type TemplatesDuplicate401 = UnauthorizedError;
+export const TemplatesDuplicate401 = UnauthorizedError;
+export type TemplatesDuplicate403 = ForbiddenError;
+export const TemplatesDuplicate403 = ForbiddenError;
+export type TemplatesDuplicate404 = ResourceNotFoundError;
+export const TemplatesDuplicate404 = ResourceNotFoundError;
+export type TemplatesDuplicate409 = ConflictError;
+export const TemplatesDuplicate409 = ConflictError;
+export type TemplatesDuplicate422 = TemplateSourceError | ValidationError;
+export const TemplatesDuplicate422 = /* @__PURE__ */ (() =>
+  Schema.Union([TemplateSourceError, ValidationError]))();
+export type TemplatesDuplicate500 = InternalError;
+export const TemplatesDuplicate500 = InternalError;
+export type TemplatesDuplicate503 = ServiceUnavailableError;
+export const TemplatesDuplicate503 = ServiceUnavailableError;
+export type TemplatesDuplicate504 = GatewayTimeoutError;
+export const TemplatesDuplicate504 = GatewayTimeoutError;
 export type TemplatesListInputContractsPathParams = { readonly id: TemplateId };
 export const TemplatesListInputContractsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: TemplateId }))();
@@ -1181,6 +1360,46 @@ export type TemplatesGetInputContract500 = InternalError;
 export const TemplatesGetInputContract500 = InternalError;
 export type TemplatesGetInputContract504 = GatewayTimeoutError;
 export const TemplatesGetInputContract504 = GatewayTimeoutError;
+export type TemplatesListPublicationsPathParams = { readonly id: TemplateId };
+export const TemplatesListPublicationsPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateId }))();
+export type TemplatesListPublicationsQuery = {
+  readonly limit?: number | null;
+  readonly cursor?: string;
+};
+export const TemplatesListPublicationsQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    limit: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isLessThanOrEqualTo(100).annotate({
+              expected: "a value less than or equal to 100",
+            }),
+          )
+          .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        Schema.Null,
+      ]),
+    ),
+    cursor: Schema.optionalKey(Schema.String),
+  }))();
+export type TemplatesListPublications200 = TemplatePublicationPage;
+export const TemplatesListPublications200 = TemplatePublicationPage;
+export type TemplatesListPublications400 = MalformedRequestError;
+export const TemplatesListPublications400 = MalformedRequestError;
+export type TemplatesListPublications401 = UnauthorizedError;
+export const TemplatesListPublications401 = UnauthorizedError;
+export type TemplatesListPublications403 = ForbiddenError;
+export const TemplatesListPublications403 = ForbiddenError;
+export type TemplatesListPublications404 = ResourceNotFoundError;
+export const TemplatesListPublications404 = ResourceNotFoundError;
+export type TemplatesListPublications422 = ValidationError;
+export const TemplatesListPublications422 = ValidationError;
+export type TemplatesListPublications500 = InternalError;
+export const TemplatesListPublications500 = InternalError;
+export type TemplatesListPublications504 = GatewayTimeoutError;
+export const TemplatesListPublications504 = GatewayTimeoutError;
 export type TemplatesPublishPathParams = { readonly id: TemplateId };
 export const TemplatesPublishPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: TemplateId }))();
@@ -1206,7 +1425,8 @@ export type TemplatesPublishRequestJson = {
   readonly commitSha: string;
   readonly entryPath: string;
   readonly expectedWorkspaceRevision: string;
-  readonly ifCurrentPublicationId?: TemplatePublicationId | null;
+  readonly ifCurrentPublicationId?: "none" | TemplatePublicationId | null;
+  readonly ifBrand?: "none" | { readonly id: BrandId; readonly digest: string } | null;
 };
 export const TemplatesPublishRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1231,7 +1451,23 @@ export const TemplatesPublishRequestJson = /* @__PURE__ */ (() =>
     expectedWorkspaceRevision: Schema.String.check(
       Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
     ),
-    ifCurrentPublicationId: Schema.optionalKey(Schema.Union([TemplatePublicationId, Schema.Null])),
+    ifCurrentPublicationId: Schema.optionalKey(
+      Schema.Union([Schema.Literal("none"), TemplatePublicationId, Schema.Null]),
+    ),
+    ifBrand: Schema.optionalKey(
+      Schema.Union([
+        Schema.Literal("none"),
+        Schema.Struct({
+          id: BrandId,
+          digest: Schema.String.check(
+            Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+              expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+            }),
+          ),
+        }),
+        Schema.Null,
+      ]),
+    ),
   }))();
 export type TemplatesPublish201 = {
   readonly id: TemplatePublicationId;
@@ -3125,6 +3361,10 @@ export type TemplatesPatchWorkspaceRequestJson = {
     readonly path: string;
     readonly content: string | null;
   }>;
+  readonly assets?: globalThis.ReadonlyArray<
+    | { readonly path: string; readonly contentBase64: string }
+    | { readonly path: string; readonly digest: string | null; readonly from: string | null }
+  >;
 };
 export const TemplatesPatchWorkspaceRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -3166,6 +3406,81 @@ export const TemplatesPatchWorkspaceRequestJson = /* @__PURE__ */ (() =>
       .check(
         Schema.isMaxLength(512).annotate({ expected: "a value with a length of at most 512" }),
       ),
+    assets: Schema.optionalKey(
+      Schema.Array(
+        Schema.Union([
+          Schema.Struct({
+            path: Schema.String.annotate({
+              description:
+                "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+            })
+              .check(
+                Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+              )
+              .check(
+                Schema.isMaxCodePoints(1024).annotate({
+                  expected: "a string with at most 1024 code points",
+                }),
+              )
+              .check(
+                Schema.isBetweenLength(1, 1024).annotate({
+                  expected: "a value with a length between 1 and 1024",
+                }),
+              ),
+            contentBase64: Schema.String.check(
+              Schema.isPattern(
+                new globalThis.RegExp(
+                  "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+                  "u",
+                ),
+              ).annotate({
+                expected:
+                  "a string matching the RegExp ^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+              }),
+            ),
+          }),
+          Schema.Struct({
+            path: Schema.String.annotate({
+              description:
+                "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+            })
+              .check(
+                Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+              )
+              .check(
+                Schema.isMaxCodePoints(1024).annotate({
+                  expected: "a string with at most 1024 code points",
+                }),
+              )
+              .check(
+                Schema.isBetweenLength(1, 1024).annotate({
+                  expected: "a value with a length between 1 and 1024",
+                }),
+              ),
+            digest: Schema.Union([
+              Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^[0-9a-f]{64}$", "u")).annotate({
+                  expected: "a string matching the RegExp ^[0-9a-f]{64}$",
+                }),
+              ),
+              Schema.Null,
+            ]),
+            from: Schema.Union([
+              Schema.String.check(
+                Schema.isPattern(new globalThis.RegExp("^[0-9a-f]{64}$", "u")).annotate({
+                  expected: "a string matching the RegExp ^[0-9a-f]{64}$",
+                }),
+              ),
+              Schema.Null,
+            ]),
+          }),
+        ]),
+      )
+        .check(Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }))
+        .check(
+          Schema.isMaxLength(32).annotate({ expected: "a value with a length of at most 32" }),
+        ),
+    ),
   }))();
 export type TemplatesPatchWorkspace200 = {
   readonly workspace: {
@@ -4174,6 +4489,12 @@ export type TemplatesCheckWorkspace200 = {
       readonly title: string;
     } | null;
   }>;
+  readonly brand?: {
+    readonly id?: BrandId;
+    readonly binding: "default" | "named" | "embedded";
+    readonly slug: string;
+    readonly digest: string;
+  };
 };
 export const TemplatesCheckWorkspace200 = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -4518,6 +4839,28 @@ export const TemplatesCheckWorkspace200 = /* @__PURE__ */ (() =>
             }),
             Schema.Null,
           ]),
+        ),
+      }),
+    ),
+    brand: Schema.optionalKey(
+      Schema.Struct({
+        id: Schema.optionalKey(BrandId),
+        binding: Schema.Union([
+          Schema.Literal("default"),
+          Schema.Literal("named"),
+          Schema.Literal("embedded"),
+        ]),
+        slug: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$",
+          }),
+        ),
+        digest: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
         ),
       }),
     ),
@@ -5248,6 +5591,12 @@ export type TemplatesRenderWorkspaceFixture200 = {
       readonly title: string;
     } | null;
   }>;
+  readonly brand?: {
+    readonly id?: BrandId;
+    readonly binding: "default" | "named" | "embedded";
+    readonly slug: string;
+    readonly digest: string;
+  };
   readonly fixture: string;
   readonly rendered: {
     readonly subject: string;
@@ -5662,6 +6011,28 @@ export const TemplatesRenderWorkspaceFixture200 = /* @__PURE__ */ (() =>
             }),
             Schema.Null,
           ]),
+        ),
+      }),
+    ),
+    brand: Schema.optionalKey(
+      Schema.Struct({
+        id: Schema.optionalKey(BrandId),
+        binding: Schema.Union([
+          Schema.Literal("default"),
+          Schema.Literal("named"),
+          Schema.Literal("embedded"),
+        ]),
+        slug: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$",
+          }),
+        ),
+        digest: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
         ),
       }),
     ),
@@ -8656,6 +9027,31 @@ export const TemplatesUpdateEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Updates template metadata. Setting `entryPath` points the template at another file in its project and keeps its id, slug, and publications; move the file in Git separately. Source changes use the project workspace API.",
     ))();
+export const TemplatesDuplicateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesDuplicate", "/v1/templates/:id/duplicate", {
+    params: TemplatesDuplicatePathParams,
+    headers: TemplatesDuplicateHeaders,
+    payload: TemplatesDuplicateRequestJson,
+    success: TemplatesDuplicate201.pipe(HttpApiSchema.status(201)),
+    error: [
+      TemplatesDuplicate400.pipe(HttpApiSchema.status(400)),
+      TemplatesDuplicate401.pipe(HttpApiSchema.status(401)),
+      TemplatesDuplicate403.pipe(HttpApiSchema.status(403)),
+      TemplatesDuplicate404.pipe(HttpApiSchema.status(404)),
+      TemplatesDuplicate409.pipe(HttpApiSchema.status(409)),
+      TemplatesDuplicate422.pipe(HttpApiSchema.status(422)),
+      TemplatesDuplicate500,
+      TemplatesDuplicate503.pipe(HttpApiSchema.status(503)),
+      TemplatesDuplicate504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.duplicate")
+    .annotate(OpenApi.Summary, "Duplicate a template")
+    .annotate(
+      OpenApi.Description,
+      "Creates a new project holding a copy of one template and only the files it reads, and returns it with status 201. `expectedRevision` copies the draft at that revision, which needs access to change the template. Without it the copy holds the current published version, and a template with none answers 409. A namespace-scoped key copies a shared template this way. The copy keeps the template's channel, category, description and delivery defaults; its default sender and reply-to stay behind when it goes to another namespace. It starts unpublished, with a slug of its own, outside any family. Repeating the same idempotency key and payload returns the same copy.",
+    ))();
 export const TemplatesListInputContractsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("templatesListInputContracts", "/v1/templates/:id/input-contracts", {
     params: TemplatesListInputContractsPathParams,
@@ -8702,6 +9098,28 @@ export const TemplatesGetInputContractEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Returns one immutable input contract and the published schema it validates against.",
+    ))();
+export const TemplatesListPublicationsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesListPublications", "/v1/templates/:id/publications", {
+    params: TemplatesListPublicationsPathParams,
+    query: TemplatesListPublicationsQuery,
+    success: TemplatesListPublications200,
+    error: [
+      TemplatesListPublications400.pipe(HttpApiSchema.status(400)),
+      TemplatesListPublications401.pipe(HttpApiSchema.status(401)),
+      TemplatesListPublications403.pipe(HttpApiSchema.status(403)),
+      TemplatesListPublications404.pipe(HttpApiSchema.status(404)),
+      TemplatesListPublications422.pipe(HttpApiSchema.status(422)),
+      TemplatesListPublications500,
+      TemplatesListPublications504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.listPublications")
+    .annotate(OpenApi.Summary, "List a template's publications")
+    .annotate(
+      OpenApi.Description,
+      "Returns what was published, newest first: the exact commit, who published it, its input contract and the brand it was built with. `current` marks the one that sends naming only the template use. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. To go back to an earlier publication, publish its `commitSha` and `entryPath` again.",
     ))();
 export const TemplatesPublishEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("templatesPublish", "/v1/templates/:id/publications", {
@@ -8869,7 +9287,7 @@ export const TemplatesPatchWorkspaceEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Patch template project files")
     .annotate(
       OpenApi.Description,
-      "Applies revision-checked file patches to the shared project workspace overlay.",
+      "Applies revision-checked file patches, and any images and fonts written with them, to the shared project workspace overlay.",
     ))();
 export const TemplatesPutWorkspaceAssetEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.put("templatesPutWorkspaceAsset", "/v1/templates/:id/workspace/assets", {

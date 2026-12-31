@@ -26,6 +26,8 @@ import {
   JsonValue,
   MailBundleCursor,
   MailFilterCondition,
+  MailFollowUpConditionInput,
+  MailFollowUpDueInput,
   MailboxActionDecision,
   MailboxActionId,
   MailboxChannel,
@@ -53,6 +55,7 @@ import {
   NamespaceId,
   OnboardingReviewRequiredError,
   PaymentRequiredError,
+  PersonalFollowUpInput,
   PolicyDecider,
   PolicyDecisionId,
   PolicyEffect,
@@ -522,6 +525,65 @@ export const MailOutboxProblem = /* @__PURE__ */ (() =>
   Schema.Struct({ code: Schema.String, message: Schema.String }).annotate({
     identifier: "MailOutboxProblem",
   }))();
+export type MailFollowUpId = string & EffectBrand.Brand<"MailFollowUpId">;
+export const MailFollowUpId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^mfup_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^mfup_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "MailFollowUpId",
+    }),
+  ).pipe(Schema.brand("MailFollowUpId")))();
+export type MailFollowUpExpectation = {
+  readonly type: string;
+  readonly from: globalThis.ReadonlyArray<string>;
+  readonly match?: string;
+  readonly question?: string;
+  readonly references?: globalThis.ReadonlyArray<string>;
+  readonly recipient?: string;
+  readonly remindAt?: string;
+};
+export const MailFollowUpExpectation = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    type: Schema.String.annotate({
+      description: "Currently `reply`, `decision`. Expect new values over time.",
+    }),
+    from: Schema.Array(Schema.String).annotate({ description: "Whose mail counts." }),
+    match: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "For a reply: `any` when one of them is enough, `all` when each has to answer.",
+      }),
+    ),
+    question: Schema.optionalKey(
+      Schema.String.annotate({ description: "For a decision: what is being decided." }),
+    ),
+    references: Schema.optionalKey(
+      Schema.Array(Schema.String).annotate({
+        description: "For a decision: the exact text that names the case.",
+      }),
+    ),
+    recipient: Schema.optionalKey(
+      Schema.String.annotate({ description: "For a decision: the alias used only for the case." }),
+    ),
+    remindAt: Schema.optionalKey(Schema.String),
+  }).annotate({ identifier: "MailFollowUpExpectation" }))();
+export type MailFollowUpCoverage = {
+  readonly from: string;
+  readonly through: string;
+  readonly gap: string | null;
+};
+export const MailFollowUpCoverage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    from: Schema.String,
+    through: Schema.String,
+    gap: Schema.Union([
+      Schema.String.annotate({
+        description:
+          "Currently `mailboxInactive`, `limitReached`, `checkUnavailable`, `historyUnavailable`. Expect new values over time.",
+      }),
+      Schema.Null,
+    ]),
+  }).annotate({ identifier: "MailFollowUpCoverage" }))();
 export type MailboxEventId = string & EffectBrand.Brand<"MailboxEventId">;
 export const MailboxEventId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1031,6 +1093,24 @@ export const MailFilterSuggestionProposer = /* @__PURE__ */ (() =>
     ]),
     name: Schema.String,
   }).annotate({ identifier: "MailFilterSuggestionProposer" }))();
+export type MailFollowUpAlerts =
+  | "push"
+  | "noDevice"
+  | "mailboxInactive"
+  | "mailboxMuted"
+  | "quietHours";
+export const MailFollowUpAlerts = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Literal("push"),
+    Schema.Literal("noDevice"),
+    Schema.Literal("mailboxInactive"),
+    Schema.Literal("mailboxMuted"),
+    Schema.Literal("quietHours"),
+  ]).annotate({
+    description:
+      "Whether a push notification would arrive at the deadline. Anything but `push` means the result appears only in Mail.",
+    identifier: "MailFollowUpAlerts",
+  }))();
 export type MailboxCallerAccess = {
   readonly read: boolean;
   readonly organize: boolean;
@@ -1771,6 +1851,31 @@ export const MailboxAutomatedSendReply = /* @__PURE__ */ (() =>
     messageId: MessageId,
     receivedAt: Schema.String,
   }).annotate({ identifier: "MailboxAutomatedSendReply" }))();
+export type MailFollowUpEvidence = {
+  readonly code: string;
+  readonly outcome?: string;
+  readonly messageId: MessageId | null;
+  readonly threadId: MailboxThreadId | null;
+  readonly from: string | null;
+  readonly occurredAt: string;
+};
+export const MailFollowUpEvidence = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    code: Schema.String.annotate({
+      description:
+        "Currently `delivered`, `sendFailed`, `reply`, `question`, `automaticReply`, `unverifiedReply`, `unclearReply`, `otherSender`, `otherConversation`, `decision`, `conflictingDecision`, `informationRequested`, `decisionElsewhere`, `decisionProvisional`, `decisionUnverified`, `decisionUnclear`, `decisionUnchecked`, `progress`, `reminderPassed`, `deadlinePassed`, `deadlineChanged`, `partiesChanged`, `caseChanged`, `reopened`, `done`, `stopped`, `accessLost`, `sourceRemoved`. Expect new values over time.",
+    }),
+    outcome: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "What the email said when `code` is `decision`. It stays after the follow-up is closed. Absent when the direction is unclear or unknown, or the email only repeats an earlier decision. Currently `approved`, `declined`. Expect new values over time.",
+      }),
+    ),
+    messageId: Schema.Union([MessageId, Schema.Null]),
+    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
+    from: Schema.Union([Schema.String, Schema.Null]),
+    occurredAt: Schema.String,
+  }).annotate({ identifier: "MailFollowUpEvidence" }))();
 export type MailboxSpamHeldMessage = {
   readonly id: MessageId;
   readonly disposition: "quarantined" | "isolated";
@@ -2127,97 +2232,6 @@ export const MailboxAutomatedOrigin = /* @__PURE__ */ (() =>
     subject: Schema.Union([Schema.String, Schema.Null]),
     acceptedAt: Schema.String,
   }).annotate({ identifier: "MailboxAutomatedOrigin" }))();
-export type MailOutboxItem = {
-  readonly id: MailOutboxItemId;
-  readonly mailboxId: MailboxId;
-  readonly threadId: MailboxThreadId | null;
-  readonly draftId: MailboxDraftId;
-  readonly draftRevision: number;
-  readonly draftSummary?: {
-    readonly to: globalThis.ReadonlyArray<string>;
-    readonly subject: string;
-  };
-  readonly status: "queued" | "held" | "dispatched" | "cancelled" | "failed";
-  readonly scheduledFor?: string | null;
-  readonly holdReason: "threadChanged" | null;
-  readonly revision: number;
-  readonly baseSeq: number;
-  readonly heldAtSeq: number | null;
-  readonly actionId: MailboxActionId | null;
-  readonly problem: MailOutboxProblem | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-};
-export const MailOutboxItem = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    id: MailOutboxItemId,
-    mailboxId: MailboxId,
-    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
-    draftId: MailboxDraftId,
-    draftRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(1).annotate({
-          expected: "a value greater than or equal to 1",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-    draftSummary: Schema.optionalKey(
-      Schema.Struct({ to: Schema.Array(Schema.String), subject: Schema.String }),
-    ),
-    status: Schema.Union([
-      Schema.Literal("queued"),
-      Schema.Literal("held"),
-      Schema.Literal("dispatched"),
-      Schema.Literal("cancelled"),
-      Schema.Literal("failed"),
-    ]),
-    scheduledFor: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-    holdReason: Schema.Union([Schema.Literal("threadChanged"), Schema.Null]),
-    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(1).annotate({
-          expected: "a value greater than or equal to 1",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-    baseSeq: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(0).annotate({
-          expected: "a value greater than or equal to 0",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-          expected: "a value less than or equal to 9007199254740991",
-        }),
-      ),
-    heldAtSeq: Schema.Union([
-      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-        .check(
-          Schema.isGreaterThanOrEqualTo(0).annotate({
-            expected: "a value greater than or equal to 0",
-          }),
-        )
-        .check(
-          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-            expected: "a value less than or equal to 9007199254740991",
-          }),
-        ),
-      Schema.Null,
-    ]),
-    actionId: Schema.Union([MailboxActionId, Schema.Null]),
-    problem: Schema.Union([MailOutboxProblem, Schema.Null]),
-    createdAt: Schema.String,
-    updatedAt: Schema.String,
-  }).annotate({ identifier: "MailOutboxItem" }))();
 export type MailboxEvent = {
   readonly id: MailboxEventId;
   readonly type:
@@ -3378,6 +3392,112 @@ export const MailboxThreadCoverage = /* @__PURE__ */ (() =>
         "Whether a search stopped at its ranking limit, so weaker matches may be missing. Other filters apply after ranking and do not bring them in. Search fewer mailboxes, make `q` more specific or list without `q`.",
     }),
   }).annotate({ identifier: "MailboxThreadCoverage" }))();
+export type MailWaitingCoverage = {
+  readonly mailboxes: globalThis.ReadonlyArray<MailboxThreadMailbox>;
+  readonly mailboxCount: number;
+  readonly unreadable: globalThis.ReadonlyArray<MailboxId>;
+  readonly threadsChecked: number;
+  readonly oldestActivityAt: string | null;
+  readonly newestActivityAt: string | null;
+  readonly unclear: number;
+  readonly assessments: {
+    readonly current: number;
+    readonly stale: number;
+    readonly missing: number;
+  };
+};
+export const MailWaitingCoverage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    mailboxes: Schema.Array(MailboxThreadMailbox).annotate({
+      description: "The mailboxes the list covered, at most 100.",
+    }),
+    mailboxCount: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    unreadable: Schema.Array(MailboxId).annotate({
+      description:
+        "Requested mailbox IDs the list left out: they do not exist, or the caller cannot read their threads.",
+    }),
+    threadsChecked: Schema.Finite.annotate({ description: "Conversations this page looked at." })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    oldestActivityAt: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description: "The oldest activity this page reached. Null when it had nothing to check.",
+    }),
+    newestActivityAt: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description: "The newest activity on this page.",
+    }),
+    unclear: Schema.Finite.annotate({
+      description:
+        "Checked email conversations whose latest message does not show whose turn it is. They are not suggested.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    assessments: Schema.Struct({
+      current: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      stale: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      missing: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+    }).annotate({
+      description:
+        "How many checked conversations Focus has read up to their latest message, had read before it, or never read. Focus is optional, and without it a suggestion rests on who wrote last.",
+    }),
+  }).annotate({ identifier: "MailWaitingCoverage" }))();
 export type PolicyDecision = {
   readonly requirement: PolicyRequirement;
   readonly decider: PolicyDecider;
@@ -3650,6 +3770,37 @@ export const MailboxThreadBatchThread = /* @__PURE__ */ (() =>
     replyEvidence: Schema.optionalKey(MailboxReplyEvidence),
     pendingReply: Schema.optionalKey(MailboxPendingReply),
   }).annotate({ identifier: "MailboxThreadBatchThread" }))();
+export type MailWaitingSuggestion = {
+  readonly threadId: MailboxThreadId;
+  readonly mailbox: MailboxThreadMailbox;
+  readonly subject: string | null;
+  readonly from: MailboxThreadSender | null;
+  readonly lastActivityAt: string;
+  readonly basis: string;
+  readonly promisedBy: string | null;
+  readonly assignedToYou: boolean;
+  readonly replyEvidence?: MailboxReplyEvidence;
+  readonly pendingReply?: MailboxPendingReply;
+};
+export const MailWaitingSuggestion = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    threadId: MailboxThreadId,
+    mailbox: MailboxThreadMailbox,
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    from: Schema.Union([MailboxThreadSender, Schema.Null]),
+    lastActivityAt: Schema.String,
+    basis: Schema.String.annotate({
+      description:
+        "Why it is suggested. `approval`: a reply waits for approval in a mailbox where the caller can approve. `unconfirmedReply`: Samva cannot confirm that a reply was sent. `reminder`: a reminder the caller set is due. `promise`: the caller promised to follow up, by `promisedBy`. `assigned`: it is assigned to the caller. `handedOff`: an agent handed it to the team. `priority`: someone marked it high priority. `corrected`: the caller moved it there in Focus. `request`: the latest email asks for something. `risk`: something may go wrong without a reply. `expectsReply`: the caller's email expects an answer. `lastMessage`: only who wrote last is known, which does not prove that a reply is expected. Expect new values over time.",
+    }),
+    promisedBy: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description:
+        "When the caller's own email said they would follow up. A colleague's promise is never shown as the caller's.",
+    }),
+    assignedToYou: Schema.Boolean,
+    replyEvidence: Schema.optionalKey(MailboxReplyEvidence),
+    pendingReply: Schema.optionalKey(MailboxPendingReply),
+  }).annotate({ identifier: "MailWaitingSuggestion" }))();
 export type MailboxEndpoint = MailboxEmailEndpoint | MailboxWhatsAppEndpoint | MailboxSmsEndpoint;
 export const MailboxEndpoint = /* @__PURE__ */ (() =>
   Schema.Union([MailboxEmailEndpoint, MailboxWhatsAppEndpoint, MailboxSmsEndpoint]).annotate({
@@ -3805,6 +3956,130 @@ export const MailboxAutomatedSendContent = /* @__PURE__ */ (() =>
     text: Schema.Union([Schema.String, Schema.Null]),
     attachments: Schema.Array(MailboxAutomatedSendAttachment),
   }).annotate({ identifier: "MailboxAutomatedSendContent" }))();
+export type MailFollowUp = {
+  readonly id: MailFollowUpId;
+  readonly mailboxId: MailboxId;
+  readonly source: {
+    readonly outboxId: MailOutboxItemId | null;
+    readonly actionId: MailboxActionId | null;
+    readonly messageId: MessageId | null;
+    readonly threadId: MailboxThreadId | null;
+  };
+  readonly condition: MailFollowUpExpectation;
+  readonly due: { readonly at: string; readonly local: string; readonly timeZone: string };
+  readonly status: "awaitingSend" | "waiting" | "needsAttention" | "closed";
+  readonly reason: string | null;
+  readonly revision: number;
+  readonly latestEvidence: MailFollowUpEvidence | null;
+  readonly coverage: MailFollowUpCoverage;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+};
+export const MailFollowUp = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailFollowUpId,
+    mailboxId: MailboxId,
+    source: Schema.Struct({
+      outboxId: Schema.Union([MailOutboxItemId, Schema.Null]),
+      actionId: Schema.Union([MailboxActionId, Schema.Null]),
+      messageId: Schema.Union([MessageId, Schema.Null]),
+      threadId: Schema.Union([MailboxThreadId, Schema.Null]),
+    }),
+    condition: MailFollowUpExpectation,
+    due: Schema.Struct({ at: Schema.String, local: Schema.String, timeZone: Schema.String }),
+    status: Schema.Union([
+      Schema.Literal("awaitingSend"),
+      Schema.Literal("waiting"),
+      Schema.Literal("needsAttention"),
+      Schema.Literal("closed"),
+    ]),
+    reason: Schema.Union([
+      Schema.String.annotate({
+        description:
+          "Currently `scheduled`, `sendHeld`, `approvalPending`, `sending`, `deliveryUnconfirmed`, `overdue`, `question`, `review`, `notSent`, `sendFailed`, `sentAfterDeadline`, `decisionApproved`, `decisionDeclined`, `decision`, `informationRequested`, `expired`, `requestUnanswered`, `coverageIncomplete`, `replied`, `done`, `stopped`, `accessLost`, `sourceRemoved`. Expect new values over time.",
+      }),
+      Schema.Null,
+    ]),
+    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    latestEvidence: Schema.Union([MailFollowUpEvidence, Schema.Null]),
+    coverage: MailFollowUpCoverage,
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+  }).annotate({ identifier: "MailFollowUp" }))();
+export type MailFollowUpDetail = {
+  readonly id: MailFollowUpId;
+  readonly mailboxId: MailboxId;
+  readonly source: {
+    readonly outboxId: MailOutboxItemId | null;
+    readonly actionId: MailboxActionId | null;
+    readonly messageId: MessageId | null;
+    readonly threadId: MailboxThreadId | null;
+  };
+  readonly condition: MailFollowUpExpectation;
+  readonly due: { readonly at: string; readonly local: string; readonly timeZone: string };
+  readonly status: "awaitingSend" | "waiting" | "needsAttention" | "closed";
+  readonly reason: string | null;
+  readonly revision: number;
+  readonly latestEvidence: MailFollowUpEvidence | null;
+  readonly coverage: MailFollowUpCoverage;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly history: globalThis.ReadonlyArray<MailFollowUpEvidence>;
+  readonly alerts: MailFollowUpAlerts;
+};
+export const MailFollowUpDetail = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailFollowUpId,
+    mailboxId: MailboxId,
+    source: Schema.Struct({
+      outboxId: Schema.Union([MailOutboxItemId, Schema.Null]),
+      actionId: Schema.Union([MailboxActionId, Schema.Null]),
+      messageId: Schema.Union([MessageId, Schema.Null]),
+      threadId: Schema.Union([MailboxThreadId, Schema.Null]),
+    }),
+    condition: MailFollowUpExpectation,
+    due: Schema.Struct({ at: Schema.String, local: Schema.String, timeZone: Schema.String }),
+    status: Schema.Union([
+      Schema.Literal("awaitingSend"),
+      Schema.Literal("waiting"),
+      Schema.Literal("needsAttention"),
+      Schema.Literal("closed"),
+    ]),
+    reason: Schema.Union([
+      Schema.String.annotate({
+        description:
+          "Currently `scheduled`, `sendHeld`, `approvalPending`, `sending`, `deliveryUnconfirmed`, `overdue`, `question`, `review`, `notSent`, `sendFailed`, `sentAfterDeadline`, `decisionApproved`, `decisionDeclined`, `decision`, `informationRequested`, `expired`, `requestUnanswered`, `coverageIncomplete`, `replied`, `done`, `stopped`, `accessLost`, `sourceRemoved`. Expect new values over time.",
+      }),
+      Schema.Null,
+    ]),
+    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    latestEvidence: Schema.Union([MailFollowUpEvidence, Schema.Null]),
+    coverage: MailFollowUpCoverage,
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+    history: Schema.Array(MailFollowUpEvidence),
+    alerts: MailFollowUpAlerts,
+  }).annotate({ identifier: "MailFollowUpDetail" }))();
 export type MailboxSpamHeldPage = {
   readonly items: globalThis.ReadonlyArray<MailboxSpamHeldMessage>;
   readonly nextCursor: string | null;
@@ -4373,15 +4648,6 @@ export const MailboxPendingSendReceipt = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "MailboxPendingSendReceipt" }))();
-export type MailboxScheduledSendPage = {
-  readonly items: globalThis.ReadonlyArray<MailOutboxItem>;
-  readonly nextCursor: string | null;
-};
-export const MailboxScheduledSendPage = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    items: Schema.Array(MailOutboxItem),
-    nextCursor: Schema.Union([Schema.String, Schema.Null]),
-  }).annotate({ identifier: "MailboxScheduledSendPage" }))();
 export type MailboxEventPage = {
   readonly items: globalThis.ReadonlyArray<MailboxEvent>;
   readonly nextCursor: string | null;
@@ -4943,6 +5209,135 @@ export const MailboxAutomatedSendPage = /* @__PURE__ */ (() =>
     items: Schema.Array(MailboxAutomatedSend),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxAutomatedSendPage" }))();
+export type MailOutboxItem = {
+  readonly id: MailOutboxItemId;
+  readonly mailboxId: MailboxId;
+  readonly threadId: MailboxThreadId | null;
+  readonly draftId: MailboxDraftId;
+  readonly draftRevision: number;
+  readonly draftSummary?: {
+    readonly to: globalThis.ReadonlyArray<string>;
+    readonly subject: string;
+  };
+  readonly status: "queued" | "held" | "dispatched" | "cancelled" | "failed";
+  readonly scheduledFor?: string | null;
+  readonly holdReason: "threadChanged" | null;
+  readonly revision: number;
+  readonly baseSeq: number;
+  readonly heldAtSeq: number | null;
+  readonly actionId: MailboxActionId | null;
+  readonly problem: MailOutboxProblem | null;
+  readonly followUp?: MailFollowUp | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+};
+export const MailOutboxItem = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailOutboxItemId,
+    mailboxId: MailboxId,
+    threadId: Schema.Union([MailboxThreadId, Schema.Null]),
+    draftId: MailboxDraftId,
+    draftRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    draftSummary: Schema.optionalKey(
+      Schema.Struct({ to: Schema.Array(Schema.String), subject: Schema.String }),
+    ),
+    status: Schema.Union([
+      Schema.Literal("queued"),
+      Schema.Literal("held"),
+      Schema.Literal("dispatched"),
+      Schema.Literal("cancelled"),
+      Schema.Literal("failed"),
+    ]),
+    scheduledFor: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    holdReason: Schema.Union([Schema.Literal("threadChanged"), Schema.Null]),
+    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    baseSeq: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    heldAtSeq: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(0).annotate({
+            expected: "a value greater than or equal to 0",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]),
+    actionId: Schema.Union([MailboxActionId, Schema.Null]),
+    problem: Schema.Union([MailOutboxProblem, Schema.Null]),
+    followUp: Schema.optionalKey(Schema.Union([MailFollowUp, Schema.Null])),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+  }).annotate({ identifier: "MailOutboxItem" }))();
+export type MailFollowUpPage = {
+  readonly items: globalThis.ReadonlyArray<MailFollowUp>;
+  readonly nextCursor: string | null;
+};
+export const MailFollowUpPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(MailFollowUp),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "MailFollowUpPage" }))();
+export type MailWaitingFollowUps = {
+  readonly items: globalThis.ReadonlyArray<MailFollowUp>;
+  readonly hasMore: boolean;
+  readonly awaitingSend: number;
+};
+export const MailWaitingFollowUps = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(MailFollowUp).annotate({
+      description: "The earliest deadline first, at most 50.",
+    }),
+    hasMore: Schema.Boolean.annotate({ description: "Read the rest with `listFollowUps`." }),
+    awaitingSend: Schema.Finite.annotate({
+      description:
+        "Follow-ups on email not confirmed as sent. Nobody is being waited on, so they are only counted here.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "MailWaitingFollowUps" }))();
 export type MailboxThread = {
   readonly id: MailboxThreadId;
   readonly channel: MailboxChannel;
@@ -5114,75 +5509,6 @@ export const OrganizationMailboxDraftPage = /* @__PURE__ */ (() =>
     items: Schema.Array(OrganizationMailboxDraftSummary),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "OrganizationMailboxDraftPage" }))();
-export type MailCommandReceipt = {
-  readonly idempotencyKey: string;
-  readonly type:
-    | "thread.patch"
-    | "thread.labels"
-    | "draft.create"
-    | "draft.update"
-    | "draft.delete"
-    | "send"
-    | "outbox.reschedule"
-    | "outbox.sendNow"
-    | "outbox.review"
-    | "outbox.cancel";
-  readonly outcome: "applied" | "conflict" | "held" | "queued" | "cancelled" | "failed";
-  readonly position: MailSyncPosition | null;
-  readonly conflict: MailCommandConflict | null;
-  readonly draft: { readonly id: MailboxDraftId; readonly revision: number } | null;
-  readonly outbox: MailOutboxItem | null;
-  readonly send: MailboxSendReceipt | null;
-};
-export const MailCommandReceipt = /* @__PURE__ */ (() =>
-  Schema.Struct({
-    idempotencyKey: Schema.String.check(
-      Schema.isPattern(new globalThis.RegExp("^[A-Za-z0-9_-]{8,128}$", "u")).annotate({
-        expected: "a string matching the RegExp ^[A-Za-z0-9_-]{8,128}$",
-      }),
-    ),
-    type: Schema.Union([
-      Schema.Literal("thread.patch"),
-      Schema.Literal("thread.labels"),
-      Schema.Literal("draft.create"),
-      Schema.Literal("draft.update"),
-      Schema.Literal("draft.delete"),
-      Schema.Literal("send"),
-      Schema.Literal("outbox.reschedule"),
-      Schema.Literal("outbox.sendNow"),
-      Schema.Literal("outbox.review"),
-      Schema.Literal("outbox.cancel"),
-    ]),
-    outcome: Schema.Union([
-      Schema.Literal("applied"),
-      Schema.Literal("conflict"),
-      Schema.Literal("held"),
-      Schema.Literal("queued"),
-      Schema.Literal("cancelled"),
-      Schema.Literal("failed"),
-    ]),
-    position: Schema.Union([MailSyncPosition, Schema.Null]),
-    conflict: Schema.Union([MailCommandConflict, Schema.Null]),
-    draft: Schema.Union([
-      Schema.Struct({
-        id: MailboxDraftId,
-        revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
-          .check(
-            Schema.isGreaterThanOrEqualTo(1).annotate({
-              expected: "a value greater than or equal to 1",
-            }),
-          )
-          .check(
-            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-              expected: "a value less than or equal to 9007199254740991",
-            }),
-          ),
-      }),
-      Schema.Null,
-    ]),
-    outbox: Schema.Union([MailOutboxItem, Schema.Null]),
-    send: Schema.Union([MailboxSendReceipt, Schema.Null]),
-  }).annotate({ identifier: "MailCommandReceipt" }))();
 export type MailboxInviteListItem = {
   readonly threadId: MailboxThreadId;
   readonly message: MailboxMessageSummary;
@@ -5348,6 +5674,100 @@ export const MailboxIdentityPage = /* @__PURE__ */ (() =>
     items: Schema.Array(MailboxIdentity),
     nextCursor: Schema.Union([Schema.String, Schema.Null]),
   }).annotate({ identifier: "MailboxIdentityPage" }))();
+export type MailCommandReceipt = {
+  readonly idempotencyKey: string;
+  readonly type:
+    | "thread.patch"
+    | "thread.labels"
+    | "draft.create"
+    | "draft.update"
+    | "draft.delete"
+    | "send"
+    | "outbox.reschedule"
+    | "outbox.sendNow"
+    | "outbox.review"
+    | "outbox.cancel";
+  readonly outcome: "applied" | "conflict" | "held" | "queued" | "cancelled" | "failed";
+  readonly position: MailSyncPosition | null;
+  readonly conflict: MailCommandConflict | null;
+  readonly draft: { readonly id: MailboxDraftId; readonly revision: number } | null;
+  readonly outbox: MailOutboxItem | null;
+  readonly send: MailboxSendReceipt | null;
+};
+export const MailCommandReceipt = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    idempotencyKey: Schema.String.check(
+      Schema.isPattern(new globalThis.RegExp("^[A-Za-z0-9_-]{8,128}$", "u")).annotate({
+        expected: "a string matching the RegExp ^[A-Za-z0-9_-]{8,128}$",
+      }),
+    ),
+    type: Schema.Union([
+      Schema.Literal("thread.patch"),
+      Schema.Literal("thread.labels"),
+      Schema.Literal("draft.create"),
+      Schema.Literal("draft.update"),
+      Schema.Literal("draft.delete"),
+      Schema.Literal("send"),
+      Schema.Literal("outbox.reschedule"),
+      Schema.Literal("outbox.sendNow"),
+      Schema.Literal("outbox.review"),
+      Schema.Literal("outbox.cancel"),
+    ]),
+    outcome: Schema.Union([
+      Schema.Literal("applied"),
+      Schema.Literal("conflict"),
+      Schema.Literal("held"),
+      Schema.Literal("queued"),
+      Schema.Literal("cancelled"),
+      Schema.Literal("failed"),
+    ]),
+    position: Schema.Union([MailSyncPosition, Schema.Null]),
+    conflict: Schema.Union([MailCommandConflict, Schema.Null]),
+    draft: Schema.Union([
+      Schema.Struct({
+        id: MailboxDraftId,
+        revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(1).annotate({
+              expected: "a value greater than or equal to 1",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+              expected: "a value less than or equal to 9007199254740991",
+            }),
+          ),
+      }),
+      Schema.Null,
+    ]),
+    outbox: Schema.Union([MailOutboxItem, Schema.Null]),
+    send: Schema.Union([MailboxSendReceipt, Schema.Null]),
+  }).annotate({ identifier: "MailCommandReceipt" }))();
+export type MailboxScheduledSendPage = {
+  readonly items: globalThis.ReadonlyArray<MailOutboxItem>;
+  readonly nextCursor: string | null;
+};
+export const MailboxScheduledSendPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(MailOutboxItem),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "MailboxScheduledSendPage" }))();
+export type MailWaitingPage = {
+  readonly followUps: MailWaitingFollowUps | null;
+  readonly items: globalThis.ReadonlyArray<MailWaitingSuggestion>;
+  readonly nextCursor: string | null;
+  readonly coverage: MailWaitingCoverage;
+};
+export const MailWaitingPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    followUps: Schema.Union([MailWaitingFollowUps, Schema.Null]).annotate({
+      description:
+        "What the caller asked Samva to follow, complete whichever conversations were checked. On the first page only, then null.",
+    }),
+    items: Schema.Array(MailWaitingSuggestion),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+    coverage: MailWaitingCoverage,
+  }).annotate({ identifier: "MailWaitingPage" }))();
 export type MailboxSendAction = {
   readonly id: MailboxActionId;
   readonly source:
@@ -6630,6 +7050,7 @@ export type MailboxesScheduleDraftRequestJson = {
   readonly base: string;
   readonly draftRevision: number;
   readonly sendAt: string;
+  readonly personalFollowUp?: PersonalFollowUpInput;
 };
 export const MailboxesScheduleDraftRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -6661,6 +7082,7 @@ export const MailboxesScheduleDraftRequestJson = /* @__PURE__ */ (() =>
         }),
       ),
     sendAt: Schema.String,
+    personalFollowUp: Schema.optionalKey(PersonalFollowUpInput),
   }))();
 export type MailboxesScheduleDraft200 = MailCommandReceipt;
 export const MailboxesScheduleDraft200 = MailCommandReceipt;
@@ -10382,6 +10804,183 @@ export type MailboxesDismissFilterSuggestion500 = InternalError;
 export const MailboxesDismissFilterSuggestion500 = InternalError;
 export type MailboxesDismissFilterSuggestion504 = GatewayTimeoutError;
 export const MailboxesDismissFilterSuggestion504 = GatewayTimeoutError;
+export type MailboxesListFollowUpsQuery = {
+  readonly limit?: number | null;
+  readonly cursor?: string;
+  readonly mailboxId?: MailboxId | globalThis.ReadonlyArray<MailboxId>;
+  readonly threadId?: MailboxThreadId;
+  readonly status?:
+    | "awaitingSend"
+    | "waiting"
+    | "needsAttention"
+    | "closed"
+    | globalThis.ReadonlyArray<"awaitingSend" | "waiting" | "needsAttention" | "closed">;
+  readonly dueBefore?: string;
+};
+export const MailboxesListFollowUpsQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    limit: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isLessThanOrEqualTo(100).annotate({
+              expected: "a value less than or equal to 100",
+            }),
+          )
+          .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        Schema.Null,
+      ]),
+    ),
+    cursor: Schema.optionalKey(Schema.String),
+    mailboxId: Schema.optionalKey(Schema.Union([MailboxId, Schema.Array(MailboxId)])),
+    threadId: Schema.optionalKey(MailboxThreadId),
+    status: Schema.optionalKey(
+      Schema.Union([
+        Schema.Union([
+          Schema.Literal("awaitingSend"),
+          Schema.Literal("waiting"),
+          Schema.Literal("needsAttention"),
+          Schema.Literal("closed"),
+        ]),
+        Schema.Array(
+          Schema.Union([
+            Schema.Literal("awaitingSend"),
+            Schema.Literal("waiting"),
+            Schema.Literal("needsAttention"),
+            Schema.Literal("closed"),
+          ]),
+        ),
+      ]),
+    ),
+    dueBefore: Schema.optionalKey(Schema.String),
+  }))();
+export type MailboxesListFollowUps200 = MailFollowUpPage;
+export const MailboxesListFollowUps200 = MailFollowUpPage;
+export type MailboxesListFollowUps400 = MalformedRequestError;
+export const MailboxesListFollowUps400 = MalformedRequestError;
+export type MailboxesListFollowUps401 = UnauthorizedError;
+export const MailboxesListFollowUps401 = UnauthorizedError;
+export type MailboxesListFollowUps403 = ForbiddenError;
+export const MailboxesListFollowUps403 = ForbiddenError;
+export type MailboxesListFollowUps422 = ValidationError;
+export const MailboxesListFollowUps422 = ValidationError;
+export type MailboxesListFollowUps500 = InternalError;
+export const MailboxesListFollowUps500 = InternalError;
+export type MailboxesListFollowUps504 = GatewayTimeoutError;
+export const MailboxesListFollowUps504 = GatewayTimeoutError;
+export type MailboxesCreateFollowUpHeaders = { readonly "idempotency-key"?: string };
+export const MailboxesCreateFollowUpHeaders = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    "idempotency-key": Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "Optional key that makes creating a follow-up idempotent for the person. The same key and body return the original follow-up in its current state. A different body returns 409.",
+      }).check(
+        Schema.isPattern(new globalThis.RegExp("^[\\s\\S]{1,255}$")).annotate({
+          expected: "a string matching the RegExp ^[\\s\\S]{1,255}$",
+        }),
+      ),
+    ),
+  }))();
+export type MailboxesCreateFollowUpRequestJson = {
+  readonly mailboxId: MailboxId;
+  readonly messageId?: MessageId;
+  readonly after?: MessageId;
+  readonly condition?: MailFollowUpConditionInput;
+  readonly due?: MailFollowUpDueInput;
+};
+export const MailboxesCreateFollowUpRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    mailboxId: MailboxId,
+    messageId: Schema.optionalKey(MessageId),
+    after: Schema.optionalKey(MessageId),
+    condition: Schema.optionalKey(MailFollowUpConditionInput),
+    due: Schema.optionalKey(MailFollowUpDueInput),
+  }))();
+export type MailboxesCreateFollowUp200 = MailFollowUpDetail;
+export const MailboxesCreateFollowUp200 = MailFollowUpDetail;
+export type MailboxesCreateFollowUp400 = MalformedRequestError;
+export const MailboxesCreateFollowUp400 = MalformedRequestError;
+export type MailboxesCreateFollowUp401 = UnauthorizedError;
+export const MailboxesCreateFollowUp401 = UnauthorizedError;
+export type MailboxesCreateFollowUp403 = ForbiddenError;
+export const MailboxesCreateFollowUp403 = ForbiddenError;
+export type MailboxesCreateFollowUp404 = ResourceNotFoundError;
+export const MailboxesCreateFollowUp404 = ResourceNotFoundError;
+export type MailboxesCreateFollowUp409 = ConflictError;
+export const MailboxesCreateFollowUp409 = ConflictError;
+export type MailboxesCreateFollowUp422 = ValidationError;
+export const MailboxesCreateFollowUp422 = ValidationError;
+export type MailboxesCreateFollowUp500 = InternalError;
+export const MailboxesCreateFollowUp500 = InternalError;
+export type MailboxesCreateFollowUp504 = GatewayTimeoutError;
+export const MailboxesCreateFollowUp504 = GatewayTimeoutError;
+export type MailboxesGetFollowUpPathParams = { readonly followUpId: MailFollowUpId };
+export const MailboxesGetFollowUpPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ followUpId: MailFollowUpId }))();
+export type MailboxesGetFollowUp200 = MailFollowUpDetail;
+export const MailboxesGetFollowUp200 = MailFollowUpDetail;
+export type MailboxesGetFollowUp400 = MalformedRequestError;
+export const MailboxesGetFollowUp400 = MalformedRequestError;
+export type MailboxesGetFollowUp401 = UnauthorizedError;
+export const MailboxesGetFollowUp401 = UnauthorizedError;
+export type MailboxesGetFollowUp403 = ForbiddenError;
+export const MailboxesGetFollowUp403 = ForbiddenError;
+export type MailboxesGetFollowUp404 = ResourceNotFoundError;
+export const MailboxesGetFollowUp404 = ResourceNotFoundError;
+export type MailboxesGetFollowUp422 = ValidationError;
+export const MailboxesGetFollowUp422 = ValidationError;
+export type MailboxesGetFollowUp500 = InternalError;
+export const MailboxesGetFollowUp500 = InternalError;
+export type MailboxesGetFollowUp504 = GatewayTimeoutError;
+export const MailboxesGetFollowUp504 = GatewayTimeoutError;
+export type MailboxesUpdateFollowUpPathParams = { readonly followUpId: MailFollowUpId };
+export const MailboxesUpdateFollowUpPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ followUpId: MailFollowUpId }))();
+export type MailboxesUpdateFollowUpRequestJson = {
+  readonly expectedRevision: number;
+  readonly due?: MailFollowUpDueInput;
+  readonly condition?: MailFollowUpConditionInput;
+  readonly state?: "open" | "done" | "stopped";
+};
+export const MailboxesUpdateFollowUpRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    due: Schema.optionalKey(MailFollowUpDueInput),
+    condition: Schema.optionalKey(MailFollowUpConditionInput),
+    state: Schema.optionalKey(
+      Schema.Union([Schema.Literal("open"), Schema.Literal("done"), Schema.Literal("stopped")]),
+    ),
+  }))();
+export type MailboxesUpdateFollowUp200 = MailFollowUpDetail;
+export const MailboxesUpdateFollowUp200 = MailFollowUpDetail;
+export type MailboxesUpdateFollowUp400 = MalformedRequestError;
+export const MailboxesUpdateFollowUp400 = MalformedRequestError;
+export type MailboxesUpdateFollowUp401 = UnauthorizedError;
+export const MailboxesUpdateFollowUp401 = UnauthorizedError;
+export type MailboxesUpdateFollowUp403 = ForbiddenError;
+export const MailboxesUpdateFollowUp403 = ForbiddenError;
+export type MailboxesUpdateFollowUp404 = ResourceNotFoundError;
+export const MailboxesUpdateFollowUp404 = ResourceNotFoundError;
+export type MailboxesUpdateFollowUp409 = ConflictError;
+export const MailboxesUpdateFollowUp409 = ConflictError;
+export type MailboxesUpdateFollowUp422 = ValidationError;
+export const MailboxesUpdateFollowUp422 = ValidationError;
+export type MailboxesUpdateFollowUp500 = InternalError;
+export const MailboxesUpdateFollowUp500 = InternalError;
+export type MailboxesUpdateFollowUp504 = GatewayTimeoutError;
+export const MailboxesUpdateFollowUp504 = GatewayTimeoutError;
 export type MailboxesListIdentitiesQuery = {
   readonly limit?: number | null;
   readonly cursor?: string;
@@ -11032,6 +11631,51 @@ export type MailboxesBatchGetThreads500 = InternalError;
 export const MailboxesBatchGetThreads500 = InternalError;
 export type MailboxesBatchGetThreads504 = GatewayTimeoutError;
 export const MailboxesBatchGetThreads504 = GatewayTimeoutError;
+export type MailboxesListWaitingQuery = {
+  readonly on: "me" | "them";
+  readonly limit?: number | null;
+  readonly cursor?: string;
+  readonly after?: string;
+  readonly before?: string;
+  readonly mailboxId?: MailboxId | globalThis.ReadonlyArray<MailboxId>;
+};
+export const MailboxesListWaitingQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    on: Schema.Union([Schema.Literal("me"), Schema.Literal("them")]).annotate({
+      description: "`me`: what the caller owes others. `them`: what others owe the caller.",
+    }),
+    limit: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isLessThanOrEqualTo(100).annotate({
+              expected: "a value less than or equal to 100",
+            }),
+          )
+          .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        Schema.Null,
+      ]),
+    ),
+    cursor: Schema.optionalKey(Schema.String),
+    after: Schema.optionalKey(Schema.String),
+    before: Schema.optionalKey(Schema.String),
+    mailboxId: Schema.optionalKey(Schema.Union([MailboxId, Schema.Array(MailboxId)])),
+  }))();
+export type MailboxesListWaiting200 = MailWaitingPage;
+export const MailboxesListWaiting200 = MailWaitingPage;
+export type MailboxesListWaiting400 = MalformedRequestError;
+export const MailboxesListWaiting400 = MalformedRequestError;
+export type MailboxesListWaiting401 = UnauthorizedError;
+export const MailboxesListWaiting401 = UnauthorizedError;
+export type MailboxesListWaiting403 = ForbiddenError;
+export const MailboxesListWaiting403 = ForbiddenError;
+export type MailboxesListWaiting422 = ValidationError;
+export const MailboxesListWaiting422 = ValidationError;
+export type MailboxesListWaiting500 = InternalError;
+export const MailboxesListWaiting500 = InternalError;
+export type MailboxesListWaiting504 = GatewayTimeoutError;
+export const MailboxesListWaiting504 = GatewayTimeoutError;
 
 export const MailboxesListEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesList", "/v1/mailboxes", {
@@ -11076,7 +11720,7 @@ export const MailboxesCreateEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Create a mailbox")
     .annotate(
       OpenApi.Description,
-      "Creates a mailbox with one endpoint and returns it with status 201; the caller gets an admin grant on it. An email endpoint's address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, and the mailbox sends from it once its sendingStatus is ready. On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Hosted addresses return pending while sending setup completes. A phone endpoint's address is a number the organization connected on that channel, in E.164 form. The slug defaults to the address's local part, or a phone number's digits. Pass `slug` when that is taken or not a valid slug. The mailbox receives mail from now on; mail that arrived earlier is not added to it. Pass Idempotency-Key to retry safely: the same key and body return the original mailbox in its current state; a changed body returns 409. Conflicts if the address or slug is already in use. Returns 402 when the organization is at its plan's mailbox allowance or at its mailbox storage allowance; incoming mail is still received past the storage allowance.",
+      "Creates a mailbox with one endpoint and returns it with status 201; the caller gets an admin grant on it. An email endpoint's address must be the organization's available Samva address, which `GET /v1/whoami` lists in `organization.hostedAddresses`, or one on a verified domain with receiving enabled, and the mailbox sends from it once its sendingStatus is ready. On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. A Samva address returns pending while sending setup completes. A phone endpoint's address is a number the organization connected on that channel, in E.164 form. The slug defaults to the address's local part, or a phone number's digits. Pass `slug` when that is taken or not a valid slug. The mailbox receives mail from now on; mail that arrived earlier is not added to it. Pass Idempotency-Key to retry safely: the same key and body return the original mailbox in its current state; a changed body returns 409. Conflicts if the address or slug is already in use. Returns 402 when the organization is at its plan's mailbox allowance or at its mailbox storage allowance; incoming mail is still received past the storage allowance.",
     ))();
 export const MailboxesGetEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesGet", "/v1/mailboxes/:id", {
@@ -11701,7 +12345,7 @@ export const MailboxesCreateEndpointEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Add an endpoint to a mailbox")
     .annotate(
       OpenApi.Description,
-      "Adds an endpoint to a mailbox and returns the mailbox with status 201. It follows the same rules as the endpoint of a new mailbox: an email address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, a phone number must be one the organization connected on that channel, and no mailbox may already hold it (409). On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Messages sent to it reach the mailbox from now on. It becomes the default on its channel only when the mailbox has no endpoint there yet.",
+      "Adds an endpoint to a mailbox and returns the mailbox with status 201. It follows the same rules as the endpoint of a new mailbox: an email address must be the organization's available Samva address or one on a verified domain with receiving enabled, a phone number must be one the organization connected on that channel, and no mailbox may already hold it (409). On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Messages sent to it reach the mailbox from now on. It becomes the default on its channel only when the mailbox has no endpoint there yet.",
     ))();
 export const MailboxesRemoveEndpointEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.delete("mailboxesRemoveEndpoint", "/v1/mailboxes/:id/endpoints/:endpointId", {
@@ -13563,6 +14207,93 @@ export const MailboxesDismissFilterSuggestionEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Declines a pending suggestion. Mail does not suggest the same pattern again. Only the member can dismiss; connected agents and restricted keys cannot.",
     ))();
+export const MailboxesListFollowUpsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListFollowUps", "/v1/mailboxes/follow-ups", {
+    query: MailboxesListFollowUpsQuery,
+    success: MailboxesListFollowUps200,
+    error: [
+      MailboxesListFollowUps400.pipe(HttpApiSchema.status(400)),
+      MailboxesListFollowUps401.pipe(HttpApiSchema.status(401)),
+      MailboxesListFollowUps403.pipe(HttpApiSchema.status(403)),
+      MailboxesListFollowUps422.pipe(HttpApiSchema.status(422)),
+      MailboxesListFollowUps500,
+      MailboxesListFollowUps504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listFollowUps")
+    .annotate(OpenApi.Summary, "List your email follow-ups")
+    .annotate(
+      OpenApi.Description,
+      "Lists the caller's own follow-ups in mailboxes they can read, the earliest deadline first. Follow-ups are private to the person who set them, including in a shared mailbox. `awaitingSend` means the email has not been confirmed as sent, so nobody is being waited on. `needsAttention` means the person has something to do, and `reason` says what. Pass `nextCursor` as `cursor` for the next page.",
+    ))();
+export const MailboxesCreateFollowUpEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesCreateFollowUp", "/v1/mailboxes/follow-ups", {
+    headers: MailboxesCreateFollowUpHeaders,
+    payload: MailboxesCreateFollowUpRequestJson,
+    success: MailboxesCreateFollowUp200,
+    error: [
+      MailboxesCreateFollowUp400.pipe(HttpApiSchema.status(400)),
+      MailboxesCreateFollowUp401.pipe(HttpApiSchema.status(401)),
+      MailboxesCreateFollowUp403.pipe(HttpApiSchema.status(403)),
+      MailboxesCreateFollowUp404.pipe(HttpApiSchema.status(404)),
+      MailboxesCreateFollowUp409.pipe(HttpApiSchema.status(409)),
+      MailboxesCreateFollowUp422.pipe(HttpApiSchema.status(422)),
+      MailboxesCreateFollowUp500,
+      MailboxesCreateFollowUp504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.createFollowUp")
+    .annotate(OpenApi.Summary, "Follow up on an email or a decision")
+    .annotate(
+      OpenApi.Description,
+      "Watches the sent email in `messageId` for a reply until `due`. A reply follow-up requires both. Samva keeps checking after the app that asked for it closes or disconnects, for as long as the person can read the mailbox. A reply from someone expected closes it. Automatic replies, bounces and other people never do. A question, or a reply Samva cannot rely on, asks the person to look. With no reply by the deadline it needs attention once. It never sends, moves or answers mail or marks it read, and nobody else in the workspace sees it. `from` defaults to the outside people the email was addressed to. A conversation that already has a reply returns 409 unless `after` names the last message the person had seen. With a `decision` condition it follows a named case instead, across every conversation the mailbox receives, until `due`: 30 days by default, at most 180, never renewed. `messageId` is then any email in the conversation the case started from, and optional when `references` or `recipient` names the case. `remind` is an earlier nudge if nothing was decided by then, and following continues. Creating one lets Samva's AI read matching mail: only email from the parties named in `from` that also names the case, arrives at its address or belongs to the conversation in `messageId`, and only its text, never its attachments. There is no extra charge. Samva checks up to 30 emails for a case and 300 for an organization in 24 hours, and `coverage.gap` says when a limit or an outage holds a check back. A receipt never alerts. A request for information, a decision, or an email only a person can judge does, once. Samva points at the email and does not act on it. A case that would match everything a sender writes returns 422 and says what would tell it apart.",
+    ))();
+export const MailboxesGetFollowUpEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetFollowUp", "/v1/mailboxes/follow-ups/:followUpId", {
+    params: MailboxesGetFollowUpPathParams,
+    success: MailboxesGetFollowUp200,
+    error: [
+      MailboxesGetFollowUp400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetFollowUp401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetFollowUp403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetFollowUp404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetFollowUp422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetFollowUp500,
+      MailboxesGetFollowUp504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getFollowUp")
+    .annotate(OpenApi.Summary, "Get an email follow-up")
+    .annotate(
+      OpenApi.Description,
+      "Returns one of the caller's own follow-ups with the history that explains where it stands, and whether a push notification would reach them at the deadline.",
+    ))();
+export const MailboxesUpdateFollowUpEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("mailboxesUpdateFollowUp", "/v1/mailboxes/follow-ups/:followUpId", {
+    params: MailboxesUpdateFollowUpPathParams,
+    payload: MailboxesUpdateFollowUpRequestJson,
+    success: MailboxesUpdateFollowUp200,
+    error: [
+      MailboxesUpdateFollowUp400.pipe(HttpApiSchema.status(400)),
+      MailboxesUpdateFollowUp401.pipe(HttpApiSchema.status(401)),
+      MailboxesUpdateFollowUp403.pipe(HttpApiSchema.status(403)),
+      MailboxesUpdateFollowUp404.pipe(HttpApiSchema.status(404)),
+      MailboxesUpdateFollowUp409.pipe(HttpApiSchema.status(409)),
+      MailboxesUpdateFollowUp422.pipe(HttpApiSchema.status(422)),
+      MailboxesUpdateFollowUp500,
+      MailboxesUpdateFollowUp504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.updateFollowUp")
+    .annotate(OpenApi.Summary, "Change, finish or stop an email follow-up")
+    .annotate(
+      OpenApi.Description,
+      "Changes the deadline, whose reply counts or the case being followed, marks it `done`, stops it, or opens it again. Opening a decision Samva found sets that email aside and goes on following. `expectedRevision` is the revision the change was made against. A follow-up that moved on since returns 409 with code `stale_revision`. Finishing or stopping one that is already closed returns it unchanged.",
+    ))();
 export const MailboxesListIdentitiesEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesListIdentities", "/v1/mailboxes/identities", {
     query: MailboxesListIdentitiesQuery,
@@ -13746,4 +14477,24 @@ export const MailboxesBatchGetThreadsEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Reads up to 10 threads from any mailboxes in one call, each with its newest messages as bounded plain text, whose turn it is and any reply already waiting. Items come back in the order you asked for them. A thread that does not exist or that the caller cannot read comes back as `notFound` without failing the others. Reading changes nothing: threads stay unread. Use `GET .../threads/{threadId}/content` for HTML bodies and older messages.",
+    ))();
+export const MailboxesListWaitingEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesListWaiting", "/v1/mailboxes/waiting", {
+    query: MailboxesListWaitingQuery,
+    success: MailboxesListWaiting200,
+    error: [
+      MailboxesListWaiting400.pipe(HttpApiSchema.status(400)),
+      MailboxesListWaiting401.pipe(HttpApiSchema.status(401)),
+      MailboxesListWaiting403.pipe(HttpApiSchema.status(403)),
+      MailboxesListWaiting422.pipe(HttpApiSchema.status(422)),
+      MailboxesListWaiting500,
+      MailboxesListWaiting504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listWaiting")
+    .annotate(OpenApi.Summary, "See who you owe a reply and who owes you one")
+    .annotate(
+      OpenApi.Description,
+      'Answers "what do I owe?" with `on=me` and "who owes me?" with `on=them`, for the caller alone. `followUps` holds what they asked Samva to follow. One whose date passed with no reply or decision is still owed to them, so it is under `on=them`. `items` holds suggestions from email in mailboxes they can read, the newest activity first, each with the `basis` it rests on. A suggestion sets no deadline and notifies nobody. Each page checks up to `limit` active conversations and returns those that match, so a page can be empty while `nextCursor` still leads to more. Conversations the caller finished or snoozed are left out. Use `coverage` to say which mailboxes, dates and conversations were checked, and what could not be.',
     ))();

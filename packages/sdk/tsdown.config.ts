@@ -51,6 +51,7 @@ export default defineConfig({
     "src/effect/subscriptions.ts",
     "src/effect/templates.ts",
     "src/effect/template-share-links.ts",
+    "src/effect/template-sections.ts",
     "src/effect/topics.ts",
     "src/effect/topic-forms.ts",
     "src/effect/newsletter-issues.ts",

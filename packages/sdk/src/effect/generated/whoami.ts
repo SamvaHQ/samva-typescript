@@ -15,6 +15,23 @@ import {
   ValidationError,
 } from "./shared";
 
+export type HostedAddress = {
+  readonly address: string;
+  readonly available: boolean;
+  readonly sendable: boolean;
+};
+export const HostedAddress = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    address: Schema.String,
+    available: Schema.Boolean.annotate({
+      description:
+        "Whether no mailbox has the address yet. Create a mailbox with it, or add it to an existing one, to receive and send with it.",
+    }),
+    sendable: Schema.Boolean.annotate({
+      description:
+        "Whether you can send from the address now. It becomes true once the mailbox that has it reports `sendingStatus` `ready`, and is false while that mailbox is paused.",
+    }),
+  }).annotate({ identifier: "HostedAddress" }))();
 export type WhoamiUser = { readonly id: string; readonly name: string; readonly email: string };
 export const WhoamiUser = /* @__PURE__ */ (() =>
   Schema.Struct({ id: Schema.String, name: Schema.String, email: Schema.String }).annotate({
@@ -24,21 +41,16 @@ export type WhoamiOrganization = {
   readonly id: OrganizationId;
   readonly slug: string;
   readonly name: string;
-  readonly hostedMailDomain: string;
-  readonly hostedMailDomainSendable: boolean;
+  readonly hostedAddresses: globalThis.ReadonlyArray<HostedAddress>;
 };
 export const WhoamiOrganization = /* @__PURE__ */ (() =>
   Schema.Struct({
     id: OrganizationId,
     slug: Schema.String,
     name: Schema.String,
-    hostedMailDomain: Schema.String.annotate({
+    hostedAddresses: Schema.Array(HostedAddress).annotate({
       description:
-        "The organization’s hosted mail domain. Create mailbox addresses on this domain without adding or verifying a custom domain. It may differ from the organization slug.",
-    }),
-    hostedMailDomainSendable: Schema.Boolean.annotate({
-      description:
-        "Whether the hosted mail domain is ready to send from. It becomes true once the first mailbox address created on the domain finishes setup. Always false for an API key confined to a namespace, which cannot send from this domain.",
+        "The organization’s Samva email addresses that this caller can use, with no domain setup. The one that can still be added to a mailbox comes first. The rest are on shared mailboxes this caller can read, or all shared mailboxes when an API key can send email from the whole organization. Each is exact: no other address on its domain works. Empty for an API key confined to a namespace, whose mailboxes use the namespace’s own domains.",
     }),
   }).annotate({ identifier: "WhoamiOrganization" }))();
 export type WhoamiUserCredential = {

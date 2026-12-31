@@ -94,3 +94,4 @@ export * as WhatsAppSetupLinks from "./whatsapp-setup-links";
 export * as TemplateRegistrations from "./template-registrations";
 
 export * as TemplateShareLinks from "./template-share-links";
+export * as TemplateSections from "./template-sections";

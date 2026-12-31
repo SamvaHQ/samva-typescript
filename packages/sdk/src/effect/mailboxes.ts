@@ -114,6 +114,11 @@ import {
   mailboxesDismissFilterSuggestion,
   mailboxesListThreadFilterApplications,
   mailboxesUndoFilterRun,
+  mailboxesListWaiting,
+  mailboxesListFollowUps,
+  mailboxesCreateFollowUp,
+  mailboxesGetFollowUp,
+  mailboxesUpdateFollowUp,
   mailboxesListSplits,
   mailboxesCreateSplit,
   mailboxesUpdateSplit,
@@ -235,6 +240,11 @@ import {
   MailboxesDismissFilterSuggestionEndpoint,
   MailboxesListThreadFilterApplicationsEndpoint,
   MailboxesUndoFilterRunEndpoint,
+  MailboxesListWaitingEndpoint,
+  MailboxesListFollowUpsEndpoint,
+  MailboxesCreateFollowUpEndpoint,
+  MailboxesGetFollowUpEndpoint,
+  MailboxesUpdateFollowUpEndpoint,
   MailboxesListSplitsEndpoint,
   MailboxesCreateSplitEndpoint,
   MailboxesUpdateSplitEndpoint,
@@ -820,6 +830,31 @@ export const undoFilterRun = /* @__PURE__ */ operation(
   "mailboxesUndoFilterRun",
   MailboxesUndoFilterRunEndpoint,
   mailboxesUndoFilterRun,
+);
+export const listWaiting = /* @__PURE__ */ operation(
+  "mailboxesListWaiting",
+  MailboxesListWaitingEndpoint,
+  mailboxesListWaiting,
+);
+export const listFollowUps = /* @__PURE__ */ operation(
+  "mailboxesListFollowUps",
+  MailboxesListFollowUpsEndpoint,
+  mailboxesListFollowUps,
+);
+export const createFollowUp = /* @__PURE__ */ operation(
+  "mailboxesCreateFollowUp",
+  MailboxesCreateFollowUpEndpoint,
+  mailboxesCreateFollowUp,
+);
+export const getFollowUp = /* @__PURE__ */ operation(
+  "mailboxesGetFollowUp",
+  MailboxesGetFollowUpEndpoint,
+  mailboxesGetFollowUp,
+);
+export const updateFollowUp = /* @__PURE__ */ operation(
+  "mailboxesUpdateFollowUp",
+  MailboxesUpdateFollowUpEndpoint,
+  mailboxesUpdateFollowUp,
 );
 export const listSplits = /* @__PURE__ */ operation(
   "mailboxesListSplits",

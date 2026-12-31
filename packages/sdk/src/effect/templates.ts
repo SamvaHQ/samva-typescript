@@ -16,6 +16,7 @@ import {
   templatesSuggestStarters,
   templatesCreateFromBrief,
   templatesCreateFromWebsite,
+  templatesDuplicate,
   templatesAddEntry,
   templatesDeleteProject,
   templatesOpenWorkspace,
@@ -29,6 +30,7 @@ import {
   templatesCheckWorkspace,
   templatesRenderWorkspaceFixture,
   templatesPublish,
+  templatesListPublications,
   templatesGetPublication,
   templatesRenderPublication,
   templatesListInputContracts,
@@ -55,6 +57,7 @@ import {
   TemplatesSuggestStartersEndpoint,
   TemplatesCreateFromBriefEndpoint,
   TemplatesCreateFromWebsiteEndpoint,
+  TemplatesDuplicateEndpoint,
   TemplatesAddEntryEndpoint,
   TemplatesDeleteProjectEndpoint,
   TemplatesOpenWorkspaceEndpoint,
@@ -68,6 +71,7 @@ import {
   TemplatesCheckWorkspaceEndpoint,
   TemplatesRenderWorkspaceFixtureEndpoint,
   TemplatesPublishEndpoint,
+  TemplatesListPublicationsEndpoint,
   TemplatesGetPublicationEndpoint,
   TemplatesRenderPublicationEndpoint,
   TemplatesListInputContractsEndpoint,
@@ -164,6 +168,11 @@ export const createFromWebsite = /* @__PURE__ */ operation(
   TemplatesCreateFromWebsiteEndpoint,
   templatesCreateFromWebsite,
 );
+export const duplicate = /* @__PURE__ */ operation(
+  "templatesDuplicate",
+  TemplatesDuplicateEndpoint,
+  templatesDuplicate,
+);
 export const addEntry = /* @__PURE__ */ operation(
   "templatesAddEntry",
   TemplatesAddEntryEndpoint,
@@ -228,6 +237,11 @@ export const publish = /* @__PURE__ */ operation(
   "templatesPublish",
   TemplatesPublishEndpoint,
   templatesPublish,
+);
+export const listPublications = /* @__PURE__ */ operation(
+  "templatesListPublications",
+  TemplatesListPublicationsEndpoint,
+  templatesListPublications,
 );
 export const getPublication = /* @__PURE__ */ operation(
   "templatesGetPublication",

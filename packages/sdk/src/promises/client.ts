@@ -44,6 +44,7 @@ import {
   WhatsappSetupLinks as whatsappSetupLinks,
   TemplateRegistrations as templateRegistrations,
   TemplateShareLinks as templateShareLinks,
+  TemplateSections as templateSections,
   Analytics as analytics,
   Answering as answering,
   ApiKeys as apiKeys,
@@ -612,6 +613,7 @@ export interface SamvaRawClient {
   readonly whatsappSetupLinks: typeof whatsappSetupLinks;
   readonly templateRegistrations: typeof templateRegistrations;
   readonly templateShareLinks: typeof templateShareLinks;
+  readonly templateSections: typeof templateSections;
 
   readonly campaignDrafts: typeof campaignDrafts;
   readonly campaigns: typeof campaigns;
@@ -670,6 +672,7 @@ export interface SamvaClient {
   readonly whatsappSetupLinks: DirectService<typeof whatsappSetupLinks>;
   readonly templateRegistrations: DirectService<typeof templateRegistrations>;
   readonly templateShareLinks: DirectService<typeof templateShareLinks>;
+  readonly templateSections: DirectService<typeof templateSections>;
 
   readonly campaignDrafts: DirectService<typeof campaignDrafts>;
   readonly campaigns: DirectService<typeof campaigns>;
@@ -765,6 +768,7 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     whatsappSetupLinks: createBoundService(whatsappSetupLinks, clientInstance),
     templateRegistrations: createBoundService(templateRegistrations, clientInstance),
     templateShareLinks: createBoundService(templateShareLinks, clientInstance),
+    templateSections: createBoundService(templateSections, clientInstance),
 
     campaignDrafts: createBoundService(campaignDrafts, clientInstance),
     campaigns: createBoundService(campaigns, clientInstance),
@@ -827,6 +831,7 @@ function makeClient(config: SamvaClientConfig | BoundClientConfig): SamvaClient 
     whatsappSetupLinks: createDirectService(raw.whatsappSetupLinks),
     templateRegistrations: createDirectService(raw.templateRegistrations),
     templateShareLinks: createDirectService(raw.templateShareLinks),
+    templateSections: createDirectService(raw.templateSections),
 
     campaignDrafts: createDirectService(raw.campaignDrafts),
     campaigns: createDirectService(raw.campaigns),

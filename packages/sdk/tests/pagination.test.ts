@@ -9,6 +9,7 @@ import {
   WhatsAppSetupLinks,
   TemplateRegistrations,
   TemplateShareLinks,
+  TemplateSections,
 } from "../src/effect";
 import {
   Accounts,
@@ -185,6 +186,7 @@ const effectModules = {
   whatsappSetupLinks: WhatsAppSetupLinks,
   templateRegistrations: TemplateRegistrations,
   templateShareLinks: TemplateShareLinks,
+  templateSections: TemplateSections,
   analytics: Analytics,
   answering: Answering,
   apiKeys: ApiKeys,

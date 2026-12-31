@@ -44,6 +44,7 @@ import {
   Subscriptions,
   TemplateRegistrations,
   TemplateShareLinks,
+  TemplateSections,
   Templates,
   TopicForms,
   Topics,
@@ -98,6 +99,7 @@ type EffectModules = {
   readonly subscriptions: typeof Subscriptions;
   readonly templateRegistrations: typeof TemplateRegistrations;
   readonly templateShareLinks: typeof TemplateShareLinks;
+  readonly templateSections: typeof TemplateSections;
   readonly templates: typeof Templates;
   readonly topicForms: typeof TopicForms;
   readonly topics: typeof Topics;

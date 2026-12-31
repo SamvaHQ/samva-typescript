@@ -111,6 +111,13 @@ export const templatesCreateFromWebsite = {
   paginated: false,
   call: { kind: "payload" },
 } as const;
+export const templatesDuplicate = {
+  group: "Templates",
+  method: "POST",
+  idempotent: true,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
+} as const;
 export const templatesAddEntry = {
   group: "Templates",
   method: "POST",
@@ -201,6 +208,13 @@ export const templatesPublish = {
   idempotent: true,
   paginated: false,
   call: { kind: "pathPayload", paths: ["id"] },
+} as const;
+export const templatesListPublications = {
+  group: "Templates",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+  call: { kind: "pathParams", paths: ["id"] },
 } as const;
 export const templatesGetPublication = {
   group: "Templates",

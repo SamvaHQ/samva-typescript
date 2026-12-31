@@ -199,6 +199,12 @@ void promiseClient.contacts.getActivityTimeline.page({
 });
 
 void promiseClient.organizations.get();
+void promiseClient.organizations.inviteMember({ email: "ada@example.com", role: "mail_user" });
+const membershipInvitationEffect = Organizations.inviteMember({
+  email: "ada@example.com",
+  role: "mail_user",
+});
+void membershipInvitationEffect;
 
 void promiseClient.organizations.assignPersonalMailbox({
   userId: "user_7q2xk9mvt4znw8rh",

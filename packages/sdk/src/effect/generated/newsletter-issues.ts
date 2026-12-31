@@ -5,6 +5,7 @@ import * as Schema from "effect/Schema";
 
 import {
   ApiKeySecurityMiddleware,
+  BrandId,
   CampaignId,
   CampaignLatestRun,
   ConflictError,
@@ -1383,6 +1384,12 @@ export type NewsletterIssuesCheck200 = {
       readonly title: string;
     } | null;
   }>;
+  readonly brand?: {
+    readonly id?: BrandId;
+    readonly binding: "default" | "named" | "embedded";
+    readonly slug: string;
+    readonly digest: string;
+  };
 };
 export const NewsletterIssuesCheck200 = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -1727,6 +1734,28 @@ export const NewsletterIssuesCheck200 = /* @__PURE__ */ (() =>
             }),
             Schema.Null,
           ]),
+        ),
+      }),
+    ),
+    brand: Schema.optionalKey(
+      Schema.Struct({
+        id: Schema.optionalKey(BrandId),
+        binding: Schema.Union([
+          Schema.Literal("default"),
+          Schema.Literal("named"),
+          Schema.Literal("embedded"),
+        ]),
+        slug: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$",
+          }),
+        ),
+        digest: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
         ),
       }),
     ),
@@ -2556,6 +2585,12 @@ export type NewsletterIssuesRender200 = {
       readonly title: string;
     } | null;
   }>;
+  readonly brand?: {
+    readonly id?: BrandId;
+    readonly binding: "default" | "named" | "embedded";
+    readonly slug: string;
+    readonly digest: string;
+  };
   readonly fixture: string;
   readonly rendered: {
     readonly subject: string;
@@ -2970,6 +3005,28 @@ export const NewsletterIssuesRender200 = /* @__PURE__ */ (() =>
             }),
             Schema.Null,
           ]),
+        ),
+      }),
+    ),
+    brand: Schema.optionalKey(
+      Schema.Struct({
+        id: Schema.optionalKey(BrandId),
+        binding: Schema.Union([
+          Schema.Literal("default"),
+          Schema.Literal("named"),
+          Schema.Literal("embedded"),
+        ]),
+        slug: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$",
+          }),
+        ),
+        digest: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
         ),
       }),
     ),
@@ -4473,6 +4530,12 @@ export type NewsletterIssuesRenderVersion200 = {
       readonly title: string;
     } | null;
   }>;
+  readonly brand?: {
+    readonly id?: BrandId;
+    readonly binding: "default" | "named" | "embedded";
+    readonly slug: string;
+    readonly digest: string;
+  };
   readonly rendered: {
     readonly subject: string;
     readonly preheader?: string;
@@ -4865,6 +4928,28 @@ export const NewsletterIssuesRenderVersion200 = /* @__PURE__ */ (() =>
             }),
             Schema.Null,
           ]),
+        ),
+      }),
+    ),
+    brand: Schema.optionalKey(
+      Schema.Struct({
+        id: Schema.optionalKey(BrandId),
+        binding: Schema.Union([
+          Schema.Literal("default"),
+          Schema.Literal("named"),
+          Schema.Literal("embedded"),
+        ]),
+        slug: Schema.String.check(
+          Schema.isPattern(
+            new globalThis.RegExp("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", "u"),
+          ).annotate({
+            expected: "a string matching the RegExp ^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$",
+          }),
+        ),
+        digest: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{64}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{64}$",
+          }),
         ),
       }),
     ),

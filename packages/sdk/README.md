@@ -437,6 +437,7 @@ The Promise client exposes:
 - `subscriptions`
 - `templates`
 - `templateRegistrations`
+- `templateSections`
 - `templateShareLinks`
 - `whatsapp`
 - `whatsappFlows`

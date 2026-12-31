@@ -822,6 +822,293 @@ export type PolicyReplacement = {
 
 export type MailboxId = string;
 
+export type MailFollowUpDetail = {
+  id: MailFollowUpId;
+  mailboxId: MailboxId;
+  source: {
+    outboxId: MailOutboxItemId | null;
+    actionId: MailboxActionId | null;
+    messageId: MessageId | null;
+    threadId: MailboxThreadId | null;
+  };
+  condition: MailFollowUpExpectation;
+  due: {
+    at: string;
+    local: string;
+    timeZone: string;
+  };
+  status: "awaitingSend" | "waiting" | "needsAttention" | "closed";
+  reason: string | null;
+  revision: number;
+  latestEvidence: MailFollowUpEvidence | null;
+  coverage: MailFollowUpCoverage;
+  createdAt: string;
+  updatedAt: string;
+  history: Array<MailFollowUpEvidence>;
+  alerts: MailFollowUpAlerts;
+};
+
+/**
+ * Whether a push notification would arrive at the deadline. Anything but `push` means the result appears only in Mail.
+ */
+export type MailFollowUpAlerts =
+  | "push"
+  | "noDevice"
+  | "mailboxInactive"
+  | "mailboxMuted"
+  | "quietHours";
+
+export type MailFollowUpEvidence = {
+  /**
+   * Currently `delivered`, `sendFailed`, `reply`, `question`, `automaticReply`, `unverifiedReply`, `unclearReply`, `otherSender`, `otherConversation`, `decision`, `conflictingDecision`, `informationRequested`, `decisionElsewhere`, `decisionProvisional`, `decisionUnverified`, `decisionUnclear`, `decisionUnchecked`, `progress`, `reminderPassed`, `deadlinePassed`, `deadlineChanged`, `partiesChanged`, `caseChanged`, `reopened`, `done`, `stopped`, `accessLost`, `sourceRemoved`. Expect new values over time.
+   */
+  code: string;
+  /**
+   * What the email said when `code` is `decision`. It stays after the follow-up is closed. Absent when the direction is unclear or unknown, or the email only repeats an earlier decision. Currently `approved`, `declined`. Expect new values over time.
+   */
+  outcome?: string | undefined;
+  messageId: MessageId | null;
+  threadId: MailboxThreadId | null;
+  from: string | null;
+  occurredAt: string;
+};
+
+export type MailboxThreadId = string;
+
+export type MessageId = string;
+
+export type MailFollowUpCoverage = {
+  from: string;
+  through: string;
+  gap: string | null;
+};
+
+export type MailFollowUpExpectation = {
+  /**
+   * Currently `reply`, `decision`. Expect new values over time.
+   */
+  type: string;
+  /**
+   * Whose mail counts.
+   */
+  from: Array<string>;
+  /**
+   * For a reply: `any` when one of them is enough, `all` when each has to answer.
+   */
+  match?: string | undefined;
+  /**
+   * For a decision: what is being decided.
+   */
+  question?: string | undefined;
+  /**
+   * For a decision: the exact text that names the case.
+   */
+  references?: Array<string> | undefined;
+  /**
+   * For a decision: the alias used only for the case.
+   */
+  recipient?: string | undefined;
+  remindAt?: string | undefined;
+};
+
+export type MailboxActionId = string;
+
+export type MailOutboxItemId = string;
+
+export type MailFollowUpId = string;
+
+export type UpdateMailFollowUpPayload = {
+  expectedRevision: number;
+  due?: MailFollowUpDueInput | undefined;
+  condition?: MailFollowUpConditionInput | undefined;
+  state?: "open" | "done" | "stopped" | undefined;
+};
+
+export type MailFollowUpConditionInput =
+  | MailFollowUpReplyConditionInput
+  | MailFollowUpDecisionConditionInput;
+
+export type MailFollowUpDecisionConditionInput = {
+  type: "decision";
+  /**
+   * What is being decided, in one sentence, such as: Does Example approve appeal 521?
+   */
+  question: string;
+  /**
+   * Who decides: exact email addresses, or domains, which include their subdomains. A shared provider such as gmail.com needs an exact address.
+   */
+  from: Array<string>;
+  /**
+   * Exact text that names this case in the subject or body, such as a case number or an app name. Any one of them is enough.
+   */
+  references?: Array<string> | undefined;
+  /**
+   * An alias used only for this case, such as you+appeal521@example.com. An address the mailbox gets other mail at is refused.
+   */
+  recipient?: string | undefined;
+  remind?: MailFollowUpDueInput | undefined;
+};
+
+export type MailFollowUpDueInput = {
+  /**
+   * The local date and time, as YYYY-MM-DDTHH:mm, without an offset.
+   */
+  local: string;
+  timeZone: TimeZone;
+};
+
+export type TimeZone = string;
+
+export type MailFollowUpReplyConditionInput = {
+  type: "reply";
+  from?: Array<string> | undefined;
+  match?: "any" | "all" | undefined;
+};
+
+export type CreateMailFollowUpPayload = {
+  mailboxId: MailboxId;
+  messageId?: MessageId | undefined;
+  after?: MessageId | undefined;
+  condition?: MailFollowUpConditionInput | undefined;
+  due?: MailFollowUpDueInput | undefined;
+};
+
+export type MailFollowUpPage = {
+  items: Array<MailFollowUp>;
+  nextCursor: string | null;
+};
+
+export type MailFollowUp = {
+  id: MailFollowUpId;
+  mailboxId: MailboxId;
+  source: {
+    outboxId: MailOutboxItemId | null;
+    actionId: MailboxActionId | null;
+    messageId: MessageId | null;
+    threadId: MailboxThreadId | null;
+  };
+  condition: MailFollowUpExpectation;
+  due: {
+    at: string;
+    local: string;
+    timeZone: string;
+  };
+  status: "awaitingSend" | "waiting" | "needsAttention" | "closed";
+  reason: string | null;
+  revision: number;
+  latestEvidence: MailFollowUpEvidence | null;
+  coverage: MailFollowUpCoverage;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MailWaitingPage = {
+  /**
+   * What the caller asked Samva to follow, complete whichever conversations were checked. On the first page only, then null.
+   */
+  followUps: MailWaitingFollowUps | null;
+  items: Array<MailWaitingSuggestion>;
+  nextCursor: string | null;
+  coverage: MailWaitingCoverage;
+};
+
+export type MailWaitingCoverage = {
+  /**
+   * The mailboxes the list covered, at most 100.
+   */
+  mailboxes: Array<MailboxThreadMailbox>;
+  mailboxCount: number;
+  /**
+   * Requested mailbox IDs the list left out: they do not exist, or the caller cannot read their threads.
+   */
+  unreadable: Array<MailboxId>;
+  /**
+   * Conversations this page looked at.
+   */
+  threadsChecked: number;
+  /**
+   * The oldest activity this page reached. Null when it had nothing to check.
+   */
+  oldestActivityAt: string | null;
+  /**
+   * The newest activity on this page.
+   */
+  newestActivityAt: string | null;
+  /**
+   * Checked email conversations whose latest message does not show whose turn it is. They are not suggested.
+   */
+  unclear: number;
+  /**
+   * How many checked conversations Focus has read up to their latest message, had read before it, or never read. Focus is optional, and without it a suggestion rests on who wrote last.
+   */
+  assessments: {
+    current: number;
+    stale: number;
+    missing: number;
+  };
+};
+
+export type MailboxThreadMailbox = {
+  id: MailboxId;
+  address: string | null;
+  kind: "personal" | "shared";
+};
+
+export type MailWaitingSuggestion = {
+  threadId: MailboxThreadId;
+  mailbox: MailboxThreadMailbox;
+  subject: string | null;
+  from: MailboxThreadSender | null;
+  lastActivityAt: string;
+  /**
+   * Why it is suggested. `approval`: a reply waits for approval in a mailbox where the caller can approve. `unconfirmedReply`: Samva cannot confirm that a reply was sent. `reminder`: a reminder the caller set is due. `promise`: the caller promised to follow up, by `promisedBy`. `assigned`: it is assigned to the caller. `handedOff`: an agent handed it to the team. `priority`: someone marked it high priority. `corrected`: the caller moved it there in Focus. `request`: the latest email asks for something. `risk`: something may go wrong without a reply. `expectsReply`: the caller's email expects an answer. `lastMessage`: only who wrote last is known, which does not prove that a reply is expected. Expect new values over time.
+   */
+  basis: string;
+  /**
+   * When the caller's own email said they would follow up. A colleague's promise is never shown as the caller's.
+   */
+  promisedBy: string | null;
+  assignedToYou: boolean;
+  replyEvidence?: MailboxReplyEvidence | undefined;
+  pendingReply?: MailboxPendingReply | undefined;
+};
+
+export type MailboxPendingReply = {
+  /**
+   * approvalRequired: a person must approve it. queued: Samva is sending it. uncertain: Samva can't confirm whether it was sent.
+   */
+  state: "approvalRequired" | "queued" | "uncertain";
+};
+
+export type MailboxReplyEvidence = {
+  waitingOn: "them" | "us" | "review";
+  reason: "outbound" | "inbound" | "automatic" | "unknown";
+  outboundMessageId: MessageId | null;
+  latestMessageId: MessageId | null;
+  authoredByCaller: boolean | null;
+  version: string;
+};
+
+export type MailboxThreadSender = {
+  address: string | null;
+  displayName: string | null;
+};
+
+export type MailWaitingFollowUps = {
+  /**
+   * The earliest deadline first, at most 50.
+   */
+  items: Array<MailFollowUp>;
+  /**
+   * Read the rest with `listFollowUps`.
+   */
+  hasMore: boolean;
+  /**
+   * Follow-ups on email not confirmed as sent. Nobody is being waited on, so they are only counted here.
+   */
+  awaitingSend: number;
+};
+
 export type AcceptedMailFilterRun = {
   id: string;
   filterId: string;
@@ -916,8 +1203,6 @@ export type MailFilterApplication = {
   appliedAt: string;
 };
 
-export type MessageId = string;
-
 export type MailFilterForward = {
   to: string;
   status:
@@ -960,8 +1245,6 @@ export type MailFilterKeepLatestNewer = {
   messageId: MessageId;
   at: string;
 };
-
-export type MailboxThreadId = string;
 
 export type MailFilterSuggestion = {
   id: string;
@@ -1576,8 +1859,6 @@ export type MailboxEvent = {
   };
   occurredAt: string;
 };
-
-export type MailboxActionId = string;
 
 export type MailboxEventId = string;
 
@@ -2339,6 +2620,7 @@ export type MailOutboxItem = {
   heldAtSeq: number | null;
   actionId: MailboxActionId | null;
   problem: MailOutboxProblem | null;
+  followUp?: MailFollowUp | null | undefined;
   createdAt: string;
   updatedAt: string;
 };
@@ -2347,8 +2629,6 @@ export type MailOutboxProblem = {
   code: string;
   message: string;
 };
-
-export type MailOutboxItemId = string;
 
 export type MailCommandReceipt = {
   idempotencyKey: string;
@@ -2403,6 +2683,12 @@ export type ScheduleMailboxDraft = {
   base: string;
   draftRevision: number;
   sendAt: string;
+  personalFollowUp?: PersonalFollowUpInput | undefined;
+};
+
+export type PersonalFollowUpInput = {
+  condition?: MailFollowUpReplyConditionInput | undefined;
+  due: MailFollowUpDueInput;
 };
 
 export type MailboxSpamHeldMessage = {
@@ -2540,6 +2826,7 @@ export type ReplyMailboxEmailPayload = {
   text?: string | null | undefined;
   html?: string | null | undefined;
   attachments?: Array<EmailAttachment> | null | undefined;
+  personalFollowUp?: PersonalFollowUpInput | undefined;
 };
 
 export type MailboxCopiedAttachment = {
@@ -2745,6 +3032,7 @@ export type SendMailboxEmailPayload = {
   text?: string | null | undefined;
   html?: string | null | undefined;
   attachments?: Array<EmailAttachment> | null | undefined;
+  personalFollowUp?: PersonalFollowUpInput | undefined;
 };
 
 export type MailboxNoteId = string;
@@ -2940,11 +3228,6 @@ export type MailboxThreadFolder =
   | "archived"
   | "trash"
   | "spam";
-
-export type MailboxThreadSender = {
-  address: string | null;
-  displayName: string | null;
-};
 
 export type MailboxMessagePage = {
   items: Array<MailboxMessageSummary>;
@@ -3248,28 +3531,6 @@ export type MailboxThreadBatchThread = {
   lastActivityAt: string;
   replyEvidence?: MailboxReplyEvidence | undefined;
   pendingReply?: MailboxPendingReply | undefined;
-};
-
-export type MailboxPendingReply = {
-  /**
-   * approvalRequired: a person must approve it. queued: Samva is sending it. uncertain: Samva can't confirm whether it was sent.
-   */
-  state: "approvalRequired" | "queued" | "uncertain";
-};
-
-export type MailboxReplyEvidence = {
-  waitingOn: "them" | "us" | "review";
-  reason: "outbound" | "inbound" | "automatic" | "unknown";
-  outboundMessageId: MessageId | null;
-  latestMessageId: MessageId | null;
-  authoredByCaller: boolean | null;
-  version: string;
-};
-
-export type MailboxThreadMailbox = {
-  id: MailboxId;
-  address: string | null;
-  kind: "personal" | "shared";
 };
 
 export type OrganizationMailboxThreadPage = {
@@ -3959,13 +4220,21 @@ export type WhoamiOrganization = {
   slug: string;
   name: string;
   /**
-   * The organization’s hosted mail domain. Create mailbox addresses on this domain without adding or verifying a custom domain. It may differ from the organization slug.
+   * The organization’s Samva email addresses that this caller can use, with no domain setup. The one that can still be added to a mailbox comes first. The rest are on shared mailboxes this caller can read, or all shared mailboxes when an API key can send email from the whole organization. Each is exact: no other address on its domain works. Empty for an API key confined to a namespace, whose mailboxes use the namespace’s own domains.
    */
-  hostedMailDomain: string;
+  hostedAddresses: Array<HostedAddress>;
+};
+
+export type HostedAddress = {
+  address: string;
   /**
-   * Whether the hosted mail domain is ready to send from. It becomes true once the first mailbox address created on the domain finishes setup. Always false for an API key confined to a namespace, which cannot send from this domain.
+   * Whether no mailbox has the address yet. Create a mailbox with it, or add it to an existing one, to receive and send with it.
    */
-  hostedMailDomainSendable: boolean;
+  available: boolean;
+  /**
+   * Whether you can send from the address now. It becomes true once the mailbox that has it reports `sendingStatus` `ready`, and is false while that mailbox is paused.
+   */
+  sendable: boolean;
 };
 
 export type FeedbackReceipt = {
@@ -4549,6 +4818,18 @@ export type UpdateBrand = {
   css?: string | null | undefined;
   assets?: BrandAssets | null | undefined;
   footer?: BrandFooter | null | undefined;
+  /**
+   * The brand as you last read it. When the stored brand has another name, slug, content or default state, nothing changes and the request answers 409.
+   */
+  expected?: BrandExpectation | null | undefined;
+};
+
+export type BrandExpectation = {
+  id: BrandId;
+  slug: string;
+  name: string;
+  isDefault: boolean;
+  digest: string;
 };
 
 export type CreateBrand = {
@@ -4612,6 +4893,473 @@ export type TemplateSourceError = {
   revision?: string | null | undefined;
 };
 
+export type TemplateSectionInsertResult =
+  | {
+      ok: true;
+      templates: Array<{
+        id: string;
+        channel: "email" | "sms" | "whatsapp";
+        examples: Array<{
+          name: string;
+          changes: Array<{
+            part: "subject" | "preheader" | "text" | "link" | "image" | "appearance";
+            before?: string | null | undefined;
+            after?: string | null | undefined;
+          }>;
+        }>;
+      }>;
+      warnings: Array<{
+        code: string;
+        severity: "error" | "warning" | "info";
+        message: string;
+        origins: Array<{
+          fileName: string;
+          lineNumber: number;
+          columnNumber: number;
+        }>;
+        clients?: Array<string> | null | undefined;
+        notes?: string | null | undefined;
+        provenance?: string | null | undefined;
+        fixtures?: Array<string> | null | undefined;
+        occurrences?:
+          | Array<
+              Array<{
+                fileName: string;
+                lineNumber: number;
+                columnNumber: number;
+              }>
+            >
+          | null
+          | undefined;
+        compatibility?:
+          | {
+              assessment: "risk" | "degradation" | "unverified" | "not-applicable";
+              title: string;
+            }
+          | null
+          | undefined;
+        path: string;
+        fix?: string | null | undefined;
+        span?:
+          | {
+              start: number;
+              end: number;
+            }
+          | null
+          | undefined;
+        upgrade?: string | null | undefined;
+        template: string;
+        entryPath: string;
+      }>;
+      message: string | null;
+      files: Array<{
+        /**
+         * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+         */
+        path: string;
+        before: string | null;
+        content: string;
+      }>;
+      assets: Array<{
+        /**
+         * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+         */
+        path: string;
+        digest: string;
+      }>;
+      missingTheme: Array<string>;
+      /**
+       * The workspace revision after this request. A dry run leaves it unchanged.
+       */
+      revision: string;
+      /**
+       * The workspace after the write. Absent for a dry run.
+       */
+      view?:
+        | {
+            workspace: {
+              projectId: TemplateProjectId;
+              organizationId: OrganizationId | null;
+              ownerEpoch: number;
+              repositoryName: string;
+              defaultBranch: string;
+              baseCommit: string;
+              remoteHead: string;
+              pendingRemoteHead: string | null;
+              revision: string;
+              overlay: {
+                [key: string]: string | null;
+              };
+              assetDigest?: string | undefined;
+              assetChanges: Array<{
+                path: string;
+                status: "added" | "modified" | "deleted";
+              }>;
+              conflicts: Array<{
+                /**
+                 * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+                 */
+                path: string;
+                base: string | null;
+                draft: string | null;
+                main: string | null;
+              }>;
+              provenance: {
+                references: Array<{
+                  kind: string;
+                  digest: string;
+                  locator?: string | undefined;
+                }>;
+              };
+              mounts: Array<
+                | {
+                    kind: "project";
+                    root: "/project";
+                    access: "read-write";
+                  }
+                | {
+                    /**
+                     * An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.
+                     */
+                    root: string;
+                    digest: string;
+                    fileCount: number;
+                    byteSize: number;
+                    kind: "started-from";
+                    access: "read-only";
+                    templateId: string;
+                    slug: string;
+                    name: string;
+                  }
+                | {
+                    /**
+                     * An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.
+                     */
+                    root: string;
+                    digest: string;
+                    fileCount: number;
+                    byteSize: number;
+                    kind: "resource";
+                    access: "read-only";
+                    resourceId: string;
+                    name: string;
+                  }
+                | {
+                    /**
+                     * An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.
+                     */
+                    root: string;
+                    digest: string;
+                    fileCount: number;
+                    byteSize: number;
+                    kind: "library-template";
+                    access: "read-only";
+                    templateId: string;
+                    slug: string;
+                    name: string;
+                  }
+              >;
+              libraryManifestDigest: string;
+              createdAt: string;
+              updatedAt: string;
+              createdBy: {
+                userId: UserId;
+                via: "api" | "mcp" | "agent";
+              };
+              updatedBy: {
+                userId: UserId;
+                via: "api" | "mcp" | "agent";
+              };
+            };
+            files: {
+              [key: string]: string;
+            };
+          }
+        | undefined;
+    }
+  | {
+      ok: true;
+      /**
+       * An earlier request with this idempotency key inserted the section already.
+       */
+      replayed: true;
+      /**
+       * The workspace revision that insert left.
+       */
+      revision: string;
+      /**
+       * The images it added.
+       */
+      assets: Array<{
+        /**
+         * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+         */
+        path: string;
+        digest: string;
+      }>;
+      /**
+       * The workspace now, with any change made since.
+       */
+      view: {
+        workspace: {
+          projectId: TemplateProjectId;
+          organizationId: OrganizationId | null;
+          ownerEpoch: number;
+          repositoryName: string;
+          defaultBranch: string;
+          baseCommit: string;
+          remoteHead: string;
+          pendingRemoteHead: string | null;
+          revision: string;
+          overlay: {
+            [key: string]: string | null;
+          };
+          assetDigest?: string | undefined;
+          assetChanges: Array<{
+            path: string;
+            status: "added" | "modified" | "deleted";
+          }>;
+          conflicts: Array<{
+            /**
+             * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+             */
+            path: string;
+            base: string | null;
+            draft: string | null;
+            main: string | null;
+          }>;
+          provenance: {
+            references: Array<{
+              kind: string;
+              digest: string;
+              locator?: string | undefined;
+            }>;
+          };
+          mounts: Array<
+            | {
+                kind: "project";
+                root: "/project";
+                access: "read-write";
+              }
+            | {
+                /**
+                 * An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.
+                 */
+                root: string;
+                digest: string;
+                fileCount: number;
+                byteSize: number;
+                kind: "started-from";
+                access: "read-only";
+                templateId: string;
+                slug: string;
+                name: string;
+              }
+            | {
+                /**
+                 * An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.
+                 */
+                root: string;
+                digest: string;
+                fileCount: number;
+                byteSize: number;
+                kind: "resource";
+                access: "read-only";
+                resourceId: string;
+                name: string;
+              }
+            | {
+                /**
+                 * An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.
+                 */
+                root: string;
+                digest: string;
+                fileCount: number;
+                byteSize: number;
+                kind: "library-template";
+                access: "read-only";
+                templateId: string;
+                slug: string;
+                name: string;
+              }
+          >;
+          libraryManifestDigest: string;
+          createdAt: string;
+          updatedAt: string;
+          createdBy: {
+            userId: UserId;
+            via: "api" | "mcp" | "agent";
+          };
+          updatedBy: {
+            userId: UserId;
+            via: "api" | "mcp" | "agent";
+          };
+        };
+        files: {
+          [key: string]: string;
+        };
+      };
+    }
+  | {
+      ok: false;
+      kind: "inputs";
+      missing: Array<{
+        path: string;
+        uses: Array<"text" | "attribute" | "condition" | "list">;
+        scope?: "row" | "computed" | "translation" | undefined;
+        type?: string | undefined;
+        fields?: Array<string> | undefined;
+      }>;
+    }
+  | {
+      ok: false;
+      kind: "stale" | "refused";
+      diagnostics: Array<{
+        code: string;
+        severity: "error" | "warning" | "info";
+        message: string;
+        origins: Array<{
+          fileName: string;
+          lineNumber: number;
+          columnNumber: number;
+        }>;
+        clients?: Array<string> | null | undefined;
+        notes?: string | null | undefined;
+        provenance?: string | null | undefined;
+        fixtures?: Array<string> | null | undefined;
+        occurrences?:
+          | Array<
+              Array<{
+                fileName: string;
+                lineNumber: number;
+                columnNumber: number;
+              }>
+            >
+          | null
+          | undefined;
+        compatibility?:
+          | {
+              assessment: "risk" | "degradation" | "unverified" | "not-applicable";
+              title: string;
+            }
+          | null
+          | undefined;
+        path?: string | null | undefined;
+        fix?: string | null | undefined;
+        span?:
+          | {
+              start: number;
+              end: number;
+            }
+          | null
+          | undefined;
+        upgrade?: string | null | undefined;
+      }>;
+    };
+
+export type TemplateSectionId = string;
+
+export type InsertTemplateSectionPayload = {
+  projectId: TemplateProjectId;
+  templateId: TemplateId;
+  /**
+   * The workspace revision `file`, `start` and `end` were read at. Any other revision answers 409.
+   */
+  expectedRevision: string;
+  /**
+   * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+   */
+  file: string;
+  /**
+   * Where the element's source starts, in UTF-16 code units.
+   */
+  start: number;
+  /**
+   * Where the element's source ends, in UTF-16 code units. It is after `start`.
+   */
+  end: number;
+  /**
+   * Which side of the selected element the section goes on.
+   */
+  side: "before" | "after";
+  /**
+   * For each field the message does not supply under the same name: the message field to read, or words to put in its place.
+   */
+  inputs?:
+    | {
+        [key: string]:
+          | {
+              path: string;
+            }
+          | {
+              text: string;
+            };
+      }
+    | undefined;
+  dryRun?: boolean | null | undefined;
+};
+
+export type TemplateSection = {
+  id: TemplateSectionId;
+  /**
+   * The namespace of the project it was saved from; null at organization level. It goes only into projects of this namespace.
+   */
+  namespaceId: NamespaceId | null;
+  name: string;
+  /**
+   * Its first words, with fields as written.
+   */
+  excerpt: string;
+  sourceTemplateId: TemplateId;
+  /**
+   * The name the source template had when the section was saved. That template may have changed or been deleted since.
+   */
+  sourceTemplateName: string;
+  /**
+   * The fields it reads, which the message it goes into has to supply.
+   */
+  inputs: Array<{
+    path: string;
+    uses: Array<"text" | "attribute" | "condition" | "list">;
+    scope?: "row" | "computed" | "translation" | undefined;
+    type?: string | undefined;
+    fields?: Array<string> | undefined;
+  }>;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type RenameTemplateSectionPayload = {
+  name: string;
+};
+
+export type CreateTemplateSectionPayload = {
+  projectId: TemplateProjectId;
+  templateId: TemplateId;
+  /**
+   * The workspace revision `file`, `start` and `end` were read at. Any other revision answers 409.
+   */
+  expectedRevision: string;
+  /**
+   * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+   */
+  file: string;
+  /**
+   * Where the element's source starts, in UTF-16 code units.
+   */
+  start: number;
+  /**
+   * Where the element's source ends, in UTF-16 code units. It is after `start`.
+   */
+  end: number;
+  name: string;
+};
+
+export type TemplateSectionPage = {
+  items: Array<TemplateSection>;
+  nextCursor: string | null;
+};
+
 export type SlugTaken = {
   _tag: "SlugTaken";
   slug: string;
@@ -4671,6 +5419,48 @@ export type BrandRenderedFooter = {
   html: string;
   text: string;
   headCss: string;
+};
+
+export type TemplatePublicationPage = {
+  items: Array<TemplatePublicationSummary>;
+  nextCursor: string | null;
+};
+
+export type TemplatePublicationSummary = {
+  id: TemplatePublicationId;
+  /**
+   * Which publication of the template this is, counting from 1. It never changes.
+   */
+  version: number;
+  commitSha: string;
+  /**
+   * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
+   */
+  entryPath: string;
+  /**
+   * Whether sends that name only the template use this publication.
+   */
+  current: boolean;
+  publishedAt: string;
+  /**
+   * Who published it; null when it was not recorded.
+   */
+  publishedBy: {
+    id: UserId;
+    name: string | null;
+  } | null;
+  inputContract: {
+    id: TemplateInputContractId;
+    version: number;
+  };
+  /**
+   * The brand it was built with. `default` followed the default brand, `named` imported this slug, `embedded` came from the project's own files, and null is an older publication that recorded neither.
+   */
+  brand: {
+    slug: string;
+    digest: string;
+    binding: "default" | "named" | "embedded" | null;
+  } | null;
 };
 
 export type Template = {
@@ -4890,6 +5680,39 @@ export type AddTemplateEntryPayload = {
     | "alert"
     | null
     | undefined;
+};
+
+export type DuplicatedTemplate = {
+  template: Template;
+  projectId: TemplateProjectId;
+  copied: {
+    /**
+     * The project files the copy started with.
+     */
+    files: Array<string>;
+    /**
+     * The source project's other templates that read one of those files. A later edit to that file there no longer reaches the copy.
+     */
+    sharedWith: Array<{
+      templateId: TemplateId;
+      name: string;
+    }>;
+  };
+};
+
+export type DuplicateTemplatePayload = {
+  /**
+   * The name of the copy and of its project. The copy's slug is made from it.
+   */
+  name: string;
+  /**
+   * The workspace revision to copy, unsaved edits included. A draft that has moved on answers 409. Omit to copy the current published version.
+   */
+  expectedRevision?: string | null | undefined;
+  /**
+   * The namespace the copy belongs to. Omit for the source's namespace, or pass null for organization level. A namespace-scoped key always creates in its own namespace.
+   */
+  namespaceId?: NamespaceId | null | undefined;
 };
 
 export type TemplateFromWebsite = {
@@ -6230,8 +7053,6 @@ export type Weekday =
   | "friday"
   | "saturday"
   | "sunday";
-
-export type TimeZone = string;
 
 export type AgentReasoning = "auto" | "low" | "medium" | "high";
 
@@ -30383,6 +31204,14 @@ export type NewsletterIssuesCheckResponses = {
         | null
         | undefined;
     }>;
+    brand?:
+      | {
+          id?: BrandId | undefined;
+          binding: "default" | "named" | "embedded";
+          slug: string;
+          digest: string;
+        }
+      | undefined;
   };
 };
 
@@ -30570,6 +31399,14 @@ export type NewsletterIssuesRenderResponses = {
         | null
         | undefined;
     }>;
+    brand?:
+      | {
+          id?: BrandId | undefined;
+          binding: "default" | "named" | "embedded";
+          slug: string;
+          digest: string;
+        }
+      | undefined;
     fixture: string;
     rendered: {
       subject: string;
@@ -31128,6 +31965,14 @@ export type NewsletterIssuesRenderVersionResponses = {
         | null
         | undefined;
     }>;
+    brand?:
+      | {
+          id?: BrandId | undefined;
+          binding: "default" | "named" | "embedded";
+          slug: string;
+          digest: string;
+        }
+      | undefined;
     rendered: {
       subject: string;
       preheader?: string | undefined;
@@ -33053,6 +33898,82 @@ export type TemplatesCreateFromWebsiteResponses = {
 export type TemplatesCreateFromWebsiteResponse =
   TemplatesCreateFromWebsiteResponses[keyof TemplatesCreateFromWebsiteResponses];
 
+export type TemplatesDuplicateData = {
+  body: {
+    /**
+     * The name of the copy and of its project. The copy's slug is made from it.
+     */
+    name: string;
+    /**
+     * The workspace revision to copy, unsaved edits included. A draft that has moved on answers 409. Omit to copy the current published version.
+     */
+    expectedRevision?: string | null | undefined;
+    /**
+     * The namespace the copy belongs to. Omit for the source's namespace, or pass null for organization level. A namespace-scoped key always creates in its own namespace.
+     */
+    namespaceId?: NamespaceId | null | undefined;
+  };
+  headers: {
+    "idempotency-key": string;
+  };
+  path: {
+    id: TemplateId;
+  };
+  query?: never;
+  url: "/v1/templates/{id}/duplicate";
+};
+
+export type TemplatesDuplicateErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesDuplicateError = TemplatesDuplicateErrors[keyof TemplatesDuplicateErrors];
+
+export type TemplatesDuplicateResponses = {
+  /**
+   * Success
+   */
+  201: DuplicatedTemplate;
+};
+
+export type TemplatesDuplicateResponse =
+  TemplatesDuplicateResponses[keyof TemplatesDuplicateResponses];
+
 export type TemplatesAddEntryData = {
   body: {
     /**
@@ -33202,6 +34123,25 @@ export type TemplatesPatchWorkspaceData = {
       path: string;
       content: string | null;
     }>;
+    assets?:
+      | Array<
+          | {
+              /**
+               * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+               */
+              path: string;
+              contentBase64: string;
+            }
+          | {
+              /**
+               * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+               */
+              path: string;
+              digest: string | null;
+              from: string | null;
+            }
+        >
+      | undefined;
   };
   headers: {
     "idempotency-key": string;
@@ -34515,6 +35455,14 @@ export type TemplatesCheckWorkspaceResponses = {
         | null
         | undefined;
     }>;
+    brand?:
+      | {
+          id?: BrandId | undefined;
+          binding: "default" | "named" | "embedded";
+          slug: string;
+          digest: string;
+        }
+      | undefined;
   };
 };
 
@@ -34694,6 +35642,14 @@ export type TemplatesRenderWorkspaceFixtureResponses = {
         | null
         | undefined;
     }>;
+    brand?:
+      | {
+          id?: BrandId | undefined;
+          binding: "default" | "named" | "embedded";
+          slug: string;
+          digest: string;
+        }
+      | undefined;
     fixture: string;
     rendered: {
       subject: string;
@@ -34799,6 +35755,62 @@ export type TemplatesRenderWorkspaceFixtureResponses = {
 export type TemplatesRenderWorkspaceFixtureResponse =
   TemplatesRenderWorkspaceFixtureResponses[keyof TemplatesRenderWorkspaceFixtureResponses];
 
+export type TemplatesListPublicationsData = {
+  body?: never;
+  path: {
+    id: TemplateId;
+  };
+  query?: {
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+  };
+  url: "/v1/templates/{id}/publications";
+};
+
+export type TemplatesListPublicationsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesListPublicationsError =
+  TemplatesListPublicationsErrors[keyof TemplatesListPublicationsErrors];
+
+export type TemplatesListPublicationsResponses = {
+  /**
+   * TemplatePublicationPage
+   */
+  200: TemplatePublicationPage;
+};
+
+export type TemplatesListPublicationsResponse =
+  TemplatesListPublicationsResponses[keyof TemplatesListPublicationsResponses];
+
 export type TemplatesPublishData = {
   body: {
     projectId: TemplateProjectId;
@@ -34808,7 +35820,15 @@ export type TemplatesPublishData = {
      */
     entryPath: string;
     expectedWorkspaceRevision: string;
-    ifCurrentPublicationId?: TemplatePublicationId | null | undefined;
+    ifCurrentPublicationId?: "none" | TemplatePublicationId | null | undefined;
+    ifBrand?:
+      | "none"
+      | {
+          id: BrandId;
+          digest: string;
+        }
+      | null
+      | undefined;
   };
   headers?: {
     "idempotency-key"?: string | undefined;
@@ -36211,6 +37231,355 @@ export type TemplateShareLinksUpdateResponses = {
 export type TemplateShareLinksUpdateResponse =
   TemplateShareLinksUpdateResponses[keyof TemplateShareLinksUpdateResponses];
 
+export type TemplateSectionsListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    projectId?: TemplateProjectId | undefined;
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+  };
+  url: "/v1/template-sections";
+};
+
+export type TemplateSectionsListErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplateSectionsListError =
+  TemplateSectionsListErrors[keyof TemplateSectionsListErrors];
+
+export type TemplateSectionsListResponses = {
+  /**
+   * TemplateSectionPage
+   */
+  200: TemplateSectionPage;
+};
+
+export type TemplateSectionsListResponse =
+  TemplateSectionsListResponses[keyof TemplateSectionsListResponses];
+
+export type TemplateSectionsCreateData = {
+  body: {
+    projectId: TemplateProjectId;
+    templateId: TemplateId;
+    /**
+     * The workspace revision `file`, `start` and `end` were read at. Any other revision answers 409.
+     */
+    expectedRevision: string;
+    /**
+     * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+     */
+    file: string;
+    /**
+     * Where the element's source starts, in UTF-16 code units.
+     */
+    start: number;
+    /**
+     * Where the element's source ends, in UTF-16 code units. It is after `start`.
+     */
+    end: number;
+    name: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/template-sections";
+};
+
+export type TemplateSectionsCreateErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError | TemplateSourceError
+   */
+  422: ValidationError | TemplateSourceError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplateSectionsCreateError =
+  TemplateSectionsCreateErrors[keyof TemplateSectionsCreateErrors];
+
+export type TemplateSectionsCreateResponses = {
+  /**
+   * TemplateSection
+   */
+  201: TemplateSection;
+};
+
+export type TemplateSectionsCreateResponse =
+  TemplateSectionsCreateResponses[keyof TemplateSectionsCreateResponses];
+
+export type TemplateSectionsDeleteData = {
+  body?: never;
+  path: {
+    id: TemplateSectionId;
+  };
+  query?: never;
+  url: "/v1/template-sections/{id}";
+};
+
+export type TemplateSectionsDeleteErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplateSectionsDeleteError =
+  TemplateSectionsDeleteErrors[keyof TemplateSectionsDeleteErrors];
+
+export type TemplateSectionsDeleteResponses = {
+  /**
+   * SuccessResponse
+   */
+  200: SuccessResponse;
+};
+
+export type TemplateSectionsDeleteResponse =
+  TemplateSectionsDeleteResponses[keyof TemplateSectionsDeleteResponses];
+
+export type TemplateSectionsRenameData = {
+  body: {
+    name: string;
+  };
+  path: {
+    id: TemplateSectionId;
+  };
+  query?: never;
+  url: "/v1/template-sections/{id}";
+};
+
+export type TemplateSectionsRenameErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplateSectionsRenameError =
+  TemplateSectionsRenameErrors[keyof TemplateSectionsRenameErrors];
+
+export type TemplateSectionsRenameResponses = {
+  /**
+   * TemplateSection
+   */
+  200: TemplateSection;
+};
+
+export type TemplateSectionsRenameResponse =
+  TemplateSectionsRenameResponses[keyof TemplateSectionsRenameResponses];
+
+export type TemplateSectionsInsertData = {
+  body: {
+    projectId: TemplateProjectId;
+    templateId: TemplateId;
+    /**
+     * The workspace revision `file`, `start` and `end` were read at. Any other revision answers 409.
+     */
+    expectedRevision: string;
+    /**
+     * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+     */
+    file: string;
+    /**
+     * Where the element's source starts, in UTF-16 code units.
+     */
+    start: number;
+    /**
+     * Where the element's source ends, in UTF-16 code units. It is after `start`.
+     */
+    end: number;
+    /**
+     * Which side of the selected element the section goes on.
+     */
+    side: "before" | "after";
+    /**
+     * For each field the message does not supply under the same name: the message field to read, or words to put in its place.
+     */
+    inputs?:
+      | {
+          [key: string]:
+            | {
+                path: string;
+              }
+            | {
+                text: string;
+              }
+            | undefined;
+        }
+      | undefined;
+    dryRun?: boolean | null | undefined;
+  };
+  headers: {
+    "idempotency-key": string;
+  };
+  path: {
+    id: TemplateSectionId;
+  };
+  query?: never;
+  url: "/v1/template-sections/{id}/insert";
+};
+
+export type TemplateSectionsInsertErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplateSectionsInsertError =
+  TemplateSectionsInsertErrors[keyof TemplateSectionsInsertErrors];
+
+export type TemplateSectionsInsertResponses = {
+  /**
+   * TemplateSectionInsertResult
+   */
+  200: TemplateSectionInsertResult;
+};
+
+export type TemplateSectionsInsertResponse =
+  TemplateSectionsInsertResponses[keyof TemplateSectionsInsertResponses];
+
 export type BrandsListData = {
   body?: never;
   path?: never;
@@ -36437,6 +37806,10 @@ export type BrandsUpdateData = {
     css?: string | null | undefined;
     assets?: BrandAssets | null | undefined;
     footer?: BrandFooter | null | undefined;
+    /**
+     * The brand as you last read it. When the stored brand has another name, slug, content or default state, nothing changes and the request answers 409.
+     */
+    expected?: BrandExpectation | null | undefined;
   };
   path: {
     slug: string;
@@ -36498,6 +37871,14 @@ export type BrandsSetDefaultData = {
   };
   query?: {
     namespaceId?: NamespaceId | undefined;
+    /**
+     * The current default this change replaces. When another brand is the default by now, nothing changes and the request answers 409.
+     */
+    expectedDefaultId?: BrandId | undefined;
+    /**
+     * The digest of the brand to make the default, as you last read it. When its content has changed, nothing changes and the request answers 409.
+     */
+    expectedDigest?: string | undefined;
   };
   url: "/v1/brands/{slug}/default";
 };
@@ -36519,6 +37900,10 @@ export type BrandsSetDefaultErrors = {
    * ResourceNotFoundError
    */
   404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
   /**
    * ValidationError
    */
@@ -37289,7 +38674,7 @@ export type OrganizationsInviteMemberData = {
   body: {
     email: string;
     role: "member" | "admin" | "mail_user";
-    mailboxAddress: string;
+    mailboxAddress?: string | null | undefined;
     namespaceId?: NamespaceId | null | undefined;
   };
   path?: never;
@@ -37352,7 +38737,7 @@ export type OrganizationsInviteMemberResponses = {
     email: string;
     role: "member" | "admin" | "mail_user";
     namespaceId: NamespaceId | null;
-    mailboxAddress: string;
+    mailboxAddress: string | null;
     status: "pending";
   };
 };
@@ -42418,6 +43803,7 @@ export type MailboxesScheduleDraftData = {
     base: string;
     draftRevision: number;
     sendAt: string;
+    personalFollowUp?: PersonalFollowUpInput | undefined;
   };
   path: {
     id: MailboxId;
@@ -45651,6 +47037,305 @@ export type MailboxesUndoFilterRunResponses = {
 
 export type MailboxesUndoFilterRunResponse =
   MailboxesUndoFilterRunResponses[keyof MailboxesUndoFilterRunResponses];
+
+export type MailboxesListWaitingData = {
+  body?: never;
+  path?: never;
+  query: {
+    /**
+     * `me`: what the caller owes others. `them`: what others owe the caller.
+     */
+    on: "me" | "them";
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+    after?: string | undefined;
+    before?: string | undefined;
+    mailboxId?: MailboxId | Array<MailboxId> | undefined;
+  };
+  url: "/v1/mailboxes/waiting";
+};
+
+export type MailboxesListWaitingErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListWaitingError =
+  MailboxesListWaitingErrors[keyof MailboxesListWaitingErrors];
+
+export type MailboxesListWaitingResponses = {
+  /**
+   * MailWaitingPage
+   */
+  200: MailWaitingPage;
+};
+
+export type MailboxesListWaitingResponse =
+  MailboxesListWaitingResponses[keyof MailboxesListWaitingResponses];
+
+export type MailboxesListFollowUpsData = {
+  body?: never;
+  path?: never;
+  query?: {
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+    mailboxId?: MailboxId | Array<MailboxId> | undefined;
+    threadId?: MailboxThreadId | undefined;
+    status?:
+      | "awaitingSend"
+      | "waiting"
+      | "needsAttention"
+      | "closed"
+      | Array<"awaitingSend" | "waiting" | "needsAttention" | "closed">
+      | undefined;
+    dueBefore?: string | undefined;
+  };
+  url: "/v1/mailboxes/follow-ups";
+};
+
+export type MailboxesListFollowUpsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListFollowUpsError =
+  MailboxesListFollowUpsErrors[keyof MailboxesListFollowUpsErrors];
+
+export type MailboxesListFollowUpsResponses = {
+  /**
+   * MailFollowUpPage
+   */
+  200: MailFollowUpPage;
+};
+
+export type MailboxesListFollowUpsResponse =
+  MailboxesListFollowUpsResponses[keyof MailboxesListFollowUpsResponses];
+
+export type MailboxesCreateFollowUpData = {
+  body: {
+    mailboxId: MailboxId;
+    messageId?: MessageId | undefined;
+    after?: MessageId | undefined;
+    condition?: MailFollowUpConditionInput | undefined;
+    due?: MailFollowUpDueInput | undefined;
+  };
+  headers?: {
+    /**
+     * Optional key that makes creating a follow-up idempotent for the person. The same key and body return the original follow-up in its current state. A different body returns 409.
+     */
+    "idempotency-key"?: string | undefined;
+  };
+  path?: never;
+  query?: never;
+  url: "/v1/mailboxes/follow-ups";
+};
+
+export type MailboxesCreateFollowUpErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesCreateFollowUpError =
+  MailboxesCreateFollowUpErrors[keyof MailboxesCreateFollowUpErrors];
+
+export type MailboxesCreateFollowUpResponses = {
+  /**
+   * MailFollowUpDetail
+   */
+  200: MailFollowUpDetail;
+};
+
+export type MailboxesCreateFollowUpResponse =
+  MailboxesCreateFollowUpResponses[keyof MailboxesCreateFollowUpResponses];
+
+export type MailboxesGetFollowUpData = {
+  body?: never;
+  path: {
+    followUpId: MailFollowUpId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/follow-ups/{followUpId}";
+};
+
+export type MailboxesGetFollowUpErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesGetFollowUpError =
+  MailboxesGetFollowUpErrors[keyof MailboxesGetFollowUpErrors];
+
+export type MailboxesGetFollowUpResponses = {
+  /**
+   * MailFollowUpDetail
+   */
+  200: MailFollowUpDetail;
+};
+
+export type MailboxesGetFollowUpResponse =
+  MailboxesGetFollowUpResponses[keyof MailboxesGetFollowUpResponses];
+
+export type MailboxesUpdateFollowUpData = {
+  body: {
+    expectedRevision: number;
+    due?: MailFollowUpDueInput | undefined;
+    condition?: MailFollowUpConditionInput | undefined;
+    state?: "open" | "done" | "stopped" | undefined;
+  };
+  path: {
+    followUpId: MailFollowUpId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/follow-ups/{followUpId}";
+};
+
+export type MailboxesUpdateFollowUpErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesUpdateFollowUpError =
+  MailboxesUpdateFollowUpErrors[keyof MailboxesUpdateFollowUpErrors];
+
+export type MailboxesUpdateFollowUpResponses = {
+  /**
+   * MailFollowUpDetail
+   */
+  200: MailFollowUpDetail;
+};
+
+export type MailboxesUpdateFollowUpResponse =
+  MailboxesUpdateFollowUpResponses[keyof MailboxesUpdateFollowUpResponses];
 
 export type MailboxesListSplitsData = {
   body?: never;

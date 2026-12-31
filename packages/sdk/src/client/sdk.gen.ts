@@ -129,7 +129,9 @@ import type {
   AttachmentsRemoveResponses,
   BlockedEmailId,
   BrandAssets,
+  BrandExpectation,
   BrandFooter,
+  BrandId,
   BrandsCreateErrors,
   BrandsCreateResponses,
   BrandsGetErrors,
@@ -603,6 +605,8 @@ import type {
   MailboxesCreateErrors,
   MailboxesCreateFilterErrors,
   MailboxesCreateFilterResponses,
+  MailboxesCreateFollowUpErrors,
+  MailboxesCreateFollowUpResponses,
   MailboxesCreateGrantErrors,
   MailboxesCreateGrantResponses,
   MailboxesCreateImportUploadErrors,
@@ -659,6 +663,8 @@ import type {
   MailboxesGetErrors,
   MailboxesGetFilterRunErrors,
   MailboxesGetFilterRunResponses,
+  MailboxesGetFollowUpErrors,
+  MailboxesGetFollowUpResponses,
   MailboxesGetImportErrors,
   MailboxesGetImportResponses,
   MailboxesGetMessageAttachmentErrors,
@@ -703,6 +709,8 @@ import type {
   MailboxesListFilterSuggestionsResponses,
   MailboxesListFoldersErrors,
   MailboxesListFoldersResponses,
+  MailboxesListFollowUpsErrors,
+  MailboxesListFollowUpsResponses,
   MailboxesListGrantsErrors,
   MailboxesListGrantsResponses,
   MailboxesListIdentitiesErrors,
@@ -732,6 +740,8 @@ import type {
   MailboxesListThreadNotesResponses,
   MailboxesListThreadsErrors,
   MailboxesListThreadsResponses,
+  MailboxesListWaitingErrors,
+  MailboxesListWaitingResponses,
   MailboxesOpenBundleErrors,
   MailboxesOpenBundleResponses,
   MailboxesPauseErrors,
@@ -799,6 +809,8 @@ import type {
   MailboxesUpdateErrors,
   MailboxesUpdateFilterErrors,
   MailboxesUpdateFilterResponses,
+  MailboxesUpdateFollowUpErrors,
+  MailboxesUpdateFollowUpResponses,
   MailboxesUpdateGrantErrors,
   MailboxesUpdateGrantResponses,
   MailboxesUpdateLabelErrors,
@@ -826,6 +838,9 @@ import type {
   MailboxThreadPriority,
   MailBundleCursor,
   MailFilterCondition,
+  MailFollowUpConditionInput,
+  MailFollowUpDueInput,
+  MailFollowUpId,
   MailOutboxItemId,
   MediaCompleteErrors,
   MediaCompleteResponses,
@@ -971,6 +986,7 @@ import type {
   OrganizationsListPersonalMailboxAssignmentsResponses,
   OrganizationsUpdateErrors,
   OrganizationsUpdateResponses,
+  PersonalFollowUpInput,
   PhoneNumbersGetPhoneNumberAnsweringErrors,
   PhoneNumbersGetPhoneNumberAnsweringResponses,
   PhoneNumbersGetPhoneNumberErrors,
@@ -1064,6 +1080,19 @@ import type {
   TemplatesDetachFamilyMemberResponses,
   TemplatesDiffWorkspaceErrors,
   TemplatesDiffWorkspaceResponses,
+  TemplatesDuplicateErrors,
+  TemplatesDuplicateResponses,
+  TemplateSectionId,
+  TemplateSectionsCreateErrors,
+  TemplateSectionsCreateResponses,
+  TemplateSectionsDeleteErrors,
+  TemplateSectionsDeleteResponses,
+  TemplateSectionsInsertErrors,
+  TemplateSectionsInsertResponses,
+  TemplateSectionsListErrors,
+  TemplateSectionsListResponses,
+  TemplateSectionsRenameErrors,
+  TemplateSectionsRenameResponses,
   TemplatesGetByIdErrors,
   TemplatesGetByIdResponses,
   TemplatesGetFamilyErrors,
@@ -1091,6 +1120,8 @@ import type {
   TemplatesListFamiliesResponses,
   TemplatesListInputContractsErrors,
   TemplatesListInputContractsResponses,
+  TemplatesListPublicationsErrors,
+  TemplatesListPublicationsResponses,
   TemplatesListResponses,
   TemplatesOpenWorkspaceErrors,
   TemplatesOpenWorkspaceResponses,
@@ -14675,6 +14706,54 @@ export class Templates {
   }
 
   /**
+   * Duplicate a template
+   *
+   * Creates a new project holding a copy of one template and only the files it reads, and returns it with status 201. `expectedRevision` copies the draft at that revision, which needs access to change the template. Without it the copy holds the current published version, and a template with none answers 409. A namespace-scoped key copies a shared template this way. The copy keeps the template's channel, category, description and delivery defaults; its default sender and reply-to stay behind when it goes to another namespace. It starts unpublished, with a slug of its own, outside any family. Repeating the same idempotency key and payload returns the same copy.
+   */
+  public static duplicate<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateId;
+      name: string;
+      expectedRevision?: string | null | undefined;
+      namespaceId?: NamespaceId | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplatesDuplicateResponses, TemplatesDuplicateErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "name" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "namespaceId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesDuplicate",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          TemplatesDuplicateResponses,
+          TemplatesDuplicateErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/{id}/duplicate",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Add a template entry
    *
    * Registers `templates/<name>/email.html` or `templates/<name>/whatsapp.html` in an existing project as a template and returns status 201. `emails/` works as the first folder too. The file name states the channel, and the file can still be unwritten. Publishing reads it from the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.
@@ -14772,7 +14851,7 @@ export class Templates {
   /**
    * Patch template project files
    *
-   * Applies revision-checked file patches to the shared project workspace overlay.
+   * Applies revision-checked file patches, and any images and fonts written with them, to the shared project workspace overlay.
    */
   public static patchWorkspace<ThrowOnError extends boolean = false>(
     parameters: {
@@ -14785,6 +14864,25 @@ export class Templates {
         path: string;
         content: string | null;
       }>;
+      assets?:
+        | Array<
+            | {
+                /**
+                 * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+                 */
+                path: string;
+                contentBase64: string;
+              }
+            | {
+                /**
+                 * A relative path of 1–1024 characters with no backslash, . or .., or .git segments.
+                 */
+                path: string;
+                digest: string | null;
+                from: string | null;
+              }
+          >
+        | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<TemplatesPatchWorkspaceResponses, TemplatesPatchWorkspaceErrors, ThrowOnError> {
@@ -14796,6 +14894,7 @@ export class Templates {
             { in: "path", key: "id" },
             { in: "body", key: "expectedRevision" },
             { in: "body", key: "patches" },
+            { in: "body", key: "assets" },
           ],
         },
       ],
@@ -15248,6 +15347,55 @@ export class Templates {
   }
 
   /**
+   * List a template's publications
+   *
+   * Returns what was published, newest first: the exact commit, who published it, its input contract and the brand it was built with. `current` marks the one that sends naming only the template use. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. To go back to an earlier publication, publish its `commitSha` and `entryPath` again.
+   */
+  public static listPublications<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateId;
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    TemplatesListPublicationsResponses,
+    TemplatesListPublicationsErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesListPublications",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          TemplatesListPublicationsResponses,
+          TemplatesListPublicationsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/{id}/publications",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Publish an exact template commit
    *
    * Builds an exact Git commit and entry path, stores the immutable compiled template and its assets, records the input contract it validates against, and makes that publication current. A commit that compiles to the same build as an existing publication makes that publication current again instead of recording another. For 24 hours after a successful publish, the same Idempotency-Key and request replay the original receipt without building or changing the current publication. Reusing the key for a different request returns 409.
@@ -15259,7 +15407,15 @@ export class Templates {
       commitSha: string;
       entryPath: string;
       expectedWorkspaceRevision: string;
-      ifCurrentPublicationId?: TemplatePublicationId | null | undefined;
+      ifCurrentPublicationId?: "none" | TemplatePublicationId | null | undefined;
+      ifBrand?:
+        | "none"
+        | {
+            id: BrandId;
+            digest: string;
+          }
+        | null
+        | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<TemplatesPublishResponses, TemplatesPublishErrors, ThrowOnError> {
@@ -15274,6 +15430,7 @@ export class Templates {
             { in: "body", key: "entryPath" },
             { in: "body", key: "expectedWorkspaceRevision" },
             { in: "body", key: "ifCurrentPublicationId" },
+            { in: "body", key: "ifBrand" },
           ],
         },
       ],
@@ -15900,6 +16057,258 @@ export class TemplateShareLinks2 {
   static templateShareLinks = TemplateShareLinks;
 }
 
+export class TemplateSections {
+  /**
+   * List saved sections
+   *
+   * Returns saved sections, newest first. With `projectId`, returns only the sections that can be inserted into that project: those of the same namespace.
+   */
+  public static list<ThrowOnError extends boolean = false>(
+    parameters?: {
+      projectId?: TemplateProjectId | undefined;
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplateSectionsListResponses, TemplateSectionsListErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "projectId" },
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templateSectionsList",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          TemplateSectionsListResponses,
+          TemplateSectionsListErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/template-sections",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Save a section
+   *
+   * Saves one element of a template draft, with the components, styles and images it uses, to insert into other templates. Saving the same content under the same name again returns the section already saved. Text with no styling of its own, such as a plain `p`, takes the styling of the message it goes into. Answers 422 with the reason when a rule the section relies on cannot be kept.
+   */
+  public static create<ThrowOnError extends boolean = false>(
+    parameters: {
+      projectId: TemplateProjectId;
+      templateId: TemplateId;
+      expectedRevision: string;
+      file: string;
+      start: number;
+      end: number;
+      name: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplateSectionsCreateResponses, TemplateSectionsCreateErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "projectId" },
+            { in: "body", key: "templateId" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "file" },
+            { in: "body", key: "start" },
+            { in: "body", key: "end" },
+            { in: "body", key: "name" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templateSectionsCreate",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          TemplateSectionsCreateResponses,
+          TemplateSectionsCreateErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/template-sections",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Delete a saved section
+   *
+   * Deletes a saved section and its images. Templates it was inserted into keep their own copies.
+   */
+  public static delete<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateSectionId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplateSectionsDeleteResponses, TemplateSectionsDeleteErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templateSectionsDelete",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).delete<
+          TemplateSectionsDeleteResponses,
+          TemplateSectionsDeleteErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/template-sections/{id}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Rename a saved section
+   *
+   * Changes a saved section's name. Answers 409 when the same content is already saved under that name.
+   */
+  public static rename<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateSectionId;
+      name: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplateSectionsRenameResponses, TemplateSectionsRenameErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "name" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templateSectionsRename",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).patch<
+          TemplateSectionsRenameResponses,
+          TemplateSectionsRenameErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/template-sections/{id}",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Insert a saved section
+   *
+   * Puts a copy of a saved section beside an element of a template draft, writing its text and images together at `expectedRevision`. Answers `ok: false` with the fields it still needs, or why it cannot go there. If the answer is lost, send the same request again with the same `Idempotency-Key`: for up to 24 hours, an insert that already wrote answers `replayed: true` and writes nothing. The key with any other request, or any other request at a revision that has moved, answers 409.
+   */
+  public static insert<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateSectionId;
+      projectId: TemplateProjectId;
+      templateId: TemplateId;
+      expectedRevision: string;
+      file: string;
+      start: number;
+      end: number;
+      side: "before" | "after";
+      inputs?:
+        | {
+            [key: string]:
+              | {
+                  path: string;
+                }
+              | {
+                  text: string;
+                }
+              | undefined;
+          }
+        | undefined;
+      dryRun?: boolean | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplateSectionsInsertResponses, TemplateSectionsInsertErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "projectId" },
+            { in: "body", key: "templateId" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "file" },
+            { in: "body", key: "start" },
+            { in: "body", key: "end" },
+            { in: "body", key: "side" },
+            { in: "body", key: "inputs" },
+            { in: "body", key: "dryRun" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templateSectionsInsert",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          TemplateSectionsInsertResponses,
+          TemplateSectionsInsertErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/template-sections/{id}/insert",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+}
+
+export class TemplateSections2 {
+  static templateSections = TemplateSections;
+}
+
 export class Brands {
   /**
    * List brands
@@ -16068,6 +16477,7 @@ export class Brands {
       css?: string | null | undefined;
       assets?: BrandAssets | null | undefined;
       footer?: BrandFooter | null | undefined;
+      expected?: BrandExpectation | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<BrandsUpdateResponses, BrandsUpdateErrors, ThrowOnError> {
@@ -16083,6 +16493,7 @@ export class Brands {
             { in: "body", key: "css" },
             { in: "body", key: "assets" },
             { in: "body", key: "footer" },
+            { in: "body", key: "expected" },
           ],
         },
       ],
@@ -16113,6 +16524,8 @@ export class Brands {
     parameters: {
       slug: string;
       namespaceId?: NamespaceId | undefined;
+      expectedDefaultId?: BrandId | undefined;
+      expectedDigest?: string | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<BrandsSetDefaultResponses, BrandsSetDefaultErrors, ThrowOnError> {
@@ -16123,6 +16536,8 @@ export class Brands {
           args: [
             { in: "path", key: "slug" },
             { in: "query", key: "namespaceId" },
+            { in: "query", key: "expectedDefaultId" },
+            { in: "query", key: "expectedDigest" },
           ],
         },
       ],
@@ -16730,13 +17145,13 @@ export class Organizations {
   /**
    * Invite an organization member
    *
-   * Invites a member with a personal mailbox address. A namespace confines the member and their credentials to its resources and requires a verified receiving domain in that namespace.
+   * Invites a person by email with a role. A namespace confines the member and their credentials to its resources. Pass `mailboxAddress` to also reserve a personal mailbox, or assign one after they join.
    */
   public static inviteMember<ThrowOnError extends boolean = false>(
     parameters: {
       email: string;
       role: "member" | "admin" | "mail_user";
-      mailboxAddress: string;
+      mailboxAddress?: string | null | undefined;
       namespaceId?: NamespaceId | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
@@ -17009,7 +17424,7 @@ export class Organizations {
   /**
    * Get personal address domains
    *
-   * Returns this organization's verified active receiving domains and a default domain. When none are available, returns the organization's hosted mail domain. Only organization owners and admins may read these options.
+   * Returns this organization's verified active receiving domains and a default domain. Personal addresses need one, so it fails with a validation error when there are none. Only organization owners and admins may read these options.
    */
   public static getPersonalMailboxAddressOptions<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -17999,7 +18414,7 @@ export class Mailboxes {
   /**
    * Create a mailbox
    *
-   * Creates a mailbox with one endpoint and returns it with status 201; the caller gets an admin grant on it. An email endpoint's address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, and the mailbox sends from it once its sendingStatus is ready. On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Hosted addresses return pending while sending setup completes. A phone endpoint's address is a number the organization connected on that channel, in E.164 form. The slug defaults to the address's local part, or a phone number's digits. Pass `slug` when that is taken or not a valid slug. The mailbox receives mail from now on; mail that arrived earlier is not added to it. Pass Idempotency-Key to retry safely: the same key and body return the original mailbox in its current state; a changed body returns 409. Conflicts if the address or slug is already in use. Returns 402 when the organization is at its plan's mailbox allowance or at its mailbox storage allowance; incoming mail is still received past the storage allowance.
+   * Creates a mailbox with one endpoint and returns it with status 201; the caller gets an admin grant on it. An email endpoint's address must be the organization's available Samva address, which `GET /v1/whoami` lists in `organization.hostedAddresses`, or one on a verified domain with receiving enabled, and the mailbox sends from it once its sendingStatus is ready. On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. A Samva address returns pending while sending setup completes. A phone endpoint's address is a number the organization connected on that channel, in E.164 form. The slug defaults to the address's local part, or a phone number's digits. Pass `slug` when that is taken or not a valid slug. The mailbox receives mail from now on; mail that arrived earlier is not added to it. Pass Idempotency-Key to retry safely: the same key and body return the original mailbox in its current state; a changed body returns 409. Conflicts if the address or slug is already in use. Returns 402 when the organization is at its plan's mailbox allowance or at its mailbox storage allowance; incoming mail is still received past the storage allowance.
    */
   public static create<ThrowOnError extends boolean = false>(
     parameters: {
@@ -18200,7 +18615,7 @@ export class Mailboxes {
   /**
    * Add an endpoint to a mailbox
    *
-   * Adds an endpoint to a mailbox and returns the mailbox with status 201. It follows the same rules as the endpoint of a new mailbox: an email address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, a phone number must be one the organization connected on that channel, and no mailbox may already hold it (409). On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Messages sent to it reach the mailbox from now on. It becomes the default on its channel only when the mailbox has no endpoint there yet.
+   * Adds an endpoint to a mailbox and returns the mailbox with status 201. It follows the same rules as the endpoint of a new mailbox: an email address must be the organization's available Samva address or one on a verified domain with receiving enabled, a phone number must be one the organization connected on that channel, and no mailbox may already hold it (409). On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Messages sent to it reach the mailbox from now on. It becomes the default on its channel only when the mailbox has no endpoint there yet.
    */
   public static createEndpoint<ThrowOnError extends boolean = false>(
     parameters: {
@@ -20558,6 +20973,7 @@ export class Mailboxes {
       base: string;
       draftRevision: number;
       sendAt: string;
+      personalFollowUp?: PersonalFollowUpInput | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<MailboxesScheduleDraftResponses, MailboxesScheduleDraftErrors, ThrowOnError> {
@@ -20572,6 +20988,7 @@ export class Mailboxes {
             { in: "body", key: "base" },
             { in: "body", key: "draftRevision" },
             { in: "body", key: "sendAt" },
+            { in: "body", key: "personalFollowUp" },
           ],
         },
       ],
@@ -22975,6 +23392,246 @@ export class Mailboxes {
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * See who you owe a reply and who owes you one
+   *
+   * Answers "what do I owe?" with `on=me` and "who owes me?" with `on=them`, for the caller alone. `followUps` holds what they asked Samva to follow. One whose date passed with no reply or decision is still owed to them, so it is under `on=them`. `items` holds suggestions from email in mailboxes they can read, the newest activity first, each with the `basis` it rests on. A suggestion sets no deadline and notifies nobody. Each page checks up to `limit` active conversations and returns those that match, so a page can be empty while `nextCursor` still leads to more. Conversations the caller finished or snoozed are left out. Use `coverage` to say which mailboxes, dates and conversations were checked, and what could not be.
+   */
+  public static listWaiting<ThrowOnError extends boolean = false>(
+    parameters: {
+      on: "me" | "them";
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+      after?: string | undefined;
+      before?: string | undefined;
+      mailboxId?: MailboxId | Array<MailboxId> | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesListWaitingResponses, MailboxesListWaitingErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "on" },
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+            { in: "query", key: "after" },
+            { in: "query", key: "before" },
+            { in: "query", key: "mailboxId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListWaiting",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListWaitingResponses,
+          MailboxesListWaitingErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/waiting",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List your email follow-ups
+   *
+   * Lists the caller's own follow-ups in mailboxes they can read, the earliest deadline first. Follow-ups are private to the person who set them, including in a shared mailbox. `awaitingSend` means the email has not been confirmed as sent, so nobody is being waited on. `needsAttention` means the person has something to do, and `reason` says what. Pass `nextCursor` as `cursor` for the next page.
+   */
+  public static listFollowUps<ThrowOnError extends boolean = false>(
+    parameters?: {
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+      mailboxId?: MailboxId | Array<MailboxId> | undefined;
+      threadId?: MailboxThreadId | undefined;
+      status?:
+        | "awaitingSend"
+        | "waiting"
+        | "needsAttention"
+        | "closed"
+        | Array<"awaitingSend" | "waiting" | "needsAttention" | "closed">
+        | undefined;
+      dueBefore?: string | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesListFollowUpsResponses, MailboxesListFollowUpsErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+            { in: "query", key: "mailboxId" },
+            { in: "query", key: "threadId" },
+            { in: "query", key: "status" },
+            { in: "query", key: "dueBefore" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListFollowUps",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListFollowUpsResponses,
+          MailboxesListFollowUpsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/follow-ups",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Follow up on an email or a decision
+   *
+   * Watches the sent email in `messageId` for a reply until `due`. A reply follow-up requires both. Samva keeps checking after the app that asked for it closes or disconnects, for as long as the person can read the mailbox. A reply from someone expected closes it. Automatic replies, bounces and other people never do. A question, or a reply Samva cannot rely on, asks the person to look. With no reply by the deadline it needs attention once. It never sends, moves or answers mail or marks it read, and nobody else in the workspace sees it. `from` defaults to the outside people the email was addressed to. A conversation that already has a reply returns 409 unless `after` names the last message the person had seen. With a `decision` condition it follows a named case instead, across every conversation the mailbox receives, until `due`: 30 days by default, at most 180, never renewed. `messageId` is then any email in the conversation the case started from, and optional when `references` or `recipient` names the case. `remind` is an earlier nudge if nothing was decided by then, and following continues. Creating one lets Samva's AI read matching mail: only email from the parties named in `from` that also names the case, arrives at its address or belongs to the conversation in `messageId`, and only its text, never its attachments. There is no extra charge. Samva checks up to 30 emails for a case and 300 for an organization in 24 hours, and `coverage.gap` says when a limit or an outage holds a check back. A receipt never alerts. A request for information, a decision, or an email only a person can judge does, once. Samva points at the email and does not act on it. A case that would match everything a sender writes returns 422 and says what would tell it apart.
+   */
+  public static createFollowUp<ThrowOnError extends boolean = false>(
+    parameters: {
+      mailboxId: MailboxId;
+      messageId?: MessageId | undefined;
+      after?: MessageId | undefined;
+      condition?: MailFollowUpConditionInput | undefined;
+      due?: MailFollowUpDueInput | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesCreateFollowUpResponses, MailboxesCreateFollowUpErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "mailboxId" },
+            { in: "body", key: "messageId" },
+            { in: "body", key: "after" },
+            { in: "body", key: "condition" },
+            { in: "body", key: "due" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesCreateFollowUp",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesCreateFollowUpResponses,
+          MailboxesCreateFollowUpErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/follow-ups",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get an email follow-up
+   *
+   * Returns one of the caller's own follow-ups with the history that explains where it stands, and whether a push notification would reach them at the deadline.
+   */
+  public static getFollowUp<ThrowOnError extends boolean = false>(
+    parameters: {
+      followUpId: MailFollowUpId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesGetFollowUpResponses, MailboxesGetFollowUpErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "followUpId" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesGetFollowUp",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesGetFollowUpResponses,
+          MailboxesGetFollowUpErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/follow-ups/{followUpId}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Change, finish or stop an email follow-up
+   *
+   * Changes the deadline, whose reply counts or the case being followed, marks it `done`, stops it, or opens it again. Opening a decision Samva found sets that email aside and goes on following. `expectedRevision` is the revision the change was made against. A follow-up that moved on since returns 409 with code `stale_revision`. Finishing or stopping one that is already closed returns it unchanged.
+   */
+  public static updateFollowUp<ThrowOnError extends boolean = false>(
+    parameters: {
+      followUpId: MailFollowUpId;
+      expectedRevision: number;
+      due?: MailFollowUpDueInput | undefined;
+      condition?: MailFollowUpConditionInput | undefined;
+      state?: "open" | "done" | "stopped" | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesUpdateFollowUpResponses, MailboxesUpdateFollowUpErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "followUpId" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "due" },
+            { in: "body", key: "condition" },
+            { in: "body", key: "state" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesUpdateFollowUp",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).patch<
+          MailboxesUpdateFollowUpResponses,
+          MailboxesUpdateFollowUpErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/follow-ups/{followUpId}",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
           signal,
         }),
     );
@@ -26057,6 +26714,8 @@ Object.assign(Templates.createFromBrief, { operation: "templatesCreateFromBrief"
 
 Object.assign(Templates.createFromWebsite, { operation: "templatesCreateFromWebsite" });
 
+Object.assign(Templates.duplicate, { operation: "templatesDuplicate" });
+
 Object.assign(Templates.addEntry, { operation: "templatesAddEntry" });
 
 Object.assign(Templates.deleteProject, { operation: "templatesDeleteProject" });
@@ -26082,6 +26741,8 @@ Object.assign(Templates.workspaceHistory, { operation: "templatesWorkspaceHistor
 Object.assign(Templates.checkWorkspace, { operation: "templatesCheckWorkspace" });
 
 Object.assign(Templates.renderWorkspaceFixture, { operation: "templatesRenderWorkspaceFixture" });
+
+Object.assign(Templates.listPublications, { operation: "templatesListPublications" });
 
 Object.assign(Templates.publish, { operation: "templatesPublish" });
 
@@ -26110,6 +26771,16 @@ Object.assign(TemplateShareLinks.rename, { operation: "templateShareLinksRename"
 Object.assign(TemplateShareLinks.create, { operation: "templateShareLinksCreate" });
 
 Object.assign(TemplateShareLinks.update, { operation: "templateShareLinksUpdate" });
+
+Object.assign(TemplateSections.list, { operation: "templateSectionsList" });
+
+Object.assign(TemplateSections.create, { operation: "templateSectionsCreate" });
+
+Object.assign(TemplateSections.delete, { operation: "templateSectionsDelete" });
+
+Object.assign(TemplateSections.rename, { operation: "templateSectionsRename" });
+
+Object.assign(TemplateSections.insert, { operation: "templateSectionsInsert" });
 
 Object.assign(Brands.list, { operation: "brandsList" });
 
@@ -26428,6 +27099,16 @@ Object.assign(Mailboxes.listThreadFilterApplications, {
 });
 
 Object.assign(Mailboxes.undoFilterRun, { operation: "mailboxesUndoFilterRun" });
+
+Object.assign(Mailboxes.listWaiting, { operation: "mailboxesListWaiting" });
+
+Object.assign(Mailboxes.listFollowUps, { operation: "mailboxesListFollowUps" });
+
+Object.assign(Mailboxes.createFollowUp, { operation: "mailboxesCreateFollowUp" });
+
+Object.assign(Mailboxes.getFollowUp, { operation: "mailboxesGetFollowUp" });
+
+Object.assign(Mailboxes.updateFollowUp, { operation: "mailboxesUpdateFollowUp" });
 
 Object.assign(Mailboxes.listSplits, { operation: "mailboxesListSplits" });
 

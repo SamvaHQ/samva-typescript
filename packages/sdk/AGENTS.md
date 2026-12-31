@@ -51,8 +51,10 @@ template's `fromDefault`, then the organization default sender, then the only ve
 organization whose only sending identity is a hosted mailbox address has none, so the send fails with
 `FromAddressRequiredError` (`422`, with `verifiedDomains` and `addresses`) and the example must pass `from`.
 `mailboxes.sendMessage` takes plain address strings and sends from the mailbox's default email
-endpoint; it has no `from` or template fields. `mailboxes.create` takes a full address on
-`whoami.get()`'s `organization.hostedMailDomain`; a slug is not an address.
+endpoint; it has no `from` or template fields. For a shared mailbox, find the `available` entry in
+`whoami.get()`'s `organization.hostedAddresses`. Pass its exact `address` as `endpoint.address`
+to `mailboxes.create`. Wait for `sendingStatus` to be `ready` before sending. For more addresses
+or a personal mailbox, verify your own domain and enable receiving.
 
 A thread id is not a message id: `mailboxes.getThread` returns no messages, so read a thread's
 `msg_` ids from `listThreadMessages.page({ id, threadId })` (or `getThreadContent.page`) and pass

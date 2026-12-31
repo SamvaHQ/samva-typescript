@@ -6,6 +6,7 @@ import * as Schema from "effect/Schema";
 import {
   ApiKeySecurityMiddleware,
   BrandAssets,
+  BrandExpectation,
   BrandFooter,
   BrandId,
   ConflictError,
@@ -227,6 +228,7 @@ export type BrandsUpdateRequestJson = {
   readonly css?: string | null;
   readonly assets?: BrandAssets | null;
   readonly footer?: BrandFooter | null;
+  readonly expected?: BrandExpectation | null;
 };
 export const BrandsUpdateRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -278,6 +280,12 @@ export const BrandsUpdateRequestJson = /* @__PURE__ */ (() =>
     ),
     assets: Schema.optionalKey(Schema.Union([BrandAssets, Schema.Null])),
     footer: Schema.optionalKey(Schema.Union([BrandFooter, Schema.Null])),
+    expected: Schema.optionalKey(
+      Schema.Union([BrandExpectation, Schema.Null]).annotate({
+        description:
+          "The brand as you last read it. When the stored brand has another name, slug, content or default state, nothing changes and the request answers 409.",
+      }),
+    ),
   }))();
 export type BrandsUpdate200 = Brand;
 export const BrandsUpdate200 = Brand;
@@ -308,9 +316,27 @@ export const BrandsSetDefaultPathParams = /* @__PURE__ */ (() =>
       }),
     ),
   }))();
-export type BrandsSetDefaultQuery = { readonly namespaceId?: NamespaceId };
+export type BrandsSetDefaultQuery = {
+  readonly namespaceId?: NamespaceId;
+  readonly expectedDefaultId?: BrandId;
+  readonly expectedDigest?: string;
+};
 export const BrandsSetDefaultQuery = /* @__PURE__ */ (() =>
-  Schema.Struct({ namespaceId: Schema.optionalKey(NamespaceId) }))();
+  Schema.Struct({
+    namespaceId: Schema.optionalKey(NamespaceId),
+    expectedDefaultId: Schema.optionalKey(
+      Schema.Union([BrandId]).annotate({
+        description:
+          "The current default this change replaces. When another brand is the default by now, nothing changes and the request answers 409.",
+      }),
+    ),
+    expectedDigest: Schema.optionalKey(
+      Schema.Union([Schema.String]).annotate({
+        description:
+          "The digest of the brand to make the default, as you last read it. When its content has changed, nothing changes and the request answers 409.",
+      }),
+    ),
+  }))();
 export type BrandsSetDefault200 = Brand;
 export const BrandsSetDefault200 = Brand;
 export type BrandsSetDefault400 = MalformedRequestError;
@@ -321,6 +347,8 @@ export type BrandsSetDefault403 = ForbiddenError;
 export const BrandsSetDefault403 = ForbiddenError;
 export type BrandsSetDefault404 = ResourceNotFoundError;
 export const BrandsSetDefault404 = ResourceNotFoundError;
+export type BrandsSetDefault409 = ConflictError;
+export const BrandsSetDefault409 = ConflictError;
 export type BrandsSetDefault422 = ValidationError;
 export const BrandsSetDefault422 = ValidationError;
 export type BrandsSetDefault500 = InternalError;
@@ -448,6 +476,7 @@ export const BrandsSetDefaultEndpoint = /* @__PURE__ */ (() =>
       BrandsSetDefault401.pipe(HttpApiSchema.status(401)),
       BrandsSetDefault403.pipe(HttpApiSchema.status(403)),
       BrandsSetDefault404.pipe(HttpApiSchema.status(404)),
+      BrandsSetDefault409.pipe(HttpApiSchema.status(409)),
       BrandsSetDefault422.pipe(HttpApiSchema.status(422)),
       BrandsSetDefault500,
       BrandsSetDefault504.pipe(HttpApiSchema.status(504)),

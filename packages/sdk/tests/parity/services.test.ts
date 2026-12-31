@@ -6,6 +6,7 @@ import {
   WhatsAppSetupLinks,
   TemplateRegistrations,
   TemplateShareLinks,
+  TemplateSections,
 } from "../../src/effect";
 import {
   Accounts,
@@ -83,6 +84,7 @@ import * as policiesOperations from "../../src/effect/descriptors/policies";
 import * as scheduledMessagesOperations from "../../src/effect/descriptors/scheduled-messages";
 import * as subscriptionsOperations from "../../src/effect/descriptors/subscriptions";
 import * as templateRegistrationsOperations from "../../src/effect/descriptors/template-registrations";
+import * as templateSectionsOperations from "../../src/effect/descriptors/template-sections";
 import * as templateShareLinksOperations from "../../src/effect/descriptors/template-share-links";
 import * as templatesOperations from "../../src/effect/descriptors/templates";
 import * as topicFormsOperations from "../../src/effect/descriptors/topic-forms";
@@ -115,6 +117,7 @@ const effectModules = {
   whatsappSetupLinks: WhatsAppSetupLinks,
   templateRegistrations: TemplateRegistrations,
   templateShareLinks: TemplateShareLinks,
+  templateSections: TemplateSections,
   analytics: Analytics,
   answering: Answering,
   apiKeys: ApiKeys,
@@ -163,6 +166,7 @@ const descriptorTables = {
   whatsappSetupLinks: whatsappSetupLinksOperations,
   templateRegistrations: templateRegistrationsOperations,
   templateShareLinks: templateShareLinksOperations,
+  templateSections: templateSectionsOperations,
   analytics: analyticsOperations,
   answering: answeringOperations,
   apiKeys: apiKeysOperations,
