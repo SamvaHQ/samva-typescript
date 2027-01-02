@@ -17,8 +17,18 @@ import {
   templatesCreateFromBrief,
   templatesCreateFromWebsite,
   templatesDuplicate,
+  templatesPreviewTransfer,
+  templatesTransfer,
+  templatesGetTransfer,
+  templatesResumeTransfer,
   templatesAddEntry,
+  templatesListProjects,
+  templatesGetProject,
   templatesDeleteProject,
+  templatesProjectHistory,
+  templatesPreviewProjectArchive,
+  templatesArchiveProject,
+  templatesRestoreProject,
   templatesOpenWorkspace,
   templatesPatchWorkspace,
   templatesDiffWorkspace,
@@ -58,8 +68,18 @@ import {
   TemplatesCreateFromBriefEndpoint,
   TemplatesCreateFromWebsiteEndpoint,
   TemplatesDuplicateEndpoint,
+  TemplatesPreviewTransferEndpoint,
+  TemplatesTransferEndpoint,
+  TemplatesGetTransferEndpoint,
+  TemplatesResumeTransferEndpoint,
   TemplatesAddEntryEndpoint,
+  TemplatesListProjectsEndpoint,
+  TemplatesGetProjectEndpoint,
   TemplatesDeleteProjectEndpoint,
+  TemplatesProjectHistoryEndpoint,
+  TemplatesPreviewProjectArchiveEndpoint,
+  TemplatesArchiveProjectEndpoint,
+  TemplatesRestoreProjectEndpoint,
   TemplatesOpenWorkspaceEndpoint,
   TemplatesPatchWorkspaceEndpoint,
   TemplatesDiffWorkspaceEndpoint,
@@ -173,15 +193,65 @@ export const duplicate = /* @__PURE__ */ operation(
   TemplatesDuplicateEndpoint,
   templatesDuplicate,
 );
+export const previewTransfer = /* @__PURE__ */ operation(
+  "templatesPreviewTransfer",
+  TemplatesPreviewTransferEndpoint,
+  templatesPreviewTransfer,
+);
+export const transfer = /* @__PURE__ */ operation(
+  "templatesTransfer",
+  TemplatesTransferEndpoint,
+  templatesTransfer,
+);
+export const getTransfer = /* @__PURE__ */ operation(
+  "templatesGetTransfer",
+  TemplatesGetTransferEndpoint,
+  templatesGetTransfer,
+);
+export const resumeTransfer = /* @__PURE__ */ operation(
+  "templatesResumeTransfer",
+  TemplatesResumeTransferEndpoint,
+  templatesResumeTransfer,
+);
 export const addEntry = /* @__PURE__ */ operation(
   "templatesAddEntry",
   TemplatesAddEntryEndpoint,
   templatesAddEntry,
 );
+export const listProjects = /* @__PURE__ */ operation(
+  "templatesListProjects",
+  TemplatesListProjectsEndpoint,
+  templatesListProjects,
+);
+export const getProject = /* @__PURE__ */ operation(
+  "templatesGetProject",
+  TemplatesGetProjectEndpoint,
+  templatesGetProject,
+);
 export const deleteProject = /* @__PURE__ */ operation(
   "templatesDeleteProject",
   TemplatesDeleteProjectEndpoint,
   templatesDeleteProject,
+);
+export const projectHistory = /* @__PURE__ */ operation(
+  "templatesProjectHistory",
+  TemplatesProjectHistoryEndpoint,
+  templatesProjectHistory,
+);
+export const previewProjectArchive = /* @__PURE__ */ operation(
+  "templatesPreviewProjectArchive",
+  TemplatesPreviewProjectArchiveEndpoint,
+  templatesPreviewProjectArchive,
+);
+export const archiveProject = /* @__PURE__ */ operation(
+  "templatesArchiveProject",
+  TemplatesArchiveProjectEndpoint,
+  templatesArchiveProject,
+);
+export const restoreProject = /* @__PURE__ */ operation(
+  "templatesRestoreProject",
+  TemplatesRestoreProjectEndpoint,
+  templatesRestoreProject,
 );
 export const openWorkspace = /* @__PURE__ */ operation(
   "templatesOpenWorkspace",

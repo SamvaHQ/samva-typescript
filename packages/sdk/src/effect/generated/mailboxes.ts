@@ -31,7 +31,10 @@ import {
   MailboxActionDecision,
   MailboxActionId,
   MailboxChannel,
+  MailboxDraftFieldEdit,
+  MailboxDraftFieldId,
   MailboxDraftId,
+  MailboxDraftImageEdit,
   MailboxEndpointId,
   MailboxGrantRole,
   MailboxHeldReplacement,
@@ -63,9 +66,12 @@ import {
   PolicyReviewRound,
   PolicySubject,
   RateLimitedError,
+  RenderLocale,
+  RenderTimeZone,
   ReplyMailboxChatPayload,
   ReplyMailboxEmailPayload,
   ResourceNotFoundError,
+  ScheduledMessageId,
   SendMailboxChatPayload,
   SendMailboxEmailPayload,
   SenderNotReadyError,
@@ -76,6 +82,7 @@ import {
   SuggestedMailFilter,
   TemplateChannelVariantId,
   TemplateId,
+  TemplatePublicationId,
   TimeZone,
   UnauthorizedError,
   UnsubscribeConfirmationRequiredError,
@@ -468,6 +475,59 @@ export const MailboxAutomatedSendAttachment = /* @__PURE__ */ (() =>
         }),
       ),
   }).annotate({ identifier: "MailboxAutomatedSendAttachment" }))();
+export type MailboxDraftWriting =
+  | {
+      readonly kind: "message";
+      readonly subject: string;
+      readonly html: string;
+      readonly text: string;
+      readonly branded: boolean;
+    }
+  | { readonly kind: "question"; readonly question: string };
+export const MailboxDraftWriting = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("message"),
+      subject: Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      )
+        .check(
+          Schema.isMaxCodePoints(998).annotate({
+            expected: "a string with at most 998 code points",
+          }),
+        )
+        .check(
+          Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+            expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(998).annotate({ expected: "a value with a length of at most 998" }),
+        ),
+      html: Schema.String,
+      text: Schema.String,
+      branded: Schema.Boolean,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("question"),
+      question: Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      )
+        .check(
+          Schema.isMaxCodePoints(500).annotate({
+            expected: "a string with at most 500 code points",
+          }),
+        )
+        .check(
+          Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+            expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(500).annotate({ expected: "a value with a length of at most 500" }),
+        ),
+    }),
+  ]).annotate({ identifier: "MailboxDraftWriting" }))();
 export type MailSyncPosition = { readonly epoch: string; readonly seq: number };
 export const MailSyncPosition = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -584,6 +644,25 @@ export const MailFollowUpCoverage = /* @__PURE__ */ (() =>
       Schema.Null,
     ]),
   }).annotate({ identifier: "MailFollowUpCoverage" }))();
+export type MailboxScheduledCopyContent = {
+  readonly from: string | null;
+  readonly to: globalThis.ReadonlyArray<string>;
+  readonly cc: globalThis.ReadonlyArray<string>;
+  readonly bcc: globalThis.ReadonlyArray<string>;
+  readonly subject: string | null;
+  readonly html: string | null;
+  readonly text: string | null;
+};
+export const MailboxScheduledCopyContent = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    from: Schema.Union([Schema.String, Schema.Null]),
+    to: Schema.Array(Schema.String),
+    cc: Schema.Array(Schema.String),
+    bcc: Schema.Array(Schema.String),
+    subject: Schema.Union([Schema.String, Schema.Null]),
+    html: Schema.Union([Schema.String, Schema.Null]),
+    text: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "MailboxScheduledCopyContent" }))();
 export type MailboxEventId = string & EffectBrand.Brand<"MailboxEventId">;
 export const MailboxEventId = /* @__PURE__ */ (() =>
   Schema.String.check(
@@ -1757,6 +1836,17 @@ export const MailboxCopiedAttachment = /* @__PURE__ */ (() =>
       )
       .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
   }).annotate({ identifier: "MailboxCopiedAttachment" }))();
+export type MailboxDraftTemplate = {
+  readonly templateId: TemplateId;
+  readonly publicationId: TemplatePublicationId;
+  readonly name: string;
+};
+export const MailboxDraftTemplate = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    templateId: TemplateId,
+    publicationId: TemplatePublicationId,
+    name: Schema.String,
+  }).annotate({ identifier: "MailboxDraftTemplate" }))();
 export type MailboxWhatsAppEndpoint = {
   readonly id: MailboxEndpointId;
   readonly address: string;
@@ -2232,6 +2322,150 @@ export const MailboxAutomatedOrigin = /* @__PURE__ */ (() =>
     subject: Schema.Union([Schema.String, Schema.Null]),
     acceptedAt: Schema.String,
   }).annotate({ identifier: "MailboxAutomatedOrigin" }))();
+export type MailboxDraftField = {
+  readonly id: MailboxDraftFieldId;
+  readonly kind: "text" | "url" | "image" | "preview";
+  readonly role:
+    | "heading"
+    | "text"
+    | "linkLabel"
+    | "linkUrl"
+    | "image"
+    | "imageDescription"
+    | "preview";
+  readonly label: string;
+  readonly value: string;
+  readonly maxLength: number;
+  readonly places: number;
+};
+export const MailboxDraftField = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: MailboxDraftFieldId,
+    kind: Schema.Union([
+      Schema.Literal("text"),
+      Schema.Literal("url"),
+      Schema.Literal("image"),
+      Schema.Literal("preview"),
+    ]),
+    role: Schema.Union([
+      Schema.Literal("heading"),
+      Schema.Literal("text"),
+      Schema.Literal("linkLabel"),
+      Schema.Literal("linkUrl"),
+      Schema.Literal("image"),
+      Schema.Literal("imageDescription"),
+      Schema.Literal("preview"),
+    ]),
+    label: Schema.String,
+    value: Schema.String,
+    maxLength: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    places: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+          expected: "a value greater than or equal to -9007199254740991",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "MailboxDraftField" }))();
+export type MailboxDraftFieldSuggestion =
+  | {
+      readonly kind: "suggestion";
+      readonly fieldId: MailboxDraftFieldId;
+      readonly revision: number;
+      readonly value: string;
+    }
+  | { readonly kind: "question"; readonly question: string };
+export const MailboxDraftFieldSuggestion = /* @__PURE__ */ (() =>
+  Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("suggestion"),
+      fieldId: MailboxDraftFieldId,
+      revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+            expected: "a value greater than or equal to -9007199254740991",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      value: Schema.String,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("question"),
+      question: Schema.String.check(
+        Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+      )
+        .check(
+          Schema.isMaxCodePoints(500).annotate({
+            expected: "a string with at most 500 code points",
+          }),
+        )
+        .check(
+          Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+            expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(500).annotate({ expected: "a value with a length of at most 500" }),
+        ),
+    }),
+  ]).annotate({ identifier: "MailboxDraftFieldSuggestion" }))();
+export type MailboxScheduledCopy = {
+  readonly id: ScheduledMessageId;
+  readonly match: "confirmed" | "possible";
+  readonly state: "scheduled" | "sending" | "paused" | "sent";
+  readonly scheduledFor: string;
+  readonly timezone: string;
+  readonly draftRevision: number | null;
+  readonly sameAsDraft: boolean;
+  readonly content: MailboxScheduledCopyContent | null;
+};
+export const MailboxScheduledCopy = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: ScheduledMessageId,
+    match: Schema.Union([Schema.Literal("confirmed"), Schema.Literal("possible")]),
+    state: Schema.Union([
+      Schema.Literal("scheduled"),
+      Schema.Literal("sending"),
+      Schema.Literal("paused"),
+      Schema.Literal("sent"),
+    ]),
+    scheduledFor: Schema.String,
+    timezone: Schema.String,
+    draftRevision: Schema.Union([
+      Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+        .check(
+          Schema.isGreaterThanOrEqualTo(1).annotate({
+            expected: "a value greater than or equal to 1",
+          }),
+        )
+        .check(
+          Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+            expected: "a value less than or equal to 9007199254740991",
+          }),
+        ),
+      Schema.Null,
+    ]),
+    sameAsDraft: Schema.Boolean,
+    content: Schema.Union([MailboxScheduledCopyContent, Schema.Null]),
+  }).annotate({ identifier: "MailboxScheduledCopy" }))();
 export type MailboxEvent = {
   readonly id: MailboxEventId;
   readonly type:
@@ -4358,6 +4592,7 @@ export type MailboxEmailDraft = {
   readonly replyTo: globalThis.ReadonlyArray<string>;
   readonly html: string | null;
   readonly text: string | null;
+  readonly bodyKind: "composed" | "designed";
   readonly attachments: globalThis.ReadonlyArray<EmailAttachment>;
   readonly forwarded: MailboxDraftForward | null;
   readonly quotedMessage: MailboxDraftQuote | null;
@@ -4392,6 +4627,7 @@ export const MailboxEmailDraft = /* @__PURE__ */ (() =>
     replyTo: Schema.Array(Schema.String),
     html: Schema.Union([Schema.String, Schema.Null]),
     text: Schema.Union([Schema.String, Schema.Null]),
+    bodyKind: Schema.Union([Schema.Literal("composed"), Schema.Literal("designed")]),
     attachments: Schema.Array(EmailAttachment).check(
       Schema.isMaxLength(10).annotate({ expected: "a value with a length of at most 10" }),
     ),
@@ -4648,6 +4884,42 @@ export const MailboxPendingSendReceipt = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "MailboxPendingSendReceipt" }))();
+export type MailboxDraftDesign = {
+  readonly draftId: MailboxDraftId;
+  readonly revision: number;
+  readonly bodyKind: "composed" | "designed";
+  readonly fields: globalThis.ReadonlyArray<MailboxDraftField>;
+  readonly previewHtml: string | null;
+  readonly template: MailboxDraftTemplate | null;
+  readonly edited: boolean;
+};
+export const MailboxDraftDesign = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    draftId: MailboxDraftId,
+    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    bodyKind: Schema.Union([Schema.Literal("composed"), Schema.Literal("designed")]),
+    fields: Schema.Array(MailboxDraftField),
+    previewHtml: Schema.Union([Schema.String, Schema.Null]),
+    template: Schema.Union([MailboxDraftTemplate, Schema.Null]),
+    edited: Schema.Boolean,
+  }).annotate({ identifier: "MailboxDraftDesign" }))();
+export type MailboxScheduledCopies = {
+  readonly items: globalThis.ReadonlyArray<MailboxScheduledCopy>;
+};
+export const MailboxScheduledCopies = /* @__PURE__ */ (() =>
+  Schema.Struct({ items: Schema.Array(MailboxScheduledCopy) }).annotate({
+    identifier: "MailboxScheduledCopies",
+  }))();
 export type MailboxEventPage = {
   readonly items: globalThis.ReadonlyArray<MailboxEvent>;
   readonly nextCursor: string | null;
@@ -6360,17 +6632,34 @@ export const MailboxesApproveActionPathParams = /* @__PURE__ */ (() =>
 export type MailboxesApproveActionRequestJson = {
   readonly reviewRound: PolicyReviewRound;
   readonly always?: boolean | null;
-  readonly edits?: { readonly text?: string | null; readonly html?: string | null } | null;
+  readonly acknowledgedMessageId?: MessageId | null;
+  readonly edits?: {
+    readonly text?: string | null;
+    readonly html?: string | null;
+    readonly replaceBody?: boolean | null;
+  } | null;
 };
 export const MailboxesApproveActionRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
     reviewRound: PolicyReviewRound,
     always: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+    acknowledgedMessageId: Schema.optionalKey(
+      Schema.Union([MessageId, Schema.Null]).annotate({
+        description:
+          "The newest message in the conversation you read. Required to approve a reply when someone on your team has answered the conversation since it was proposed.",
+      }),
+    ),
     edits: Schema.optionalKey(
       Schema.Union([
         Schema.Struct({
           text: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           html: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          replaceBody: Schema.optionalKey(
+            Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+              description:
+                "Replace a designed email's whole body. Without it, editing an email whose HTML holds a layout is refused, because the edit would lose the layout.",
+            }),
+          ),
         }),
         Schema.Null,
       ]),
@@ -6852,6 +7141,62 @@ export type MailboxesGetAutomatedSend500 = InternalError;
 export const MailboxesGetAutomatedSend500 = InternalError;
 export type MailboxesGetAutomatedSend504 = GatewayTimeoutError;
 export const MailboxesGetAutomatedSend504 = GatewayTimeoutError;
+export type MailboxesWriteDraftPathParams = { readonly id: MailboxId };
+export const MailboxesWriteDraftPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId }))();
+export type MailboxesWriteDraftRequestJson = {
+  readonly instruction: string;
+  readonly subject?: string | null;
+};
+export const MailboxesWriteDraftRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    instruction: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(4000).annotate({
+          expected: "a string with at most 4000 code points",
+        }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(4000).annotate({ expected: "a value with a length of at most 4000" }),
+      ),
+    subject: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMaxCodePoints(998).annotate({
+            expected: "a string with at most 998 code points",
+          }),
+        ).check(
+          Schema.isMaxLength(998).annotate({ expected: "a value with a length of at most 998" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+  }))();
+export type MailboxesWriteDraft200 = MailboxDraftWriting;
+export const MailboxesWriteDraft200 = MailboxDraftWriting;
+export type MailboxesWriteDraft400 = MalformedRequestError;
+export const MailboxesWriteDraft400 = MalformedRequestError;
+export type MailboxesWriteDraft401 = UnauthorizedError;
+export const MailboxesWriteDraft401 = UnauthorizedError;
+export type MailboxesWriteDraft403 = ForbiddenError;
+export const MailboxesWriteDraft403 = ForbiddenError;
+export type MailboxesWriteDraft404 = ResourceNotFoundError;
+export const MailboxesWriteDraft404 = ResourceNotFoundError;
+export type MailboxesWriteDraft409 = ConflictError;
+export const MailboxesWriteDraft409 = ConflictError;
+export type MailboxesWriteDraft422 = ValidationError;
+export const MailboxesWriteDraft422 = ValidationError;
+export type MailboxesWriteDraft500 = InternalError;
+export const MailboxesWriteDraft500 = InternalError;
+export type MailboxesWriteDraft504 = GatewayTimeoutError;
+export const MailboxesWriteDraft504 = GatewayTimeoutError;
 export type MailboxesListDraftsPathParams = { readonly id: MailboxId };
 export const MailboxesListDraftsPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: MailboxId }))();
@@ -6981,6 +7326,7 @@ export type MailboxesUpdateDraftRequestJson = {
   readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
   readonly quoteOriginal?: boolean | null;
   readonly expectedRevision?: number | null;
+  readonly replaceBody?: boolean | null;
 };
 export const MailboxesUpdateDraftRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -7020,6 +7366,12 @@ export const MailboxesUpdateDraftRequestJson = /* @__PURE__ */ (() =>
         Schema.Null,
       ]),
     ),
+    replaceBody: Schema.optionalKey(
+      Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+        description:
+          "Replace a `designed` draft's whole body with the `html` and `text` you send, which is refused without this. Requires `expectedRevision`.",
+      }),
+    ),
   }))();
 export type MailboxesUpdateDraft200 = MailboxDraft;
 export const MailboxesUpdateDraft200 = MailboxDraft;
@@ -7039,6 +7391,187 @@ export type MailboxesUpdateDraft500 = InternalError;
 export const MailboxesUpdateDraft500 = InternalError;
 export type MailboxesUpdateDraft504 = GatewayTimeoutError;
 export const MailboxesUpdateDraft504 = GatewayTimeoutError;
+export type MailboxesGetDraftDesignPathParams = {
+  readonly id: MailboxId;
+  readonly draftId: MailboxDraftId;
+};
+export const MailboxesGetDraftDesignPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId, draftId: MailboxDraftId }))();
+export type MailboxesGetDraftDesign200 = MailboxDraftDesign;
+export const MailboxesGetDraftDesign200 = MailboxDraftDesign;
+export type MailboxesGetDraftDesign400 = MalformedRequestError;
+export const MailboxesGetDraftDesign400 = MalformedRequestError;
+export type MailboxesGetDraftDesign401 = UnauthorizedError;
+export const MailboxesGetDraftDesign401 = UnauthorizedError;
+export type MailboxesGetDraftDesign403 = ForbiddenError;
+export const MailboxesGetDraftDesign403 = ForbiddenError;
+export type MailboxesGetDraftDesign404 = ResourceNotFoundError;
+export const MailboxesGetDraftDesign404 = ResourceNotFoundError;
+export type MailboxesGetDraftDesign422 = ValidationError;
+export const MailboxesGetDraftDesign422 = ValidationError;
+export type MailboxesGetDraftDesign500 = InternalError;
+export const MailboxesGetDraftDesign500 = InternalError;
+export type MailboxesGetDraftDesign504 = GatewayTimeoutError;
+export const MailboxesGetDraftDesign504 = GatewayTimeoutError;
+export type MailboxesUpdateDraftDesignPathParams = {
+  readonly id: MailboxId;
+  readonly draftId: MailboxDraftId;
+};
+export const MailboxesUpdateDraftDesignPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId, draftId: MailboxDraftId }))();
+export type MailboxesUpdateDraftDesignRequestJson = {
+  readonly expectedRevision: number;
+  readonly edits?:
+    | readonly [
+        MailboxDraftFieldEdit | MailboxDraftImageEdit,
+        ...globalThis.Array<MailboxDraftFieldEdit | MailboxDraftImageEdit>,
+      ]
+    | null;
+  readonly restoreOriginal?: true | null;
+};
+export const MailboxesUpdateDraftDesignRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    edits: Schema.optionalKey(
+      Schema.Union([
+        Schema.TupleWithRest(
+          Schema.Tuple([Schema.Union([MailboxDraftFieldEdit, MailboxDraftImageEdit])]),
+          [Schema.Union([MailboxDraftFieldEdit, MailboxDraftImageEdit])],
+        ).check(
+          Schema.isMaxLength(50).annotate({ expected: "a value with a length of at most 50" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+    restoreOriginal: Schema.optionalKey(Schema.Union([Schema.Literal(true), Schema.Null])),
+  }))();
+export type MailboxesUpdateDraftDesign200 = MailboxDraftDesign;
+export const MailboxesUpdateDraftDesign200 = MailboxDraftDesign;
+export type MailboxesUpdateDraftDesign400 = MalformedRequestError;
+export const MailboxesUpdateDraftDesign400 = MalformedRequestError;
+export type MailboxesUpdateDraftDesign401 = UnauthorizedError;
+export const MailboxesUpdateDraftDesign401 = UnauthorizedError;
+export type MailboxesUpdateDraftDesign403 = ForbiddenError;
+export const MailboxesUpdateDraftDesign403 = ForbiddenError;
+export type MailboxesUpdateDraftDesign404 = ResourceNotFoundError;
+export const MailboxesUpdateDraftDesign404 = ResourceNotFoundError;
+export type MailboxesUpdateDraftDesign409 = ConflictError;
+export const MailboxesUpdateDraftDesign409 = ConflictError;
+export type MailboxesUpdateDraftDesign422 = ValidationError;
+export const MailboxesUpdateDraftDesign422 = ValidationError;
+export type MailboxesUpdateDraftDesign500 = InternalError;
+export const MailboxesUpdateDraftDesign500 = InternalError;
+export type MailboxesUpdateDraftDesign504 = GatewayTimeoutError;
+export const MailboxesUpdateDraftDesign504 = GatewayTimeoutError;
+export type MailboxesSuggestDraftFieldPathParams = {
+  readonly id: MailboxId;
+  readonly draftId: MailboxDraftId;
+};
+export const MailboxesSuggestDraftFieldPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId, draftId: MailboxDraftId }))();
+export type MailboxesSuggestDraftFieldRequestJson = {
+  readonly fieldId: MailboxDraftFieldId;
+  readonly instruction: string;
+};
+export const MailboxesSuggestDraftFieldRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    fieldId: MailboxDraftFieldId,
+    instruction: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(1000).annotate({
+          expected: "a string with at most 1000 code points",
+        }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(1000).annotate({ expected: "a value with a length of at most 1000" }),
+      ),
+  }))();
+export type MailboxesSuggestDraftField200 = MailboxDraftFieldSuggestion;
+export const MailboxesSuggestDraftField200 = MailboxDraftFieldSuggestion;
+export type MailboxesSuggestDraftField400 = MalformedRequestError;
+export const MailboxesSuggestDraftField400 = MalformedRequestError;
+export type MailboxesSuggestDraftField401 = UnauthorizedError;
+export const MailboxesSuggestDraftField401 = UnauthorizedError;
+export type MailboxesSuggestDraftField403 = ForbiddenError;
+export const MailboxesSuggestDraftField403 = ForbiddenError;
+export type MailboxesSuggestDraftField404 = ResourceNotFoundError;
+export const MailboxesSuggestDraftField404 = ResourceNotFoundError;
+export type MailboxesSuggestDraftField409 = ConflictError;
+export const MailboxesSuggestDraftField409 = ConflictError;
+export type MailboxesSuggestDraftField422 = ValidationError;
+export const MailboxesSuggestDraftField422 = ValidationError;
+export type MailboxesSuggestDraftField500 = InternalError;
+export const MailboxesSuggestDraftField500 = InternalError;
+export type MailboxesSuggestDraftField504 = GatewayTimeoutError;
+export const MailboxesSuggestDraftField504 = GatewayTimeoutError;
+export type MailboxesApplyDraftTemplatePathParams = {
+  readonly id: MailboxId;
+  readonly draftId: MailboxDraftId;
+};
+export const MailboxesApplyDraftTemplatePathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId, draftId: MailboxDraftId }))();
+export type MailboxesApplyDraftTemplateRequestJson = {
+  readonly expectedRevision: number;
+  readonly templateId: TemplateId;
+  readonly publicationId: TemplatePublicationId;
+  readonly data: JsonObject;
+  readonly locale?: RenderLocale | null;
+  readonly timeZone?: RenderTimeZone | null;
+};
+export const MailboxesApplyDraftTemplateRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    templateId: TemplateId,
+    publicationId: TemplatePublicationId,
+    data: JsonObject,
+    locale: Schema.optionalKey(Schema.Union([RenderLocale, Schema.Null])),
+    timeZone: Schema.optionalKey(Schema.Union([RenderTimeZone, Schema.Null])),
+  }))();
+export type MailboxesApplyDraftTemplate200 = MailboxDraftDesign;
+export const MailboxesApplyDraftTemplate200 = MailboxDraftDesign;
+export type MailboxesApplyDraftTemplate400 = MalformedRequestError;
+export const MailboxesApplyDraftTemplate400 = MalformedRequestError;
+export type MailboxesApplyDraftTemplate401 = UnauthorizedError;
+export const MailboxesApplyDraftTemplate401 = UnauthorizedError;
+export type MailboxesApplyDraftTemplate403 = ForbiddenError;
+export const MailboxesApplyDraftTemplate403 = ForbiddenError;
+export type MailboxesApplyDraftTemplate404 = ResourceNotFoundError;
+export const MailboxesApplyDraftTemplate404 = ResourceNotFoundError;
+export type MailboxesApplyDraftTemplate409 = ConflictError;
+export const MailboxesApplyDraftTemplate409 = ConflictError;
+export type MailboxesApplyDraftTemplate422 = ValidationError;
+export const MailboxesApplyDraftTemplate422 = ValidationError;
+export type MailboxesApplyDraftTemplate500 = InternalError;
+export const MailboxesApplyDraftTemplate500 = InternalError;
+export type MailboxesApplyDraftTemplate504 = GatewayTimeoutError;
+export const MailboxesApplyDraftTemplate504 = GatewayTimeoutError;
 export type MailboxesScheduleDraftPathParams = {
   readonly id: MailboxId;
   readonly draftId: MailboxDraftId;
@@ -7104,6 +7637,28 @@ export type MailboxesScheduleDraft500 = InternalError;
 export const MailboxesScheduleDraft500 = InternalError;
 export type MailboxesScheduleDraft504 = GatewayTimeoutError;
 export const MailboxesScheduleDraft504 = GatewayTimeoutError;
+export type MailboxesListDraftScheduledCopiesPathParams = {
+  readonly id: MailboxId;
+  readonly draftId: MailboxDraftId;
+};
+export const MailboxesListDraftScheduledCopiesPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: MailboxId, draftId: MailboxDraftId }))();
+export type MailboxesListDraftScheduledCopies200 = MailboxScheduledCopies;
+export const MailboxesListDraftScheduledCopies200 = MailboxScheduledCopies;
+export type MailboxesListDraftScheduledCopies400 = MalformedRequestError;
+export const MailboxesListDraftScheduledCopies400 = MalformedRequestError;
+export type MailboxesListDraftScheduledCopies401 = UnauthorizedError;
+export const MailboxesListDraftScheduledCopies401 = UnauthorizedError;
+export type MailboxesListDraftScheduledCopies403 = ForbiddenError;
+export const MailboxesListDraftScheduledCopies403 = ForbiddenError;
+export type MailboxesListDraftScheduledCopies404 = ResourceNotFoundError;
+export const MailboxesListDraftScheduledCopies404 = ResourceNotFoundError;
+export type MailboxesListDraftScheduledCopies422 = ValidationError;
+export const MailboxesListDraftScheduledCopies422 = ValidationError;
+export type MailboxesListDraftScheduledCopies500 = InternalError;
+export const MailboxesListDraftScheduledCopies500 = InternalError;
+export type MailboxesListDraftScheduledCopies504 = GatewayTimeoutError;
+export const MailboxesListDraftScheduledCopies504 = GatewayTimeoutError;
 export type MailboxesSendDraftPathParams = {
   readonly id: MailboxId;
   readonly draftId: MailboxDraftId;
@@ -12142,6 +12697,29 @@ export const MailboxesGetAutomatedSendEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Returns one Automated history entry with the content its recipient was sent: the send's shared HTML and text, before per-recipient tracking and unsubscribe links, and its attachments' names, types, and sizes. Attachment contents are not served here. A hidden `on_reply` entry, and one in another mailbox, is not found. Requires thread read access on the mailbox.",
     ))();
+export const MailboxesWriteDraftEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("mailboxesWriteDraft", "/v1/mailboxes/:id/draft-writing", {
+    params: MailboxesWriteDraftPathParams,
+    payload: MailboxesWriteDraftRequestJson,
+    success: MailboxesWriteDraft200,
+    error: [
+      MailboxesWriteDraft400.pipe(HttpApiSchema.status(400)),
+      MailboxesWriteDraft401.pipe(HttpApiSchema.status(401)),
+      MailboxesWriteDraft403.pipe(HttpApiSchema.status(403)),
+      MailboxesWriteDraft404.pipe(HttpApiSchema.status(404)),
+      MailboxesWriteDraft409.pipe(HttpApiSchema.status(409)),
+      MailboxesWriteDraft422.pipe(HttpApiSchema.status(422)),
+      MailboxesWriteDraft500,
+      MailboxesWriteDraft504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.writeDraft")
+    .annotate(OpenApi.Summary, "Write a designed message")
+    .annotate(
+      OpenApi.Description,
+      "Writes a subject and a designed email from your instruction, in your default brand when you have one, or asks a question when a fact, link or image is missing. Links and images are only ones your instruction gives in full. Nothing is saved or sent: to use the message, save its `html` and `text` to a draft.",
+    ))();
 export const MailboxesListDraftsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("mailboxesListDrafts", "/v1/mailboxes/:id/drafts", {
     params: MailboxesListDraftsPathParams,
@@ -12249,6 +12827,104 @@ export const MailboxesUpdateDraftEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Updates the fields you name and keeps the rest; `null` clears an optional field. `quoteOriginal` adds or removes the quote of the message a reply draft answers. Pass the `revision` you read as `expectedRevision`: if the draft has changed since, nothing is saved and the request conflicts. A draft conflicts while it waits in the Outbox or belongs to an active send action. A connected app's send request that waits for approval has no action yet, so the draft can still change.",
     ))();
+export const MailboxesGetDraftDesignEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("mailboxesGetDraftDesign", "/v1/mailboxes/:id/drafts/:draftId/design", {
+    params: MailboxesGetDraftDesignPathParams,
+    success: MailboxesGetDraftDesign200,
+    error: [
+      MailboxesGetDraftDesign400.pipe(HttpApiSchema.status(400)),
+      MailboxesGetDraftDesign401.pipe(HttpApiSchema.status(401)),
+      MailboxesGetDraftDesign403.pipe(HttpApiSchema.status(403)),
+      MailboxesGetDraftDesign404.pipe(HttpApiSchema.status(404)),
+      MailboxesGetDraftDesign422.pipe(HttpApiSchema.status(422)),
+      MailboxesGetDraftDesign500,
+      MailboxesGetDraftDesign504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.getDraftDesign")
+    .annotate(OpenApi.Summary, "Get a draft's design")
+    .annotate(
+      OpenApi.Description,
+      "Returns the words, links, images and inbox preview line of a `designed` draft that can change while its layout stays exactly as saved. Field IDs belong to this version of the draft. A part with no exact match in the plain text is left out. `previewHtml` is for showing only; never save or send it. A `composed` draft has no fields: update the draft instead.",
+    ))();
+export const MailboxesUpdateDraftDesignEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.patch("mailboxesUpdateDraftDesign", "/v1/mailboxes/:id/drafts/:draftId/design", {
+    params: MailboxesUpdateDraftDesignPathParams,
+    payload: MailboxesUpdateDraftDesignRequestJson,
+    success: MailboxesUpdateDraftDesign200,
+    error: [
+      MailboxesUpdateDraftDesign400.pipe(HttpApiSchema.status(400)),
+      MailboxesUpdateDraftDesign401.pipe(HttpApiSchema.status(401)),
+      MailboxesUpdateDraftDesign403.pipe(HttpApiSchema.status(403)),
+      MailboxesUpdateDraftDesign404.pipe(HttpApiSchema.status(404)),
+      MailboxesUpdateDraftDesign409.pipe(HttpApiSchema.status(409)),
+      MailboxesUpdateDraftDesign422.pipe(HttpApiSchema.status(422)),
+      MailboxesUpdateDraftDesign500,
+      MailboxesUpdateDraftDesign504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.updateDraftDesign")
+    .annotate(OpenApi.Summary, "Edit a draft's design")
+    .annotate(
+      OpenApi.Description,
+      "Changes fields of a `designed` draft in its HTML and plain text together and leaves every other byte as it was. Pass the `revision` and field IDs from the draft's design; the response has the next ones. Values are plain text, never HTML. An image takes the `mediaId` of your own upload. `restoreOriginal` undoes every field change. If the draft has changed since, or anything else would change, nothing is saved.",
+    ))();
+export const MailboxesSuggestDraftFieldEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "mailboxesSuggestDraftField",
+    "/v1/mailboxes/:id/drafts/:draftId/design/suggestions",
+    {
+      params: MailboxesSuggestDraftFieldPathParams,
+      payload: MailboxesSuggestDraftFieldRequestJson,
+      success: MailboxesSuggestDraftField200,
+      error: [
+        MailboxesSuggestDraftField400.pipe(HttpApiSchema.status(400)),
+        MailboxesSuggestDraftField401.pipe(HttpApiSchema.status(401)),
+        MailboxesSuggestDraftField403.pipe(HttpApiSchema.status(403)),
+        MailboxesSuggestDraftField404.pipe(HttpApiSchema.status(404)),
+        MailboxesSuggestDraftField409.pipe(HttpApiSchema.status(409)),
+        MailboxesSuggestDraftField422.pipe(HttpApiSchema.status(422)),
+        MailboxesSuggestDraftField500,
+        MailboxesSuggestDraftField504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.suggestDraftField")
+    .annotate(OpenApi.Summary, "Suggest new words for a draft field")
+    .annotate(
+      OpenApi.Description,
+      "Writes new words for one text field of a `designed` draft from your instruction, or asks a question when the instruction is unclear or needs more than new words. Nothing is saved: to use a suggestion, send its `value` to `PATCH /v1/mailboxes/{id}/drafts/{draftId}/design`. The model reads the draft's subject and text, and never its recipients. If the field belongs to an earlier version of the draft, the request conflicts.",
+    ))();
+export const MailboxesApplyDraftTemplateEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post(
+    "mailboxesApplyDraftTemplate",
+    "/v1/mailboxes/:id/drafts/:draftId/design/template",
+    {
+      params: MailboxesApplyDraftTemplatePathParams,
+      payload: MailboxesApplyDraftTemplateRequestJson,
+      success: MailboxesApplyDraftTemplate200,
+      error: [
+        MailboxesApplyDraftTemplate400.pipe(HttpApiSchema.status(400)),
+        MailboxesApplyDraftTemplate401.pipe(HttpApiSchema.status(401)),
+        MailboxesApplyDraftTemplate403.pipe(HttpApiSchema.status(403)),
+        MailboxesApplyDraftTemplate404.pipe(HttpApiSchema.status(404)),
+        MailboxesApplyDraftTemplate409.pipe(HttpApiSchema.status(409)),
+        MailboxesApplyDraftTemplate422.pipe(HttpApiSchema.status(422)),
+        MailboxesApplyDraftTemplate500,
+        MailboxesApplyDraftTemplate504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.applyDraftTemplate")
+    .annotate(OpenApi.Summary, "Start a draft from a template")
+    .annotate(
+      OpenApi.Description,
+      "Lays out an empty email draft with one publication of an email template and returns its design. The draft keeps the HTML, plain text and `data` of that publication, so later changes to the template never reach it, and changes to the draft never reach the template. Each text, link or image input that appears on its own becomes a field. The template's subject is used only when the draft has none. A draft that already has a body is refused and left as it was.",
+    ))();
 export const MailboxesScheduleDraftEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesScheduleDraft", "/v1/mailboxes/:id/drafts/:draftId/schedule", {
     params: MailboxesScheduleDraftPathParams,
@@ -12272,6 +12948,31 @@ export const MailboxesScheduleDraftEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Changes the caller's private scheduled sends. The revision and idempotency key protect retries and concurrent changes. Sending uses the mailbox's current permissions and policies.",
+    ))();
+export const MailboxesListDraftScheduledCopiesEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get(
+    "mailboxesListDraftScheduledCopies",
+    "/v1/mailboxes/:id/drafts/:draftId/scheduled-copies",
+    {
+      params: MailboxesListDraftScheduledCopiesPathParams,
+      success: MailboxesListDraftScheduledCopies200,
+      error: [
+        MailboxesListDraftScheduledCopies400.pipe(HttpApiSchema.status(400)),
+        MailboxesListDraftScheduledCopies401.pipe(HttpApiSchema.status(401)),
+        MailboxesListDraftScheduledCopies403.pipe(HttpApiSchema.status(403)),
+        MailboxesListDraftScheduledCopies404.pipe(HttpApiSchema.status(404)),
+        MailboxesListDraftScheduledCopies422.pipe(HttpApiSchema.status(422)),
+        MailboxesListDraftScheduledCopies500,
+        MailboxesListDraftScheduledCopies504.pipe(HttpApiSchema.status(504)),
+      ],
+    },
+  )
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "mailboxes.listDraftScheduledCopies")
+    .annotate(OpenApi.Summary, "List a draft's scheduled copies")
+    .annotate(
+      OpenApi.Description,
+      "Returns scheduled messages made from this draft, soonest first. Changing the draft never changes a copy. A `confirmed` copy names this draft as its source, and the draft cannot be sent while one waits. A `possible` copy only has the same content, and appears when you can read that scheduled message. Manage a copy with the scheduled message operations.",
     ))();
 export const MailboxesSendDraftEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("mailboxesSendDraft", "/v1/mailboxes/:id/drafts/:draftId/send", {

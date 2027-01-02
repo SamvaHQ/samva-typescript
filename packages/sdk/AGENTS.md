@@ -100,6 +100,9 @@ Read an action with `mailboxes.getAction` or read its decision in `mailboxes.get
 reviewing it. Both `approveAction` and `denyAction` require the observed decision's positive
 `reviewRound`. A stale round returns `409`; refresh the action and review its new decision before
 deciding again. Never default the round or silently substitute the latest value.
+A `409` with code `conversation_answered` means someone on the team answered after the reply was
+proposed. Have a person read the conversation, then pass its newest message as
+`acknowledgedMessageId`. Never fill it in without that reading.
 `mailboxes.approveAction({ id, actionId, reviewRound: action.decision.reviewRound, edits: { text } })`
 approves replacement message text with that review identity. Needs you includes held tool calls
 and reports `counts.heldActions`.

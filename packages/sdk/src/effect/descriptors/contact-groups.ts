@@ -60,7 +60,7 @@ export const contactGroupsEvaluateDynamic = {
   method: "POST",
   idempotent: false,
   paginated: false,
-  call: { kind: "path", paths: ["id"] },
+  call: { kind: "pathParams", paths: ["id"] },
 } as const;
 export const contactGroupsPreview = {
   group: "Contact Groups",

@@ -102,6 +102,7 @@ const draft: MailboxEmailDraft = {
   attachments: [],
   forwarded: null,
   quotedMessage: null,
+  bodyKind: "composed",
 };
 const draftTransport = () =>
   fakeSamvaApi(SamvaApi)({

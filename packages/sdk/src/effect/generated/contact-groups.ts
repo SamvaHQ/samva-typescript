@@ -5,6 +5,7 @@ import * as Schema from "effect/Schema";
 
 import {
   ApiKeySecurityMiddleware,
+  ConflictError,
   ContactGroupId,
   ContactId,
   ContactIdentity,
@@ -33,6 +34,7 @@ export type ContactGroupPage = {
     readonly parentGroupId: ContactGroupId | null;
     readonly contactCount: number;
     readonly lastCalculatedAt: string | null;
+    readonly membershipStatus: "current" | "updating" | "paused" | "failed";
     readonly isActive: boolean;
     readonly createdAt: string;
     readonly updatedAt: string;
@@ -80,7 +82,18 @@ export const ContactGroupPage = /* @__PURE__ */ (() =>
               expected: "a value less than or equal to 9007199254740991",
             }),
           ),
-        lastCalculatedAt: Schema.Union([Schema.String, Schema.Null]),
+        lastCalculatedAt: Schema.Union([Schema.String, Schema.Null]).annotate({
+          description: "When the members of a rule-based group were last known to match its rule.",
+        }),
+        membershipStatus: Schema.Union([
+          Schema.Literal("current"),
+          Schema.Literal("updating"),
+          Schema.Literal("paused"),
+          Schema.Literal("failed"),
+        ]).annotate({
+          description:
+            "Where a rule-based group's members stand. `current`: they match the rule. `updating`: recent changes are still being applied. `paused`: the rule was saved before groups updated themselves, and applying it needs a decision; evaluate the group to start. `failed`: the rule can't be applied and needs editing. A hand-picked group is always `current`.",
+        }),
         isActive: Schema.Boolean,
         createdAt: Schema.String,
         updatedAt: Schema.String,
@@ -266,6 +279,7 @@ export type ContactGroupsCreate201 = {
   readonly parentGroupId: ContactGroupId | null;
   readonly contactCount: number;
   readonly lastCalculatedAt: string | null;
+  readonly membershipStatus: "current" | "updating" | "paused" | "failed";
   readonly isActive: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -309,7 +323,18 @@ export const ContactGroupsCreate201 = /* @__PURE__ */ (() =>
           expected: "a value less than or equal to 9007199254740991",
         }),
       ),
-    lastCalculatedAt: Schema.Union([Schema.String, Schema.Null]),
+    lastCalculatedAt: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description: "When the members of a rule-based group were last known to match its rule.",
+    }),
+    membershipStatus: Schema.Union([
+      Schema.Literal("current"),
+      Schema.Literal("updating"),
+      Schema.Literal("paused"),
+      Schema.Literal("failed"),
+    ]).annotate({
+      description:
+        "Where a rule-based group's members stand. `current`: they match the rule. `updating`: recent changes are still being applied. `paused`: the rule was saved before groups updated themselves, and applying it needs a decision; evaluate the group to start. `failed`: the rule can't be applied and needs editing. A hand-picked group is always `current`.",
+    }),
     isActive: Schema.Boolean,
     createdAt: Schema.String,
     updatedAt: Schema.String,
@@ -341,6 +366,7 @@ export type ContactGroupsGetById200 = {
   readonly parentGroupId: ContactGroupId | null;
   readonly contactCount: number;
   readonly lastCalculatedAt: string | null;
+  readonly membershipStatus: "current" | "updating" | "paused" | "failed";
   readonly isActive: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -384,7 +410,18 @@ export const ContactGroupsGetById200 = /* @__PURE__ */ (() =>
           expected: "a value less than or equal to 9007199254740991",
         }),
       ),
-    lastCalculatedAt: Schema.Union([Schema.String, Schema.Null]),
+    lastCalculatedAt: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description: "When the members of a rule-based group were last known to match its rule.",
+    }),
+    membershipStatus: Schema.Union([
+      Schema.Literal("current"),
+      Schema.Literal("updating"),
+      Schema.Literal("paused"),
+      Schema.Literal("failed"),
+    ]).annotate({
+      description:
+        "Where a rule-based group's members stand. `current`: they match the rule. `updating`: recent changes are still being applied. `paused`: the rule was saved before groups updated themselves, and applying it needs a decision; evaluate the group to start. `failed`: the rule can't be applied and needs editing. A hand-picked group is always `current`.",
+    }),
     isActive: Schema.Boolean,
     createdAt: Schema.String,
     updatedAt: Schema.String,
@@ -417,6 +454,8 @@ export type ContactGroupsRemove403 = ForbiddenError;
 export const ContactGroupsRemove403 = ForbiddenError;
 export type ContactGroupsRemove404 = ResourceNotFoundError;
 export const ContactGroupsRemove404 = ResourceNotFoundError;
+export type ContactGroupsRemove409 = ConflictError;
+export const ContactGroupsRemove409 = ConflictError;
 export type ContactGroupsRemove422 = ValidationError;
 export const ContactGroupsRemove422 = ValidationError;
 export type ContactGroupsRemove500 = InternalError;
@@ -499,6 +538,7 @@ export type ContactGroupsUpdate200 = {
   readonly parentGroupId: ContactGroupId | null;
   readonly contactCount: number;
   readonly lastCalculatedAt: string | null;
+  readonly membershipStatus: "current" | "updating" | "paused" | "failed";
   readonly isActive: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -542,7 +582,18 @@ export const ContactGroupsUpdate200 = /* @__PURE__ */ (() =>
           expected: "a value less than or equal to 9007199254740991",
         }),
       ),
-    lastCalculatedAt: Schema.Union([Schema.String, Schema.Null]),
+    lastCalculatedAt: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description: "When the members of a rule-based group were last known to match its rule.",
+    }),
+    membershipStatus: Schema.Union([
+      Schema.Literal("current"),
+      Schema.Literal("updating"),
+      Schema.Literal("paused"),
+      Schema.Literal("failed"),
+    ]).annotate({
+      description:
+        "Where a rule-based group's members stand. `current`: they match the rule. `updating`: recent changes are still being applied. `paused`: the rule was saved before groups updated themselves, and applying it needs a decision; evaluate the group to start. `failed`: the rule can't be applied and needs editing. A hand-picked group is always `current`.",
+    }),
     isActive: Schema.Boolean,
     createdAt: Schema.String,
     updatedAt: Schema.String,
@@ -564,6 +615,19 @@ export const ContactGroupsUpdate504 = GatewayTimeoutError;
 export type ContactGroupsEvaluateDynamicPathParams = { readonly id: ContactGroupId };
 export const ContactGroupsEvaluateDynamicPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: ContactGroupId }))();
+export type ContactGroupsEvaluateDynamicQuery = { readonly recordJoins?: boolean | null };
+export const ContactGroupsEvaluateDynamicQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    recordJoins: Schema.optionalKey(
+      Schema.Union([
+        Schema.Boolean.annotate({
+          description:
+            "Whether the contacts this adds count as joining now, which starts journeys triggered by the group. Defaults to true. Send false to correct a group without starting anything.",
+        }),
+        Schema.Null,
+      ]),
+    ),
+  }))();
 export type ContactGroupsEvaluateDynamic200 = {
   readonly added: number;
   readonly removed: number;
@@ -764,6 +828,7 @@ export const ContactGroupsRemoveMembers500 = InternalError;
 export type ContactGroupsRemoveMembers504 = GatewayTimeoutError;
 export const ContactGroupsRemoveMembers504 = GatewayTimeoutError;
 export type ContactGroupsPreviewRequestJson = {
+  readonly groupId?: ContactGroupId | null;
   readonly criteria: {
     readonly tags?: globalThis.ReadonlyArray<string> | null;
     readonly channels?: globalThis.ReadonlyArray<string> | null;
@@ -777,6 +842,11 @@ export type ContactGroupsPreviewRequestJson = {
 };
 export const ContactGroupsPreviewRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
+    groupId: Schema.optionalKey(
+      Schema.Union([ContactGroupId, Schema.Null]).annotate({
+        description: "The group the rule is for. Adds `change`, compared with its members now.",
+      }),
+    ),
     criteria: Schema.Struct({
       tags: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
       channels: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
@@ -800,6 +870,22 @@ export type ContactGroupsPreview200 = {
     readonly name: string;
     readonly status: string;
   }>;
+  readonly change?: {
+    readonly joining: number;
+    readonly leaving: number;
+    readonly joiningSample: globalThis.ReadonlyArray<{
+      readonly id: ContactId;
+      readonly name: string;
+      readonly status: string;
+    }>;
+    readonly leavingSample: globalThis.ReadonlyArray<{
+      readonly id: ContactId;
+      readonly name: string;
+      readonly status: string;
+    }>;
+    readonly journeys: number;
+    readonly scheduledRuns: number;
+  } | null;
 };
 export const ContactGroupsPreview200 = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -817,6 +903,70 @@ export const ContactGroupsPreview200 = /* @__PURE__ */ (() =>
     sample: Schema.Array(
       Schema.Struct({ id: ContactId, name: Schema.String, status: Schema.String }),
     ),
+    change: Schema.optionalKey(
+      Schema.Union([
+        Schema.Struct({
+          joining: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(0).annotate({
+                expected: "a value greater than or equal to 0",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+          leaving: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(0).annotate({
+                expected: "a value greater than or equal to 0",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+          joiningSample: Schema.Array(
+            Schema.Struct({ id: ContactId, name: Schema.String, status: Schema.String }),
+          ),
+          leavingSample: Schema.Array(
+            Schema.Struct({ id: ContactId, name: Schema.String, status: Schema.String }),
+          ),
+          journeys: Schema.Finite.annotate({
+            description:
+              "Active journeys that start when someone joins this group or a group whose rule reads it.",
+          })
+            .check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(0).annotate({
+                expected: "a value greater than or equal to 0",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+          scheduledRuns: Schema.Finite.annotate({
+            description: "Scheduled sends to this group or a group whose rule reads it.",
+          })
+            .check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(0).annotate({
+                expected: "a value greater than or equal to 0",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+        }),
+        Schema.Null,
+      ]),
+    ),
   }))();
 export type ContactGroupsPreview400 = MalformedRequestError;
 export const ContactGroupsPreview400 = MalformedRequestError;
@@ -824,6 +974,8 @@ export type ContactGroupsPreview401 = UnauthorizedError;
 export const ContactGroupsPreview401 = UnauthorizedError;
 export type ContactGroupsPreview403 = ForbiddenError;
 export const ContactGroupsPreview403 = ForbiddenError;
+export type ContactGroupsPreview404 = ResourceNotFoundError;
+export const ContactGroupsPreview404 = ResourceNotFoundError;
 export type ContactGroupsPreview422 = ValidationError;
 export const ContactGroupsPreview422 = ValidationError;
 export type ContactGroupsPreview500 = InternalError;
@@ -869,7 +1021,7 @@ export const ContactGroupsCreateEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Create a contact group")
     .annotate(
       OpenApi.Description,
-      "Creates a new contact group and returns it with a 201 status.",
+      "Creates a new contact group and returns it with a 201 status. A dynamic group's members follow its `criteria` from then on.",
     ))();
 export const ContactGroupsGetByIdEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("contactGroupsGetById", "/v1/contact-groups/:id", {
@@ -898,6 +1050,7 @@ export const ContactGroupsRemoveEndpoint = /* @__PURE__ */ (() =>
       ContactGroupsRemove401.pipe(HttpApiSchema.status(401)),
       ContactGroupsRemove403.pipe(HttpApiSchema.status(403)),
       ContactGroupsRemove404.pipe(HttpApiSchema.status(404)),
+      ContactGroupsRemove409.pipe(HttpApiSchema.status(409)),
       ContactGroupsRemove422.pipe(HttpApiSchema.status(422)),
       ContactGroupsRemove500,
       ContactGroupsRemove504.pipe(HttpApiSchema.status(504)),
@@ -906,7 +1059,10 @@ export const ContactGroupsRemoveEndpoint = /* @__PURE__ */ (() =>
     .middleware(ApiKeySecurityMiddleware)
     .annotate(OpenApi.Identifier, "contactGroups.remove")
     .annotate(OpenApi.Summary, "Delete a contact group")
-    .annotate(OpenApi.Description, "Permanently deletes a contact group by its ID."))();
+    .annotate(
+      OpenApi.Description,
+      "Permanently deletes a contact group by its ID. Returns `409` while another group's rule reads the group. Change or delete that rule first.",
+    ))();
 export const ContactGroupsUpdateEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.patch("contactGroupsUpdate", "/v1/contact-groups/:id", {
     params: ContactGroupsUpdatePathParams,
@@ -932,6 +1088,7 @@ export const ContactGroupsUpdateEndpoint = /* @__PURE__ */ (() =>
 export const ContactGroupsEvaluateDynamicEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("contactGroupsEvaluateDynamic", "/v1/contact-groups/:id/evaluate", {
     params: ContactGroupsEvaluateDynamicPathParams,
+    query: ContactGroupsEvaluateDynamicQuery,
     success: ContactGroupsEvaluateDynamic200,
     error: [
       ContactGroupsEvaluateDynamic400.pipe(HttpApiSchema.status(400)),
@@ -948,7 +1105,7 @@ export const ContactGroupsEvaluateDynamicEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Evaluate a dynamic contact group")
     .annotate(
       OpenApi.Description,
-      "Recomputes a dynamic contact group's membership from its criteria, returning counts of added, removed, and total members.",
+      "Recomputes a dynamic contact group's membership from its criteria, returning counts of added, removed, and total members. Groups update themselves as contacts change, so this is only needed to start a `paused` group.",
     ))();
 export const ContactGroupsGetMembersEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("contactGroupsGetMembers", "/v1/contact-groups/:id/members", {
@@ -992,7 +1149,7 @@ export const ContactGroupsAddMembersEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Add members to a contact group")
     .annotate(
       OpenApi.Description,
-      "Adds one or more contacts to a contact group, returning counts of added and skipped members. One request carries at most 1000 ids.",
+      "Adds one or more contacts to a hand-picked contact group, returning counts of added and skipped members. A rule-based group returns `400`, since its rule would undo the change. Change the contact or the group's `criteria` instead. One request carries at most 1000 ids.",
     ))();
 export const ContactGroupsRemoveMembersEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.delete("contactGroupsRemoveMembers", "/v1/contact-groups/:id/members", {
@@ -1014,7 +1171,7 @@ export const ContactGroupsRemoveMembersEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Remove members from a contact group")
     .annotate(
       OpenApi.Description,
-      "Removes one or more contacts from a contact group, returning the count of removed members. One request carries at most 1000 ids.",
+      "Removes one or more contacts from a hand-picked contact group, returning the count of removed members. A rule-based group returns `400`, since its rule would undo the change. Change the contact or the group's `criteria` instead. One request carries at most 1000 ids.",
     ))();
 export const ContactGroupsPreviewEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("contactGroupsPreview", "/v1/contact-groups/preview", {
@@ -1024,6 +1181,7 @@ export const ContactGroupsPreviewEndpoint = /* @__PURE__ */ (() =>
       ContactGroupsPreview400.pipe(HttpApiSchema.status(400)),
       ContactGroupsPreview401.pipe(HttpApiSchema.status(401)),
       ContactGroupsPreview403.pipe(HttpApiSchema.status(403)),
+      ContactGroupsPreview404.pipe(HttpApiSchema.status(404)),
       ContactGroupsPreview422.pipe(HttpApiSchema.status(422)),
       ContactGroupsPreview500,
       ContactGroupsPreview504.pipe(HttpApiSchema.status(504)),
@@ -1034,5 +1192,5 @@ export const ContactGroupsPreviewEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Preview contact group criteria")
     .annotate(
       OpenApi.Description,
-      "Evaluates group criteria without persisting, returning the matching contact count and a sample of matches.",
+      "Evaluates group criteria without persisting, returning the matching contact count and a sample of matches. Name a group to see who would join and leave it.",
     ))();

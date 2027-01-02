@@ -510,6 +510,48 @@ export const mailboxesDeleteDraft = {
   paginated: false,
   call: { kind: "path", paths: ["id", "draftId"] },
 } as const;
+export const mailboxesGetDraftDesign = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "draftId"] },
+} as const;
+export const mailboxesUpdateDraftDesign = {
+  group: "Mailboxes",
+  method: "PATCH",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id", "draftId"] },
+} as const;
+export const mailboxesApplyDraftTemplate = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id", "draftId"] },
+} as const;
+export const mailboxesWriteDraft = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
+} as const;
+export const mailboxesSuggestDraftField = {
+  group: "Mailboxes",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id", "draftId"] },
+} as const;
+export const mailboxesListDraftScheduledCopies = {
+  group: "Mailboxes",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id", "draftId"] },
+} as const;
 export const mailboxesChangeDraftSender = {
   group: "Mailboxes",
   method: "POST",

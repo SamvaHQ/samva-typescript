@@ -32,6 +32,7 @@ import {
   TemplatePublicationId,
   TemplateSourceError,
   TemplateTrackingDefault,
+  TemplateTransferId,
   UnauthorizedError,
   UserId,
   ValidationError,
@@ -220,6 +221,30 @@ export const TemplateRecreationMatch = /* @__PURE__ */ (() =>
       "The company email the brief named: `exact` when the gallery recreates that kind of email from it, `kind-differs` when it recreates another kind (start from it for the look and adapt the kind), `missing` when the gallery has no recreation of that company.",
     identifier: "TemplateRecreationMatch",
   }))();
+export type TemplateProjectArchiveBlocker = {
+  readonly kind:
+    | "share_link"
+    | "newsletter"
+    | "transfer"
+    | "unsaved_changes"
+    | "conflicts"
+    | "unfinished_save";
+  readonly message: string;
+  readonly resolvable: boolean;
+};
+export const TemplateProjectArchiveBlocker = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Union([
+      Schema.Literal("share_link"),
+      Schema.Literal("newsletter"),
+      Schema.Literal("transfer"),
+      Schema.Literal("unsaved_changes"),
+      Schema.Literal("conflicts"),
+      Schema.Literal("unfinished_save"),
+    ]),
+    message: Schema.String,
+    resolvable: Schema.Boolean,
+  }).annotate({ identifier: "TemplateProjectArchiveBlocker" }))();
 export type TemplateFamilyMember = {
   readonly id: TemplateId;
   readonly name: string;
@@ -250,6 +275,110 @@ export const TemplateFamilyMember = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "TemplateFamilyMember" }))();
+export type TemplateTransferBlocker = {
+  readonly kind:
+    | "archived"
+    | "different_access"
+    | "share_link"
+    | "newsletter"
+    | "transfer"
+    | "unsaved_changes"
+    | "conflicts"
+    | "unfinished_save"
+    | "behind_git"
+    | "entry_missing"
+    | "path_taken"
+    | "file_differs"
+    | "id_taken"
+    | "does_not_build"
+    | "output_differs"
+    | "sibling_changes"
+    | "too_large";
+  readonly message: string;
+  readonly projectId: TemplateProjectId | null;
+  readonly path: string | null;
+};
+export const TemplateTransferBlocker = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    kind: Schema.Union([
+      Schema.Literal("archived"),
+      Schema.Literal("different_access"),
+      Schema.Literal("share_link"),
+      Schema.Literal("newsletter"),
+      Schema.Literal("transfer"),
+      Schema.Literal("unsaved_changes"),
+      Schema.Literal("conflicts"),
+      Schema.Literal("unfinished_save"),
+      Schema.Literal("behind_git"),
+      Schema.Literal("entry_missing"),
+      Schema.Literal("path_taken"),
+      Schema.Literal("file_differs"),
+      Schema.Literal("id_taken"),
+      Schema.Literal("does_not_build"),
+      Schema.Literal("output_differs"),
+      Schema.Literal("sibling_changes"),
+      Schema.Literal("too_large"),
+    ]),
+    message: Schema.String,
+    projectId: Schema.Union([TemplateProjectId, Schema.Null]),
+    path: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "TemplateTransferBlocker" }))();
+export type TemplateProject = {
+  readonly id: TemplateProjectId;
+  readonly name: string;
+  readonly namespaceId: NamespaceId | null;
+  readonly shared: boolean;
+  readonly lifecycle: "active" | "archiving" | "archived";
+  readonly lifecycleVersion: number;
+  readonly lifecycleChangedAt: string | null;
+  readonly templateCount: number;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+};
+export const TemplateProject = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: TemplateProjectId,
+    name: Schema.String,
+    namespaceId: Schema.Union([NamespaceId, Schema.Null]),
+    shared: Schema.Boolean,
+    lifecycle: Schema.Union([
+      Schema.Literal("active"),
+      Schema.Literal("archiving"),
+      Schema.Literal("archived"),
+    ]).annotate({
+      description:
+        "`archived` keeps every file, version and setting but accepts no changes until it is restored. `archiving` is closed to changes too and is waiting for its last Git credentials to end.",
+    }),
+    lifecycleVersion: Schema.Finite.annotate({
+      description:
+        "Goes up each time the project is archived or restored. Pass it as `expectedVersion` to do either.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    lifecycleChangedAt: Schema.Union([Schema.String, Schema.Null]),
+    templateCount: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    createdAt: Schema.String,
+    updatedAt: Schema.String,
+  }).annotate({ identifier: "TemplateProject" }))();
 export type TemplateInputContractPage = {
   readonly items: globalThis.ReadonlyArray<{
     readonly id: TemplateInputContractId;
@@ -370,6 +499,7 @@ export type TemplateSummary = {
   readonly projectId: TemplateProjectId;
   readonly namespaceId: NamespaceId | null;
   readonly shared: boolean;
+  readonly projectLifecycle: "active" | "archiving" | "archived";
   readonly entryPath: string;
   readonly status: "draft" | "pending" | "approved" | "published" | "rejected" | "archived";
   readonly publishedAt: string | null;
@@ -398,6 +528,14 @@ export const TemplateSummary = /* @__PURE__ */ (() =>
     shared: Schema.Boolean.annotate({
       description:
         "Whether the template's project is shared with every namespace. Every entry in a project shares it. A namespace-scoped key reads and sends a shared template in its own namespace but cannot change it. Only an organization-level project is shared.",
+    }),
+    projectLifecycle: Schema.Union([
+      Schema.Literal("active"),
+      Schema.Literal("archiving"),
+      Schema.Literal("archived"),
+    ]).annotate({
+      description:
+        "Whether the template's project is active or archived. A template in an archived project still sends by id and slug, but cannot be changed until the project is restored.",
     }),
     entryPath: Schema.String.annotate({
       description:
@@ -477,6 +615,98 @@ export const WhatsAppTemplateComponent = /* @__PURE__ */ (() =>
       buttons: Schema.Array(WhatsAppTemplateButton),
     }),
   ]).annotate({ identifier: "WhatsAppTemplateComponent" }))();
+export type TemplateTransfer = {
+  readonly id: TemplateTransferId;
+  readonly templateId: TemplateId;
+  readonly source: {
+    readonly projectId: TemplateProjectId;
+    readonly projectName: string;
+    readonly entryPath: string;
+  };
+  readonly target: {
+    readonly projectId: TemplateProjectId;
+    readonly projectName: string;
+    readonly entryPath: string;
+  };
+  readonly state: "staging" | "moved" | "complete" | "reverting" | "abandoned";
+  readonly problem: string | null;
+  readonly targetCommitSha: string | null;
+  readonly cleanupCommitSha: string | null;
+  readonly removedPaths: globalThis.ReadonlyArray<string>;
+  readonly keptFiles: globalThis.ReadonlyArray<{
+    readonly path: string;
+    readonly reason: "shared" | "changed" | "registered";
+  }>;
+  readonly sourceEmpty: boolean | null;
+  readonly createdAt: string;
+  readonly movedAt: string | null;
+  readonly finishedAt: string | null;
+};
+export const TemplateTransfer = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    id: TemplateTransferId,
+    templateId: TemplateId,
+    source: Schema.Struct({
+      projectId: TemplateProjectId,
+      projectName: Schema.String,
+      entryPath: Schema.String.annotate({
+        description:
+          "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+      })
+        .check(
+          Schema.isMaxCodePoints(1024).annotate({
+            expected: "a string with at most 1024 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(1024).annotate({ expected: "a value with a length of at most 1024" }),
+        ),
+    }),
+    target: Schema.Struct({
+      projectId: TemplateProjectId,
+      projectName: Schema.String,
+      entryPath: Schema.String.annotate({
+        description:
+          "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+      })
+        .check(
+          Schema.isMaxCodePoints(1024).annotate({
+            expected: "a string with at most 1024 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(1024).annotate({ expected: "a value with a length of at most 1024" }),
+        ),
+    }),
+    state: Schema.Union([
+      Schema.Literal("staging"),
+      Schema.Literal("moved"),
+      Schema.Literal("complete"),
+      Schema.Literal("reverting"),
+      Schema.Literal("abandoned"),
+    ]).annotate({
+      description:
+        "`staging`: still in the source project. `moved`: in the destination, with the old copy still to remove. `complete`: finished. `reverting` and `abandoned`: it stayed in the source project. Resume a transfer that is `staging`, `moved` or `reverting` to finish it.",
+    }),
+    problem: Schema.Union([Schema.String, Schema.Null]),
+    targetCommitSha: Schema.Union([Schema.String, Schema.Null]),
+    cleanupCommitSha: Schema.Union([Schema.String, Schema.Null]),
+    removedPaths: Schema.Array(Schema.String),
+    keptFiles: Schema.Array(
+      Schema.Struct({
+        path: Schema.String,
+        reason: Schema.Union([
+          Schema.Literal("shared"),
+          Schema.Literal("changed"),
+          Schema.Literal("registered"),
+        ]),
+      }),
+    ),
+    sourceEmpty: Schema.Union([Schema.Boolean, Schema.Null]),
+    createdAt: Schema.String,
+    movedAt: Schema.Union([Schema.String, Schema.Null]),
+    finishedAt: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "TemplateTransfer" }))();
 export type TemplateStarterSuggestions = {
   readonly suggestions: globalThis.ReadonlyArray<TemplateStarterSuggestion>;
   readonly recreation: TemplateRecreationMatch | null;
@@ -508,6 +738,355 @@ export const TemplateFamily = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "TemplateFamily" }))();
+export type TemplateTransferPreview = {
+  readonly templateId: TemplateId;
+  readonly templateName: string;
+  readonly source: {
+    readonly projectId: TemplateProjectId;
+    readonly projectName: string;
+    readonly entryPath: string;
+  };
+  readonly target: {
+    readonly projectId: TemplateProjectId;
+    readonly projectName: string;
+    readonly entryPath: string;
+  };
+  readonly live: {
+    readonly publicationId: TemplatePublicationId;
+    readonly version: number;
+    readonly publishedAt: string;
+    readonly matchesSaved: boolean;
+  } | null;
+  readonly files: globalThis.ReadonlyArray<{
+    readonly path: string;
+    readonly targetPath: string;
+    readonly target: "added" | "same" | "differs";
+    readonly source: "removed" | "kept";
+  }>;
+  readonly examples: globalThis.ReadonlyArray<{ readonly name: string; readonly matches: boolean }>;
+  readonly otherTemplates: { readonly source: number; readonly target: number };
+  readonly sourceEmpty: boolean;
+  readonly blockers: globalThis.ReadonlyArray<TemplateTransferBlocker>;
+  readonly diagnostics: globalThis.ReadonlyArray<{
+    readonly code: string;
+    readonly severity: "error" | "warning" | "info";
+    readonly message: string;
+    readonly origins: globalThis.ReadonlyArray<{
+      readonly fileName: string;
+      readonly lineNumber: number;
+      readonly columnNumber: number;
+    }>;
+    readonly clients?: globalThis.ReadonlyArray<string> | null;
+    readonly notes?: string | null;
+    readonly provenance?: string | null;
+    readonly fixtures?: globalThis.ReadonlyArray<string> | null;
+    readonly occurrences?: globalThis.ReadonlyArray<
+      globalThis.ReadonlyArray<{
+        readonly fileName: string;
+        readonly lineNumber: number;
+        readonly columnNumber: number;
+      }>
+    > | null;
+    readonly compatibility?: {
+      readonly assessment: "risk" | "degradation" | "unverified" | "not-applicable";
+      readonly title: string;
+    } | null;
+    readonly path?: string | null;
+    readonly fix?: string | null;
+    readonly span?: { readonly start: number; readonly end: number } | null;
+    readonly upgrade?: string | null;
+  }>;
+  readonly previewToken: string | null;
+  readonly expiresAt: string | null;
+};
+export const TemplateTransferPreview = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    templateId: TemplateId,
+    templateName: Schema.String,
+    source: Schema.Struct({
+      projectId: TemplateProjectId,
+      projectName: Schema.String,
+      entryPath: Schema.String.annotate({
+        description:
+          "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+      })
+        .check(
+          Schema.isMaxCodePoints(1024).annotate({
+            expected: "a string with at most 1024 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(1024).annotate({ expected: "a value with a length of at most 1024" }),
+        ),
+    }),
+    target: Schema.Struct({
+      projectId: TemplateProjectId,
+      projectName: Schema.String,
+      entryPath: Schema.String.annotate({
+        description:
+          "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+      })
+        .check(
+          Schema.isMaxCodePoints(1024).annotate({
+            expected: "a string with at most 1024 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(1024).annotate({ expected: "a value with a length of at most 1024" }),
+        ),
+    }),
+    live: Schema.Union([
+      Schema.Struct({
+        publicationId: TemplatePublicationId,
+        version: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+        publishedAt: Schema.String,
+        matchesSaved: Schema.Boolean.annotate({
+          description:
+            "False when the saved files, or the brand they use, have changed since this version was published. The move takes the saved files; sends keep this version until you publish.",
+        }),
+      }),
+      Schema.Null,
+    ]),
+    files: Schema.Array(
+      Schema.Struct({
+        path: Schema.String,
+        targetPath: Schema.String,
+        target: Schema.Union([
+          Schema.Literal("added"),
+          Schema.Literal("same"),
+          Schema.Literal("differs"),
+        ]),
+        source: Schema.Union([Schema.Literal("removed"), Schema.Literal("kept")]),
+      }),
+    ),
+    examples: Schema.Array(Schema.Struct({ name: Schema.String, matches: Schema.Boolean })),
+    otherTemplates: Schema.Struct({
+      source: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+      target: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
+    }),
+    sourceEmpty: Schema.Boolean.annotate({
+      description: "Whether the move leaves the source project with no templates.",
+    }),
+    blockers: Schema.Array(TemplateTransferBlocker),
+    diagnostics: Schema.Array(
+      Schema.Struct({
+        code: Schema.String,
+        severity: Schema.Union([
+          Schema.Literal("error"),
+          Schema.Literal("warning"),
+          Schema.Literal("info"),
+        ]),
+        message: Schema.String,
+        origins: Schema.Array(
+          Schema.Struct({
+            fileName: Schema.String,
+            lineNumber: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+              .check(
+                Schema.isGreaterThanOrEqualTo(1).annotate({
+                  expected: "a value greater than or equal to 1",
+                }),
+              )
+              .check(
+                Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                  expected: "a value less than or equal to 9007199254740991",
+                }),
+              ),
+            columnNumber: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+              .check(
+                Schema.isGreaterThanOrEqualTo(1).annotate({
+                  expected: "a value greater than or equal to 1",
+                }),
+              )
+              .check(
+                Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                  expected: "a value less than or equal to 9007199254740991",
+                }),
+              ),
+          }),
+        ),
+        clients: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+        notes: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        provenance: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        fixtures: Schema.optionalKey(Schema.Union([Schema.Array(Schema.String), Schema.Null])),
+        occurrences: Schema.optionalKey(
+          Schema.Union([
+            Schema.Array(
+              Schema.Array(
+                Schema.Struct({
+                  fileName: Schema.String,
+                  lineNumber: Schema.Finite.check(
+                    Schema.isInt().annotate({ expected: "an integer" }),
+                  )
+                    .check(
+                      Schema.isGreaterThanOrEqualTo(1).annotate({
+                        expected: "a value greater than or equal to 1",
+                      }),
+                    )
+                    .check(
+                      Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                        expected: "a value less than or equal to 9007199254740991",
+                      }),
+                    ),
+                  columnNumber: Schema.Finite.check(
+                    Schema.isInt().annotate({ expected: "an integer" }),
+                  )
+                    .check(
+                      Schema.isGreaterThanOrEqualTo(1).annotate({
+                        expected: "a value greater than or equal to 1",
+                      }),
+                    )
+                    .check(
+                      Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                        expected: "a value less than or equal to 9007199254740991",
+                      }),
+                    ),
+                }),
+              ),
+            ),
+            Schema.Null,
+          ]),
+        ),
+        compatibility: Schema.optionalKey(
+          Schema.Union([
+            Schema.Struct({
+              assessment: Schema.Union([
+                Schema.Literal("risk"),
+                Schema.Literal("degradation"),
+                Schema.Literal("unverified"),
+                Schema.Literal("not-applicable"),
+              ]),
+              title: Schema.String,
+            }),
+            Schema.Null,
+          ]),
+        ),
+        path: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        fix: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+        span: Schema.optionalKey(
+          Schema.Union([
+            Schema.Struct({
+              start: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+              end: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+                .check(
+                  Schema.isGreaterThanOrEqualTo(-9007199254740991).annotate({
+                    expected: "a value greater than or equal to -9007199254740991",
+                  }),
+                )
+                .check(
+                  Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                    expected: "a value less than or equal to 9007199254740991",
+                  }),
+                ),
+            }),
+            Schema.Null,
+          ]),
+        ),
+        upgrade: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      }),
+    ),
+    previewToken: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description:
+        "Pass it to transfer the template exactly as previewed. Null while `blockers` lists anything.",
+    }),
+    expiresAt: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "TemplateTransferPreview" }))();
+export type TemplateProjectPage = {
+  readonly items: globalThis.ReadonlyArray<TemplateProject>;
+  readonly nextCursor: string | null;
+};
+export const TemplateProjectPage = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    items: Schema.Array(TemplateProject),
+    nextCursor: Schema.Union([Schema.String, Schema.Null]),
+  }).annotate({ identifier: "TemplateProjectPage" }))();
+export type TemplateProjectArchivePreview = {
+  readonly project: TemplateProject;
+  readonly blockers: globalThis.ReadonlyArray<TemplateProjectArchiveBlocker>;
+  readonly templates: globalThis.ReadonlyArray<{
+    readonly id: TemplateId;
+    readonly name: string;
+    readonly slug: string;
+    readonly channel: "sms" | "whatsapp" | "email";
+    readonly publicationId: TemplatePublicationId | null;
+    readonly publishedAt: string | null;
+    readonly uses: globalThis.ReadonlyArray<{
+      readonly kind:
+        | "topic"
+        | "journey"
+        | "campaign"
+        | "campaign_run"
+        | "scheduled_message"
+        | "registration"
+        | "issue_copy";
+      readonly id: string;
+      readonly name: string | null;
+      readonly publicationId: TemplatePublicationId | null;
+      readonly inputContractId: TemplateInputContractId | null;
+    }>;
+    readonly moreUses: boolean;
+  }>;
+  readonly moreTemplates: boolean;
+};
+export const TemplateProjectArchivePreview = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    project: TemplateProject,
+    blockers: Schema.Array(TemplateProjectArchiveBlocker),
+    templates: Schema.Array(
+      Schema.Struct({
+        id: TemplateId,
+        name: Schema.String,
+        slug: Schema.String,
+        channel: Schema.Union([
+          Schema.Literal("sms"),
+          Schema.Literal("whatsapp"),
+          Schema.Literal("email"),
+        ]),
+        publicationId: Schema.Union([TemplatePublicationId, Schema.Null]),
+        publishedAt: Schema.Union([Schema.String, Schema.Null]),
+        uses: Schema.Array(
+          Schema.Struct({
+            kind: Schema.Union([
+              Schema.Literal("topic"),
+              Schema.Literal("journey"),
+              Schema.Literal("campaign"),
+              Schema.Literal("campaign_run"),
+              Schema.Literal("scheduled_message"),
+              Schema.Literal("registration"),
+              Schema.Literal("issue_copy"),
+            ]),
+            id: Schema.String,
+            name: Schema.Union([Schema.String, Schema.Null]),
+            publicationId: Schema.Union([TemplatePublicationId, Schema.Null]),
+            inputContractId: Schema.Union([TemplateInputContractId, Schema.Null]),
+          }),
+        ),
+        moreUses: Schema.Boolean,
+      }),
+    ),
+    moreTemplates: Schema.Boolean,
+  }).annotate({ identifier: "TemplateProjectArchivePreview" }))();
+export type TemplateProjectArchiveResult = {
+  readonly project: TemplateProject;
+  readonly retryAt: string | null;
+};
+export const TemplateProjectArchiveResult = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    project: TemplateProject,
+    retryAt: Schema.Union([Schema.String, Schema.Null]).annotate({
+      description:
+        "Null once the project is archived. Otherwise the project is closed to changes, and repeating the same request at this time finishes the archive.",
+    }),
+  }).annotate({ identifier: "TemplateProjectArchiveResult" }))();
 export type TemplatePublicationPage = {
   readonly items: globalThis.ReadonlyArray<TemplatePublicationSummary>;
   readonly nextCursor: string | null;
@@ -534,6 +1113,7 @@ export type Template = {
   readonly projectId: TemplateProjectId;
   readonly namespaceId: NamespaceId | null;
   readonly shared: boolean;
+  readonly projectLifecycle: "active" | "archiving" | "archived";
   readonly entryPath: string;
   readonly status: "draft" | "pending" | "approved" | "published" | "rejected" | "archived";
   readonly publishedAt: string | null;
@@ -596,6 +1176,14 @@ export const Template = /* @__PURE__ */ (() =>
     shared: Schema.Boolean.annotate({
       description:
         "Whether the template's project is shared with every namespace. Every entry in a project shares it. A namespace-scoped key reads and sends a shared template in its own namespace but cannot change it. Only an organization-level project is shared.",
+    }),
+    projectLifecycle: Schema.Union([
+      Schema.Literal("active"),
+      Schema.Literal("archiving"),
+      Schema.Literal("archived"),
+    ]).annotate({
+      description:
+        "Whether the template's project is active or archived. A template in an archived project still sends by id and slug, but cannot be changed until the project is restored.",
     }),
     entryPath: Schema.String.annotate({
       description:
@@ -800,6 +1388,7 @@ export type TemplatesListQuery = {
   readonly status?: "draft" | "pending" | "approved" | "published" | "rejected" | "archived";
   readonly search?: string;
   readonly projectId?: TemplateProjectId;
+  readonly projectLifecycle?: "active" | "archived";
   readonly namespaceId?: NamespaceId;
   readonly shared?: boolean | null;
 };
@@ -845,6 +1434,12 @@ export const TemplatesListQuery = /* @__PURE__ */ (() =>
     ),
     search: Schema.optionalKey(Schema.String),
     projectId: Schema.optionalKey(TemplateProjectId),
+    projectLifecycle: Schema.optionalKey(
+      Schema.Union([Schema.Literal("active"), Schema.Literal("archived")]).annotate({
+        description:
+          "Only templates in active projects, or only those in archived ones. A project whose archive has started counts as archived. Omitted, both.",
+      }),
+    ),
     namespaceId: Schema.optionalKey(
       Schema.Union([NamespaceId]).annotate({
         description:
@@ -1074,8 +1669,9 @@ export type TemplatesDelete403 = ForbiddenError;
 export const TemplatesDelete403 = ForbiddenError;
 export type TemplatesDelete404 = ResourceNotFoundError;
 export const TemplatesDelete404 = ResourceNotFoundError;
-export type TemplatesDelete409 = TemplateInUseError;
-export const TemplatesDelete409 = TemplateInUseError;
+export type TemplatesDelete409 = ConflictError | TemplateInUseError;
+export const TemplatesDelete409 = /* @__PURE__ */ (() =>
+  Schema.Union([ConflictError, TemplateInUseError]))();
 export type TemplatesDelete422 = ValidationError;
 export const TemplatesDelete422 = ValidationError;
 export type TemplatesDelete500 = InternalError;
@@ -2899,6 +3495,172 @@ export type TemplatesIssueGitCredential503 = ServiceUnavailableError;
 export const TemplatesIssueGitCredential503 = ServiceUnavailableError;
 export type TemplatesIssueGitCredential504 = GatewayTimeoutError;
 export const TemplatesIssueGitCredential504 = GatewayTimeoutError;
+export type TemplatesGetTransferPathParams = { readonly id: TemplateId };
+export const TemplatesGetTransferPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateId }))();
+export type TemplatesGetTransfer200 = TemplateTransfer;
+export const TemplatesGetTransfer200 = TemplateTransfer;
+export type TemplatesGetTransfer400 = MalformedRequestError;
+export const TemplatesGetTransfer400 = MalformedRequestError;
+export type TemplatesGetTransfer401 = UnauthorizedError;
+export const TemplatesGetTransfer401 = UnauthorizedError;
+export type TemplatesGetTransfer403 = ForbiddenError;
+export const TemplatesGetTransfer403 = ForbiddenError;
+export type TemplatesGetTransfer404 = ResourceNotFoundError;
+export const TemplatesGetTransfer404 = ResourceNotFoundError;
+export type TemplatesGetTransfer409 = ConflictError;
+export const TemplatesGetTransfer409 = ConflictError;
+export type TemplatesGetTransfer422 = TemplateSourceError | ValidationError;
+export const TemplatesGetTransfer422 = /* @__PURE__ */ (() =>
+  Schema.Union([TemplateSourceError, ValidationError]))();
+export type TemplatesGetTransfer500 = InternalError;
+export const TemplatesGetTransfer500 = InternalError;
+export type TemplatesGetTransfer503 = ServiceUnavailableError;
+export const TemplatesGetTransfer503 = ServiceUnavailableError;
+export type TemplatesGetTransfer504 = GatewayTimeoutError;
+export const TemplatesGetTransfer504 = GatewayTimeoutError;
+export type TemplatesTransferPathParams = { readonly id: TemplateId };
+export const TemplatesTransferPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateId }))();
+export type TemplatesTransferHeaders = { readonly "idempotency-key": string };
+export const TemplatesTransferHeaders = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    "idempotency-key": Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(255).annotate({ expected: "a string with at most 255 code points" }),
+      )
+      .check(
+        Schema.isMaxLength(255).annotate({ expected: "a value with a length of at most 255" }),
+      ),
+  }))();
+export type TemplatesTransferRequestJson = {
+  readonly targetProjectId: TemplateProjectId;
+  readonly entryPath?: string;
+  readonly previewToken: string;
+};
+export const TemplatesTransferRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    targetProjectId: TemplateProjectId,
+    entryPath: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.",
+      })
+        .check(
+          Schema.isMaxCodePoints(1024).annotate({
+            expected: "a string with at most 1024 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(1024).annotate({ expected: "a value with a length of at most 1024" }),
+        ),
+    ),
+    previewToken: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(256).annotate({ expected: "a string with at most 256 code points" }),
+      )
+      .check(
+        Schema.isMaxLength(256).annotate({ expected: "a value with a length of at most 256" }),
+      ),
+  }))();
+export type TemplatesTransfer200 = TemplateTransfer;
+export const TemplatesTransfer200 = TemplateTransfer;
+export type TemplatesTransfer400 = MalformedRequestError;
+export const TemplatesTransfer400 = MalformedRequestError;
+export type TemplatesTransfer401 = UnauthorizedError;
+export const TemplatesTransfer401 = UnauthorizedError;
+export type TemplatesTransfer403 = ForbiddenError;
+export const TemplatesTransfer403 = ForbiddenError;
+export type TemplatesTransfer404 = ResourceNotFoundError;
+export const TemplatesTransfer404 = ResourceNotFoundError;
+export type TemplatesTransfer409 = ConflictError;
+export const TemplatesTransfer409 = ConflictError;
+export type TemplatesTransfer422 = TemplateSourceError | ValidationError;
+export const TemplatesTransfer422 = /* @__PURE__ */ (() =>
+  Schema.Union([TemplateSourceError, ValidationError]))();
+export type TemplatesTransfer500 = InternalError;
+export const TemplatesTransfer500 = InternalError;
+export type TemplatesTransfer503 = ServiceUnavailableError;
+export const TemplatesTransfer503 = ServiceUnavailableError;
+export type TemplatesTransfer504 = GatewayTimeoutError;
+export const TemplatesTransfer504 = GatewayTimeoutError;
+export type TemplatesPreviewTransferPathParams = { readonly id: TemplateId };
+export const TemplatesPreviewTransferPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateId }))();
+export type TemplatesPreviewTransferRequestJson = {
+  readonly targetProjectId: TemplateProjectId;
+  readonly entryPath?: string;
+};
+export const TemplatesPreviewTransferRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    targetProjectId: TemplateProjectId,
+    entryPath: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.",
+      })
+        .check(
+          Schema.isMaxCodePoints(1024).annotate({
+            expected: "a string with at most 1024 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(1024).annotate({ expected: "a value with a length of at most 1024" }),
+        ),
+    ),
+  }))();
+export type TemplatesPreviewTransfer200 = TemplateTransferPreview;
+export const TemplatesPreviewTransfer200 = TemplateTransferPreview;
+export type TemplatesPreviewTransfer400 = MalformedRequestError;
+export const TemplatesPreviewTransfer400 = MalformedRequestError;
+export type TemplatesPreviewTransfer401 = UnauthorizedError;
+export const TemplatesPreviewTransfer401 = UnauthorizedError;
+export type TemplatesPreviewTransfer403 = ForbiddenError;
+export const TemplatesPreviewTransfer403 = ForbiddenError;
+export type TemplatesPreviewTransfer404 = ResourceNotFoundError;
+export const TemplatesPreviewTransfer404 = ResourceNotFoundError;
+export type TemplatesPreviewTransfer409 = ConflictError;
+export const TemplatesPreviewTransfer409 = ConflictError;
+export type TemplatesPreviewTransfer422 = TemplateSourceError | ValidationError;
+export const TemplatesPreviewTransfer422 = /* @__PURE__ */ (() =>
+  Schema.Union([TemplateSourceError, ValidationError]))();
+export type TemplatesPreviewTransfer500 = InternalError;
+export const TemplatesPreviewTransfer500 = InternalError;
+export type TemplatesPreviewTransfer503 = ServiceUnavailableError;
+export const TemplatesPreviewTransfer503 = ServiceUnavailableError;
+export type TemplatesPreviewTransfer504 = GatewayTimeoutError;
+export const TemplatesPreviewTransfer504 = GatewayTimeoutError;
+export type TemplatesResumeTransferPathParams = { readonly id: TemplateId };
+export const TemplatesResumeTransferPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateId }))();
+export type TemplatesResumeTransferRequestJson = { readonly transferId: TemplateTransferId };
+export const TemplatesResumeTransferRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({ transferId: TemplateTransferId }))();
+export type TemplatesResumeTransfer200 = TemplateTransfer;
+export const TemplatesResumeTransfer200 = TemplateTransfer;
+export type TemplatesResumeTransfer400 = MalformedRequestError;
+export const TemplatesResumeTransfer400 = MalformedRequestError;
+export type TemplatesResumeTransfer401 = UnauthorizedError;
+export const TemplatesResumeTransfer401 = UnauthorizedError;
+export type TemplatesResumeTransfer403 = ForbiddenError;
+export const TemplatesResumeTransfer403 = ForbiddenError;
+export type TemplatesResumeTransfer404 = ResourceNotFoundError;
+export const TemplatesResumeTransfer404 = ResourceNotFoundError;
+export type TemplatesResumeTransfer409 = ConflictError;
+export const TemplatesResumeTransfer409 = ConflictError;
+export type TemplatesResumeTransfer422 = TemplateSourceError | ValidationError;
+export const TemplatesResumeTransfer422 = /* @__PURE__ */ (() =>
+  Schema.Union([TemplateSourceError, ValidationError]))();
+export type TemplatesResumeTransfer500 = InternalError;
+export const TemplatesResumeTransfer500 = InternalError;
+export type TemplatesResumeTransfer503 = ServiceUnavailableError;
+export const TemplatesResumeTransfer503 = ServiceUnavailableError;
+export type TemplatesResumeTransfer504 = GatewayTimeoutError;
+export const TemplatesResumeTransfer504 = GatewayTimeoutError;
 export type TemplatesOpenWorkspacePathParams = { readonly id: TemplateId };
 export const TemplatesOpenWorkspacePathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: TemplateId }))();
@@ -8447,6 +9209,8 @@ export type TemplatesDeleteFamily403 = ForbiddenError;
 export const TemplatesDeleteFamily403 = ForbiddenError;
 export type TemplatesDeleteFamily404 = ResourceNotFoundError;
 export const TemplatesDeleteFamily404 = ResourceNotFoundError;
+export type TemplatesDeleteFamily409 = ConflictError;
+export const TemplatesDeleteFamily409 = ConflictError;
 export type TemplatesDeleteFamily422 = ValidationError;
 export const TemplatesDeleteFamily422 = ValidationError;
 export type TemplatesDeleteFamily500 = InternalError;
@@ -8762,6 +9526,73 @@ export type TemplatesCreateFromWebsite503 = ServiceUnavailableError;
 export const TemplatesCreateFromWebsite503 = ServiceUnavailableError;
 export type TemplatesCreateFromWebsite504 = GatewayTimeoutError;
 export const TemplatesCreateFromWebsite504 = GatewayTimeoutError;
+export type TemplatesListProjectsQuery = {
+  readonly limit?: number | null;
+  readonly cursor?: string;
+  readonly lifecycle?: "active" | "archived";
+  readonly search?: string;
+  readonly namespaceId?: NamespaceId;
+};
+export const TemplatesListProjectsQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    limit: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.annotate({ description: "Items per page: 20 by default, at most 100." })
+          .check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isLessThanOrEqualTo(100).annotate({
+              expected: "a value less than or equal to 100",
+            }),
+          )
+          .check(Schema.isGreaterThan(0).annotate({ expected: "a value greater than 0" })),
+        Schema.Null,
+      ]),
+    ),
+    cursor: Schema.optionalKey(Schema.String),
+    lifecycle: Schema.optionalKey(
+      Schema.Union([Schema.Union([Schema.Literal("active"), Schema.Literal("archived")])]).annotate(
+        {
+          description:
+            "Only active projects, or only archived ones. A project whose archive has started counts as archived. Omitted, both.",
+        },
+      ),
+    ),
+    search: Schema.optionalKey(Schema.String),
+    namespaceId: Schema.optionalKey(NamespaceId),
+  }))();
+export type TemplatesListProjects200 = TemplateProjectPage;
+export const TemplatesListProjects200 = TemplateProjectPage;
+export type TemplatesListProjects400 = MalformedRequestError;
+export const TemplatesListProjects400 = MalformedRequestError;
+export type TemplatesListProjects401 = UnauthorizedError;
+export const TemplatesListProjects401 = UnauthorizedError;
+export type TemplatesListProjects403 = ForbiddenError;
+export const TemplatesListProjects403 = ForbiddenError;
+export type TemplatesListProjects422 = ValidationError;
+export const TemplatesListProjects422 = ValidationError;
+export type TemplatesListProjects500 = InternalError;
+export const TemplatesListProjects500 = InternalError;
+export type TemplatesListProjects504 = GatewayTimeoutError;
+export const TemplatesListProjects504 = GatewayTimeoutError;
+export type TemplatesGetProjectPathParams = { readonly id: TemplateProjectId };
+export const TemplatesGetProjectPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateProjectId }))();
+export type TemplatesGetProject200 = TemplateProject;
+export const TemplatesGetProject200 = TemplateProject;
+export type TemplatesGetProject400 = MalformedRequestError;
+export const TemplatesGetProject400 = MalformedRequestError;
+export type TemplatesGetProject401 = UnauthorizedError;
+export const TemplatesGetProject401 = UnauthorizedError;
+export type TemplatesGetProject403 = ForbiddenError;
+export const TemplatesGetProject403 = ForbiddenError;
+export type TemplatesGetProject404 = ResourceNotFoundError;
+export const TemplatesGetProject404 = ResourceNotFoundError;
+export type TemplatesGetProject422 = ValidationError;
+export const TemplatesGetProject422 = ValidationError;
+export type TemplatesGetProject500 = InternalError;
+export const TemplatesGetProject500 = InternalError;
+export type TemplatesGetProject504 = GatewayTimeoutError;
+export const TemplatesGetProject504 = GatewayTimeoutError;
 export type TemplatesDeleteProjectPathParams = { readonly id: TemplateProjectId };
 export const TemplatesDeleteProjectPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: TemplateProjectId }))();
@@ -8775,14 +9606,82 @@ export type TemplatesDeleteProject403 = ForbiddenError;
 export const TemplatesDeleteProject403 = ForbiddenError;
 export type TemplatesDeleteProject404 = ResourceNotFoundError;
 export const TemplatesDeleteProject404 = ResourceNotFoundError;
-export type TemplatesDeleteProject409 = TemplateInUseError;
-export const TemplatesDeleteProject409 = TemplateInUseError;
+export type TemplatesDeleteProject409 = ConflictError | TemplateInUseError;
+export const TemplatesDeleteProject409 = /* @__PURE__ */ (() =>
+  Schema.Union([ConflictError, TemplateInUseError]))();
 export type TemplatesDeleteProject422 = ValidationError;
 export const TemplatesDeleteProject422 = ValidationError;
 export type TemplatesDeleteProject500 = InternalError;
 export const TemplatesDeleteProject500 = InternalError;
 export type TemplatesDeleteProject504 = GatewayTimeoutError;
 export const TemplatesDeleteProject504 = GatewayTimeoutError;
+export type TemplatesPreviewProjectArchivePathParams = { readonly id: TemplateProjectId };
+export const TemplatesPreviewProjectArchivePathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateProjectId }))();
+export type TemplatesPreviewProjectArchive200 = TemplateProjectArchivePreview;
+export const TemplatesPreviewProjectArchive200 = TemplateProjectArchivePreview;
+export type TemplatesPreviewProjectArchive400 = MalformedRequestError;
+export const TemplatesPreviewProjectArchive400 = MalformedRequestError;
+export type TemplatesPreviewProjectArchive401 = UnauthorizedError;
+export const TemplatesPreviewProjectArchive401 = UnauthorizedError;
+export type TemplatesPreviewProjectArchive403 = ForbiddenError;
+export const TemplatesPreviewProjectArchive403 = ForbiddenError;
+export type TemplatesPreviewProjectArchive404 = ResourceNotFoundError;
+export const TemplatesPreviewProjectArchive404 = ResourceNotFoundError;
+export type TemplatesPreviewProjectArchive409 = ConflictError;
+export const TemplatesPreviewProjectArchive409 = ConflictError;
+export type TemplatesPreviewProjectArchive422 = TemplateSourceError | ValidationError;
+export const TemplatesPreviewProjectArchive422 = /* @__PURE__ */ (() =>
+  Schema.Union([TemplateSourceError, ValidationError]))();
+export type TemplatesPreviewProjectArchive500 = InternalError;
+export const TemplatesPreviewProjectArchive500 = InternalError;
+export type TemplatesPreviewProjectArchive503 = ServiceUnavailableError;
+export const TemplatesPreviewProjectArchive503 = ServiceUnavailableError;
+export type TemplatesPreviewProjectArchive504 = GatewayTimeoutError;
+export const TemplatesPreviewProjectArchive504 = GatewayTimeoutError;
+export type TemplatesArchiveProjectPathParams = { readonly id: TemplateProjectId };
+export const TemplatesArchiveProjectPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateProjectId }))();
+export type TemplatesArchiveProjectRequestJson = { readonly expectedVersion: number };
+export const TemplatesArchiveProjectRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedVersion: Schema.Finite.annotate({
+      description:
+        "The `lifecycleVersion` you read. Any other answers 409 `lifecycle_changed`, except that repeating a request that already took effect returns its result.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }))();
+export type TemplatesArchiveProject200 = TemplateProjectArchiveResult;
+export const TemplatesArchiveProject200 = TemplateProjectArchiveResult;
+export type TemplatesArchiveProject400 = MalformedRequestError;
+export const TemplatesArchiveProject400 = MalformedRequestError;
+export type TemplatesArchiveProject401 = UnauthorizedError;
+export const TemplatesArchiveProject401 = UnauthorizedError;
+export type TemplatesArchiveProject403 = ForbiddenError;
+export const TemplatesArchiveProject403 = ForbiddenError;
+export type TemplatesArchiveProject404 = ResourceNotFoundError;
+export const TemplatesArchiveProject404 = ResourceNotFoundError;
+export type TemplatesArchiveProject409 = ConflictError;
+export const TemplatesArchiveProject409 = ConflictError;
+export type TemplatesArchiveProject422 = TemplateSourceError | ValidationError;
+export const TemplatesArchiveProject422 = /* @__PURE__ */ (() =>
+  Schema.Union([TemplateSourceError, ValidationError]))();
+export type TemplatesArchiveProject500 = InternalError;
+export const TemplatesArchiveProject500 = InternalError;
+export type TemplatesArchiveProject503 = ServiceUnavailableError;
+export const TemplatesArchiveProject503 = ServiceUnavailableError;
+export type TemplatesArchiveProject504 = GatewayTimeoutError;
+export const TemplatesArchiveProject504 = GatewayTimeoutError;
 export type TemplatesAddEntryPathParams = { readonly id: TemplateProjectId };
 export const TemplatesAddEntryPathParams = /* @__PURE__ */ (() =>
   Schema.Struct({ id: TemplateProjectId }))();
@@ -8872,6 +9771,135 @@ export type TemplatesAddEntry503 = ServiceUnavailableError;
 export const TemplatesAddEntry503 = ServiceUnavailableError;
 export type TemplatesAddEntry504 = GatewayTimeoutError;
 export const TemplatesAddEntry504 = GatewayTimeoutError;
+export type TemplatesProjectHistoryPathParams = { readonly id: TemplateProjectId };
+export const TemplatesProjectHistoryPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateProjectId }))();
+export type TemplatesProjectHistoryQuery = { readonly limit?: number | null };
+export const TemplatesProjectHistoryQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    limit: Schema.optionalKey(
+      Schema.Union([
+        Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+          .check(
+            Schema.isGreaterThanOrEqualTo(1).annotate({
+              expected: "a value greater than or equal to 1",
+            }),
+          )
+          .check(
+            Schema.isLessThanOrEqualTo(100).annotate({
+              expected: "a value less than or equal to 100",
+            }),
+          ),
+        Schema.Null,
+      ]),
+    ),
+  }))();
+export type TemplatesProjectHistory200 = {
+  readonly projectId: TemplateProjectId;
+  readonly head: string;
+  readonly commits: globalThis.ReadonlyArray<{
+    readonly commit: string;
+    readonly tree: string;
+    readonly parentCommit: string | null;
+    readonly message: string;
+    readonly committedAt: string;
+  }>;
+};
+export const TemplatesProjectHistory200 = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    projectId: TemplateProjectId,
+    head: Schema.String.check(
+      Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
+        expected: "a string matching the RegExp ^[a-f0-9]{40}$",
+      }),
+    ),
+    commits: Schema.Array(
+      Schema.Struct({
+        commit: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{40}$",
+          }),
+        ),
+        tree: Schema.String.check(
+          Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
+            expected: "a string matching the RegExp ^[a-f0-9]{40}$",
+          }),
+        ),
+        parentCommit: Schema.Union([
+          Schema.String.check(
+            Schema.isPattern(new globalThis.RegExp("^[a-f0-9]{40}$", "u")).annotate({
+              expected: "a string matching the RegExp ^[a-f0-9]{40}$",
+            }),
+          ),
+          Schema.Null,
+        ]),
+        message: Schema.String,
+        committedAt: Schema.String,
+      }),
+    ),
+  }))();
+export type TemplatesProjectHistory400 = MalformedRequestError;
+export const TemplatesProjectHistory400 = MalformedRequestError;
+export type TemplatesProjectHistory401 = UnauthorizedError;
+export const TemplatesProjectHistory401 = UnauthorizedError;
+export type TemplatesProjectHistory403 = ForbiddenError;
+export const TemplatesProjectHistory403 = ForbiddenError;
+export type TemplatesProjectHistory404 = ResourceNotFoundError;
+export const TemplatesProjectHistory404 = ResourceNotFoundError;
+export type TemplatesProjectHistory409 = ConflictError;
+export const TemplatesProjectHistory409 = ConflictError;
+export type TemplatesProjectHistory422 = TemplateSourceError | ValidationError;
+export const TemplatesProjectHistory422 = /* @__PURE__ */ (() =>
+  Schema.Union([TemplateSourceError, ValidationError]))();
+export type TemplatesProjectHistory500 = InternalError;
+export const TemplatesProjectHistory500 = InternalError;
+export type TemplatesProjectHistory503 = ServiceUnavailableError;
+export const TemplatesProjectHistory503 = ServiceUnavailableError;
+export type TemplatesProjectHistory504 = GatewayTimeoutError;
+export const TemplatesProjectHistory504 = GatewayTimeoutError;
+export type TemplatesRestoreProjectPathParams = { readonly id: TemplateProjectId };
+export const TemplatesRestoreProjectPathParams = /* @__PURE__ */ (() =>
+  Schema.Struct({ id: TemplateProjectId }))();
+export type TemplatesRestoreProjectRequestJson = { readonly expectedVersion: number };
+export const TemplatesRestoreProjectRequestJson = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedVersion: Schema.Finite.annotate({
+      description:
+        "The `lifecycleVersion` you read. Any other answers 409 `lifecycle_changed`, except that repeating a request that already took effect returns its result.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }))();
+export type TemplatesRestoreProject200 = TemplateProject;
+export const TemplatesRestoreProject200 = TemplateProject;
+export type TemplatesRestoreProject400 = MalformedRequestError;
+export const TemplatesRestoreProject400 = MalformedRequestError;
+export type TemplatesRestoreProject401 = UnauthorizedError;
+export const TemplatesRestoreProject401 = UnauthorizedError;
+export type TemplatesRestoreProject403 = ForbiddenError;
+export const TemplatesRestoreProject403 = ForbiddenError;
+export type TemplatesRestoreProject404 = ResourceNotFoundError;
+export const TemplatesRestoreProject404 = ResourceNotFoundError;
+export type TemplatesRestoreProject409 = ConflictError;
+export const TemplatesRestoreProject409 = ConflictError;
+export type TemplatesRestoreProject422 = TemplateSourceError | ValidationError;
+export const TemplatesRestoreProject422 = /* @__PURE__ */ (() =>
+  Schema.Union([TemplateSourceError, ValidationError]))();
+export type TemplatesRestoreProject500 = InternalError;
+export const TemplatesRestoreProject500 = InternalError;
+export type TemplatesRestoreProject503 = ServiceUnavailableError;
+export const TemplatesRestoreProject503 = ServiceUnavailableError;
+export type TemplatesRestoreProject504 = GatewayTimeoutError;
+export const TemplatesRestoreProject504 = GatewayTimeoutError;
 export type TemplatesSuggestStartersRequestJson = {
   readonly brief: string;
   readonly channel?: "email" | "whatsapp" | null;
@@ -8934,7 +9962,7 @@ export const TemplatesListEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "List templates")
     .annotate(
       OpenApi.Description,
-      "Returns template summaries, newest first, filterable by category, channel, status, project, and search. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a template's compiled content, current publication, and input schema with `GET /v1/templates/{id}`.",
+      "Returns template summaries, newest first, filterable by category, channel, status, project, project lifecycle, and search. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a template's compiled content, current publication, and input schema with `GET /v1/templates/{id}`.",
     ))();
 export const TemplatesCreateEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("templatesCreate", "/v1/templates", {
@@ -9240,6 +10268,102 @@ export const TemplatesIssueGitCredentialEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Exchanges the caller's Samva authorization for a one-hour Git credential scoped to the template repository.",
+    ))();
+export const TemplatesGetTransferEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesGetTransfer", "/v1/templates/:id/transfer", {
+    params: TemplatesGetTransferPathParams,
+    success: TemplatesGetTransfer200,
+    error: [
+      TemplatesGetTransfer400.pipe(HttpApiSchema.status(400)),
+      TemplatesGetTransfer401.pipe(HttpApiSchema.status(401)),
+      TemplatesGetTransfer403.pipe(HttpApiSchema.status(403)),
+      TemplatesGetTransfer404.pipe(HttpApiSchema.status(404)),
+      TemplatesGetTransfer409.pipe(HttpApiSchema.status(409)),
+      TemplatesGetTransfer422.pipe(HttpApiSchema.status(422)),
+      TemplatesGetTransfer500,
+      TemplatesGetTransfer503.pipe(HttpApiSchema.status(503)),
+      TemplatesGetTransfer504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.getTransfer")
+    .annotate(OpenApi.Summary, "Get an email's last move between projects")
+    .annotate(
+      OpenApi.Description,
+      "Returns the template's most recent transfer, finished or not. Read it after a move whose response was lost. A template that was never moved answers 404.",
+    ))();
+export const TemplatesTransferEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesTransfer", "/v1/templates/:id/transfer", {
+    params: TemplatesTransferPathParams,
+    headers: TemplatesTransferHeaders,
+    payload: TemplatesTransferRequestJson,
+    success: TemplatesTransfer200,
+    error: [
+      TemplatesTransfer400.pipe(HttpApiSchema.status(400)),
+      TemplatesTransfer401.pipe(HttpApiSchema.status(401)),
+      TemplatesTransfer403.pipe(HttpApiSchema.status(403)),
+      TemplatesTransfer404.pipe(HttpApiSchema.status(404)),
+      TemplatesTransfer409.pipe(HttpApiSchema.status(409)),
+      TemplatesTransfer422.pipe(HttpApiSchema.status(422)),
+      TemplatesTransfer500,
+      TemplatesTransfer503.pipe(HttpApiSchema.status(503)),
+      TemplatesTransfer504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.transfer")
+    .annotate(OpenApi.Summary, "Move an email to another project")
+    .annotate(
+      OpenApi.Description,
+      "Moves one email to another template project of the same namespace, exactly as previewed. It keeps its id, slug and versions, and sends keep using its live version; nothing is published. The files are committed to the destination first and removed from the source project after the switch, unless something else there reads them. Answers 409 with `transfer_changed` when anything changed since the preview. Read `state`: a transfer that is `staging`, `moved` or `reverting` says in `problem` what it waits for, and `POST /v1/templates/{id}/transfer/resume` finishes it. Repeating the call with the same idempotency key does too. Moving it back is another transfer.",
+    ))();
+export const TemplatesPreviewTransferEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesPreviewTransfer", "/v1/templates/:id/transfer/preview", {
+    params: TemplatesPreviewTransferPathParams,
+    payload: TemplatesPreviewTransferRequestJson,
+    success: TemplatesPreviewTransfer200,
+    error: [
+      TemplatesPreviewTransfer400.pipe(HttpApiSchema.status(400)),
+      TemplatesPreviewTransfer401.pipe(HttpApiSchema.status(401)),
+      TemplatesPreviewTransfer403.pipe(HttpApiSchema.status(403)),
+      TemplatesPreviewTransfer404.pipe(HttpApiSchema.status(404)),
+      TemplatesPreviewTransfer409.pipe(HttpApiSchema.status(409)),
+      TemplatesPreviewTransfer422.pipe(HttpApiSchema.status(422)),
+      TemplatesPreviewTransfer500,
+      TemplatesPreviewTransfer503.pipe(HttpApiSchema.status(503)),
+      TemplatesPreviewTransfer504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.previewTransfer")
+    .annotate(OpenApi.Summary, "Preview moving an email to another project")
+    .annotate(
+      OpenApi.Description,
+      "Returns what moving one email to another template project would do: the files it takes, whether every example renders the same there, the version that keeps sending, and what has to be fixed first. It reads both projects as they were last saved and changes nothing. Pass its `previewToken` to `POST /v1/templates/{id}/transfer` within 30 minutes.",
+    ))();
+export const TemplatesResumeTransferEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesResumeTransfer", "/v1/templates/:id/transfer/resume", {
+    params: TemplatesResumeTransferPathParams,
+    payload: TemplatesResumeTransferRequestJson,
+    success: TemplatesResumeTransfer200,
+    error: [
+      TemplatesResumeTransfer400.pipe(HttpApiSchema.status(400)),
+      TemplatesResumeTransfer401.pipe(HttpApiSchema.status(401)),
+      TemplatesResumeTransfer403.pipe(HttpApiSchema.status(403)),
+      TemplatesResumeTransfer404.pipe(HttpApiSchema.status(404)),
+      TemplatesResumeTransfer409.pipe(HttpApiSchema.status(409)),
+      TemplatesResumeTransfer422.pipe(HttpApiSchema.status(422)),
+      TemplatesResumeTransfer500,
+      TemplatesResumeTransfer503.pipe(HttpApiSchema.status(503)),
+      TemplatesResumeTransfer504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.resumeTransfer")
+    .annotate(OpenApi.Summary, "Resume an unfinished move between projects")
+    .annotate(
+      OpenApi.Description,
+      "Carries a transfer on from where it stopped and returns it. Nothing that already happened is repeated. When a project changed before the email switched, the transfer ends `abandoned` instead and the email stays where it was. A finished transfer is returned as it is.",
     ))();
 export const TemplatesOpenWorkspaceEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("templatesOpenWorkspace", "/v1/templates/:id/workspace", {
@@ -9618,6 +10742,7 @@ export const TemplatesDeleteFamilyEndpoint = /* @__PURE__ */ (() =>
       TemplatesDeleteFamily401.pipe(HttpApiSchema.status(401)),
       TemplatesDeleteFamily403.pipe(HttpApiSchema.status(403)),
       TemplatesDeleteFamily404.pipe(HttpApiSchema.status(404)),
+      TemplatesDeleteFamily409.pipe(HttpApiSchema.status(409)),
       TemplatesDeleteFamily422.pipe(HttpApiSchema.status(422)),
       TemplatesDeleteFamily500,
       TemplatesDeleteFamily504.pipe(HttpApiSchema.status(504)),
@@ -9779,6 +10904,47 @@ export const TemplatesCreateFromWebsiteEndpoint = /* @__PURE__ */ (() =>
       OpenApi.Description,
       "Checks that the website is a public page Samva can read, creates an email template project from Samva's canonical starter, and returns the template with status 201 and the request that makes the template assistant match the site. The assistant runs when the request is sent in the editor; it rebuilds the project's theme and components from the site and proposes a brand that applies only after the customer approves it. A 422 names why the site cannot be matched: not a web address, not public, no answer, a missing page, refused automated visits, or not a web page.",
     ))();
+export const TemplatesListProjectsEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesListProjects", "/v1/templates/projects", {
+    query: TemplatesListProjectsQuery,
+    success: TemplatesListProjects200,
+    error: [
+      TemplatesListProjects400.pipe(HttpApiSchema.status(400)),
+      TemplatesListProjects401.pipe(HttpApiSchema.status(401)),
+      TemplatesListProjects403.pipe(HttpApiSchema.status(403)),
+      TemplatesListProjects422.pipe(HttpApiSchema.status(422)),
+      TemplatesListProjects500,
+      TemplatesListProjects504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.listProjects")
+    .annotate(OpenApi.Summary, "List template projects")
+    .annotate(
+      OpenApi.Description,
+      "Returns template projects, newest first, including those that hold no templates. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+    ))();
+export const TemplatesGetProjectEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesGetProject", "/v1/templates/projects/:id", {
+    params: TemplatesGetProjectPathParams,
+    success: TemplatesGetProject200,
+    error: [
+      TemplatesGetProject400.pipe(HttpApiSchema.status(400)),
+      TemplatesGetProject401.pipe(HttpApiSchema.status(401)),
+      TemplatesGetProject403.pipe(HttpApiSchema.status(403)),
+      TemplatesGetProject404.pipe(HttpApiSchema.status(404)),
+      TemplatesGetProject422.pipe(HttpApiSchema.status(422)),
+      TemplatesGetProject500,
+      TemplatesGetProject504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.getProject")
+    .annotate(OpenApi.Summary, "Get a template project")
+    .annotate(
+      OpenApi.Description,
+      "Returns one template project and whether it is active or archived. List its templates with `GET /v1/templates?projectId={id}`.",
+    ))();
 export const TemplatesDeleteProjectEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.delete("templatesDeleteProject", "/v1/templates/projects/:id", {
     params: TemplatesDeleteProjectPathParams,
@@ -9799,7 +10965,54 @@ export const TemplatesDeleteProjectEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Permanently delete a template project")
     .annotate(
       OpenApi.Description,
-      "Permanently deletes the project and every template in it. Refuses with 409 and reference kind/id pairs while any entry or the project is in use. Repository, workspace, conversations, draft assets, publications and previews are removed through durable cleanup. Sent-message history keeps its snapshots. Newsletter issue projects can only be removed through their topic.",
+      "Permanently deletes the project and every template in it. An archived project must be restored first. Refuses with 409 and reference kind/id pairs while any entry or the project is in use. Repository, workspace, conversations, draft assets, publications and previews are removed through durable cleanup. Sent-message history keeps its snapshots. Newsletter issue projects can only be removed through their topic.",
+    ))();
+export const TemplatesPreviewProjectArchiveEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesPreviewProjectArchive", "/v1/templates/projects/:id/archive", {
+    params: TemplatesPreviewProjectArchivePathParams,
+    success: TemplatesPreviewProjectArchive200,
+    error: [
+      TemplatesPreviewProjectArchive400.pipe(HttpApiSchema.status(400)),
+      TemplatesPreviewProjectArchive401.pipe(HttpApiSchema.status(401)),
+      TemplatesPreviewProjectArchive403.pipe(HttpApiSchema.status(403)),
+      TemplatesPreviewProjectArchive404.pipe(HttpApiSchema.status(404)),
+      TemplatesPreviewProjectArchive409.pipe(HttpApiSchema.status(409)),
+      TemplatesPreviewProjectArchive422.pipe(HttpApiSchema.status(422)),
+      TemplatesPreviewProjectArchive500,
+      TemplatesPreviewProjectArchive503.pipe(HttpApiSchema.status(503)),
+      TemplatesPreviewProjectArchive504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.previewProjectArchive")
+    .annotate(OpenApi.Summary, "Preview archiving a template project")
+    .annotate(
+      OpenApi.Description,
+      "Returns what keeps the project from being archived, the version each of its templates keeps sending, and what uses them. Changes nothing.",
+    ))();
+export const TemplatesArchiveProjectEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesArchiveProject", "/v1/templates/projects/:id/archive", {
+    params: TemplatesArchiveProjectPathParams,
+    payload: TemplatesArchiveProjectRequestJson,
+    success: TemplatesArchiveProject200,
+    error: [
+      TemplatesArchiveProject400.pipe(HttpApiSchema.status(400)),
+      TemplatesArchiveProject401.pipe(HttpApiSchema.status(401)),
+      TemplatesArchiveProject403.pipe(HttpApiSchema.status(403)),
+      TemplatesArchiveProject404.pipe(HttpApiSchema.status(404)),
+      TemplatesArchiveProject409.pipe(HttpApiSchema.status(409)),
+      TemplatesArchiveProject422.pipe(HttpApiSchema.status(422)),
+      TemplatesArchiveProject500,
+      TemplatesArchiveProject503.pipe(HttpApiSchema.status(503)),
+      TemplatesArchiveProject504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.archiveProject")
+    .annotate(OpenApi.Summary, "Archive a template project")
+    .annotate(
+      OpenApi.Description,
+      "Closes the project to edits, saves, publishing, new templates and write access to its Git repository, and keeps everything in it. Its templates still send by id and slug, and scheduled messages, campaigns and journeys keep the versions they use. Unsaved changes, conflicts, an unfinished save, or a share link answer 409 and change nothing: finish or delete them first. When a Git credential handed out earlier may still work, the project closes now and `retryAt` says when the same request finishes the archive.",
     ))();
 export const TemplatesAddEntryEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("templatesAddEntry", "/v1/templates/projects/:id/entries", {
@@ -9824,6 +11037,54 @@ export const TemplatesAddEntryEndpoint = /* @__PURE__ */ (() =>
     .annotate(
       OpenApi.Description,
       "Registers `templates/<name>/email.html` or `templates/<name>/whatsapp.html` in an existing project as a template and returns status 201. `emails/` works as the first folder too. The file name states the channel, and the file can still be unwritten. Publishing reads it from the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.",
+    ))();
+export const TemplatesProjectHistoryEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.get("templatesProjectHistory", "/v1/templates/projects/:id/history", {
+    params: TemplatesProjectHistoryPathParams,
+    query: TemplatesProjectHistoryQuery,
+    success: TemplatesProjectHistory200,
+    error: [
+      TemplatesProjectHistory400.pipe(HttpApiSchema.status(400)),
+      TemplatesProjectHistory401.pipe(HttpApiSchema.status(401)),
+      TemplatesProjectHistory403.pipe(HttpApiSchema.status(403)),
+      TemplatesProjectHistory404.pipe(HttpApiSchema.status(404)),
+      TemplatesProjectHistory409.pipe(HttpApiSchema.status(409)),
+      TemplatesProjectHistory422.pipe(HttpApiSchema.status(422)),
+      TemplatesProjectHistory500,
+      TemplatesProjectHistory503.pipe(HttpApiSchema.status(503)),
+      TemplatesProjectHistory504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.projectHistory")
+    .annotate(OpenApi.Summary, "List a template project's commits")
+    .annotate(
+      OpenApi.Description,
+      "Returns recent commits on the project's default branch, for archived projects too. Reading them opens no workspace and changes nothing, so a project whose workspace was never opened answers 409.",
+    ))();
+export const TemplatesRestoreProjectEndpoint = /* @__PURE__ */ (() =>
+  HttpApiEndpoint.post("templatesRestoreProject", "/v1/templates/projects/:id/restore", {
+    params: TemplatesRestoreProjectPathParams,
+    payload: TemplatesRestoreProjectRequestJson,
+    success: TemplatesRestoreProject200,
+    error: [
+      TemplatesRestoreProject400.pipe(HttpApiSchema.status(400)),
+      TemplatesRestoreProject401.pipe(HttpApiSchema.status(401)),
+      TemplatesRestoreProject403.pipe(HttpApiSchema.status(403)),
+      TemplatesRestoreProject404.pipe(HttpApiSchema.status(404)),
+      TemplatesRestoreProject409.pipe(HttpApiSchema.status(409)),
+      TemplatesRestoreProject422.pipe(HttpApiSchema.status(422)),
+      TemplatesRestoreProject500,
+      TemplatesRestoreProject503.pipe(HttpApiSchema.status(503)),
+      TemplatesRestoreProject504.pipe(HttpApiSchema.status(504)),
+    ],
+  })
+    .middleware(ApiKeySecurityMiddleware)
+    .annotate(OpenApi.Identifier, "templates.restoreProject")
+    .annotate(OpenApi.Summary, "Restore an archived template project")
+    .annotate(
+      OpenApi.Description,
+      "Opens an archived project to changes again, with the same id, files and versions. It publishes nothing, moves no branch, and brings back no Git credential or share link. To go back to an earlier version of its files, use `POST /v1/templates/{id}/workspace/restore` instead.",
     ))();
 export const TemplatesSuggestStartersEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.post("templatesSuggestStarters", "/v1/templates/suggestions", {

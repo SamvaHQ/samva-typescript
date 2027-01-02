@@ -473,6 +473,7 @@ export type WebhookDeliveryPage = {
         | "cancelled"
         | "skipped";
       readonly attemptedAt: string;
+      readonly destination: string | null;
       readonly responseStatus: number | null;
       readonly responseHeaders: { readonly [x: string]: string } | null;
       readonly durationMs: number | null;
@@ -539,6 +540,7 @@ export const WebhookDeliveryPage = /* @__PURE__ */ (() =>
               Schema.Literal("skipped"),
             ]),
             attemptedAt: Schema.String,
+            destination: Schema.Union([Schema.String, Schema.Null]),
             responseStatus: Schema.Union([
               Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
                 .check(

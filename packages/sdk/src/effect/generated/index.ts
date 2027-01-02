@@ -291,12 +291,18 @@ import {
   MailboxesGetAgentActivityEndpoint,
   MailboxesListAutomatedSendsEndpoint,
   MailboxesGetAutomatedSendEndpoint,
+  MailboxesWriteDraftEndpoint,
   MailboxesListDraftsEndpoint,
   MailboxesCreateDraftEndpoint,
   MailboxesGetDraftEndpoint,
   MailboxesDeleteDraftEndpoint,
   MailboxesUpdateDraftEndpoint,
+  MailboxesGetDraftDesignEndpoint,
+  MailboxesUpdateDraftDesignEndpoint,
+  MailboxesSuggestDraftFieldEndpoint,
+  MailboxesApplyDraftTemplateEndpoint,
   MailboxesScheduleDraftEndpoint,
+  MailboxesListDraftScheduledCopiesEndpoint,
   MailboxesSendDraftEndpoint,
   MailboxesChangeDraftSenderEndpoint,
   MailboxesCreateEndpointEndpoint,
@@ -533,6 +539,10 @@ import {
   TemplatesRenderPublicationEndpoint,
   TemplatesGetGitRepositoryEndpoint,
   TemplatesIssueGitCredentialEndpoint,
+  TemplatesGetTransferEndpoint,
+  TemplatesTransferEndpoint,
+  TemplatesPreviewTransferEndpoint,
+  TemplatesResumeTransferEndpoint,
   TemplatesOpenWorkspaceEndpoint,
   TemplatesPatchWorkspaceEndpoint,
   TemplatesPutWorkspaceAssetEndpoint,
@@ -555,8 +565,14 @@ import {
   TemplatesCreateFamilyFromTemplateEndpoint,
   TemplatesCreateFromBriefEndpoint,
   TemplatesCreateFromWebsiteEndpoint,
+  TemplatesListProjectsEndpoint,
+  TemplatesGetProjectEndpoint,
   TemplatesDeleteProjectEndpoint,
+  TemplatesPreviewProjectArchiveEndpoint,
+  TemplatesArchiveProjectEndpoint,
   TemplatesAddEntryEndpoint,
+  TemplatesProjectHistoryEndpoint,
+  TemplatesRestoreProjectEndpoint,
   TemplatesSuggestStartersEndpoint,
 } from "./templates";
 import {
@@ -1402,12 +1418,18 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof MailboxesGetAgentActivityEndpoint
   | typeof MailboxesListAutomatedSendsEndpoint
   | typeof MailboxesGetAutomatedSendEndpoint
+  | typeof MailboxesWriteDraftEndpoint
   | typeof MailboxesListDraftsEndpoint
   | typeof MailboxesCreateDraftEndpoint
   | typeof MailboxesGetDraftEndpoint
   | typeof MailboxesDeleteDraftEndpoint
   | typeof MailboxesUpdateDraftEndpoint
+  | typeof MailboxesGetDraftDesignEndpoint
+  | typeof MailboxesUpdateDraftDesignEndpoint
+  | typeof MailboxesSuggestDraftFieldEndpoint
+  | typeof MailboxesApplyDraftTemplateEndpoint
   | typeof MailboxesScheduleDraftEndpoint
+  | typeof MailboxesListDraftScheduledCopiesEndpoint
   | typeof MailboxesSendDraftEndpoint
   | typeof MailboxesChangeDraftSenderEndpoint
   | typeof MailboxesCreateEndpointEndpoint
@@ -1528,12 +1550,18 @@ const MailboxesGroupBase: HttpApiGroup.HttpApiGroup<
     MailboxesGetAgentActivityEndpoint,
     MailboxesListAutomatedSendsEndpoint,
     MailboxesGetAutomatedSendEndpoint,
+    MailboxesWriteDraftEndpoint,
     MailboxesListDraftsEndpoint,
     MailboxesCreateDraftEndpoint,
     MailboxesGetDraftEndpoint,
     MailboxesDeleteDraftEndpoint,
     MailboxesUpdateDraftEndpoint,
+    MailboxesGetDraftDesignEndpoint,
+    MailboxesUpdateDraftDesignEndpoint,
+    MailboxesSuggestDraftFieldEndpoint,
+    MailboxesApplyDraftTemplateEndpoint,
     MailboxesScheduleDraftEndpoint,
+    MailboxesListDraftScheduledCopiesEndpoint,
     MailboxesSendDraftEndpoint,
     MailboxesChangeDraftSenderEndpoint,
     MailboxesCreateEndpointEndpoint,
@@ -1946,6 +1974,10 @@ const TemplatesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof TemplatesRenderPublicationEndpoint
   | typeof TemplatesGetGitRepositoryEndpoint
   | typeof TemplatesIssueGitCredentialEndpoint
+  | typeof TemplatesGetTransferEndpoint
+  | typeof TemplatesTransferEndpoint
+  | typeof TemplatesPreviewTransferEndpoint
+  | typeof TemplatesResumeTransferEndpoint
   | typeof TemplatesOpenWorkspaceEndpoint
   | typeof TemplatesPatchWorkspaceEndpoint
   | typeof TemplatesPutWorkspaceAssetEndpoint
@@ -1968,8 +2000,14 @@ const TemplatesGroupBase: HttpApiGroup.HttpApiGroup<
   | typeof TemplatesCreateFamilyFromTemplateEndpoint
   | typeof TemplatesCreateFromBriefEndpoint
   | typeof TemplatesCreateFromWebsiteEndpoint
+  | typeof TemplatesListProjectsEndpoint
+  | typeof TemplatesGetProjectEndpoint
   | typeof TemplatesDeleteProjectEndpoint
+  | typeof TemplatesPreviewProjectArchiveEndpoint
+  | typeof TemplatesArchiveProjectEndpoint
   | typeof TemplatesAddEntryEndpoint
+  | typeof TemplatesProjectHistoryEndpoint
+  | typeof TemplatesRestoreProjectEndpoint
   | typeof TemplatesSuggestStartersEndpoint
 > = HttpApiGroup.make("Templates")
   .add(
@@ -1987,6 +2025,10 @@ const TemplatesGroupBase: HttpApiGroup.HttpApiGroup<
     TemplatesRenderPublicationEndpoint,
     TemplatesGetGitRepositoryEndpoint,
     TemplatesIssueGitCredentialEndpoint,
+    TemplatesGetTransferEndpoint,
+    TemplatesTransferEndpoint,
+    TemplatesPreviewTransferEndpoint,
+    TemplatesResumeTransferEndpoint,
     TemplatesOpenWorkspaceEndpoint,
     TemplatesPatchWorkspaceEndpoint,
     TemplatesPutWorkspaceAssetEndpoint,
@@ -2009,8 +2051,14 @@ const TemplatesGroupBase: HttpApiGroup.HttpApiGroup<
     TemplatesCreateFamilyFromTemplateEndpoint,
     TemplatesCreateFromBriefEndpoint,
     TemplatesCreateFromWebsiteEndpoint,
+    TemplatesListProjectsEndpoint,
+    TemplatesGetProjectEndpoint,
     TemplatesDeleteProjectEndpoint,
+    TemplatesPreviewProjectArchiveEndpoint,
+    TemplatesArchiveProjectEndpoint,
     TemplatesAddEntryEndpoint,
+    TemplatesProjectHistoryEndpoint,
+    TemplatesRestoreProjectEndpoint,
     TemplatesSuggestStartersEndpoint,
   )
   .annotate(

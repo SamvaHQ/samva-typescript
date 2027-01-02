@@ -1,6 +1,5 @@
 // Auto-generated from OpenAPI; do not edit.
 
-import type * as EffectBrand from "effect/Brand";
 import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as Schema from "effect/Schema";
 
@@ -21,6 +20,8 @@ import {
   GatewayTimeoutError,
   IanaTimezone,
   InternalError,
+  MailboxDraftId,
+  MailboxId,
   MalformedRequestError,
   MessageId,
   MessageMetadata,
@@ -29,6 +30,7 @@ import {
   RenderTimeZone,
   ReplyToAddresses,
   ResourceNotFoundError,
+  ScheduledMessageId,
   SenderNotReadyError,
   SmsContent,
   SmsDispatchContent,
@@ -48,14 +50,6 @@ import {
   __SamvaRuntimeAbsoluteInstant,
 } from "./shared";
 
-export type ScheduledMessageId = string & EffectBrand.Brand<"ScheduledMessageId">;
-export const ScheduledMessageId = /* @__PURE__ */ (() =>
-  Schema.String.check(
-    Schema.isPattern(new globalThis.RegExp("^sched_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
-      expected: "a string matching the RegExp ^sched_[0-9a-hjkmnp-tv-z]{16,24}$",
-      identifier: "ScheduledMessageId",
-    }),
-  ).pipe(Schema.brand("ScheduledMessageId")))();
 export type SavedEmailRecipient =
   | { readonly contactId: ContactId }
   | { readonly email: string; readonly name?: string | null; readonly displayName?: string | null };
@@ -114,6 +108,27 @@ export const EmailRecipient = /* @__PURE__ */ (() =>
       ),
     }),
   ]).annotate({ identifier: "EmailRecipient" }))();
+export type ScheduledMessageSourceDraft = {
+  readonly mailboxId: MailboxId;
+  readonly draftId: MailboxDraftId;
+  readonly revision: number;
+};
+export const ScheduledMessageSourceDraft = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    mailboxId: MailboxId,
+    draftId: MailboxDraftId,
+    revision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "ScheduledMessageSourceDraft" }))();
 export type EmailRecipients = globalThis.ReadonlyArray<EmailRecipient>;
 export const EmailRecipients = /* @__PURE__ */ (() =>
   Schema.Array(EmailRecipient).check(
@@ -417,6 +432,7 @@ export type ScheduledMessage = {
   readonly messageId: MessageId | null;
   readonly idempotencyKey: string | null;
   readonly referenceId: string | null;
+  readonly sourceDraftId: MailboxDraftId | null;
   readonly failureReason: string | null;
   readonly attempts: number;
   readonly createdBy: string | null;
@@ -441,6 +457,9 @@ export const ScheduledMessage = /* @__PURE__ */ (() =>
     messageId: Schema.Union([MessageId, Schema.Null]),
     idempotencyKey: Schema.Union([Schema.String, Schema.Null]),
     referenceId: Schema.Union([Schema.String, Schema.Null]),
+    sourceDraftId: Schema.Union([MailboxDraftId, Schema.Null]).annotate({
+      description: "The mailbox draft this message copies.",
+    }),
     failureReason: Schema.Union([Schema.String, Schema.Null]),
     attempts: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
     createdBy: Schema.Union([Schema.String, Schema.Null]).annotate({
@@ -530,6 +549,7 @@ export type ScheduledMessagesCreateRequestJson = {
   readonly scheduledFor: __SamvaRuntimeAbsoluteInstant;
   readonly timezone?: IanaTimezone | null;
   readonly referenceId?: string | null;
+  readonly sourceDraft?: ScheduledMessageSourceDraft | null;
 };
 export const ScheduledMessagesCreateRequestJson = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -538,6 +558,12 @@ export const ScheduledMessagesCreateRequestJson = /* @__PURE__ */ (() =>
     scheduledFor: __SamvaRuntimeAbsoluteInstant,
     timezone: Schema.optionalKey(Schema.Union([IanaTimezone, Schema.Null])),
     referenceId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+    sourceDraft: Schema.optionalKey(
+      Schema.Union([ScheduledMessageSourceDraft, Schema.Null]).annotate({
+        description:
+          "The mailbox draft this message copies, at the revision you read. The sender, recipients, reply-to addresses, subject, HTML, text and attachments must equal the draft's, or nothing is scheduled. While this message waits, sending the draft is refused, so the email goes out once. Requires access to that draft.",
+      }),
+    ),
   }))();
 export type ScheduledMessagesCreate201 = ScheduledMessage;
 export const ScheduledMessagesCreate201 = ScheduledMessage;

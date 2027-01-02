@@ -118,6 +118,34 @@ export const templatesDuplicate = {
   paginated: false,
   call: { kind: "pathPayload", paths: ["id"] },
 } as const;
+export const templatesPreviewTransfer = {
+  group: "Templates",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
+} as const;
+export const templatesTransfer = {
+  group: "Templates",
+  method: "POST",
+  idempotent: true,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
+} as const;
+export const templatesGetTransfer = {
+  group: "Templates",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id"] },
+} as const;
+export const templatesResumeTransfer = {
+  group: "Templates",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
+} as const;
 export const templatesAddEntry = {
   group: "Templates",
   method: "POST",
@@ -125,12 +153,54 @@ export const templatesAddEntry = {
   paginated: false,
   call: { kind: "pathPayload", paths: ["id"] },
 } as const;
+export const templatesListProjects = {
+  group: "Templates",
+  method: "GET",
+  idempotent: false,
+  paginated: true,
+  call: { kind: "params" },
+} as const;
+export const templatesGetProject = {
+  group: "Templates",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id"] },
+} as const;
 export const templatesDeleteProject = {
   group: "Templates",
   method: "DELETE",
   idempotent: false,
   paginated: false,
   call: { kind: "path", paths: ["id"] },
+} as const;
+export const templatesProjectHistory = {
+  group: "Templates",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathParams", paths: ["id"] },
+} as const;
+export const templatesPreviewProjectArchive = {
+  group: "Templates",
+  method: "GET",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "path", paths: ["id"] },
+} as const;
+export const templatesArchiveProject = {
+  group: "Templates",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
+} as const;
+export const templatesRestoreProject = {
+  group: "Templates",
+  method: "POST",
+  idempotent: false,
+  paginated: false,
+  call: { kind: "pathPayload", paths: ["id"] },
 } as const;
 export const templatesOpenWorkspace = {
   group: "Templates",

@@ -73,6 +73,12 @@ import {
   mailboxesGetDraft,
   mailboxesUpdateDraft,
   mailboxesDeleteDraft,
+  mailboxesGetDraftDesign,
+  mailboxesUpdateDraftDesign,
+  mailboxesApplyDraftTemplate,
+  mailboxesWriteDraft,
+  mailboxesSuggestDraftField,
+  mailboxesListDraftScheduledCopies,
   mailboxesChangeDraftSender,
   mailboxesSendDraft,
   mailboxesListActions,
@@ -199,6 +205,12 @@ import {
   MailboxesGetDraftEndpoint,
   MailboxesUpdateDraftEndpoint,
   MailboxesDeleteDraftEndpoint,
+  MailboxesGetDraftDesignEndpoint,
+  MailboxesUpdateDraftDesignEndpoint,
+  MailboxesApplyDraftTemplateEndpoint,
+  MailboxesWriteDraftEndpoint,
+  MailboxesSuggestDraftFieldEndpoint,
+  MailboxesListDraftScheduledCopiesEndpoint,
   MailboxesChangeDraftSenderEndpoint,
   MailboxesSendDraftEndpoint,
   MailboxesListActionsEndpoint,
@@ -625,6 +637,36 @@ export const deleteDraft = /* @__PURE__ */ operation(
   "mailboxesDeleteDraft",
   MailboxesDeleteDraftEndpoint,
   mailboxesDeleteDraft,
+);
+export const getDraftDesign = /* @__PURE__ */ operation(
+  "mailboxesGetDraftDesign",
+  MailboxesGetDraftDesignEndpoint,
+  mailboxesGetDraftDesign,
+);
+export const updateDraftDesign = /* @__PURE__ */ operation(
+  "mailboxesUpdateDraftDesign",
+  MailboxesUpdateDraftDesignEndpoint,
+  mailboxesUpdateDraftDesign,
+);
+export const applyDraftTemplate = /* @__PURE__ */ operation(
+  "mailboxesApplyDraftTemplate",
+  MailboxesApplyDraftTemplateEndpoint,
+  mailboxesApplyDraftTemplate,
+);
+export const writeDraft = /* @__PURE__ */ operation(
+  "mailboxesWriteDraft",
+  MailboxesWriteDraftEndpoint,
+  mailboxesWriteDraft,
+);
+export const suggestDraftField = /* @__PURE__ */ operation(
+  "mailboxesSuggestDraftField",
+  MailboxesSuggestDraftFieldEndpoint,
+  mailboxesSuggestDraftField,
+);
+export const listDraftScheduledCopies = /* @__PURE__ */ operation(
+  "mailboxesListDraftScheduledCopies",
+  MailboxesListDraftScheduledCopiesEndpoint,
+  mailboxesListDraftScheduledCopies,
 );
 export const changeDraftSender = /* @__PURE__ */ operation(
   "mailboxesChangeDraftSender",

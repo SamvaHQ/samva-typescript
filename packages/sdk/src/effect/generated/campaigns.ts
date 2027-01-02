@@ -228,7 +228,8 @@ export type CampaignAudienceExclusion = {
     | "missing_merge_field"
     | "duplicate"
     | "invalid_address"
-    | "excluded";
+    | "excluded"
+    | "changed_since_review";
   readonly count: number;
 };
 export const CampaignAudienceExclusion = /* @__PURE__ */ (() =>
@@ -249,6 +250,7 @@ export const CampaignAudienceExclusion = /* @__PURE__ */ (() =>
       Schema.Literal("duplicate"),
       Schema.Literal("invalid_address"),
       Schema.Literal("excluded"),
+      Schema.Literal("changed_since_review"),
     ]),
     count: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
       .check(
@@ -278,7 +280,8 @@ export type CampaignRunSkippedReason = {
     | "missing_merge_field"
     | "duplicate"
     | "invalid_address"
-    | "excluded";
+    | "excluded"
+    | "changed_since_review";
   readonly count: number;
 };
 export const CampaignRunSkippedReason = /* @__PURE__ */ (() =>
@@ -299,6 +302,7 @@ export const CampaignRunSkippedReason = /* @__PURE__ */ (() =>
       Schema.Literal("duplicate"),
       Schema.Literal("invalid_address"),
       Schema.Literal("excluded"),
+      Schema.Literal("changed_since_review"),
     ]),
     count: Schema.Finite.check(Schema.isFinite().annotate({ expected: "a finite number" })),
   }).annotate({ identifier: "CampaignRunSkippedReason" }))();
@@ -404,7 +408,8 @@ export type CampaignRunReportSkippedReason = {
     | "missing_merge_field"
     | "duplicate"
     | "invalid_address"
-    | "excluded";
+    | "excluded"
+    | "changed_since_review";
   readonly count: number;
 };
 export const CampaignRunReportSkippedReason = /* @__PURE__ */ (() =>
@@ -425,6 +430,7 @@ export const CampaignRunReportSkippedReason = /* @__PURE__ */ (() =>
       Schema.Literal("duplicate"),
       Schema.Literal("invalid_address"),
       Schema.Literal("excluded"),
+      Schema.Literal("changed_since_review"),
     ]),
     count: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
       .check(
@@ -623,6 +629,7 @@ export type CampaignRecipientPage = {
       | "duplicate"
       | "invalid_address"
       | "excluded"
+      | "changed_since_review"
       | null;
     readonly duplicateOf: string | null;
     readonly delivery: CampaignRecipientDelivery | null;
@@ -667,6 +674,7 @@ export const CampaignRecipientPage = /* @__PURE__ */ (() =>
             Schema.Literal("duplicate"),
             Schema.Literal("invalid_address"),
             Schema.Literal("excluded"),
+            Schema.Literal("changed_since_review"),
           ]),
           Schema.Null,
         ]),
@@ -1138,7 +1146,7 @@ export const CampaignRunReview = /* @__PURE__ */ (() =>
   Schema.Struct({
     digest: Schema.String.annotate({
       description:
-        "Identifies the message, sender, audience rule, policy and time reviewed. How many contacts match is not part of it.",
+        "Identifies the message, sender, audience rule, policy and time reviewed. For a newsletter issue it also identifies every contact it would reach and the address used, so it changes when one of them does. For any other campaign, who matches the rule is not part of it.",
     }),
     campaign: Schema.Struct({ id: CampaignId, name: Schema.String }),
     startsAt: Schema.Union([Schema.String, Schema.Null]).annotate({
@@ -2369,7 +2377,7 @@ export const CampaignsReviewRunEndpoint = /* @__PURE__ */ (() =>
     .annotate(OpenApi.Summary, "Review a campaign run")
     .annotate(
       OpenApi.Description,
-      "Shows what scheduling this campaign now would send: the message, sender, reply address, audience and time, or the error scheduling would return. Schedules and writes nothing. Pass its digest to scheduleRun as reviewDigest to send exactly this version. The estimate is counted now and can change before the run starts.",
+      "Shows what scheduling this campaign now would send: the message, sender, reply address, audience and time, or the error scheduling would return. Schedules and writes nothing. Pass its digest to scheduleRun as reviewDigest to send exactly this version. The estimate is counted now and can change before the run starts. A newsletter issue scheduled with its digest sends only to the people reviewed.",
     ))();
 export const CampaignsListRunsEndpoint = /* @__PURE__ */ (() =>
   HttpApiEndpoint.get("campaignsListRuns", "/v1/campaigns/:id/runs", {

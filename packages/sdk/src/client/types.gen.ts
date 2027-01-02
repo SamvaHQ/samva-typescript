@@ -156,7 +156,13 @@ export type ConflictError = {
     | "request_reused"
     | "answering_rules"
     | "review_changed"
+    | "conversation_answered"
     | "campaign_changed"
+    | "project_archived"
+    | "archive_deferred"
+    | "lifecycle_changed"
+    | "transfer_changed"
+    | "transfer_blocked"
     | undefined;
 };
 
@@ -2373,10 +2379,18 @@ export type MailboxPendingAction = MailboxSendAction | MailboxNonSendAction;
 export type ApproveMailboxActionPayload = {
   reviewRound: PolicyReviewRound;
   always?: boolean | null | undefined;
+  /**
+   * The newest message in the conversation you read. Required to approve a reply when someone on your team has answered the conversation since it was proposed.
+   */
+  acknowledgedMessageId?: MessageId | null | undefined;
   edits?:
     | {
         text?: string | null | undefined;
         html?: string | null | undefined;
+        /**
+         * Replace a designed email's whole body. Without it, editing an email whose HTML holds a layout is refused, because the edit would lose the layout.
+         */
+        replaceBody?: boolean | null | undefined;
       }
     | null
     | undefined;
@@ -2457,6 +2471,7 @@ export type MailboxEmailDraft = {
   replyTo: Array<string>;
   html: string | null;
   text: string | null;
+  bodyKind: "composed" | "designed";
   attachments: Array<EmailAttachment>;
   forwarded: MailboxDraftForward | null;
   quotedMessage: MailboxDraftQuote | null;
@@ -2522,6 +2537,125 @@ export type ChangeMailboxDraftSenderPayload = {
   expectedRevision: number;
 };
 
+export type MailboxScheduledCopies = {
+  items: Array<MailboxScheduledCopy>;
+};
+
+export type MailboxScheduledCopy = {
+  id: ScheduledMessageId;
+  match: "confirmed" | "possible";
+  state: "scheduled" | "sending" | "paused" | "sent";
+  scheduledFor: string;
+  timezone: string;
+  draftRevision: number | null;
+  sameAsDraft: boolean;
+  content: MailboxScheduledCopyContent | null;
+};
+
+export type MailboxScheduledCopyContent = {
+  from: string | null;
+  to: Array<string>;
+  cc: Array<string>;
+  bcc: Array<string>;
+  subject: string | null;
+  html: string | null;
+  text: string | null;
+};
+
+export type ScheduledMessageId = string;
+
+export type MailboxDraftFieldSuggestion =
+  | {
+      kind: "suggestion";
+      fieldId: MailboxDraftFieldId;
+      revision: number;
+      value: string;
+    }
+  | {
+      kind: "question";
+      question: string;
+    };
+
+export type MailboxDraftFieldId = string;
+
+export type SuggestMailboxDraftFieldPayload = {
+  fieldId: MailboxDraftFieldId;
+  instruction: string;
+};
+
+export type MailboxDraftWriting =
+  | {
+      kind: "message";
+      subject: string;
+      html: string;
+      text: string;
+      branded: boolean;
+    }
+  | {
+      kind: "question";
+      question: string;
+    };
+
+export type WriteMailboxDraftPayload = {
+  instruction: string;
+  subject?: string | null | undefined;
+};
+
+export type MailboxDraftDesign = {
+  draftId: MailboxDraftId;
+  revision: number;
+  bodyKind: "composed" | "designed";
+  fields: Array<MailboxDraftField>;
+  previewHtml: string | null;
+  template: MailboxDraftTemplate | null;
+  edited: boolean;
+};
+
+export type MailboxDraftTemplate = {
+  templateId: TemplateId;
+  publicationId: TemplatePublicationId;
+  name: string;
+};
+
+export type MailboxDraftField = {
+  id: MailboxDraftFieldId;
+  kind: "text" | "url" | "image" | "preview";
+  role: "heading" | "text" | "linkLabel" | "linkUrl" | "image" | "imageDescription" | "preview";
+  label: string;
+  value: string;
+  maxLength: number;
+  places: number;
+};
+
+export type ApplyMailboxDraftTemplatePayload = {
+  expectedRevision: number;
+  templateId: TemplateId;
+  publicationId: TemplatePublicationId;
+  data: JsonObject;
+  locale?: RenderLocale | null | undefined;
+  timeZone?: RenderTimeZone | null | undefined;
+};
+
+export type RenderTimeZone = string;
+
+export type RenderLocale = string;
+
+export type UpdateMailboxDraftDesignPayload = {
+  expectedRevision: number;
+  edits?: [MailboxDraftFieldEdit | MailboxDraftImageEdit] | null | undefined;
+  restoreOriginal?: true | null | undefined;
+};
+
+export type MailboxDraftImageEdit = {
+  fieldId: MailboxDraftFieldId;
+  mediaId: MediaId;
+};
+
+export type MailboxDraftFieldEdit = {
+  fieldId: MailboxDraftFieldId;
+  value: string;
+};
+
 export type UpdateMailboxDraftPayload = {
   to?: Array<string> | null | undefined;
   cc?: Array<string> | null | undefined;
@@ -2533,6 +2667,10 @@ export type UpdateMailboxDraftPayload = {
   attachments?: Array<EmailAttachment> | null | undefined;
   quoteOriginal?: boolean | null | undefined;
   expectedRevision?: number | null | undefined;
+  /**
+   * Replace a `designed` draft's whole body with the `html` and `text` you send, which is refused without this. Requires `expectedRevision`.
+   */
+  replaceBody?: boolean | null | undefined;
 };
 
 export type CreateMailboxDraftPayload =
@@ -4463,6 +4601,7 @@ export type WebhookDeliveryPage = {
         | "cancelled"
         | "skipped";
       attemptedAt: string;
+      destination: string | null;
       responseStatus: number | null;
       responseHeaders: {
         [key: string]: string;
@@ -5411,10 +5550,6 @@ export type RenderTemplatePublicationPayload = {
   timeZone?: RenderTimeZone | undefined;
 };
 
-export type RenderTimeZone = string;
-
-export type RenderLocale = string;
-
 export type BrandRenderedFooter = {
   html: string;
   text: string;
@@ -5477,6 +5612,10 @@ export type Template = {
    * Whether the template's project is shared with every namespace. Every entry in a project shares it. A namespace-scoped key reads and sends a shared template in its own namespace but cannot change it. Only an organization-level project is shared.
    */
   shared: boolean;
+  /**
+   * Whether the template's project is active or archived. A template in an archived project still sends by id and slug, but cannot be changed until the project is restored.
+   */
+  projectLifecycle: "active" | "archiving" | "archived";
   /**
    * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
    */
@@ -5658,6 +5797,86 @@ export type TemplateFromDefaultInput = {
   name?: string | null | undefined;
 };
 
+export type TemplateProject = {
+  id: TemplateProjectId;
+  name: string;
+  namespaceId: NamespaceId | null;
+  shared: boolean;
+  /**
+   * `archived` keeps every file, version and setting but accepts no changes until it is restored. `archiving` is closed to changes too and is waiting for its last Git credentials to end.
+   */
+  lifecycle: "active" | "archiving" | "archived";
+  /**
+   * Goes up each time the project is archived or restored. Pass it as `expectedVersion` to do either.
+   */
+  lifecycleVersion: number;
+  lifecycleChangedAt: string | null;
+  templateCount: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TemplateProjectLifecyclePayload = {
+  /**
+   * The `lifecycleVersion` you read. Any other answers 409 `lifecycle_changed`, except that repeating a request that already took effect returns its result.
+   */
+  expectedVersion: number;
+};
+
+export type TemplateProjectArchiveResult = {
+  project: TemplateProject;
+  /**
+   * Null once the project is archived. Otherwise the project is closed to changes, and repeating the same request at this time finishes the archive.
+   */
+  retryAt: string | null;
+};
+
+export type TemplateProjectArchivePreview = {
+  project: TemplateProject;
+  blockers: Array<TemplateProjectArchiveBlocker>;
+  templates: Array<{
+    id: TemplateId;
+    name: string;
+    slug: string;
+    channel: "sms" | "whatsapp" | "email";
+    publicationId: TemplatePublicationId | null;
+    publishedAt: string | null;
+    uses: Array<{
+      kind:
+        | "topic"
+        | "journey"
+        | "campaign"
+        | "campaign_run"
+        | "scheduled_message"
+        | "registration"
+        | "issue_copy";
+      id: string;
+      name: string | null;
+      publicationId: TemplatePublicationId | null;
+      inputContractId: TemplateInputContractId | null;
+    }>;
+    moreUses: boolean;
+  }>;
+  moreTemplates: boolean;
+};
+
+export type TemplateProjectArchiveBlocker = {
+  kind:
+    | "share_link"
+    | "newsletter"
+    | "transfer"
+    | "unsaved_changes"
+    | "conflicts"
+    | "unfinished_save";
+  message: string;
+  resolvable: boolean;
+};
+
+export type TemplateProjectPage = {
+  items: Array<TemplateProject>;
+  nextCursor: string | null;
+};
+
 export type AddTemplateEntryPayload = {
   /**
    * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.
@@ -5680,6 +5899,185 @@ export type AddTemplateEntryPayload = {
     | "alert"
     | null
     | undefined;
+};
+
+export type TemplateTransfer = {
+  id: TemplateTransferId;
+  templateId: TemplateId;
+  source: {
+    projectId: TemplateProjectId;
+    projectName: string;
+    /**
+     * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
+     */
+    entryPath: string;
+  };
+  target: {
+    projectId: TemplateProjectId;
+    projectName: string;
+    /**
+     * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
+     */
+    entryPath: string;
+  };
+  /**
+   * `staging`: still in the source project. `moved`: in the destination, with the old copy still to remove. `complete`: finished. `reverting` and `abandoned`: it stayed in the source project. Resume a transfer that is `staging`, `moved` or `reverting` to finish it.
+   */
+  state: "staging" | "moved" | "complete" | "reverting" | "abandoned";
+  problem: string | null;
+  targetCommitSha: string | null;
+  cleanupCommitSha: string | null;
+  removedPaths: Array<string>;
+  keptFiles: Array<{
+    path: string;
+    reason: "shared" | "changed" | "registered";
+  }>;
+  sourceEmpty: boolean | null;
+  createdAt: string;
+  movedAt: string | null;
+  finishedAt: string | null;
+};
+
+export type TemplateTransferId = string;
+
+export type ResumeTemplateTransferPayload = {
+  transferId: TemplateTransferId;
+};
+
+export type TransferTemplatePayload = {
+  targetProjectId: TemplateProjectId;
+  /**
+   * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.
+   */
+  entryPath?: string | undefined;
+  previewToken: string;
+};
+
+export type TemplateTransferPreview = {
+  templateId: TemplateId;
+  templateName: string;
+  source: {
+    projectId: TemplateProjectId;
+    projectName: string;
+    /**
+     * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
+     */
+    entryPath: string;
+  };
+  target: {
+    projectId: TemplateProjectId;
+    projectName: string;
+    /**
+     * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
+     */
+    entryPath: string;
+  };
+  live: {
+    publicationId: TemplatePublicationId;
+    version: number;
+    publishedAt: string;
+    /**
+     * False when the saved files, or the brand they use, have changed since this version was published. The move takes the saved files; sends keep this version until you publish.
+     */
+    matchesSaved: boolean;
+  } | null;
+  files: Array<{
+    path: string;
+    targetPath: string;
+    target: "added" | "same" | "differs";
+    source: "removed" | "kept";
+  }>;
+  examples: Array<{
+    name: string;
+    matches: boolean;
+  }>;
+  otherTemplates: {
+    source: number;
+    target: number;
+  };
+  /**
+   * Whether the move leaves the source project with no templates.
+   */
+  sourceEmpty: boolean;
+  blockers: Array<TemplateTransferBlocker>;
+  diagnostics: Array<{
+    code: string;
+    severity: "error" | "warning" | "info";
+    message: string;
+    origins: Array<{
+      fileName: string;
+      lineNumber: number;
+      columnNumber: number;
+    }>;
+    clients?: Array<string> | null | undefined;
+    notes?: string | null | undefined;
+    provenance?: string | null | undefined;
+    fixtures?: Array<string> | null | undefined;
+    occurrences?:
+      | Array<
+          Array<{
+            fileName: string;
+            lineNumber: number;
+            columnNumber: number;
+          }>
+        >
+      | null
+      | undefined;
+    compatibility?:
+      | {
+          assessment: "risk" | "degradation" | "unverified" | "not-applicable";
+          title: string;
+        }
+      | null
+      | undefined;
+    path?: string | null | undefined;
+    fix?: string | null | undefined;
+    span?:
+      | {
+          start: number;
+          end: number;
+        }
+      | null
+      | undefined;
+    upgrade?: string | null | undefined;
+  }>;
+  /**
+   * Pass it to transfer the template exactly as previewed. Null while `blockers` lists anything.
+   */
+  previewToken: string | null;
+  expiresAt: string | null;
+};
+
+export type TemplateTransferBlocker = {
+  kind:
+    | "archived"
+    | "different_access"
+    | "share_link"
+    | "newsletter"
+    | "transfer"
+    | "unsaved_changes"
+    | "conflicts"
+    | "unfinished_save"
+    | "behind_git"
+    | "entry_missing"
+    | "path_taken"
+    | "file_differs"
+    | "id_taken"
+    | "does_not_build"
+    | "output_differs"
+    | "sibling_changes"
+    | "too_large";
+  message: string;
+  projectId: TemplateProjectId | null;
+  path: string | null;
+};
+
+export type PreviewTemplateTransferPayload = {
+  targetProjectId: TemplateProjectId;
+  /**
+   * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.
+   */
+  entryPath?: string | undefined;
 };
 
 export type DuplicatedTemplate = {
@@ -5955,6 +6353,10 @@ export type TemplateSummary = {
    * Whether the template's project is shared with every namespace. Every entry in a project shares it. A namespace-scoped key reads and sends a shared template in its own namespace but cannot change it. Only an organization-level project is shared.
    */
   shared: boolean;
+  /**
+   * Whether the template's project is active or archived. A template in an archived project still sends by id and slug, but cannot be changed until the project is restored.
+   */
+  projectLifecycle: "active" | "archiving" | "archived";
   /**
    * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.
    */
@@ -6434,7 +6836,14 @@ export type ContactGroupPage = {
     icon: string | null;
     parentGroupId: ContactGroupId | null;
     contactCount: number;
+    /**
+     * When the members of a rule-based group were last known to match its rule.
+     */
     lastCalculatedAt: string | null;
+    /**
+     * Where a rule-based group's members stand. `current`: they match the rule. `updating`: recent changes are still being applied. `paused`: the rule was saved before groups updated themselves, and applying it needs a decision; evaluate the group to start. `failed`: the rule can't be applied and needs editing. A hand-picked group is always `current`.
+     */
+    membershipStatus: "current" | "updating" | "paused" | "failed";
     isActive: boolean;
     createdAt: string;
     updatedAt: string;
@@ -9458,7 +9867,7 @@ export type Contact = {
     first: {
       jobId: ContactImportJobId;
       topicId: TopicId;
-      preset: "beehiiv" | "substack" | "kit" | "mailchimp";
+      preset: "beehiiv" | "substack" | "kit" | "mailchimp" | "csv";
       importedAt: string;
       summary?:
         | {
@@ -9495,7 +9904,7 @@ export type Contact = {
     latest: {
       jobId: ContactImportJobId;
       topicId: TopicId;
-      preset: "beehiiv" | "substack" | "kit" | "mailchimp";
+      preset: "beehiiv" | "substack" | "kit" | "mailchimp" | "csv";
       importedAt: string;
       summary?:
         | {
@@ -11055,6 +11464,7 @@ export type CampaignRecipientPage = {
       | "duplicate"
       | "invalid_address"
       | "excluded"
+      | "changed_since_review"
       | null;
     duplicateOf: string | null;
     delivery: CampaignRecipientDelivery | null;
@@ -11148,7 +11558,8 @@ export type CampaignRunSkippedReason = {
     | "missing_merge_field"
     | "duplicate"
     | "invalid_address"
-    | "excluded";
+    | "excluded"
+    | "changed_since_review";
   count: number;
 };
 
@@ -11428,7 +11839,8 @@ export type CampaignRunReportSkippedReason = {
     | "missing_merge_field"
     | "duplicate"
     | "invalid_address"
-    | "excluded";
+    | "excluded"
+    | "changed_since_review";
   count: number;
 };
 
@@ -11481,7 +11893,7 @@ export type CampaignServiceRecipientReference = string;
 
 export type CampaignRunReview = {
   /**
-   * Identifies the message, sender, audience rule, policy and time reviewed. How many contacts match is not part of it.
+   * Identifies the message, sender, audience rule, policy and time reviewed. For a newsletter issue it also identifies every contact it would reach and the address used, so it changes when one of them does. For any other campaign, who matches the rule is not part of it.
    */
   digest: string;
   campaign: {
@@ -11548,7 +11960,8 @@ export type CampaignAudienceExclusion = {
     | "missing_merge_field"
     | "duplicate"
     | "invalid_address"
-    | "excluded";
+    | "excluded"
+    | "changed_since_review";
   count: number;
 };
 
@@ -11863,6 +12276,10 @@ export type ScheduledMessage = {
   messageId: MessageId | null;
   idempotencyKey: string | null;
   referenceId: string | null;
+  /**
+   * The mailbox draft this message copies.
+   */
+  sourceDraftId: MailboxDraftId | null;
   failureReason: string | null;
   attempts: number;
   /**
@@ -12253,11 +12670,15 @@ export type SavedEmailRecipient =
       displayName?: string | null | undefined;
     };
 
-export type ScheduledMessageId = string;
-
 export type ScheduledMessagePage = {
   items: Array<ScheduledMessage>;
   nextCursor: string | null;
+};
+
+export type ScheduledMessageSourceDraft = {
+  mailboxId: MailboxId;
+  draftId: MailboxDraftId;
+  revision: number;
 };
 
 export type DispatchSendMessagePayload =
@@ -16561,6 +16982,10 @@ export type ScheduledMessagesCreateData = {
     scheduledFor: string;
     timezone?: IanaTimezone | null | undefined;
     referenceId?: string | null | undefined;
+    /**
+     * The mailbox draft this message copies, at the revision you read. The sender, recipients, reply-to addresses, subject, HTML, text and attachments must equal the draft's, or nothing is scheduled. While this message waits, sending the draft is refused, so the email goes out once. Requires access to that draft.
+     */
+    sourceDraft?: ScheduledMessageSourceDraft | null | undefined;
   };
   headers?: {
     "idempotency-key"?: string | undefined;
@@ -24386,6 +24811,7 @@ export type ContactsPlanImportResponses = {
       conflicts: number;
       created: number;
       existing: number;
+      contactOnly?: number | null | undefined;
     };
     diagnostics: Array<{
       file: string;
@@ -24508,7 +24934,7 @@ export type ContactsStartImportResponses = {
     id: ContactImportJobId;
     namespaceId: NamespaceId | null;
     topicId: TopicId;
-    preset: "beehiiv" | "substack" | "kit" | "mailchimp";
+    preset: "beehiiv" | "substack" | "kit" | "mailchimp" | "csv";
     status: "queued" | "running" | "finalizing" | "completed" | "failed";
     generation: number;
     counts: {
@@ -24521,6 +24947,7 @@ export type ContactsStartImportResponses = {
       conflicts: number;
       created: number;
       existing: number;
+      contactOnly?: number | null | undefined;
     };
     processedRows: number;
     totalRows: number;
@@ -24591,7 +25018,7 @@ export type ContactsGetImportJobResponses = {
     id: ContactImportJobId;
     namespaceId: NamespaceId | null;
     topicId: TopicId;
-    preset: "beehiiv" | "substack" | "kit" | "mailchimp";
+    preset: "beehiiv" | "substack" | "kit" | "mailchimp" | "csv";
     status: "queued" | "running" | "finalizing" | "completed" | "failed";
     generation: number;
     counts: {
@@ -24604,6 +25031,7 @@ export type ContactsGetImportJobResponses = {
       conflicts: number;
       created: number;
       existing: number;
+      contactOnly?: number | null | undefined;
     };
     processedRows: number;
     totalRows: number;
@@ -28238,7 +28666,14 @@ export type ContactGroupsCreateResponses = {
     icon: string | null;
     parentGroupId: ContactGroupId | null;
     contactCount: number;
+    /**
+     * When the members of a rule-based group were last known to match its rule.
+     */
     lastCalculatedAt: string | null;
+    /**
+     * Where a rule-based group's members stand. `current`: they match the rule. `updating`: recent changes are still being applied. `paused`: the rule was saved before groups updated themselves, and applying it needs a decision; evaluate the group to start. `failed`: the rule can't be applied and needs editing. A hand-picked group is always `current`.
+     */
+    membershipStatus: "current" | "updating" | "paused" | "failed";
     isActive: boolean;
     createdAt: string;
     updatedAt: string;
@@ -28274,6 +28709,10 @@ export type ContactGroupsRemoveErrors = {
    * ResourceNotFoundError
    */
   404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
   /**
    * ValidationError
    */
@@ -28365,7 +28804,14 @@ export type ContactGroupsGetByIdResponses = {
     icon: string | null;
     parentGroupId: ContactGroupId | null;
     contactCount: number;
+    /**
+     * When the members of a rule-based group were last known to match its rule.
+     */
     lastCalculatedAt: string | null;
+    /**
+     * Where a rule-based group's members stand. `current`: they match the rule. `updating`: recent changes are still being applied. `paused`: the rule was saved before groups updated themselves, and applying it needs a decision; evaluate the group to start. `failed`: the rule can't be applied and needs editing. A hand-picked group is always `current`.
+     */
+    membershipStatus: "current" | "updating" | "paused" | "failed";
     isActive: boolean;
     createdAt: string;
     updatedAt: string;
@@ -28451,7 +28897,14 @@ export type ContactGroupsUpdateResponses = {
     icon: string | null;
     parentGroupId: ContactGroupId | null;
     contactCount: number;
+    /**
+     * When the members of a rule-based group were last known to match its rule.
+     */
     lastCalculatedAt: string | null;
+    /**
+     * Where a rule-based group's members stand. `current`: they match the rule. `updating`: recent changes are still being applied. `paused`: the rule was saved before groups updated themselves, and applying it needs a decision; evaluate the group to start. `failed`: the rule can't be applied and needs editing. A hand-picked group is always `current`.
+     */
+    membershipStatus: "current" | "updating" | "paused" | "failed";
     isActive: boolean;
     createdAt: string;
     updatedAt: string;
@@ -28638,7 +29091,9 @@ export type ContactGroupsEvaluateDynamicData = {
   path: {
     id: ContactGroupId;
   };
-  query?: never;
+  query?: {
+    recordJoins?: boolean | null | undefined;
+  };
   url: "/v1/contact-groups/{id}/evaluate";
 };
 
@@ -28692,6 +29147,10 @@ export type ContactGroupsEvaluateDynamicResponse =
 
 export type ContactGroupsPreviewData = {
   body: {
+    /**
+     * The group the rule is for. Adds `change`, compared with its members now.
+     */
+    groupId?: ContactGroupId | null | undefined;
     criteria: {
       tags?: Array<string> | null | undefined;
       channels?: Array<string> | null | undefined;
@@ -28725,6 +29184,10 @@ export type ContactGroupsPreviewErrors = {
    */
   403: ForbiddenError;
   /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
    * ValidationError
    */
   422: ValidationError;
@@ -28752,6 +29215,31 @@ export type ContactGroupsPreviewResponses = {
       name: string;
       status: string;
     }>;
+    change?:
+      | {
+          joining: number;
+          leaving: number;
+          joiningSample: Array<{
+            id: ContactId;
+            name: string;
+            status: string;
+          }>;
+          leavingSample: Array<{
+            id: ContactId;
+            name: string;
+            status: string;
+          }>;
+          /**
+           * Active journeys that start when someone joins this group or a group whose rule reads it.
+           */
+          journeys: number;
+          /**
+           * Scheduled sends to this group or a group whose rule reads it.
+           */
+          scheduledRuns: number;
+        }
+      | null
+      | undefined;
   };
 };
 
@@ -32905,6 +33393,10 @@ export type TemplatesListData = {
     search?: string | undefined;
     projectId?: TemplateProjectId | undefined;
     /**
+     * Only templates in active projects, or only those in archived ones. A project whose archive has started counts as archived. Omitted, both.
+     */
+    projectLifecycle?: "active" | "archived" | undefined;
+    /**
      * Only the templates this namespace uses: its own and those shared with every namespace (add `shared=false` for its own only). A namespace-scoped key lists its own namespace's and shared templates.
      */
     namespaceId?: NamespaceId | undefined;
@@ -33187,6 +33679,10 @@ export type TemplatesDeleteFamilyErrors = {
    * ResourceNotFoundError
    */
   404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
   /**
    * ValidationError
    */
@@ -33523,9 +34019,9 @@ export type TemplatesDeleteErrors = {
    */
   404: ResourceNotFoundError;
   /**
-   * TemplateInUseError
+   * ConflictError | TemplateInUseError
    */
-  409: TemplateInUseError;
+  409: ConflictError | TemplateInUseError;
   /**
    * ValidationError
    */
@@ -33974,6 +34470,267 @@ export type TemplatesDuplicateResponses = {
 export type TemplatesDuplicateResponse =
   TemplatesDuplicateResponses[keyof TemplatesDuplicateResponses];
 
+export type TemplatesPreviewTransferData = {
+  body: {
+    targetProjectId: TemplateProjectId;
+    /**
+     * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.
+     */
+    entryPath?: string | undefined;
+  };
+  path: {
+    id: TemplateId;
+  };
+  query?: never;
+  url: "/v1/templates/{id}/transfer/preview";
+};
+
+export type TemplatesPreviewTransferErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesPreviewTransferError =
+  TemplatesPreviewTransferErrors[keyof TemplatesPreviewTransferErrors];
+
+export type TemplatesPreviewTransferResponses = {
+  /**
+   * TemplateTransferPreview
+   */
+  200: TemplateTransferPreview;
+};
+
+export type TemplatesPreviewTransferResponse =
+  TemplatesPreviewTransferResponses[keyof TemplatesPreviewTransferResponses];
+
+export type TemplatesGetTransferData = {
+  body?: never;
+  path: {
+    id: TemplateId;
+  };
+  query?: never;
+  url: "/v1/templates/{id}/transfer";
+};
+
+export type TemplatesGetTransferErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesGetTransferError =
+  TemplatesGetTransferErrors[keyof TemplatesGetTransferErrors];
+
+export type TemplatesGetTransferResponses = {
+  /**
+   * TemplateTransfer
+   */
+  200: TemplateTransfer;
+};
+
+export type TemplatesGetTransferResponse =
+  TemplatesGetTransferResponses[keyof TemplatesGetTransferResponses];
+
+export type TemplatesTransferData = {
+  body: {
+    targetProjectId: TemplateProjectId;
+    /**
+     * A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.
+     */
+    entryPath?: string | undefined;
+    previewToken: string;
+  };
+  headers: {
+    "idempotency-key": string;
+  };
+  path: {
+    id: TemplateId;
+  };
+  query?: never;
+  url: "/v1/templates/{id}/transfer";
+};
+
+export type TemplatesTransferErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesTransferError = TemplatesTransferErrors[keyof TemplatesTransferErrors];
+
+export type TemplatesTransferResponses = {
+  /**
+   * TemplateTransfer
+   */
+  200: TemplateTransfer;
+};
+
+export type TemplatesTransferResponse =
+  TemplatesTransferResponses[keyof TemplatesTransferResponses];
+
+export type TemplatesResumeTransferData = {
+  body: {
+    transferId: TemplateTransferId;
+  };
+  path: {
+    id: TemplateId;
+  };
+  query?: never;
+  url: "/v1/templates/{id}/transfer/resume";
+};
+
+export type TemplatesResumeTransferErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesResumeTransferError =
+  TemplatesResumeTransferErrors[keyof TemplatesResumeTransferErrors];
+
+export type TemplatesResumeTransferResponses = {
+  /**
+   * TemplateTransfer
+   */
+  200: TemplateTransfer;
+};
+
+export type TemplatesResumeTransferResponse =
+  TemplatesResumeTransferResponses[keyof TemplatesResumeTransferResponses];
+
 export type TemplatesAddEntryData = {
   body: {
     /**
@@ -34056,6 +34813,62 @@ export type TemplatesAddEntryResponses = {
 export type TemplatesAddEntryResponse =
   TemplatesAddEntryResponses[keyof TemplatesAddEntryResponses];
 
+export type TemplatesListProjectsData = {
+  body?: never;
+  path?: never;
+  query?: {
+    limit?: number | null | undefined;
+    cursor?: string | undefined;
+    /**
+     * Only active projects, or only archived ones. A project whose archive has started counts as archived. Omitted, both.
+     */
+    lifecycle?: "active" | "archived" | undefined;
+    search?: string | undefined;
+    namespaceId?: NamespaceId | undefined;
+  };
+  url: "/v1/templates/projects";
+};
+
+export type TemplatesListProjectsErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesListProjectsError =
+  TemplatesListProjectsErrors[keyof TemplatesListProjectsErrors];
+
+export type TemplatesListProjectsResponses = {
+  /**
+   * TemplateProjectPage
+   */
+  200: TemplateProjectPage;
+};
+
+export type TemplatesListProjectsResponse =
+  TemplatesListProjectsResponses[keyof TemplatesListProjectsResponses];
+
 export type TemplatesDeleteProjectData = {
   body?: never;
   path: {
@@ -34083,9 +34896,9 @@ export type TemplatesDeleteProjectErrors = {
    */
   404: ResourceNotFoundError;
   /**
-   * TemplateInUseError
+   * ConflictError | TemplateInUseError
    */
-  409: TemplateInUseError;
+  409: ConflictError | TemplateInUseError;
   /**
    * ValidationError
    */
@@ -34112,6 +34925,324 @@ export type TemplatesDeleteProjectResponses = {
 
 export type TemplatesDeleteProjectResponse =
   TemplatesDeleteProjectResponses[keyof TemplatesDeleteProjectResponses];
+
+export type TemplatesGetProjectData = {
+  body?: never;
+  path: {
+    id: TemplateProjectId;
+  };
+  query?: never;
+  url: "/v1/templates/projects/{id}";
+};
+
+export type TemplatesGetProjectErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesGetProjectError = TemplatesGetProjectErrors[keyof TemplatesGetProjectErrors];
+
+export type TemplatesGetProjectResponses = {
+  /**
+   * TemplateProject
+   */
+  200: TemplateProject;
+};
+
+export type TemplatesGetProjectResponse =
+  TemplatesGetProjectResponses[keyof TemplatesGetProjectResponses];
+
+export type TemplatesProjectHistoryData = {
+  body?: never;
+  path: {
+    id: TemplateProjectId;
+  };
+  query?: {
+    limit?: number | null | undefined;
+  };
+  url: "/v1/templates/projects/{id}/history";
+};
+
+export type TemplatesProjectHistoryErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesProjectHistoryError =
+  TemplatesProjectHistoryErrors[keyof TemplatesProjectHistoryErrors];
+
+export type TemplatesProjectHistoryResponses = {
+  /**
+   * Success
+   */
+  200: {
+    projectId: TemplateProjectId;
+    head: string;
+    commits: Array<{
+      commit: string;
+      tree: string;
+      parentCommit: string | null;
+      message: string;
+      committedAt: string;
+    }>;
+  };
+};
+
+export type TemplatesProjectHistoryResponse =
+  TemplatesProjectHistoryResponses[keyof TemplatesProjectHistoryResponses];
+
+export type TemplatesPreviewProjectArchiveData = {
+  body?: never;
+  path: {
+    id: TemplateProjectId;
+  };
+  query?: never;
+  url: "/v1/templates/projects/{id}/archive";
+};
+
+export type TemplatesPreviewProjectArchiveErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesPreviewProjectArchiveError =
+  TemplatesPreviewProjectArchiveErrors[keyof TemplatesPreviewProjectArchiveErrors];
+
+export type TemplatesPreviewProjectArchiveResponses = {
+  /**
+   * TemplateProjectArchivePreview
+   */
+  200: TemplateProjectArchivePreview;
+};
+
+export type TemplatesPreviewProjectArchiveResponse =
+  TemplatesPreviewProjectArchiveResponses[keyof TemplatesPreviewProjectArchiveResponses];
+
+export type TemplatesArchiveProjectData = {
+  body: {
+    /**
+     * The `lifecycleVersion` you read. Any other answers 409 `lifecycle_changed`, except that repeating a request that already took effect returns its result.
+     */
+    expectedVersion: number;
+  };
+  path: {
+    id: TemplateProjectId;
+  };
+  query?: never;
+  url: "/v1/templates/projects/{id}/archive";
+};
+
+export type TemplatesArchiveProjectErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesArchiveProjectError =
+  TemplatesArchiveProjectErrors[keyof TemplatesArchiveProjectErrors];
+
+export type TemplatesArchiveProjectResponses = {
+  /**
+   * TemplateProjectArchiveResult
+   */
+  200: TemplateProjectArchiveResult;
+};
+
+export type TemplatesArchiveProjectResponse =
+  TemplatesArchiveProjectResponses[keyof TemplatesArchiveProjectResponses];
+
+export type TemplatesRestoreProjectData = {
+  body: {
+    /**
+     * The `lifecycleVersion` you read. Any other answers 409 `lifecycle_changed`, except that repeating a request that already took effect returns its result.
+     */
+    expectedVersion: number;
+  };
+  path: {
+    id: TemplateProjectId;
+  };
+  query?: never;
+  url: "/v1/templates/projects/{id}/restore";
+};
+
+export type TemplatesRestoreProjectErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * TemplateSourceError | ValidationError
+   */
+  422: TemplateSourceError | ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * ServiceUnavailableError
+   */
+  503: ServiceUnavailableError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type TemplatesRestoreProjectError =
+  TemplatesRestoreProjectErrors[keyof TemplatesRestoreProjectErrors];
+
+export type TemplatesRestoreProjectResponses = {
+  /**
+   * TemplateProject
+   */
+  200: TemplateProject;
+};
+
+export type TemplatesRestoreProjectResponse =
+  TemplatesRestoreProjectResponses[keyof TemplatesRestoreProjectResponses];
 
 export type TemplatesPatchWorkspaceData = {
   body: {
@@ -44352,6 +45483,10 @@ export type MailboxesUpdateDraftData = {
     attachments?: Array<EmailAttachment> | null | undefined;
     quoteOriginal?: boolean | null | undefined;
     expectedRevision?: number | null | undefined;
+    /**
+     * Replace a `designed` draft's whole body with the `html` and `text` you send, which is refused without this. Requires `expectedRevision`.
+     */
+    replaceBody?: boolean | null | undefined;
   };
   path: {
     id: MailboxId;
@@ -44408,6 +45543,361 @@ export type MailboxesUpdateDraftResponses = {
 
 export type MailboxesUpdateDraftResponse =
   MailboxesUpdateDraftResponses[keyof MailboxesUpdateDraftResponses];
+
+export type MailboxesGetDraftDesignData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+    draftId: MailboxDraftId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/drafts/{draftId}/design";
+};
+
+export type MailboxesGetDraftDesignErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesGetDraftDesignError =
+  MailboxesGetDraftDesignErrors[keyof MailboxesGetDraftDesignErrors];
+
+export type MailboxesGetDraftDesignResponses = {
+  /**
+   * MailboxDraftDesign
+   */
+  200: MailboxDraftDesign;
+};
+
+export type MailboxesGetDraftDesignResponse =
+  MailboxesGetDraftDesignResponses[keyof MailboxesGetDraftDesignResponses];
+
+export type MailboxesUpdateDraftDesignData = {
+  body: {
+    expectedRevision: number;
+    edits?: [MailboxDraftFieldEdit | MailboxDraftImageEdit] | null | undefined;
+    restoreOriginal?: true | null | undefined;
+  };
+  path: {
+    id: MailboxId;
+    draftId: MailboxDraftId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/drafts/{draftId}/design";
+};
+
+export type MailboxesUpdateDraftDesignErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesUpdateDraftDesignError =
+  MailboxesUpdateDraftDesignErrors[keyof MailboxesUpdateDraftDesignErrors];
+
+export type MailboxesUpdateDraftDesignResponses = {
+  /**
+   * Success
+   */
+  200: MailboxDraftDesign;
+};
+
+export type MailboxesUpdateDraftDesignResponse =
+  MailboxesUpdateDraftDesignResponses[keyof MailboxesUpdateDraftDesignResponses];
+
+export type MailboxesApplyDraftTemplateData = {
+  body: {
+    expectedRevision: number;
+    templateId: TemplateId;
+    publicationId: TemplatePublicationId;
+    data: JsonObjectWritable;
+    locale?: RenderLocale | null | undefined;
+    timeZone?: RenderTimeZone | null | undefined;
+  };
+  path: {
+    id: MailboxId;
+    draftId: MailboxDraftId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/drafts/{draftId}/design/template";
+};
+
+export type MailboxesApplyDraftTemplateErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesApplyDraftTemplateError =
+  MailboxesApplyDraftTemplateErrors[keyof MailboxesApplyDraftTemplateErrors];
+
+export type MailboxesApplyDraftTemplateResponses = {
+  /**
+   * Success
+   */
+  200: MailboxDraftDesign;
+};
+
+export type MailboxesApplyDraftTemplateResponse =
+  MailboxesApplyDraftTemplateResponses[keyof MailboxesApplyDraftTemplateResponses];
+
+export type MailboxesWriteDraftData = {
+  body: {
+    instruction: string;
+    subject?: string | null | undefined;
+  };
+  path: {
+    id: MailboxId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/draft-writing";
+};
+
+export type MailboxesWriteDraftErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesWriteDraftError = MailboxesWriteDraftErrors[keyof MailboxesWriteDraftErrors];
+
+export type MailboxesWriteDraftResponses = {
+  /**
+   * MailboxDraftWriting
+   */
+  200: MailboxDraftWriting;
+};
+
+export type MailboxesWriteDraftResponse =
+  MailboxesWriteDraftResponses[keyof MailboxesWriteDraftResponses];
+
+export type MailboxesSuggestDraftFieldData = {
+  body: {
+    fieldId: MailboxDraftFieldId;
+    instruction: string;
+  };
+  path: {
+    id: MailboxId;
+    draftId: MailboxDraftId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/drafts/{draftId}/design/suggestions";
+};
+
+export type MailboxesSuggestDraftFieldErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ConflictError
+   */
+  409: ConflictError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesSuggestDraftFieldError =
+  MailboxesSuggestDraftFieldErrors[keyof MailboxesSuggestDraftFieldErrors];
+
+export type MailboxesSuggestDraftFieldResponses = {
+  /**
+   * MailboxDraftFieldSuggestion
+   */
+  200: MailboxDraftFieldSuggestion;
+};
+
+export type MailboxesSuggestDraftFieldResponse =
+  MailboxesSuggestDraftFieldResponses[keyof MailboxesSuggestDraftFieldResponses];
+
+export type MailboxesListDraftScheduledCopiesData = {
+  body?: never;
+  path: {
+    id: MailboxId;
+    draftId: MailboxDraftId;
+  };
+  query?: never;
+  url: "/v1/mailboxes/{id}/drafts/{draftId}/scheduled-copies";
+};
+
+export type MailboxesListDraftScheduledCopiesErrors = {
+  /**
+   * MalformedRequestError
+   */
+  400: MalformedRequestError;
+  /**
+   * UnauthorizedError
+   */
+  401: UnauthorizedError;
+  /**
+   * ForbiddenError
+   */
+  403: ForbiddenError;
+  /**
+   * ResourceNotFoundError
+   */
+  404: ResourceNotFoundError;
+  /**
+   * ValidationError
+   */
+  422: ValidationError;
+  /**
+   * InternalError
+   */
+  500: InternalError;
+  /**
+   * GatewayTimeoutError
+   */
+  504: GatewayTimeoutError;
+};
+
+export type MailboxesListDraftScheduledCopiesError =
+  MailboxesListDraftScheduledCopiesErrors[keyof MailboxesListDraftScheduledCopiesErrors];
+
+export type MailboxesListDraftScheduledCopiesResponses = {
+  /**
+   * MailboxScheduledCopies
+   */
+  200: MailboxScheduledCopies;
+};
+
+export type MailboxesListDraftScheduledCopiesResponse =
+  MailboxesListDraftScheduledCopiesResponses[keyof MailboxesListDraftScheduledCopiesResponses];
 
 export type MailboxesChangeDraftSenderData = {
   body: {
@@ -45189,10 +46679,18 @@ export type MailboxesApproveActionData = {
   body: {
     reviewRound: PolicyReviewRound;
     always?: boolean | null | undefined;
+    /**
+     * The newest message in the conversation you read. Required to approve a reply when someone on your team has answered the conversation since it was proposed.
+     */
+    acknowledgedMessageId?: MessageId | null | undefined;
     edits?:
       | {
           text?: string | null | undefined;
           html?: string | null | undefined;
+          /**
+           * Replace a designed email's whole body. Without it, editing an email whose HTML holds a layout is refused, because the edit would lose the layout.
+           */
+          replaceBody?: boolean | null | undefined;
         }
       | null
       | undefined;

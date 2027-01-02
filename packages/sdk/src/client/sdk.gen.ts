@@ -574,12 +574,17 @@ import type {
   MailboxActionId,
   MailboxAutomatedSendId,
   MailboxChannel,
+  MailboxDraftFieldEdit,
+  MailboxDraftFieldId,
   MailboxDraftId,
+  MailboxDraftImageEdit,
   MailboxEndpointId,
   MailboxesAcceptFilterSuggestionErrors,
   MailboxesAcceptFilterSuggestionResponses,
   MailboxesAddThreadLabelsErrors,
   MailboxesAddThreadLabelsResponses,
+  MailboxesApplyDraftTemplateErrors,
+  MailboxesApplyDraftTemplateResponses,
   MailboxesApplyFilterErrors,
   MailboxesApplyFilterResponses,
   MailboxesApproveActionErrors,
@@ -658,6 +663,8 @@ import type {
   MailboxesGetAgentActivityResponses,
   MailboxesGetAutomatedSendErrors,
   MailboxesGetAutomatedSendResponses,
+  MailboxesGetDraftDesignErrors,
+  MailboxesGetDraftDesignResponses,
   MailboxesGetDraftErrors,
   MailboxesGetDraftResponses,
   MailboxesGetErrors,
@@ -694,6 +701,8 @@ import type {
   MailboxesListAutomatedSendsResponses,
   MailboxesListBundlesErrors,
   MailboxesListBundlesResponses,
+  MailboxesListDraftScheduledCopiesErrors,
+  MailboxesListDraftScheduledCopiesResponses,
   MailboxesListDraftsErrors,
   MailboxesListDraftsResponses,
   MailboxesListErrors,
@@ -792,6 +801,8 @@ import type {
   MailboxesSignImportUploadPartsResponses,
   MailboxesStartImportErrors,
   MailboxesStartImportResponses,
+  MailboxesSuggestDraftFieldErrors,
+  MailboxesSuggestDraftFieldResponses,
   MailboxesTurnOnFilterErrors,
   MailboxesTurnOnFilterResponses,
   MailboxesUndoFilterCorrectionErrors,
@@ -802,6 +813,8 @@ import type {
   MailboxesUnscheduleSendResponses,
   MailboxesUnsubscribeThreadErrors,
   MailboxesUnsubscribeThreadResponses,
+  MailboxesUpdateDraftDesignErrors,
+  MailboxesUpdateDraftDesignResponses,
   MailboxesUpdateDraftErrors,
   MailboxesUpdateDraftResponses,
   MailboxesUpdateEndpointErrors,
@@ -824,6 +837,8 @@ import type {
   MailboxesUpdateThreadResponses,
   MailboxesWithdrawSendReviewErrors,
   MailboxesWithdrawSendReviewResponses,
+  MailboxesWriteDraftErrors,
+  MailboxesWriteDraftResponses,
   MailboxGrantId,
   MailboxGrantRole,
   MailboxHistoryChoice,
@@ -1026,6 +1041,7 @@ import type {
   ScheduledMessagesGetResponses,
   ScheduledMessagesListErrors,
   ScheduledMessagesListResponses,
+  ScheduledMessageSourceDraft,
   ScheduledMessagesResumeErrors,
   ScheduledMessagesResumeResponses,
   SenderMailboxHistoryChoice,
@@ -1054,6 +1070,8 @@ import type {
   TemplateRegistrationsSubmitResponses,
   TemplatesAddEntryErrors,
   TemplatesAddEntryResponses,
+  TemplatesArchiveProjectErrors,
+  TemplatesArchiveProjectResponses,
   TemplatesAttachFamilyMemberErrors,
   TemplatesAttachFamilyMemberResponses,
   TemplatesAttachWorkspaceResourceErrors,
@@ -1101,8 +1119,12 @@ import type {
   TemplatesGetGitRepositoryResponses,
   TemplatesGetInputContractErrors,
   TemplatesGetInputContractResponses,
+  TemplatesGetProjectErrors,
+  TemplatesGetProjectResponses,
   TemplatesGetPublicationErrors,
   TemplatesGetPublicationResponses,
+  TemplatesGetTransferErrors,
+  TemplatesGetTransferResponses,
   TemplateShareLinksCreateErrors,
   TemplateShareLinksCreateResponses,
   TemplateShareLinksDeleteErrors,
@@ -1120,6 +1142,8 @@ import type {
   TemplatesListFamiliesResponses,
   TemplatesListInputContractsErrors,
   TemplatesListInputContractsResponses,
+  TemplatesListProjectsErrors,
+  TemplatesListProjectsResponses,
   TemplatesListPublicationsErrors,
   TemplatesListPublicationsResponses,
   TemplatesListResponses,
@@ -1127,6 +1151,12 @@ import type {
   TemplatesOpenWorkspaceResponses,
   TemplatesPatchWorkspaceErrors,
   TemplatesPatchWorkspaceResponses,
+  TemplatesPreviewProjectArchiveErrors,
+  TemplatesPreviewProjectArchiveResponses,
+  TemplatesPreviewTransferErrors,
+  TemplatesPreviewTransferResponses,
+  TemplatesProjectHistoryErrors,
+  TemplatesProjectHistoryResponses,
   TemplatesPublishErrors,
   TemplatesPublishResponses,
   TemplatesPutWorkspaceAssetErrors,
@@ -1141,17 +1171,24 @@ import type {
   TemplatesRenderWorkspaceFixtureResponses,
   TemplatesResolveWorkspaceConflictErrors,
   TemplatesResolveWorkspaceConflictResponses,
+  TemplatesRestoreProjectErrors,
+  TemplatesRestoreProjectResponses,
   TemplatesRestoreWorkspaceErrors,
   TemplatesRestoreWorkspaceResponses,
+  TemplatesResumeTransferErrors,
+  TemplatesResumeTransferResponses,
   TemplatesSaveWorkspaceErrors,
   TemplatesSaveWorkspaceResponses,
   TemplatesSuggestStartersErrors,
   TemplatesSuggestStartersResponses,
+  TemplatesTransferErrors,
+  TemplatesTransferResponses,
   TemplatesUpdateErrors,
   TemplatesUpdateResponses,
   TemplatesWorkspaceHistoryErrors,
   TemplatesWorkspaceHistoryResponses,
   TemplateTrackingDefault,
+  TemplateTransferId,
   TimeZone,
   TopicContactRef,
   TopicFormsCreateErrors,
@@ -2938,6 +2975,7 @@ export class ScheduledMessages {
       scheduledFor: string;
       timezone?: IanaTimezone | null | undefined;
       referenceId?: string | null | undefined;
+      sourceDraft?: ScheduledMessageSourceDraft | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<ScheduledMessagesCreateResponses, ScheduledMessagesCreateErrors, ThrowOnError> {
@@ -2951,6 +2989,7 @@ export class ScheduledMessages {
             { in: "body", key: "scheduledFor" },
             { in: "body", key: "timezone" },
             { in: "body", key: "referenceId" },
+            { in: "body", key: "sourceDraft" },
           ],
         },
       ],
@@ -3418,7 +3457,7 @@ export class Campaigns {
   /**
    * Review a campaign run
    *
-   * Shows what scheduling this campaign now would send: the message, sender, reply address, audience and time, or the error scheduling would return. Schedules and writes nothing. Pass its digest to scheduleRun as reviewDigest to send exactly this version. The estimate is counted now and can change before the run starts.
+   * Shows what scheduling this campaign now would send: the message, sender, reply address, audience and time, or the error scheduling would return. Schedules and writes nothing. Pass its digest to scheduleRun as reviewDigest to send exactly this version. The estimate is counted now and can change before the run starts. A newsletter issue scheduled with its digest sends only to the people reviewed.
    */
   public static reviewRun<ThrowOnError extends boolean = false>(
     parameters: {
@@ -11397,7 +11436,7 @@ export class ContactGroups {
   /**
    * Create a contact group
    *
-   * Creates a new contact group and returns it with a 201 status.
+   * Creates a new contact group and returns it with a 201 status. A dynamic group's members follow its `criteria` from then on.
    */
   public static create<ThrowOnError extends boolean = false>(
     parameters: {
@@ -11458,7 +11497,7 @@ export class ContactGroups {
   /**
    * Delete a contact group
    *
-   * Permanently deletes a contact group by its ID.
+   * Permanently deletes a contact group by its ID. Returns `409` while another group's rule reads the group. Change or delete that rule first.
    */
   public static remove<ThrowOnError extends boolean = false>(
     parameters: {
@@ -11585,7 +11624,7 @@ export class ContactGroups {
   /**
    * Remove members from a contact group
    *
-   * Removes one or more contacts from a contact group, returning the count of removed members. One request carries at most 1000 ids.
+   * Removes one or more contacts from a hand-picked contact group, returning the count of removed members. A rule-based group returns `400`, since its rule would undo the change. Change the contact or the group's `criteria` instead. One request carries at most 1000 ids.
    */
   public static removeMembers<ThrowOnError extends boolean = false>(
     parameters: {
@@ -11678,7 +11717,7 @@ export class ContactGroups {
   /**
    * Add members to a contact group
    *
-   * Adds one or more contacts to a contact group, returning counts of added and skipped members. One request carries at most 1000 ids.
+   * Adds one or more contacts to a hand-picked contact group, returning counts of added and skipped members. A rule-based group returns `400`, since its rule would undo the change. Change the contact or the group's `criteria` instead. One request carries at most 1000 ids.
    */
   public static addMembers<ThrowOnError extends boolean = false>(
     parameters: {
@@ -11724,11 +11763,12 @@ export class ContactGroups {
   /**
    * Evaluate a dynamic contact group
    *
-   * Recomputes a dynamic contact group's membership from its criteria, returning counts of added, removed, and total members.
+   * Recomputes a dynamic contact group's membership from its criteria, returning counts of added, removed, and total members. Groups update themselves as contacts change, so this is only needed to start a `paused` group.
    */
   public static evaluateDynamic<ThrowOnError extends boolean = false>(
     parameters: {
       id: ContactGroupId;
+      recordJoins?: boolean | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<
@@ -11736,7 +11776,17 @@ export class ContactGroups {
     ContactGroupsEvaluateDynamicErrors,
     ThrowOnError
   > {
-    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "recordJoins" },
+          ],
+        },
+      ],
+    );
     return requestWithPolicy(
       options?.client ?? client,
       "contactGroupsEvaluateDynamic",
@@ -11760,10 +11810,11 @@ export class ContactGroups {
   /**
    * Preview contact group criteria
    *
-   * Evaluates group criteria without persisting, returning the matching contact count and a sample of matches.
+   * Evaluates group criteria without persisting, returning the matching contact count and a sample of matches. Name a group to see who would join and leave it.
    */
   public static preview<ThrowOnError extends boolean = false>(
     parameters: {
+      groupId?: ContactGroupId | null | undefined;
       criteria: {
         tags?: Array<string> | null | undefined;
         channels?: Array<string> | null | undefined;
@@ -11780,7 +11831,17 @@ export class ContactGroups {
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<ContactGroupsPreviewResponses, ContactGroupsPreviewErrors, ThrowOnError> {
-    const params = buildClientParams([parameters], [{ args: [{ in: "body", key: "criteria" }] }]);
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "body", key: "groupId" },
+            { in: "body", key: "criteria" },
+          ],
+        },
+      ],
+    );
     return requestWithPolicy(
       options?.client ?? client,
       "contactGroupsPreview",
@@ -13946,7 +14007,7 @@ export class Templates {
   /**
    * List templates
    *
-   * Returns template summaries, newest first, filterable by category, channel, status, project, and search. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a template's compiled content, current publication, and input schema with `GET /v1/templates/{id}`.
+   * Returns template summaries, newest first, filterable by category, channel, status, project, project lifecycle, and search. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a template's compiled content, current publication, and input schema with `GET /v1/templates/{id}`.
    */
   public static list<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -13965,6 +14026,7 @@ export class Templates {
       status?: "draft" | "pending" | "approved" | "published" | "rejected" | "archived" | undefined;
       search?: string | undefined;
       projectId?: TemplateProjectId | undefined;
+      projectLifecycle?: "active" | "archived" | undefined;
       namespaceId?: NamespaceId | undefined;
       shared?: boolean | null | undefined;
     },
@@ -13982,6 +14044,7 @@ export class Templates {
             { in: "query", key: "status" },
             { in: "query", key: "search" },
             { in: "query", key: "projectId" },
+            { in: "query", key: "projectLifecycle" },
             { in: "query", key: "namespaceId" },
             { in: "query", key: "shared" },
           ],
@@ -14754,6 +14817,180 @@ export class Templates {
   }
 
   /**
+   * Preview moving an email to another project
+   *
+   * Returns what moving one email to another template project would do: the files it takes, whether every example renders the same there, the version that keeps sending, and what has to be fixed first. It reads both projects as they were last saved and changes nothing. Pass its `previewToken` to `POST /v1/templates/{id}/transfer` within 30 minutes.
+   */
+  public static previewTransfer<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateId;
+      targetProjectId: TemplateProjectId;
+      entryPath?: string | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    TemplatesPreviewTransferResponses,
+    TemplatesPreviewTransferErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "targetProjectId" },
+            { in: "body", key: "entryPath" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesPreviewTransfer",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          TemplatesPreviewTransferResponses,
+          TemplatesPreviewTransferErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/{id}/transfer/preview",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get an email's last move between projects
+   *
+   * Returns the template's most recent transfer, finished or not. Read it after a move whose response was lost. A template that was never moved answers 404.
+   */
+  public static getTransfer<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplatesGetTransferResponses, TemplatesGetTransferErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesGetTransfer",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          TemplatesGetTransferResponses,
+          TemplatesGetTransferErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/{id}/transfer",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Move an email to another project
+   *
+   * Moves one email to another template project of the same namespace, exactly as previewed. It keeps its id, slug and versions, and sends keep using its live version; nothing is published. The files are committed to the destination first and removed from the source project after the switch, unless something else there reads them. Answers 409 with `transfer_changed` when anything changed since the preview. Read `state`: a transfer that is `staging`, `moved` or `reverting` says in `problem` what it waits for, and `POST /v1/templates/{id}/transfer/resume` finishes it. Repeating the call with the same idempotency key does too. Moving it back is another transfer.
+   */
+  public static transfer<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateId;
+      targetProjectId: TemplateProjectId;
+      entryPath?: string | undefined;
+      previewToken: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplatesTransferResponses, TemplatesTransferErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "targetProjectId" },
+            { in: "body", key: "entryPath" },
+            { in: "body", key: "previewToken" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesTransfer",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          TemplatesTransferResponses,
+          TemplatesTransferErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/{id}/transfer",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Resume an unfinished move between projects
+   *
+   * Carries a transfer on from where it stopped and returns it. Nothing that already happened is repeated. When a project changed before the email switched, the transfer ends `abandoned` instead and the email stays where it was. A finished transfer is returned as it is.
+   */
+  public static resumeTransfer<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateId;
+      transferId: TemplateTransferId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplatesResumeTransferResponses, TemplatesResumeTransferErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "transferId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesResumeTransfer",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          TemplatesResumeTransferResponses,
+          TemplatesResumeTransferErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/{id}/transfer/resume",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Add a template entry
    *
    * Registers `templates/<name>/email.html` or `templates/<name>/whatsapp.html` in an existing project as a template and returns status 201. `emails/` works as the first folder too. The file name states the channel, and the file can still be unwritten. Publishing reads it from the saved commit. Repeating the call with the same entry path, name, and slug returns the existing template.
@@ -14817,9 +15054,58 @@ export class Templates {
   }
 
   /**
+   * List template projects
+   *
+   * Returns template projects, newest first, including those that hold no templates. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.
+   */
+  public static listProjects<ThrowOnError extends boolean = false>(
+    parameters?: {
+      limit?: number | null | undefined;
+      cursor?: string | undefined;
+      lifecycle?: "active" | "archived" | undefined;
+      search?: string | undefined;
+      namespaceId?: NamespaceId | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplatesListProjectsResponses, TemplatesListProjectsErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "limit" },
+            { in: "query", key: "cursor" },
+            { in: "query", key: "lifecycle" },
+            { in: "query", key: "search" },
+            { in: "query", key: "namespaceId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesListProjects",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          TemplatesListProjectsResponses,
+          TemplatesListProjectsErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/projects",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
    * Permanently delete a template project
    *
-   * Permanently deletes the project and every template in it. Refuses with 409 and reference kind/id pairs while any entry or the project is in use. Repository, workspace, conversations, draft assets, publications and previews are removed through durable cleanup. Sent-message history keeps its snapshots. Newsletter issue projects can only be removed through their topic.
+   * Permanently deletes the project and every template in it. An archived project must be restored first. Refuses with 409 and reference kind/id pairs while any entry or the project is in use. Repository, workspace, conversations, draft assets, publications and previews are removed through durable cleanup. Sent-message history keeps its snapshots. Newsletter issue projects can only be removed through their topic.
    */
   public static deleteProject<ThrowOnError extends boolean = false>(
     parameters: {
@@ -14843,6 +15129,205 @@ export class Templates {
           ...options,
           ...params,
           headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get a template project
+   *
+   * Returns one template project and whether it is active or archived. List its templates with `GET /v1/templates?projectId={id}`.
+   */
+  public static getProject<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateProjectId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplatesGetProjectResponses, TemplatesGetProjectErrors, ThrowOnError> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesGetProject",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          TemplatesGetProjectResponses,
+          TemplatesGetProjectErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/projects/{id}",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List a template project's commits
+   *
+   * Returns recent commits on the project's default branch, for archived projects too. Reading them opens no workspace and changes nothing, so a project whose workspace was never opened answers 409.
+   */
+  public static projectHistory<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateProjectId;
+      limit?: number | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplatesProjectHistoryResponses, TemplatesProjectHistoryErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "query", key: "limit" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesProjectHistory",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          TemplatesProjectHistoryResponses,
+          TemplatesProjectHistoryErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/projects/{id}/history",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Preview archiving a template project
+   *
+   * Returns what keeps the project from being archived, the version each of its templates keeps sending, and what uses them. Changes nothing.
+   */
+  public static previewProjectArchive<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateProjectId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    TemplatesPreviewProjectArchiveResponses,
+    TemplatesPreviewProjectArchiveErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "id" }] }]);
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesPreviewProjectArchive",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          TemplatesPreviewProjectArchiveResponses,
+          TemplatesPreviewProjectArchiveErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/projects/{id}/archive",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Archive a template project
+   *
+   * Closes the project to edits, saves, publishing, new templates and write access to its Git repository, and keeps everything in it. Its templates still send by id and slug, and scheduled messages, campaigns and journeys keep the versions they use. Unsaved changes, conflicts, an unfinished save, or a share link answer 409 and change nothing: finish or delete them first. When a Git credential handed out earlier may still work, the project closes now and `retryAt` says when the same request finishes the archive.
+   */
+  public static archiveProject<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateProjectId;
+      expectedVersion: number;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplatesArchiveProjectResponses, TemplatesArchiveProjectErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "expectedVersion" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesArchiveProject",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          TemplatesArchiveProjectResponses,
+          TemplatesArchiveProjectErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/projects/{id}/archive",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Restore an archived template project
+   *
+   * Opens an archived project to changes again, with the same id, files and versions. It publishes nothing, moves no branch, and brings back no Git credential or share link. To go back to an earlier version of its files, use `POST /v1/templates/{id}/workspace/restore` instead.
+   */
+  public static restoreProject<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: TemplateProjectId;
+      expectedVersion: number;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<TemplatesRestoreProjectResponses, TemplatesRestoreProjectErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "expectedVersion" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "templatesRestoreProject",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          TemplatesRestoreProjectResponses,
+          TemplatesRestoreProjectErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/templates/projects/{id}/restore",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
           signal,
         }),
     );
@@ -21406,6 +21891,7 @@ export class Mailboxes {
       attachments?: Array<EmailAttachment> | null | undefined;
       quoteOriginal?: boolean | null | undefined;
       expectedRevision?: number | null | undefined;
+      replaceBody?: boolean | null | undefined;
     },
     options?: Options<never, ThrowOnError>,
   ): RequestResult<MailboxesUpdateDraftResponses, MailboxesUpdateDraftErrors, ThrowOnError> {
@@ -21426,6 +21912,7 @@ export class Mailboxes {
             { in: "body", key: "attachments" },
             { in: "body", key: "quoteOriginal" },
             { in: "body", key: "expectedRevision" },
+            { in: "body", key: "replaceBody" },
           ],
         },
       ],
@@ -21446,6 +21933,308 @@ export class Mailboxes {
           ...params,
           body: params.body ?? {},
           headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Get a draft's design
+   *
+   * Returns the words, links, images and inbox preview line of a `designed` draft that can change while its layout stays exactly as saved. Field IDs belong to this version of the draft. A part with no exact match in the plain text is left out. `previewHtml` is for showing only; never save or send it. A `composed` draft has no fields: update the draft instead.
+   */
+  public static getDraftDesign<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      draftId: MailboxDraftId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesGetDraftDesignResponses, MailboxesGetDraftDesignErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "draftId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesGetDraftDesign",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesGetDraftDesignResponses,
+          MailboxesGetDraftDesignErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/drafts/{draftId}/design",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Edit a draft's design
+   *
+   * Changes fields of a `designed` draft in its HTML and plain text together and leaves every other byte as it was. Pass the `revision` and field IDs from the draft's design; the response has the next ones. Values are plain text, never HTML. An image takes the `mediaId` of your own upload. `restoreOriginal` undoes every field change. If the draft has changed since, or anything else would change, nothing is saved.
+   */
+  public static updateDraftDesign<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      draftId: MailboxDraftId;
+      expectedRevision: number;
+      edits?: [MailboxDraftFieldEdit | MailboxDraftImageEdit] | null | undefined;
+      restoreOriginal?: true | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesUpdateDraftDesignResponses,
+    MailboxesUpdateDraftDesignErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "draftId" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "edits" },
+            { in: "body", key: "restoreOriginal" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesUpdateDraftDesign",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).patch<
+          MailboxesUpdateDraftDesignResponses,
+          MailboxesUpdateDraftDesignErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/drafts/{draftId}/design",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Start a draft from a template
+   *
+   * Lays out an empty email draft with one publication of an email template and returns its design. The draft keeps the HTML, plain text and `data` of that publication, so later changes to the template never reach it, and changes to the draft never reach the template. Each text, link or image input that appears on its own becomes a field. The template's subject is used only when the draft has none. A draft that already has a body is refused and left as it was.
+   */
+  public static applyDraftTemplate<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      draftId: MailboxDraftId;
+      expectedRevision: number;
+      templateId: TemplateId;
+      publicationId: TemplatePublicationId;
+      data: JsonObjectWritable;
+      locale?: RenderLocale | null | undefined;
+      timeZone?: RenderTimeZone | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesApplyDraftTemplateResponses,
+    MailboxesApplyDraftTemplateErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "draftId" },
+            { in: "body", key: "expectedRevision" },
+            { in: "body", key: "templateId" },
+            { in: "body", key: "publicationId" },
+            { in: "body", key: "data" },
+            { in: "body", key: "locale" },
+            { in: "body", key: "timeZone" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesApplyDraftTemplate",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesApplyDraftTemplateResponses,
+          MailboxesApplyDraftTemplateErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/drafts/{draftId}/design/template",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Write a designed message
+   *
+   * Writes a subject and a designed email from your instruction, in your default brand when you have one, or asks a question when a fact, link or image is missing. Links and images are only ones your instruction gives in full. Nothing is saved or sent: to use the message, save its `html` and `text` to a draft.
+   */
+  public static writeDraft<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      instruction: string;
+      subject?: string | null | undefined;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<MailboxesWriteDraftResponses, MailboxesWriteDraftErrors, ThrowOnError> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "body", key: "instruction" },
+            { in: "body", key: "subject" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesWriteDraft",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesWriteDraftResponses,
+          MailboxesWriteDraftErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/draft-writing",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * Suggest new words for a draft field
+   *
+   * Writes new words for one text field of a `designed` draft from your instruction, or asks a question when the instruction is unclear or needs more than new words. Nothing is saved: to use a suggestion, send its `value` to `PATCH /v1/mailboxes/{id}/drafts/{draftId}/design`. The model reads the draft's subject and text, and never its recipients. If the field belongs to an earlier version of the draft, the request conflicts.
+   */
+  public static suggestDraftField<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      draftId: MailboxDraftId;
+      fieldId: MailboxDraftFieldId;
+      instruction: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesSuggestDraftFieldResponses,
+    MailboxesSuggestDraftFieldErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "draftId" },
+            { in: "body", key: "fieldId" },
+            { in: "body", key: "instruction" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesSuggestDraftField",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).post<
+          MailboxesSuggestDraftFieldResponses,
+          MailboxesSuggestDraftFieldErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/drafts/{draftId}/design/suggestions",
+          ...options,
+          ...params,
+          body: params.body ?? {},
+          headers: { "Content-Type": "application/json", ...headers, ...params.headers },
+          signal,
+        }),
+    );
+  }
+
+  /**
+   * List a draft's scheduled copies
+   *
+   * Returns scheduled messages made from this draft, soonest first. Changing the draft never changes a copy. A `confirmed` copy names this draft as its source, and the draft cannot be sent while one waits. A `possible` copy only has the same content, and appears when you can read that scheduled message. Manage a copy with the scheduled message operations.
+   */
+  public static listDraftScheduledCopies<ThrowOnError extends boolean = false>(
+    parameters: {
+      id: MailboxId;
+      draftId: MailboxDraftId;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    MailboxesListDraftScheduledCopiesResponses,
+    MailboxesListDraftScheduledCopiesErrors,
+    ThrowOnError
+  > {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "id" },
+            { in: "path", key: "draftId" },
+          ],
+        },
+      ],
+    );
+    return requestWithPolicy(
+      options?.client ?? client,
+      "mailboxesListDraftScheduledCopies",
+      options,
+      (headers, signal) =>
+        (options?.client ?? client).get<
+          MailboxesListDraftScheduledCopiesResponses,
+          MailboxesListDraftScheduledCopiesErrors,
+          ThrowOnError
+        >({
+          security: [{ name: "x-api-key", type: "apiKey" }],
+          url: "/v1/mailboxes/{id}/drafts/{draftId}/scheduled-copies",
+          ...options,
+          ...params,
+          headers: { ...headers, ...params.headers },
           signal,
         }),
     );
@@ -22032,10 +22821,15 @@ export class Mailboxes {
       actionId: MailboxActionId;
       reviewRound: PolicyReviewRound;
       always?: boolean | null | undefined;
+      acknowledgedMessageId?: MessageId | null | undefined;
       edits?:
         | {
             text?: string | null | undefined;
             html?: string | null | undefined;
+            /**
+             * Replace a designed email's whole body. Without it, editing an email whose HTML holds a layout is refused, because the edit would lose the layout.
+             */
+            replaceBody?: boolean | null | undefined;
           }
         | null
         | undefined;
@@ -22051,6 +22845,7 @@ export class Mailboxes {
             { in: "path", key: "actionId" },
             { in: "body", key: "reviewRound" },
             { in: "body", key: "always" },
+            { in: "body", key: "acknowledgedMessageId" },
             { in: "body", key: "edits" },
           ],
         },
@@ -26716,9 +27511,29 @@ Object.assign(Templates.createFromWebsite, { operation: "templatesCreateFromWebs
 
 Object.assign(Templates.duplicate, { operation: "templatesDuplicate" });
 
+Object.assign(Templates.previewTransfer, { operation: "templatesPreviewTransfer" });
+
+Object.assign(Templates.getTransfer, { operation: "templatesGetTransfer" });
+
+Object.assign(Templates.transfer, { operation: "templatesTransfer" });
+
+Object.assign(Templates.resumeTransfer, { operation: "templatesResumeTransfer" });
+
 Object.assign(Templates.addEntry, { operation: "templatesAddEntry" });
 
+Object.assign(Templates.listProjects, { operation: "templatesListProjects" });
+
 Object.assign(Templates.deleteProject, { operation: "templatesDeleteProject" });
+
+Object.assign(Templates.getProject, { operation: "templatesGetProject" });
+
+Object.assign(Templates.projectHistory, { operation: "templatesProjectHistory" });
+
+Object.assign(Templates.previewProjectArchive, { operation: "templatesPreviewProjectArchive" });
+
+Object.assign(Templates.archiveProject, { operation: "templatesArchiveProject" });
+
+Object.assign(Templates.restoreProject, { operation: "templatesRestoreProject" });
 
 Object.assign(Templates.patchWorkspace, { operation: "templatesPatchWorkspace" });
 
@@ -27011,6 +27826,20 @@ Object.assign(Mailboxes.deleteDraft, { operation: "mailboxesDeleteDraft" });
 Object.assign(Mailboxes.getDraft, { operation: "mailboxesGetDraft" });
 
 Object.assign(Mailboxes.updateDraft, { operation: "mailboxesUpdateDraft" });
+
+Object.assign(Mailboxes.getDraftDesign, { operation: "mailboxesGetDraftDesign" });
+
+Object.assign(Mailboxes.updateDraftDesign, { operation: "mailboxesUpdateDraftDesign" });
+
+Object.assign(Mailboxes.applyDraftTemplate, { operation: "mailboxesApplyDraftTemplate" });
+
+Object.assign(Mailboxes.writeDraft, { operation: "mailboxesWriteDraft" });
+
+Object.assign(Mailboxes.suggestDraftField, { operation: "mailboxesSuggestDraftField" });
+
+Object.assign(Mailboxes.listDraftScheduledCopies, {
+  operation: "mailboxesListDraftScheduledCopies",
+});
 
 Object.assign(Mailboxes.changeDraftSender, { operation: "mailboxesChangeDraftSender" });
 

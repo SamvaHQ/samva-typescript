@@ -339,7 +339,7 @@ export type Contact = {
     readonly first: {
       readonly jobId: ContactImportJobId;
       readonly topicId: TopicId;
-      readonly preset: "beehiiv" | "substack" | "kit" | "mailchimp";
+      readonly preset: "beehiiv" | "substack" | "kit" | "mailchimp" | "csv";
       readonly importedAt: string;
       readonly summary?: {
         readonly permissionAssumed?: boolean | null;
@@ -367,7 +367,7 @@ export type Contact = {
     readonly latest: {
       readonly jobId: ContactImportJobId;
       readonly topicId: TopicId;
-      readonly preset: "beehiiv" | "substack" | "kit" | "mailchimp";
+      readonly preset: "beehiiv" | "substack" | "kit" | "mailchimp" | "csv";
       readonly importedAt: string;
       readonly summary?: {
         readonly permissionAssumed?: boolean | null;
@@ -428,6 +428,7 @@ export const Contact = /* @__PURE__ */ (() =>
             Schema.Literal("substack"),
             Schema.Literal("kit"),
             Schema.Literal("mailchimp"),
+            Schema.Literal("csv"),
           ]),
           importedAt: Schema.String,
           summary: Schema.optionalKey(
@@ -531,6 +532,7 @@ export const Contact = /* @__PURE__ */ (() =>
             Schema.Literal("substack"),
             Schema.Literal("kit"),
             Schema.Literal("mailchimp"),
+            Schema.Literal("csv"),
           ]),
           importedAt: Schema.String,
           summary: Schema.optionalKey(
@@ -1734,7 +1736,7 @@ export type ContactsStartImport202 = {
   readonly id: ContactImportJobId;
   readonly namespaceId: NamespaceId | null;
   readonly topicId: TopicId;
-  readonly preset: "beehiiv" | "substack" | "kit" | "mailchimp";
+  readonly preset: "beehiiv" | "substack" | "kit" | "mailchimp" | "csv";
   readonly status: "queued" | "running" | "finalizing" | "completed" | "failed";
   readonly generation: number;
   readonly counts: {
@@ -1747,6 +1749,7 @@ export type ContactsStartImport202 = {
     readonly conflicts: number;
     readonly created: number;
     readonly existing: number;
+    readonly contactOnly?: number | null;
   };
   readonly processedRows: number;
   readonly totalRows: number;
@@ -1771,6 +1774,7 @@ export const ContactsStartImport202 = /* @__PURE__ */ (() =>
       Schema.Literal("substack"),
       Schema.Literal("kit"),
       Schema.Literal("mailchimp"),
+      Schema.Literal("csv"),
     ]),
     status: Schema.Union([
       Schema.Literal("queued"),
@@ -1890,6 +1894,22 @@ export const ContactsStartImport202 = /* @__PURE__ */ (() =>
             expected: "a value less than or equal to 9007199254740991",
           }),
         ),
+      contactOnly: Schema.optionalKey(
+        Schema.Union([
+          Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(0).annotate({
+                expected: "a value greater than or equal to 0",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+          Schema.Null,
+        ]),
+      ),
     }),
     processedRows: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
       .check(
@@ -1950,7 +1970,7 @@ export type ContactsGetImportJob200 = {
   readonly id: ContactImportJobId;
   readonly namespaceId: NamespaceId | null;
   readonly topicId: TopicId;
-  readonly preset: "beehiiv" | "substack" | "kit" | "mailchimp";
+  readonly preset: "beehiiv" | "substack" | "kit" | "mailchimp" | "csv";
   readonly status: "queued" | "running" | "finalizing" | "completed" | "failed";
   readonly generation: number;
   readonly counts: {
@@ -1963,6 +1983,7 @@ export type ContactsGetImportJob200 = {
     readonly conflicts: number;
     readonly created: number;
     readonly existing: number;
+    readonly contactOnly?: number | null;
   };
   readonly processedRows: number;
   readonly totalRows: number;
@@ -1987,6 +2008,7 @@ export const ContactsGetImportJob200 = /* @__PURE__ */ (() =>
       Schema.Literal("substack"),
       Schema.Literal("kit"),
       Schema.Literal("mailchimp"),
+      Schema.Literal("csv"),
     ]),
     status: Schema.Union([
       Schema.Literal("queued"),
@@ -2106,6 +2128,22 @@ export const ContactsGetImportJob200 = /* @__PURE__ */ (() =>
             expected: "a value less than or equal to 9007199254740991",
           }),
         ),
+      contactOnly: Schema.optionalKey(
+        Schema.Union([
+          Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(0).annotate({
+                expected: "a value greater than or equal to 0",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+          Schema.Null,
+        ]),
+      ),
     }),
     processedRows: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
       .check(
@@ -2281,6 +2319,7 @@ export type ContactsPlanImport200 = {
     readonly conflicts: number;
     readonly created: number;
     readonly existing: number;
+    readonly contactOnly?: number | null;
   };
   readonly diagnostics: globalThis.ReadonlyArray<{
     readonly file: string;
@@ -2398,6 +2437,22 @@ export const ContactsPlanImport200 = /* @__PURE__ */ (() =>
             expected: "a value less than or equal to 9007199254740991",
           }),
         ),
+      contactOnly: Schema.optionalKey(
+        Schema.Union([
+          Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+            .check(
+              Schema.isGreaterThanOrEqualTo(0).annotate({
+                expected: "a value greater than or equal to 0",
+              }),
+            )
+            .check(
+              Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+                expected: "a value less than or equal to 9007199254740991",
+              }),
+            ),
+          Schema.Null,
+        ]),
+      ),
     }),
     diagnostics: Schema.Array(
       Schema.Struct({

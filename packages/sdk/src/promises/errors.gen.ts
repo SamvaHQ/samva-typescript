@@ -223,7 +223,13 @@ type ConflictErrorPayload = {
     | "request_reused"
     | "answering_rules"
     | "review_changed"
-    | "campaign_changed";
+    | "conversation_answered"
+    | "campaign_changed"
+    | "project_archived"
+    | "archive_deferred"
+    | "lifecycle_changed"
+    | "transfer_changed"
+    | "transfer_blocked";
   readonly id?: string | null;
   readonly message: string;
   readonly resource: string;
@@ -240,7 +246,13 @@ export class ConflictError extends SamvaApiError<"ConflictError"> {
     | "request_reused"
     | "answering_rules"
     | "review_changed"
-    | "campaign_changed";
+    | "conversation_answered"
+    | "campaign_changed"
+    | "project_archived"
+    | "archive_deferred"
+    | "lifecycle_changed"
+    | "transfer_changed"
+    | "transfer_blocked";
   declare readonly "id"?: string | null;
   declare readonly "resource": string;
 
@@ -1186,7 +1198,13 @@ const payloadSchemas = {
           "request_reused",
           "answering_rules",
           "review_changed",
+          "conversation_answered",
           "campaign_changed",
+          "project_archived",
+          "archive_deferred",
+          "lifecycle_changed",
+          "transfer_changed",
+          "transfer_blocked",
         ],
       },
     },

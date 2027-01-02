@@ -872,7 +872,13 @@ export class ConflictError
             Schema.Literal("request_reused"),
             Schema.Literal("answering_rules"),
             Schema.Literal("review_changed"),
+            Schema.Literal("conversation_answered"),
             Schema.Literal("campaign_changed"),
+            Schema.Literal("project_archived"),
+            Schema.Literal("archive_deferred"),
+            Schema.Literal("lifecycle_changed"),
+            Schema.Literal("transfer_changed"),
+            Schema.Literal("transfer_blocked"),
           ]),
         ),
       }),
@@ -3223,6 +3229,14 @@ export class WhatsAppServiceWindowClosedError
         closedAt: Schema.Union([Schema.String, Schema.Null]),
       }),
     ))() {}
+export type MailboxDraftFieldId = string;
+export const MailboxDraftFieldId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^dfld_[a-f0-9]{32}$", "u")).annotate({
+      expected: "a string matching the RegExp ^dfld_[a-f0-9]{32}$",
+      identifier: "MailboxDraftFieldId",
+    }),
+  ))();
 export type MailFollowUpReplyConditionInput = {
   readonly type: "reply";
   readonly from?: globalThis.ReadonlyArray<string>;
@@ -3254,6 +3268,14 @@ export const MailFollowUpReplyConditionInput = /* @__PURE__ */ (() =>
     ),
     match: Schema.optionalKey(Schema.Union([Schema.Literal("any"), Schema.Literal("all")])),
   }).annotate({ identifier: "MailFollowUpReplyConditionInput" }))();
+export type ScheduledMessageId = string & EffectBrand.Brand<"ScheduledMessageId">;
+export const ScheduledMessageId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^sched_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^sched_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "ScheduledMessageId",
+    }),
+  ).pipe(Schema.brand("ScheduledMessageId")))();
 export type MailboxThreadFolder =
   | "inbox"
   | "assigned"
@@ -4308,6 +4330,14 @@ export class WhatsAppChannelError
         ),
       }),
     ))() {}
+export type TemplateTransferId = string & EffectBrand.Brand<"TemplateTransferId">;
+export const TemplateTransferId = /* @__PURE__ */ (() =>
+  Schema.String.check(
+    Schema.isPattern(new globalThis.RegExp("^ttrf_[0-9a-hjkmnp-tv-z]{16,24}$", "u")).annotate({
+      expected: "a string matching the RegExp ^ttrf_[0-9a-hjkmnp-tv-z]{16,24}$",
+      identifier: "TemplateTransferId",
+    }),
+  ).pipe(Schema.brand("TemplateTransferId")))();
 export type TopicContactByEmail = { readonly email: string };
 export const TopicContactByEmail = /* @__PURE__ */ (() =>
   Schema.Struct({ email: Schema.String }).annotate({ identifier: "TopicContactByEmail" }))();
@@ -5162,6 +5192,25 @@ export const TemplateFamilyName = /* @__PURE__ */ (() =>
       Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
     ),
   }).annotate({ identifier: "TemplateFamilyName" }))();
+export type TemplateProjectLifecyclePayload = { readonly expectedVersion: number };
+export const TemplateProjectLifecyclePayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedVersion: Schema.Finite.annotate({
+      description:
+        "The `lifecycleVersion` you read. Any other answers 409 `lifecycle_changed`, except that repeating a request that already took effect returns its result.",
+    })
+      .check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(0).annotate({
+          expected: "a value greater than or equal to 0",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+  }).annotate({ identifier: "TemplateProjectLifecyclePayload" }))();
 export type TestWebhookPayload = { readonly data?: { readonly [x: string]: JsonValue } | null };
 export const TestWebhookPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -5519,6 +5568,41 @@ export const UpdateNamespacePayload = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "UpdateNamespacePayload" }))();
+export type WriteMailboxDraftPayload = {
+  readonly instruction: string;
+  readonly subject?: string | null;
+};
+export const WriteMailboxDraftPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    instruction: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(4000).annotate({
+          expected: "a string with at most 4000 code points",
+        }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(4000).annotate({ expected: "a value with a length of at most 4000" }),
+      ),
+    subject: Schema.optionalKey(
+      Schema.Union([
+        Schema.String.check(
+          Schema.isMaxCodePoints(998).annotate({
+            expected: "a string with at most 998 code points",
+          }),
+        ).check(
+          Schema.isMaxLength(998).annotate({ expected: "a value with a length of at most 998" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+  }).annotate({ identifier: "WriteMailboxDraftPayload" }))();
 export type TemplateData = JsonObject | null;
 export const TemplateData = /* @__PURE__ */ (() =>
   Schema.Union([JsonObject, Schema.Null]).annotate({ identifier: "TemplateData" }))();
@@ -7531,6 +7615,60 @@ export const InsertTemplateSectionPayload = /* @__PURE__ */ (() =>
       ]),
     ),
   }).annotate({ identifier: "InsertTemplateSectionPayload" }))();
+export type PreviewTemplateTransferPayload = {
+  readonly targetProjectId: TemplateProjectId;
+  readonly entryPath?: string;
+};
+export const PreviewTemplateTransferPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    targetProjectId: TemplateProjectId,
+    entryPath: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.",
+      })
+        .check(
+          Schema.isMaxCodePoints(1024).annotate({
+            expected: "a string with at most 1024 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(1024).annotate({ expected: "a value with a length of at most 1024" }),
+        ),
+    ),
+  }).annotate({ identifier: "PreviewTemplateTransferPayload" }))();
+export type TransferTemplatePayload = {
+  readonly targetProjectId: TemplateProjectId;
+  readonly entryPath?: string;
+  readonly previewToken: string;
+};
+export const TransferTemplatePayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    targetProjectId: TemplateProjectId,
+    entryPath: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.",
+      })
+        .check(
+          Schema.isMaxCodePoints(1024).annotate({
+            expected: "a string with at most 1024 code points",
+          }),
+        )
+        .check(
+          Schema.isMaxLength(1024).annotate({ expected: "a value with a length of at most 1024" }),
+        ),
+    ),
+    previewToken: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(256).annotate({ expected: "a string with at most 256 code points" }),
+      )
+      .check(
+        Schema.isMaxLength(256).annotate({ expected: "a value with a length of at most 256" }),
+      ),
+  }).annotate({ identifier: "TransferTemplatePayload" }))();
 export type EmailAttachment = {
   readonly filename: string;
   readonly content?: string | null;
@@ -7792,6 +7930,33 @@ export const RespondToOnboardingInformationRequestInput = /* @__PURE__ */ (() =>
       Schema.isMaxLength(3).annotate({ expected: "a value with a length of at most 3" }),
     ),
   }).annotate({ identifier: "RespondToOnboardingInformationRequestInput" }))();
+export type ApplyMailboxDraftTemplatePayload = {
+  readonly expectedRevision: number;
+  readonly templateId: TemplateId;
+  readonly publicationId: TemplatePublicationId;
+  readonly data: JsonObject;
+  readonly locale?: RenderLocale | null;
+  readonly timeZone?: RenderTimeZone | null;
+};
+export const ApplyMailboxDraftTemplatePayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    templateId: TemplateId,
+    publicationId: TemplatePublicationId,
+    data: JsonObject,
+    locale: Schema.optionalKey(Schema.Union([RenderLocale, Schema.Null])),
+    timeZone: Schema.optionalKey(Schema.Union([RenderTimeZone, Schema.Null])),
+  }).annotate({ identifier: "ApplyMailboxDraftTemplatePayload" }))();
 export type RenderTemplatePublicationPayload = {
   readonly data: { readonly [x: string]: JsonValue };
   readonly locale?: RenderLocale;
@@ -8674,17 +8839,34 @@ export const MailboxHeldReplacement = /* @__PURE__ */ (() =>
 export type ApproveMailboxActionPayload = {
   readonly reviewRound: PolicyReviewRound;
   readonly always?: boolean | null;
-  readonly edits?: { readonly text?: string | null; readonly html?: string | null } | null;
+  readonly acknowledgedMessageId?: MessageId | null;
+  readonly edits?: {
+    readonly text?: string | null;
+    readonly html?: string | null;
+    readonly replaceBody?: boolean | null;
+  } | null;
 };
 export const ApproveMailboxActionPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
     reviewRound: PolicyReviewRound,
     always: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.Null])),
+    acknowledgedMessageId: Schema.optionalKey(
+      Schema.Union([MessageId, Schema.Null]).annotate({
+        description:
+          "The newest message in the conversation you read. Required to approve a reply when someone on your team has answered the conversation since it was proposed.",
+      }),
+    ),
     edits: Schema.optionalKey(
       Schema.Union([
         Schema.Struct({
           text: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
           html: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+          replaceBody: Schema.optionalKey(
+            Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+              description:
+                "Replace a designed email's whole body. Without it, editing an email whose HTML holds a layout is refused, because the edit would lose the layout.",
+            }),
+          ),
         }),
         Schema.Null,
       ]),
@@ -8856,6 +9038,51 @@ export const MailboxSendOutcome = /* @__PURE__ */ (() =>
     message: Schema.String,
     error: Schema.optionalKey(Schema.Union([MailboxSendError, Schema.Null])),
   }).annotate({ identifier: "MailboxSendOutcome" }))();
+export type MailboxDraftFieldEdit = {
+  readonly fieldId: MailboxDraftFieldId;
+  readonly value: string;
+};
+export const MailboxDraftFieldEdit = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    fieldId: MailboxDraftFieldId,
+    value: Schema.String.check(
+      Schema.isMaxCodePoints(5000).annotate({ expected: "a string with at most 5000 code points" }),
+    ).check(
+      Schema.isMaxLength(5000).annotate({ expected: "a value with a length of at most 5000" }),
+    ),
+  }).annotate({ identifier: "MailboxDraftFieldEdit" }))();
+export type MailboxDraftImageEdit = {
+  readonly fieldId: MailboxDraftFieldId;
+  readonly mediaId: MediaId;
+};
+export const MailboxDraftImageEdit = /* @__PURE__ */ (() =>
+  Schema.Struct({ fieldId: MailboxDraftFieldId, mediaId: MediaId }).annotate({
+    identifier: "MailboxDraftImageEdit",
+  }))();
+export type SuggestMailboxDraftFieldPayload = {
+  readonly fieldId: MailboxDraftFieldId;
+  readonly instruction: string;
+};
+export const SuggestMailboxDraftFieldPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    fieldId: MailboxDraftFieldId,
+    instruction: Schema.String.check(
+      Schema.isMinLength(1).annotate({ expected: "a value with a length of at least 1" }),
+    )
+      .check(
+        Schema.isMaxCodePoints(1000).annotate({
+          expected: "a string with at most 1000 code points",
+        }),
+      )
+      .check(
+        Schema.isPattern(new globalThis.RegExp("^\\S[\\s\\S]*\\S$|^\\S$|^$", "u")).annotate({
+          expected: "a string matching the RegExp ^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        }),
+      )
+      .check(
+        Schema.isMaxLength(1000).annotate({ expected: "a value with a length of at most 1000" }),
+      ),
+  }).annotate({ identifier: "SuggestMailboxDraftFieldPayload" }))();
 export type CreateMailboxGrantPayload = {
   readonly userId: UserId;
   readonly role: MailboxGrantRole;
@@ -9791,6 +10018,11 @@ export const TemplateRegistrationApproval = /* @__PURE__ */ (() =>
       "For a reviewed submission, the exact publication, workspace revision, number and account. Omit the separate numberId when supplying approval.",
     identifier: "TemplateRegistrationApproval",
   }))();
+export type ResumeTemplateTransferPayload = { readonly transferId: TemplateTransferId };
+export const ResumeTemplateTransferPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({ transferId: TemplateTransferId }).annotate({
+    identifier: "ResumeTemplateTransferPayload",
+  }))();
 export class WhatsAppFlowRefusedError
   extends /* @__PURE__ */ (() =>
     Schema.TaggedError<WhatsAppFlowRefusedError>()(
@@ -10663,6 +10895,7 @@ export type UpdateMailboxDraftPayload = {
   readonly attachments?: globalThis.ReadonlyArray<EmailAttachment> | null;
   readonly quoteOriginal?: boolean | null;
   readonly expectedRevision?: number | null;
+  readonly replaceBody?: boolean | null;
 };
 export const UpdateMailboxDraftPayload = /* @__PURE__ */ (() =>
   Schema.Struct({
@@ -10701,6 +10934,12 @@ export const UpdateMailboxDraftPayload = /* @__PURE__ */ (() =>
           ),
         Schema.Null,
       ]),
+    ),
+    replaceBody: Schema.optionalKey(
+      Schema.Union([Schema.Boolean, Schema.Null]).annotate({
+        description:
+          "Replace a `designed` draft's whole body with the `html` and `text` you send, which is refused without this. Requires `expectedRevision`.",
+      }),
     ),
   }).annotate({ identifier: "UpdateMailboxDraftPayload" }))();
 export type WhatsAppImageHeader = WhatsAppImageHeaderLink | WhatsAppImageHeaderUpload;
@@ -11356,6 +11595,42 @@ export const MailboxSendReceipt = /* @__PURE__ */ (() =>
     createdAt: Schema.String,
     updatedAt: Schema.String,
   }).annotate({ identifier: "MailboxSendReceipt" }))();
+export type UpdateMailboxDraftDesignPayload = {
+  readonly expectedRevision: number;
+  readonly edits?:
+    | readonly [
+        MailboxDraftFieldEdit | MailboxDraftImageEdit,
+        ...globalThis.Array<MailboxDraftFieldEdit | MailboxDraftImageEdit>,
+      ]
+    | null;
+  readonly restoreOriginal?: true | null;
+};
+export const UpdateMailboxDraftDesignPayload = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    expectedRevision: Schema.Finite.check(Schema.isInt().annotate({ expected: "an integer" }))
+      .check(
+        Schema.isGreaterThanOrEqualTo(1).annotate({
+          expected: "a value greater than or equal to 1",
+        }),
+      )
+      .check(
+        Schema.isLessThanOrEqualTo(9007199254740991).annotate({
+          expected: "a value less than or equal to 9007199254740991",
+        }),
+      ),
+    edits: Schema.optionalKey(
+      Schema.Union([
+        Schema.TupleWithRest(
+          Schema.Tuple([Schema.Union([MailboxDraftFieldEdit, MailboxDraftImageEdit])]),
+          [Schema.Union([MailboxDraftFieldEdit, MailboxDraftImageEdit])],
+        ).check(
+          Schema.isMaxLength(50).annotate({ expected: "a value with a length of at most 50" }),
+        ),
+        Schema.Null,
+      ]),
+    ),
+    restoreOriginal: Schema.optionalKey(Schema.Union([Schema.Literal(true), Schema.Null])),
+  }).annotate({ identifier: "UpdateMailboxDraftDesignPayload" }))();
 export type ProposeMailFilter = {
   readonly rule: SuggestedMailFilter;
   readonly reason?: string | null;
